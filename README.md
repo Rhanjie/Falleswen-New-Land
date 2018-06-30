@@ -9,6 +9,7 @@ Create file **/cmake-modules/Config.cmake** and set your SFML ROOT directory ins
 ```
 set(SFML_ROOT ../SFML-2.5.0/)
 ```
+After this click File -> Reload CMake Project in CLion
 
 ### Code style
 ```cpp

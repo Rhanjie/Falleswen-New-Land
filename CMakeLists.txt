@@ -14,12 +14,13 @@ set(CMAKE_CXX_STANDARD 17)
 
 # EXE
 add_executable(${EXECUTABLE_NAME} ${DIR_SOURCE}/main.cpp)
-set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/${DIR_BIN})
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 
 # SFML
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
+include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
-set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
-find_package(SFML REQUIRED system window graphics network audio)
+find_package(SFML COMPONENTS system window graphics network audio)
 if(SFML_FOUND)
     include_directories(${SFML_INCLUDE_DIR})
     target_link_libraries(${EXECUTABLE_NAME} ${SFML_LIBRARIES})
