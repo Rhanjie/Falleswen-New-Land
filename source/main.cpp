@@ -1,8 +1,12 @@
 #include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
 
+#include "utilities/Logger.h"
+
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
+
+    Logger::info("Hello world!");
 
     while (window.isOpen()) {
         sf::Event event;
