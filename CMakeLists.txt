@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.10)
+
+# Project name
+project(izoGame)
+set(EXECUTABLE_NAME izoGame)
+
+# C++17
+set(CMAKE_CXX_STANDARD 17)
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
+
+# EXE
+add_executable(${EXECUTABLE_NAME} main.cpp)
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/bin)
+
+# SFML
+include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
+set(CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
+find_package(SFML REQUIRED system window graphics network audio)
+if(SFML_FOUND)
+    include_directories(${SFML_INCLUDE_DIR})
+    target_link_libraries(${EXECUTABLE_NAME} ${SFML_LIBRARIES})
+endif()

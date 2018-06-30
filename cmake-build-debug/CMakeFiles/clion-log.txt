@@ -1,0 +1,5 @@
+C:\Users\jakub\AppData\Local\JetBrains\Toolbox\apps\CLion\ch-0\181.5281.33\bin\cmake\bin\cmake.exe -DCMAKE_BUILD_TYPE=Debug -G "CodeBlocks - MinGW Makefiles" "C:\Users\jakub\Desktop\Cpp projects\izoGame"
+-- Found SFML .. in C:/Users/jakub/Desktop/Cpp projects/SFML-2.5.0/include
+-- Configuring done
+-- Generating done
+-- Build files have been written to: C:/Users/jakub/Desktop/Cpp projects/izoGame/cmake-build-debug
