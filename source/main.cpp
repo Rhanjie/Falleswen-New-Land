@@ -6,7 +6,7 @@
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
 
-    Logger::info("Hello world!");
+    Logger::info("Windows was created!");
 
     while (window.isOpen()) {
         sf::Event event;
