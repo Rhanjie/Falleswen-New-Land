@@ -1,5 +1,5 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/izoGame.dir/main.cpp.obj"
+  "CMakeFiles/izoGame.dir/source/main.cpp.obj"
   "../bin/izoGame.pdb"
   "../bin/izoGame.exe"
   "../bin/izoGame.exe.manifest"

@@ -4,7 +4,7 @@ set(CMAKE_DEPENDS_LANGUAGES
   )
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
-  "C:/Users/jakub/Desktop/Cpp projects/izoGame/main.cpp" "C:/Users/jakub/Desktop/Cpp projects/izoGame/cmake-build-debug/CMakeFiles/izoGame.dir/main.cpp.obj"
+  "C:/Users/jakub/Desktop/Cpp projects/izoGame/source/main.cpp" "C:/Users/jakub/Desktop/Cpp projects/izoGame/cmake-build-debug/CMakeFiles/izoGame.dir/source/main.cpp.obj"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
 

@@ -56,39 +56,39 @@ include CMakeFiles/izoGame.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/izoGame.dir/flags.make
 
-CMakeFiles/izoGame.dir/main.cpp.obj: CMakeFiles/izoGame.dir/flags.make
-CMakeFiles/izoGame.dir/main.cpp.obj: CMakeFiles/izoGame.dir/includes_CXX.rsp
-CMakeFiles/izoGame.dir/main.cpp.obj: ../main.cpp
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="C:\Users\jakub\Desktop\Cpp projects\izoGame\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/izoGame.dir/main.cpp.obj"
-	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles\izoGame.dir\main.cpp.obj -c "C:\Users\jakub\Desktop\Cpp projects\izoGame\main.cpp"
+CMakeFiles/izoGame.dir/source/main.cpp.obj: CMakeFiles/izoGame.dir/flags.make
+CMakeFiles/izoGame.dir/source/main.cpp.obj: CMakeFiles/izoGame.dir/includes_CXX.rsp
+CMakeFiles/izoGame.dir/source/main.cpp.obj: ../source/main.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="C:\Users\jakub\Desktop\Cpp projects\izoGame\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/izoGame.dir/source/main.cpp.obj"
+	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles\izoGame.dir\source\main.cpp.obj -c "C:\Users\jakub\Desktop\Cpp projects\izoGame\source\main.cpp"
 
-CMakeFiles/izoGame.dir/main.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/izoGame.dir/main.cpp.i"
-	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "C:\Users\jakub\Desktop\Cpp projects\izoGame\main.cpp" > CMakeFiles\izoGame.dir\main.cpp.i
+CMakeFiles/izoGame.dir/source/main.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/izoGame.dir/source/main.cpp.i"
+	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "C:\Users\jakub\Desktop\Cpp projects\izoGame\source\main.cpp" > CMakeFiles\izoGame.dir\source\main.cpp.i
 
-CMakeFiles/izoGame.dir/main.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/izoGame.dir/main.cpp.s"
-	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "C:\Users\jakub\Desktop\Cpp projects\izoGame\main.cpp" -o CMakeFiles\izoGame.dir\main.cpp.s
+CMakeFiles/izoGame.dir/source/main.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/izoGame.dir/source/main.cpp.s"
+	C:\PROGRA~1\MINGW-~1\X86_64~1.0-W\mingw64\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "C:\Users\jakub\Desktop\Cpp projects\izoGame\source\main.cpp" -o CMakeFiles\izoGame.dir\source\main.cpp.s
 
-CMakeFiles/izoGame.dir/main.cpp.obj.requires:
+CMakeFiles/izoGame.dir/source/main.cpp.obj.requires:
 
-.PHONY : CMakeFiles/izoGame.dir/main.cpp.obj.requires
+.PHONY : CMakeFiles/izoGame.dir/source/main.cpp.obj.requires
 
-CMakeFiles/izoGame.dir/main.cpp.obj.provides: CMakeFiles/izoGame.dir/main.cpp.obj.requires
-	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/main.cpp.obj.provides.build
-.PHONY : CMakeFiles/izoGame.dir/main.cpp.obj.provides
+CMakeFiles/izoGame.dir/source/main.cpp.obj.provides: CMakeFiles/izoGame.dir/source/main.cpp.obj.requires
+	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/source/main.cpp.obj.provides.build
+.PHONY : CMakeFiles/izoGame.dir/source/main.cpp.obj.provides
 
-CMakeFiles/izoGame.dir/main.cpp.obj.provides.build: CMakeFiles/izoGame.dir/main.cpp.obj
+CMakeFiles/izoGame.dir/source/main.cpp.obj.provides.build: CMakeFiles/izoGame.dir/source/main.cpp.obj
 
 
 # Object files for target izoGame
 izoGame_OBJECTS = \
-"CMakeFiles/izoGame.dir/main.cpp.obj"
+"CMakeFiles/izoGame.dir/source/main.cpp.obj"
 
 # External object files for target izoGame
 izoGame_EXTERNAL_OBJECTS =
 
-../bin/izoGame.exe: CMakeFiles/izoGame.dir/main.cpp.obj
+../bin/izoGame.exe: CMakeFiles/izoGame.dir/source/main.cpp.obj
 ../bin/izoGame.exe: CMakeFiles/izoGame.dir/build.make
 ../bin/izoGame.exe: C:/Users/jakub/Desktop/Cpp\ projects/SFML-2.5.0/lib/libsfml-system-d.a
 ../bin/izoGame.exe: C:/Users/jakub/Desktop/Cpp\ projects/SFML-2.5.0/lib/libsfml-window-d.a
@@ -106,7 +106,7 @@ CMakeFiles/izoGame.dir/build: ../bin/izoGame.exe
 
 .PHONY : CMakeFiles/izoGame.dir/build
 
-CMakeFiles/izoGame.dir/requires: CMakeFiles/izoGame.dir/main.cpp.obj.requires
+CMakeFiles/izoGame.dir/requires: CMakeFiles/izoGame.dir/source/main.cpp.obj.requires
 
 .PHONY : CMakeFiles/izoGame.dir/requires
 

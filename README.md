@@ -39,8 +39,7 @@ public:
  * @param char b 
  * @return int
  */
-int NazwaKlasy::func(int a, char b)
-{
+int NazwaKlasy::func(int a, char b) {
     if (sth == sth2) {
         sth3();
     } else if (foo != foo2) {
@@ -60,8 +59,7 @@ int NazwaKlasy::func(int a, char b)
  * our thisIsReallyLongFunction() function.
  */
 int thisIsReallyLongFunction(int functionArgument1, int functionArgument2, int functionArgument3, int functionArgument4,
-                             int functionArgument5, int functionArgument6)
-{
+                             int functionArgument5, int functionArgument6) {
     doSth();
 }
 

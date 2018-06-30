@@ -122,32 +122,32 @@ izoGame/fast:
 	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/build
 .PHONY : izoGame/fast
 
-main.obj: main.cpp.obj
+source/main.obj: source/main.cpp.obj
 
-.PHONY : main.obj
+.PHONY : source/main.obj
 
 # target to build an object file
-main.cpp.obj:
-	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/main.cpp.obj
-.PHONY : main.cpp.obj
+source/main.cpp.obj:
+	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/source/main.cpp.obj
+.PHONY : source/main.cpp.obj
 
-main.i: main.cpp.i
+source/main.i: source/main.cpp.i
 
-.PHONY : main.i
+.PHONY : source/main.i
 
 # target to preprocess a source file
-main.cpp.i:
-	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/main.cpp.i
-.PHONY : main.cpp.i
+source/main.cpp.i:
+	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/source/main.cpp.i
+.PHONY : source/main.cpp.i
 
-main.s: main.cpp.s
+source/main.s: source/main.cpp.s
 
-.PHONY : main.s
+.PHONY : source/main.s
 
 # target to generate assembly for a file
-main.cpp.s:
-	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/main.cpp.s
-.PHONY : main.cpp.s
+source/main.cpp.s:
+	$(MAKE) -f CMakeFiles\izoGame.dir\build.make CMakeFiles/izoGame.dir/source/main.cpp.s
+.PHONY : source/main.cpp.s
 
 # Help Target
 help:
@@ -158,9 +158,9 @@ help:
 	@echo ... rebuild_cache
 	@echo ... izoGame
 	@echo ... edit_cache
-	@echo ... main.obj
-	@echo ... main.i
-	@echo ... main.s
+	@echo ... source/main.obj
+	@echo ... source/main.i
+	@echo ... source/main.s
 .PHONY : help
 
 

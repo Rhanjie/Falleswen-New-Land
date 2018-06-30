@@ -4,13 +4,17 @@ cmake_minimum_required(VERSION 3.10)
 project(izoGame)
 set(EXECUTABLE_NAME izoGame)
 
+# Directories
+set(DIR_SOURCE source)
+set(DIR_BIN bin)
+
 # C++17
 set(CMAKE_CXX_STANDARD 17)
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
 
 # EXE
-add_executable(${EXECUTABLE_NAME} main.cpp)
-set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/bin)
+add_executable(${EXECUTABLE_NAME} ${DIR_SOURCE}/main.cpp)
+set(EXECUTABLE_OUTPUT_PATH ${CMAKE_SOURCE_DIR}/${DIR_BIN})
 
 # SFML
 include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")

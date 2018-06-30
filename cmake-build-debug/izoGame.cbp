@@ -84,7 +84,7 @@
 				</MakeCommands>
 			</Target>
 		</Build>
-		<Unit filename="C:/Users/jakub/Desktop/Cpp projects/izoGame/main.cpp">
+		<Unit filename="C:/Users/jakub/Desktop/Cpp projects/izoGame/source/main.cpp">
 			<Option target="izoGame"/>
 		</Unit>
 		<Unit filename="C:/Users/jakub/Desktop/Cpp projects/izoGame/CMakeLists.txt">
