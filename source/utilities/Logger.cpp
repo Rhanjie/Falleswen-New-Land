@@ -9,7 +9,8 @@ void Logger::info(std::string message) {
 void Logger::debug(std::string message) {
     static Logger instance;
 
-    instance.displayMessage(instance.DEBUG_PREFIX, message);
+    if (Logger::getInstance().debugMode)
+        instance.displayMessage(instance.DEBUG_PREFIX, message);
 }
 
 void Logger::warning(std::string message) {
@@ -28,4 +29,18 @@ void Logger::displayMessage(const std::string& prefix, const std::string& messag
     //TODO: Add colored messages
 
     std::cout << prefix << message << std::endl;
+}
+
+void Logger::saveMessageToFile() {
+    //TODO: Not implemented yet
+}
+
+void Logger::setDebugMode(bool debugMode) {
+    Logger::getInstance().debugMode = debugMode;
+}
+
+Logger &Logger::getInstance() {
+    static Logger instance;
+
+    return instance;
 }
