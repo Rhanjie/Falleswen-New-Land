@@ -19,8 +19,6 @@ void Logger::warning(const std::string& message, bool newLine) {
 }
 
 void Logger::error(const std::string& message, bool newLine) {
-    static Logger instance;
-
     Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
 }
 
@@ -32,8 +30,7 @@ void Logger::displayMessage(const std::string& prefix, std::string message, bool
         message += "\n";
 
         isNewLine = true;
-    }
-    else isNewLine = false;
+    }    else isNewLine = false;
 
     //TODO: Add colored messages
     //std::cout << rang::style::bold << rang::fg::green << message;
@@ -43,11 +40,12 @@ void Logger::displayMessage(const std::string& prefix, std::string message, bool
 }
 
 bool Logger::openFile() {
-    //TODO: Get time data
-    file.open("last.log");
+    std::string path = "assets/logs/" + getCurrentDate("%F") + ".log";
+
+    file.open(path, std::ios::app);
 
     if (file.fail()){
-        Logger::warning("Problem with opening last.log file!");
+        Logger::warning("Problem with opening \"" + path + "\" file!");
         enableSavingToFile = false;
 
         return false;

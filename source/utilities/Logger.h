@@ -3,7 +3,8 @@
 
 #include <iostream>
 #include <fstream>
-#include "rang.hpp"
+#include "Extensions.h"
+//#include "rang.hpp"
 
 class Logger {
 public:
@@ -22,8 +23,12 @@ public:
 private:
     Logger() {
         this->openFile();
+
+        this->saveMessageToFile("* " + getCurrentDate("%F %T") + " *\n");
     }
     ~Logger() {
+        file << "\n\n\n";
+
         file.close();
     }
 
@@ -34,7 +39,7 @@ private:
     bool debugMode = false;
     bool enableSavingToFile = false;
     bool isNewLine = true;
-    std::ofstream file;
+    std::fstream file;
 
     static const std::string INFO_PREFIX;
     static const std::string DEBUG_PREFIX;

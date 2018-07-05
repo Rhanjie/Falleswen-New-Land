@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD 17)
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
 
 # EXE
-add_executable(${EXECUTABLE_NAME} ${DIR_SOURCE}/main.cpp source/utilities/Logger.h source/utilities/Logger.cpp source/utilities/rang.hpp)
+add_executable(${EXECUTABLE_NAME} ${DIR_SOURCE}/main.cpp source/utilities/Logger.h source/utilities/Logger.cpp source/utilities/rang.hpp source/utilities/Extensions.h source/utilities/Extensions.cpp)
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 
 # SFML
