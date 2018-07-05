@@ -1,38 +1,61 @@
 #include "Logger.h"
 
-void Logger::info(std::string message) {
-    static Logger instance;
+const std::string Logger::INFO_PREFIX       = "[INFO]  : ";
+const std::string Logger::DEBUG_PREFIX      = "[DEBUG] : ";
+const std::string Logger::WARNING_PREFIX    = "[WARN]  : ";
+const std::string Logger::ERROR_PREFIX      = "[ERROR] : ";
 
-    instance.displayMessage(instance.INFO_PREFIX, message);
+void Logger::info(const std::string& message, bool newLine) {
+    Logger::getInstance().displayMessage(Logger::INFO_PREFIX, message, newLine);
 }
 
-void Logger::debug(std::string message) {
-    static Logger instance;
-
+void Logger::debug(const std::string& message, bool newLine) {
     if (Logger::getInstance().debugMode)
-        instance.displayMessage(instance.DEBUG_PREFIX, message);
+        Logger::getInstance().displayMessage(Logger::DEBUG_PREFIX, message, newLine);
 }
 
-void Logger::warning(std::string message) {
+void Logger::warning(const std::string& message, bool newLine) {
+    Logger::getInstance().displayMessage(Logger::WARNING_PREFIX, message, newLine);
+}
+
+void Logger::error(const std::string& message, bool newLine) {
     static Logger instance;
 
-    instance.displayMessage(instance.WARNING_PREFIX, message);
+    Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
 }
 
-void Logger::error(std::string message) {
-    static Logger instance;
+void Logger::displayMessage(const std::string& prefix, std::string message, bool newLine) {
+    message = prefix + message;
 
-    instance.displayMessage(instance.ERROR_PREFIX, message);
+    if (newLine)
+        message += "\n";
+
+
+    //TODO: Not tested yet
+    std::cout << rang::style::bold << rang::fg::green << message;
+
+    saveMessageToFile(message);
 }
 
-void Logger::displayMessage(const std::string& prefix, const std::string& message) {
-    //TODO: Add colored messages
+bool Logger::openFile() {
+    //TODO: Get time data
+    file.open("last.log");
 
-    std::cout << prefix << message << std::endl;
+    if (file.fail()){
+        Logger::warning("Problem with opening last.log file!");
+        enableSavingToFile = false;
+
+        return false;
+    }
+
+    enableSavingToFile = true;
+    return true;
 }
 
-void Logger::saveMessageToFile() {
-    //TODO: Not implemented yet
+void Logger::saveMessageToFile(const std::string& message) {
+    if (enableSavingToFile) {
+        file.write(&message[0], message.length());
+    }
 }
 
 void Logger::setDebugMode(bool debugMode) {

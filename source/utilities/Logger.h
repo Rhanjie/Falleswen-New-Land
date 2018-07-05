@@ -2,13 +2,15 @@
 #define IZOGAME_LOGGER_H
 
 #include <iostream>
+#include <fstream>
+#include "rang.hpp"
 
 class Logger {
 public:
-    static void info(std::string message);
-    static void debug(std::string message);
-    static void warning(std::string message);
-    static void error(std::string message);
+    static void info(const std::string& message, bool newLine = true);
+    static void debug(const std::string& message, bool newLine = true);
+    static void warning(const std::string& message, bool newLine = true);
+    static void error(const std::string& message, bool newLine = true);
 
     static void setDebugMode(bool debugMode);
 
@@ -18,17 +20,25 @@ public:
     static Logger& getInstance();
 
 private:
-    Logger(){}
+    Logger() {
+        this->openFile();
+    }
+    ~Logger() {
+        file.close();
+    }
 
-    void displayMessage(const std::string& prefix, const std::string& message);
-    void saveMessageToFile();
+    void displayMessage(const std::string& prefix, std::string message, bool newLine);
+    void saveMessageToFile(const std::string& message);
+    bool openFile();
 
     bool debugMode = false;
+    bool enableSavingToFile = false;
+    std::ofstream file;
 
-    const std::string INFO_PREFIX       = "[INFO]  : ";
-    const std::string DEBUG_PREFIX      = "[DEBUG] : ";
-    const std::string WARNING_PREFIX    = "[WARN]  : ";
-    const std::string ERROR_PREFIX      = "[ERROR] : ";
+    static const std::string INFO_PREFIX;
+    static const std::string DEBUG_PREFIX;
+    static const std::string WARNING_PREFIX;
+    static const std::string ERROR_PREFIX;
 };
 
 //bool Logger::debugMode = false;
