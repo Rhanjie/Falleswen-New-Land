@@ -13,7 +13,11 @@ set(CMAKE_CXX_STANDARD 17)
 #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
 
 # EXE
-add_executable(${EXECUTABLE_NAME} ${DIR_SOURCE}/main.cpp)
+file(GLOB ALL_SOURCE_FILES
+    "${DIR_SOURCE}/*.h"
+    "${DIR_SOURCE}/*.cpp"
+)
+add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 
 # SFML
