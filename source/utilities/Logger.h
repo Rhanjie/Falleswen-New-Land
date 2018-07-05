@@ -27,12 +27,13 @@ private:
         file.close();
     }
 
-    void displayMessage(const std::string& prefix, std::string message, bool newLine);
+    void displayMessage(const std::string& prefix, std::string message, bool goToNewLine);
     void saveMessageToFile(const std::string& message);
     bool openFile();
 
     bool debugMode = false;
     bool enableSavingToFile = false;
+    bool isNewLine = true;
     std::ofstream file;
 
     static const std::string INFO_PREFIX;

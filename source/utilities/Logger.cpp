@@ -24,15 +24,20 @@ void Logger::error(const std::string& message, bool newLine) {
     Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
 }
 
-void Logger::displayMessage(const std::string& prefix, std::string message, bool newLine) {
-    message = prefix + message;
+void Logger::displayMessage(const std::string& prefix, std::string message, bool goToNewLine) {
+    if (isNewLine)
+        message = prefix + message;
 
-    if (newLine)
+    if (goToNewLine) {
         message += "\n";
 
+        isNewLine = true;
+    }
+    else isNewLine = false;
 
-    //TODO: Not tested yet
-    std::cout << rang::style::bold << rang::fg::green << message;
+    //TODO: Add colored messages
+    //std::cout << rang::style::bold << rang::fg::green << message;
+    std::cout << message;
 
     saveMessageToFile(message);
 }
