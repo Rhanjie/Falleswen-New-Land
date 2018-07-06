@@ -2,8 +2,13 @@
 #include <SFML/Graphics.hpp>
 #include "Map.h"
 
+#include "utilities/Logger.h"
+
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
+
+    Logger::setDebugMode(true);
+    Logger::info("Window was created!");
 
     Map map;
 
