@@ -16,6 +16,8 @@ set(CMAKE_CXX_STANDARD 17)
 file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*.h"
     "${DIR_SOURCE}/*.cpp"
+    "${DIR_SOURCE}/utilities/*.h"
+    "${DIR_SOURCE}/utilities/*.cpp"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
