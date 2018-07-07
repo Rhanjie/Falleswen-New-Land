@@ -14,7 +14,7 @@ void MapTile::setId(int id) {
     this->id = id;
 }
 
-const sf::Sprite &MapTile::getSprite() const {
+sf::Sprite &MapTile::getSprite() {
     return this->sprite;
 }
 

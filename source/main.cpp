@@ -10,7 +10,9 @@ int main() {
     Logger::setDebugMode(true);
     Logger::info("Window was created!");
 
-    Map map;
+    sf::View view;
+
+    Map map(&view);
 
     while (window.isOpen()) {
         sf::Event event;
@@ -18,12 +20,25 @@ int main() {
             if (event.type == sf::Event::Closed) {
                 window.close();
             }
-            window.clear(sf::Color(0, 150, 255));
 
-            map.render(window);
+            //Debug code
+            if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2i mousePosition = sf::Mouse::getPosition(window);
 
-            window.display();
+                MapTile* tile = map.getTile(sf::Vector2f(mousePosition.x, mousePosition.y));
+
+                if (tile != nullptr)
+                    tile->getSprite().setColor(sf::Color::Red);
+            }
         }
+
+
+
+        window.clear(sf::Color(0, 150, 255));
+
+        map.render(window);
+
+        window.display();
     }
 
     return 0;

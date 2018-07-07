@@ -3,7 +3,8 @@
 /**
  * Loading map assets
  */
-Map::Map() {
+Map::Map(sf::View* view) {
+    //TODO: Waiting for ResourceManager
     std::string textures[] = {
         "./assets/map/terrain1.png",
         "./assets/map/terrain2.png",
@@ -14,7 +15,7 @@ Map::Map() {
     sf::Texture tmp;
     for (auto &t : textures) {
         if (!tmp.loadFromFile(t)) {
-            // TODO: obługa błędów przez Loggera
+            Logger::error("Cannot load texture from file! [" + t + "]");
         }
         this->textures.push_back(tmp);
     }
@@ -56,16 +57,19 @@ void Map::render(sf::RenderWindow &window) {
 /**
  * Get the map tile from the given position (in px) - NOT TESTED YET
  * @param sf::Vector2f pos
- * @return MapTile|NULL
+ * @return MapTile*|nullptr
  */
-MapTile Map::getTile(sf::Vector2f pos) {
+MapTile* Map::getTile(sf::Vector2f pos) {
+    //TODO: Convert screen position to isometric
     sf::FloatRect bound(pos, sf::Vector2f(1,1));
-    for (auto tile : this->tiles) {
+
+    for (MapTile &tile : tiles) {
         if (tile.getSprite().getGlobalBounds().intersects(bound)) {
-            return tile;
+            return &tile;
         }
     }
-    // Here should be return NULL, but in that case function must return pointer to MapTile and so on... :(
+
+    return nullptr;
 }
 
 /**

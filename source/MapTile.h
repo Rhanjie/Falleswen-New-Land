@@ -15,7 +15,7 @@ public:
     int getId() const;
     void setId(int id);
 
-    const sf::Sprite &getSprite() const;
+    sf::Sprite &getSprite();
     void setSprite(const sf::Texture &texture);
 
     void setPosition(int x, int y);

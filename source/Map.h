@@ -4,6 +4,7 @@
 #include <vector>
 #include <SFML/Graphics/Texture.hpp>
 #include "MapTile.h"
+#include "utilities/Logger.h"
 
 class Map {
 private:
@@ -12,11 +13,11 @@ private:
     int sizeX = 15, sizeY = 45, tileWidth = 64, tileHeight = 32;
 
 public:
-    Map();
+    Map(sf::View* view);
     void generate();
     void render(sf::RenderWindow &window);
 
-    MapTile getTile(sf::Vector2f);
+    MapTile* getTile(sf::Vector2f);
     void setTile(MapTile orgTile, int newId);
 };
 
