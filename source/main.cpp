@@ -12,6 +12,8 @@ int main() {
     Logger::info("Window was created!");
 
     sf::View view;
+    view.setSize(window.getSize().x, window.getSize().y);
+
     Map map(&view);
 
     while (window.isOpen()) {
@@ -21,21 +23,33 @@ int main() {
                 window.close();
             }
 
-            //TODO: Delete this code when fuctionality will be done
+            //TODO: Temporary. Delete this code later
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                sf::Vector2i mousePosition = sf::Mouse::getPosition(window);
+                sf::Vector2f mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window), view);
 
-                MapTile* tile = map.getTile(sf::Vector2f(mousePosition.x, mousePosition.y));
+                MapTile* tile = map.getTile(mousePosition);
 
                 if (tile != nullptr)
                     tile->getSprite().setColor(sf::Color::Red);
             }
+
+            //TODO: Temporary. Delete this code when GameManager will be ready
+            if (event.type == sf::Event::MouseWheelMoved) {
+                if (event.mouseWheel.delta == 1)
+                    view.zoom(0.9);
+                if (event.mouseWheel.delta == -1)
+                    view.zoom(1.1);
+            }
         }
 
+        map.update(view);
 
         window.clear(sf::Color(0, 150, 255));
 
+        window.setView(view);
         map.render(window);
+
+        window.setView(window.getDefaultView());
 
         window.display();
     }

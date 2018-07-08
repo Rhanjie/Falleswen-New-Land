@@ -27,6 +27,14 @@ void Map::generate() {
 }
 
 /**
+ * Updating the map
+ * @param view
+ */
+void Map::update(sf::View &view) {
+    this->serveInput(view);
+}
+
+/**
  * Displaying the map
  * @param sf::RenderWindow window
  */
@@ -69,4 +77,23 @@ MapTile* Map::getTile(sf::Vector2f position) {
 void Map::setTile(MapTile orgTile, std::string newId) {
     orgTile.setId(newId);
     orgTile.setSprite(ResourceManager::getTexture(newId));
+}
+
+/**
+ * Serving the input for map transformation
+ * @param view
+ */
+void Map::serveInput(sf::View &view) {
+    //TODO: Add deltaTime support
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
+        view.move(0, -1);
+
+    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
+        view.move(0, 1);
+
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+        view.move(1, 0);
+
+    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+        view.move(-1, 0);
 }
