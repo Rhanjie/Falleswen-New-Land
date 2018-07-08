@@ -5,11 +5,11 @@
 #include <SFML/Graphics/Texture.hpp>
 #include "MapTile.h"
 #include "utilities/Logger.h"
+#include "utilities/ResourceManager.h"
 
 class Map {
 private:
     std::vector<MapTile> tiles;
-    std::vector<sf::Texture> textures;
     int sizeX = 20, sizeY = 20;
 
 public:
@@ -20,7 +20,7 @@ public:
     void render(sf::RenderWindow &window);
 
     MapTile* getTile(sf::Vector2f);
-    void setTile(MapTile orgTile, int newId);
+    void setTile(MapTile orgTile, std::string newId);
 };
 
 

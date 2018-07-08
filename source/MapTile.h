@@ -6,14 +6,15 @@
 
 class MapTile {
 private:
-    int id = 0, posX = 0, posY = 0;
+    std::string id = "";
+    int posX = 0, posY = 0;
     sf::Sprite sprite;
 
 public:
-    MapTile(int id, const sf::Texture &texture, int posX, int posY);
+    MapTile(std::string id, const sf::Texture &texture, int posX, int posY);
 
-    int getId() const;
-    void setId(int id);
+    std::string getId() const;
+    void setId(std::string id);
 
     sf::Sprite &getSprite();
     void setSprite(const sf::Texture &texture);

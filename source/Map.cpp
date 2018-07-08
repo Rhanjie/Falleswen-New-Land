@@ -4,22 +4,6 @@
  * Loading map assets
  */
 Map::Map(sf::View* view) {
-    //TODO: Waiting for ResourceManager
-    std::string textures[] = {
-        "./assets/map/terrain1.png",
-        "./assets/map/terrain2.png",
-        "./assets/map/terrain3.png",
-        "./assets/map/terrain4.png",
-    };
-
-    sf::Texture tmp;
-    for (auto &t : textures) {
-        if (!tmp.loadFromFile(t)) {
-            Logger::error("Cannot load texture from file! [" + t + "]");
-        }
-        this->textures.push_back(tmp);
-    }
-
     this->generate();
 }
 
@@ -27,16 +11,17 @@ Map::Map(sf::View* view) {
  * Generating the map
  */
 void Map::generate() {
-    int id, posX = 0, posY = 0;
+    std::string id;
+    int posX = 0, posY = 0;
 
     for (int y = 0; y < this->sizeY; y++) {
         for (int x = 0; x < this->sizeX; x++) {
-            id = rand()%4 + 1;
+            id = "terrain" + std::to_string(rand()%4 + 1);
 
             posX = (x - y) * Map::TILE_WIDTH  / 2;
             posY = (x + y) * Map::TILE_HEIGHT / 2;
 
-            this->tiles.emplace_back(id, this->textures[id-1], posX, posY);
+            this->tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY);
         }
     }
 }
@@ -81,7 +66,7 @@ MapTile* Map::getTile(sf::Vector2f position) {
  * @param MapTile orgTile
  * @param int newId
  */
-void Map::setTile(MapTile orgTile, int newId) {
+void Map::setTile(MapTile orgTile, std::string newId) {
     orgTile.setId(newId);
-    orgTile.setSprite(this->textures[newId-1]);
+    orgTile.setSprite(ResourceManager::getTexture(newId));
 }
