@@ -3,6 +3,7 @@
 #include "Map.h"
 
 #include "utilities/Logger.h"
+#include "utilities/ResourceManager.h"
 
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
