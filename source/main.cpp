@@ -11,7 +11,6 @@ int main() {
     Logger::info("Window was created!");
 
     sf::View view;
-
     Map map(&view);
 
     while (window.isOpen()) {
@@ -21,7 +20,7 @@ int main() {
                 window.close();
             }
 
-            //Debug code
+            //TODO: Delete this code when fuctionality will be done
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                 sf::Vector2i mousePosition = sf::Mouse::getPosition(window);
 
@@ -31,7 +30,6 @@ int main() {
                     tile->getSprite().setColor(sf::Color::Red);
             }
         }
-
 
 
         window.clear(sf::Color(0, 150, 255));

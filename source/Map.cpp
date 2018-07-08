@@ -33,14 +33,11 @@ void Map::generate() {
         for (int x = 0; x < this->sizeX; x++) {
             id = rand()%4 + 1;
 
-            posX = x*this->tileWidth;
-            if ((y+1)%2 == 0) {
-                posX += this->tileWidth/2;
-            }
+            posX = (x - y) * Map::TILE_WIDTH  / 2;
+            posY = (x + y) * Map::TILE_HEIGHT / 2;
 
             this->tiles.emplace_back(id, this->textures[id-1], posX, posY);
         }
-        posY += this->tileHeight/2;
     }
 }
 
@@ -55,17 +52,24 @@ void Map::render(sf::RenderWindow &window) {
 }
 
 /**
- * Get the map tile from the given position (in px) - NOT TESTED YET
+ * Get the map tile from the given screen position (in px)
  * @param sf::Vector2f pos
  * @return MapTile*|nullptr
  */
-MapTile* Map::getTile(sf::Vector2f pos) {
-    //TODO: Convert screen position to isometric
-    sf::FloatRect bound(pos, sf::Vector2f(1,1));
+MapTile* Map::getTile(sf::Vector2f position) {
+    sf::Vector2f fixedPos;
 
     for (MapTile &tile : tiles) {
-        if (tile.getSprite().getGlobalBounds().intersects(bound)) {
-            return &tile;
+        fixedPos = position;
+
+        if (tile.getSprite().getGlobalBounds().contains(position)) {
+            fixedPos.x -= tile.getSprite().getPosition().x;
+            fixedPos.y -= tile.getSprite().getPosition().y;
+
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                return &tile;
+            }
         }
     }
 

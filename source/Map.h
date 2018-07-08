@@ -10,9 +10,11 @@ class Map {
 private:
     std::vector<MapTile> tiles;
     std::vector<sf::Texture> textures;
-    int sizeX = 15, sizeY = 45, tileWidth = 64, tileHeight = 32;
+    int sizeX = 20, sizeY = 20;
 
 public:
+    static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
+
     Map(sf::View* view);
     void generate();
     void render(sf::RenderWindow &window);
