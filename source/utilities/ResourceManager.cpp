@@ -1,23 +1,36 @@
 #include "ResourceManager.h"
 
 void ResourceManager::loadAll() {
-    //TODO: Loading from json file
-    auto axuliaryTexture = new sf::Texture();
+    //TODO: Loading textures info from json file
+    auto auxiliaryTexture = new sf::Texture();
+    std::string texturesList[] = {
+            "terrain1",
+            "terrain2",
+            "terrain3",
+            "terrain4",
+    };
 
-    axuliaryTexture->loadFromFile("assets/map/terrain1.png");
-    textures["default"] = axuliaryTexture;
+    auxiliaryTexture->loadFromFile("assets/default.png");
 
-    axuliaryTexture->loadFromFile("assets/map/terrain2.png");
-    textures["grass1"] = axuliaryTexture;
+    textures["default"] = auxiliaryTexture;
+    Logger::debug("Texture [default] loaded!");
+
+    for(auto &textureID : texturesList) {
+        auxiliaryTexture = new sf::Texture();
+        auxiliaryTexture->loadFromFile("./assets/map/" + textureID + ".png");
+
+        textures[textureID] = auxiliaryTexture;
+        Logger::debug("Texture [" + textureID + "] loaded!");
+    }
 
     Logger::info("All textures are loaded");
 }
 
 sf::Texture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
-        Logger::debug("Can not find textures with id: [" + id + "]");
+        Logger::warning("Cannot find textures with id: [" + id + "]");
 
-        return *ResourceManager::getInstance().textures["default"]; //default
+        return *ResourceManager::getInstance().textures["default"];
     }
 
     return *ResourceManager::getInstance().textures[id];
