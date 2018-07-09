@@ -1,26 +1,25 @@
 #include "ResourceManager.h"
+#include "ConfigParser.h"
 
 void ResourceManager::loadAll() {
-    //TODO: Loading textures info from json file
     auto auxiliaryTexture = new sf::Texture();
-    std::string texturesList[] = {
-            "terrain1",
-            "terrain2",
-            "terrain3",
-            "terrain4",
-    };
-
     auxiliaryTexture->loadFromFile("assets/default.png");
-
     textures["default"] = auxiliaryTexture;
+
     Logger::debug("Texture [default] loaded!");
 
-    for(auto &textureID : texturesList) {
-        auxiliaryTexture = new sf::Texture();
-        auxiliaryTexture->loadFromFile("./assets/map/" + textureID + ".png");
+    ConfigParser cf("assets/map.asset");
+    auto config = cf.get()["map"];
 
-        textures[textureID] = auxiliaryTexture;
-        Logger::debug("Texture [" + textureID + "] loaded!");
+    std::string textureId;
+    for (auto &key : config) {
+        textureId = key.first;
+
+        auxiliaryTexture = new sf::Texture();
+        auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
+        textures[textureId] = auxiliaryTexture;
+
+        Logger::debug("Texture [" + textureId + "] loaded!");
     }
 
     Logger::info("All textures are loaded");

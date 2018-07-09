@@ -1,0 +1,50 @@
+[animals_config]
+bird_blue {
+    hp = 100;
+    speed = 2;
+}
+bird_red {
+    hp = 50;
+    speed = 4;
+}
+[/animals_config]
+
+[bird_blue]
+idle {
+    texture = assets/animals/bird_blue_idle.png;
+    anim_rows = 1;
+    anim_columns = 2;
+    anim_speed = 1;
+}
+fly {
+    texture = assets/animals/bird_blue_fly.png;
+    anim_rows = 1;
+    anim_columns = 4;
+    anim_speed = 1;
+}
+tree {
+    texture = assets/animals/bird_blue_tree.png;
+    anim_rows = 1;
+    anim_columns = 1;
+}
+[/bird_blue]
+
+[bird_red]
+idle {
+    texture = assets/animals/bird_red_idle.png;
+    anim_rows = 1;
+    anim_columns = 2;
+    anim_speed = 1;
+}
+fly {
+    texture = assets/animals/bird_red_fly.png;
+    anim_rows = 1;
+    anim_columns = 4;
+    anim_speed = 1;
+}
+tree {
+    texture = assets/animals/bird_red_tree.png;
+    anim_rows = 1;
+    anim_columns = 1;
+}
+[/bird_blue]
