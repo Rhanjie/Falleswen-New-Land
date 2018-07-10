@@ -14,3 +14,18 @@ std::string getCurrentDate(const std::string& format) {
 
     return stream.str();
 }
+
+/**
+ * Explode (split) string by delimeter (like explode func in PHP ;)
+ * @param delim
+ * @param text
+ * @return std::vector<std::string>
+ */
+std::vector<std::string> split(char delim, std::string const &text) {
+    std::vector<std::string> res;
+    std::istringstream iss(text);
+    for (std::string token; std::getline(iss, token, delim); ) {
+        res.push_back(std::move(token));
+    }
+    return res;
+}

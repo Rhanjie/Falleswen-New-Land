@@ -1,4 +1,3 @@
-#include <vector>
 #include <regex>
 #include "ConfigParser.h"
 #include "Logger.h"

@@ -5,6 +5,7 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new sf::Texture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
+    //attributes["default"] = std::map<std::string, std::string> ("default", "");
 
     Logger::debug("Texture [default] loaded!");
 
@@ -18,6 +19,7 @@ void ResourceManager::loadAll() {
         auxiliaryTexture = new sf::Texture();
         auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
         textures[textureId] = auxiliaryTexture;
+        attributes[textureId] = config[textureId];
 
         Logger::debug("Texture [" + textureId + "] loaded!");
     }
@@ -35,9 +37,18 @@ sf::Texture &ResourceManager::getTexture(std::string id) {
     return *ResourceManager::getInstance().textures[id];
 }
 
+std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
+    if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
+        ResourceManager::getInstance().attributes[id].find(attr) ==
+        ResourceManager::getInstance().attributes[id].end()) {
+        Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
+        return ResourceManager::getInstance().attributes["default"]["default"];
+    }
+    return ResourceManager::getInstance().attributes[id][attr];
+}
+
 ResourceManager &ResourceManager::getInstance() {
     static ResourceManager resourceManager;
-
     return resourceManager;
 }
 

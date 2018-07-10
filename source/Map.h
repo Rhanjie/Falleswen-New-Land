@@ -10,7 +10,8 @@
 class Map {
 private:
     std::vector<MapTile> tiles;
-    int sizeX = 20, sizeY = 20;
+    int sizeX = 30, sizeY = 30;
+    std::map<std::string, std::string> terrainType;
 
     void serveInput(sf::View &view);
 
@@ -23,7 +24,7 @@ public:
     void render(sf::RenderWindow &window);
 
     MapTile* getTile(sf::Vector2f);
-    void setTile(MapTile orgTile, std::string newId);
+    void setTile(MapTile *orgTile, std::string newId);
 };
 
 

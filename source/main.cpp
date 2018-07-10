@@ -1,9 +1,7 @@
 #include <SFML/Window.hpp>
 #include <SFML/Graphics.hpp>
 #include "Map.h"
-
 #include "utilities/Logger.h"
-#include "utilities/ResourceManager.h"
 
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
@@ -30,7 +28,8 @@ int main() {
                 MapTile* tile = map.getTile(mousePosition);
 
                 if (tile != nullptr)
-                    tile->getSprite().setColor(sf::Color::Red);
+                    //tile->getSprite().setColor(sf::Color::Red);
+                    map.setTile(tile, "");
             }
 
             //TODO: Temporary. Delete this code when GameManager will be ready
