@@ -1,0 +1,19 @@
+[map]
+terrain1 {
+    texture = assets/map/terrain1.png;
+}
+terrain2 {
+    texture = assets/map/terrain2.png;
+}
+terrain3 {
+    texture = assets/map/terrain3.png;
+}
+terrain4 {
+    texture = assets/map/terrain4.png;
+}
+farm {
+    texture = assets/map/farm.png;
+    anim_rows = 1;
+    anim_columns = 4;
+}
+[/map]
