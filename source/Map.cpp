@@ -106,11 +106,38 @@ MapTile* Map::getTile(sf::Vector2f position) {
  * @param int newId
  */
 void Map::setTile(MapTile *orgTile, std::string newId) {
-    // TODO: Tile doesn't change texture :C
-    //orgTile->setId(newId);
-    //orgTile->setSprite(ResourceManager::getTexture(newId));
+    float x = orgTile->getSprite().getPosition().x;
+    float y = orgTile->getSprite().getPosition().y;
 
-    orgTile->getSprite().setColor(sf::Color::Red);
+    //TODO: Change code below when Y offset will be configurable or something like that
+    if (orgTile->getId() == terrainType["WATER"]){
+        y -= 3;
+    }
+
+    std::vector<std::string> v_colors;
+    std::vector<std::string> v_colorsVar;
+    int colorsInt[3];
+    int colorsVarInt[3];
+
+    v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
+    if (v_colors.size()) {
+        colorsInt[0] = std::stoi(v_colors[0]);
+        colorsInt[1] = std::stoi(v_colors[1]);
+        colorsInt[2] = std::stoi(v_colors[2]);
+    }
+
+    v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
+    if (v_colorsVar.size()) {
+        colorsVarInt[0] = std::stoi(v_colorsVar[0]);
+        colorsVarInt[1] = std::stoi(v_colorsVar[1]);
+        colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+    }
+
+    if (newId == terrainType["WATER"]) {
+        y += 3;
+    }
+
+    *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 }
 
 /**

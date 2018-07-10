@@ -28,8 +28,7 @@ int main() {
                 MapTile* tile = map.getTile(mousePosition);
 
                 if (tile != nullptr)
-                    //tile->getSprite().setColor(sf::Color::Red);
-                    map.setTile(tile, "");
+                    map.setTile(tile, "terrain_grass_forest");
             }
 
             //TODO: Temporary. Delete this code when GameManager will be ready
