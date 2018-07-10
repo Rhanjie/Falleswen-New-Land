@@ -1,20 +1,20 @@
 #include "MapTile.h"
 
-MapTile::MapTile(int id, const sf::Texture &texture, int posX, int posY)
+MapTile::MapTile(std::string id, const sf::Texture &texture, int posX, int posY)
         : id(id), posX(posX), posY(posY) {
     this->sprite.setTexture(texture);
     this->sprite.setPosition(this->posX, this->posY);
 }
 
-int MapTile::getId() const {
+std::string MapTile::getId() const {
     return this->id;
 }
 
-void MapTile::setId(int id) {
+void MapTile::setId(std::string id) {
     this->id = id;
 }
 
-const sf::Sprite &MapTile::getSprite() const {
+sf::Sprite &MapTile::getSprite() {
     return this->sprite;
 }
 
