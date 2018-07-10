@@ -18,7 +18,7 @@ private:
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(sf::View* view);
+    Map(/*sf::View* view*/);
     void generate();
     void update(sf::View& view);
     void render(sf::RenderWindow &window);

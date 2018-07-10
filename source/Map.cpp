@@ -3,7 +3,7 @@
 /**
  * Loading map assets
  */
-Map::Map(sf::View* view) {
+Map::Map(/*sf::View* view*/) {
     terrainType["GRASS_FOREST"] = "terrain_grass_forest";
     terrainType["GRASS"] = "terrain_grass";
     terrainType["SAND"] = "terrain_sand";
