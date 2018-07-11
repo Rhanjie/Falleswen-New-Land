@@ -33,6 +33,8 @@ public:
 
     MapTile* getTile(sf::Vector2f);
     void setTile(MapTile *orgTile, std::string newId);
+
+    sf::Vector2i getIsoPos(sf::Vector2i xy);
 };
 
 
