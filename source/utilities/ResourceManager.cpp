@@ -41,7 +41,7 @@ std::string &ResourceManager::getAttribute(const std::string &id, const std::str
     if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
         ResourceManager::getInstance().attributes[id].find(attr) ==
         ResourceManager::getInstance().attributes[id].end()) {
-        Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
+        //Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
         return ResourceManager::getInstance().attributes["default"]["default"];
     }
     return ResourceManager::getInstance().attributes[id][attr];

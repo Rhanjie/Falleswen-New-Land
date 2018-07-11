@@ -1,8 +1,5 @@
 #include "Map.h"
 
-/**
- * Loading map assets
- */
 Map::Map(sf::View* view) {
     terrainType["GRASS_FOREST"] = "terrain_grass_forest";
     terrainType["GRASS"] = "terrain_grass";
@@ -34,8 +31,13 @@ void Map::generate() {
             posX = (x - y) * Map::TILE_WIDTH  / 2;
             posY = (x + y) * Map::TILE_HEIGHT / 2;
 
-            if (id == terrainType["WATER"]) {
-                posY += 3;
+            std::string posDiff = ResourceManager::getAttribute(id, "position_diff_y");
+            if (posDiff != "") {
+                posY += std::stoi(posDiff);
+            }
+            posDiff = ResourceManager::getAttribute(id, "position_diff_x");
+            if (posDiff != "") {
+                posX += std::stoi(posDiff);
             }
 
             v_colors = split(',', ResourceManager::getAttribute(id, "color_base"));
@@ -109,9 +111,13 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
     float x = orgTile->getSprite().getPosition().x;
     float y = orgTile->getSprite().getPosition().y;
 
-    //TODO: Change code below when Y offset will be configurable or something like that
-    if (orgTile->getId() == terrainType["WATER"]){
-        y -= 3;
+    std::string posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_y");
+    if (posDiff != "") {
+        y -= std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_x");
+    if (posDiff != "") {
+        x -= std::stoi(posDiff);
     }
 
     std::vector<std::string> v_colors;
@@ -133,8 +139,13 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
         colorsVarInt[2] = std::stoi(v_colorsVar[2]);
     }
 
-    if (newId == terrainType["WATER"]) {
-        y += 3;
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
+    if (posDiff != "") {
+        y += std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
+    if (posDiff != "") {
+        x += std::stoi(posDiff);
     }
 
     *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
@@ -145,7 +156,7 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
  * @param view
  */
 void Map::serveInput(sf::View &view) {
-    //TODO: Add deltaTime support
+    //TODO: Add deltaTime support and some Speed variable
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
         view.move(0, -1);
 
