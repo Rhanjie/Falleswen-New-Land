@@ -1,15 +1,24 @@
 [map]
-terrain1 {
-    texture = assets/map/terrain1.png;
+terrain_grass_forest {
+    texture = assets/map/terrain.png;
+    color_base = 141,199,60;
+    color_variation = 10,40,10;
 }
-terrain2 {
-    texture = assets/map/terrain2.png;
+terrain_grass {
+    texture = assets/map/terrain.png;
+    color_base = 205,207,89;
+    color_variation = 40,10,40;
 }
-terrain3 {
-    texture = assets/map/terrain3.png;
+terrain_sand {
+    texture = assets/map/terrain.png;
+    color_base = 184,174,143;
+    color_variation = 20,20,40;
 }
-terrain4 {
-    texture = assets/map/terrain4.png;
+terrain_water {
+    texture = assets/map/water.png;
+    color_base = 116,247,250;
+    color_variation = 30,30,30;
+    position_diff_y = 3;
 }
 farm {
     texture = assets/map/farm.png;

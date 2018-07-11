@@ -4,7 +4,9 @@
 #include <iostream>
 #include <chrono>
 #include <iomanip>
+#include <vector>
 
 std::string getCurrentDate(const std::string& format);
+std::vector<std::string> split(char delim, std::string const &text);
 
 #endif //IZOGAME_EXTENSIONS_H

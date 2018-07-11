@@ -11,10 +11,10 @@ private:
     sf::Sprite sprite;
 
 public:
-    MapTile(std::string id, const sf::Texture &texture, int posX, int posY);
+    MapTile(const std::string &id, const sf::Texture &texture, int posX, int posY, int colorBase[3], int colorVar[3]);
 
     std::string getId() const;
-    void setId(std::string id);
+    void setId(const std::string &id);
 
     sf::Sprite &getSprite();
     void setSprite(const sf::Texture &texture);

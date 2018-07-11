@@ -1,9 +1,10 @@
 #include "Map.h"
 
-/**
- * Loading map assets
- */
 Map::Map(sf::View* view) {
+    terrainType["GRASS_FOREST"] = "terrain_grass_forest";
+    terrainType["GRASS"] = "terrain_grass";
+    terrainType["SAND"] = "terrain_sand";
+    terrainType["WATER"] = "terrain_water";
     this->generate();
 }
 
@@ -14,14 +15,46 @@ void Map::generate() {
     std::string id;
     int posX = 0, posY = 0;
 
+    std::vector<std::string> v_colors;
+    std::vector<std::string> v_colorsVar;
+    int colorsInt[3];
+    int colorsVarInt[3];
+
     for (int y = 0; y < this->sizeY; y++) {
         for (int x = 0; x < this->sizeX; x++) {
-            id = "terrain" + std::to_string(rand()%4 + 1);
+            int los = rand()%100;
+            if (los <= 50) id = terrainType["GRASS_FOREST"];
+            else if (los <= 60) id = terrainType["GRASS"];
+            else if (los <= 70) id = terrainType["SAND"];
+            else id = terrainType["WATER"];
 
             posX = (x - y) * Map::TILE_WIDTH  / 2;
             posY = (x + y) * Map::TILE_HEIGHT / 2;
 
-            this->tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY);
+            std::string posDiff = ResourceManager::getAttribute(id, "position_diff_y");
+            if (posDiff != "") {
+                posY += std::stoi(posDiff);
+            }
+            posDiff = ResourceManager::getAttribute(id, "position_diff_x");
+            if (posDiff != "") {
+                posX += std::stoi(posDiff);
+            }
+
+            v_colors = split(',', ResourceManager::getAttribute(id, "color_base"));
+            if (v_colors.size()) {
+                colorsInt[0] = std::stoi(v_colors[0]);
+                colorsInt[1] = std::stoi(v_colors[1]);
+                colorsInt[2] = std::stoi(v_colors[2]);
+            }
+
+            v_colorsVar = split(',', ResourceManager::getAttribute(id, "color_variation"));
+            if (v_colorsVar.size()) {
+                colorsVarInt[0] = std::stoi(v_colorsVar[0]);
+                colorsVarInt[1] = std::stoi(v_colorsVar[1]);
+                colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+            }
+
+            this->tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY, colorsInt, colorsVarInt);
         }
     }
 }
@@ -74,9 +107,48 @@ MapTile* Map::getTile(sf::Vector2f position) {
  * @param MapTile orgTile
  * @param int newId
  */
-void Map::setTile(MapTile orgTile, std::string newId) {
-    orgTile.setId(newId);
-    orgTile.setSprite(ResourceManager::getTexture(newId));
+void Map::setTile(MapTile *orgTile, std::string newId) {
+    float x = orgTile->getSprite().getPosition().x;
+    float y = orgTile->getSprite().getPosition().y;
+
+    std::string posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_y");
+    if (posDiff != "") {
+        y -= std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_x");
+    if (posDiff != "") {
+        x -= std::stoi(posDiff);
+    }
+
+    std::vector<std::string> v_colors;
+    std::vector<std::string> v_colorsVar;
+    int colorsInt[3];
+    int colorsVarInt[3];
+
+    v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
+    if (v_colors.size()) {
+        colorsInt[0] = std::stoi(v_colors[0]);
+        colorsInt[1] = std::stoi(v_colors[1]);
+        colorsInt[2] = std::stoi(v_colors[2]);
+    }
+
+    v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
+    if (v_colorsVar.size()) {
+        colorsVarInt[0] = std::stoi(v_colorsVar[0]);
+        colorsVarInt[1] = std::stoi(v_colorsVar[1]);
+        colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+    }
+
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
+    if (posDiff != "") {
+        y += std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
+    if (posDiff != "") {
+        x += std::stoi(posDiff);
+    }
+
+    *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 }
 
 /**
@@ -84,7 +156,7 @@ void Map::setTile(MapTile orgTile, std::string newId) {
  * @param view
  */
 void Map::serveInput(sf::View &view) {
-    //TODO: Add deltaTime support
+    //TODO: Add deltaTime support and some Speed variable
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
         view.move(0, -1);
 
