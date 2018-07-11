@@ -6,12 +6,17 @@
 #include "MapTile.h"
 #include "utilities/Logger.h"
 #include "utilities/ResourceManager.h"
+#include "MapPlant.h"
 
 class Map {
 private:
     std::vector<MapTile> tiles;
-    int sizeX = 30, sizeY = 30;
+    std::vector<MapPlant> plants;
+    std::vector<MapPlant> details;
+
+    int sizeX = 20, sizeY = 20;
     std::map<std::string, std::string> terrainType;
+    std::map<std::string, std::string> plantsType;
 
     void serveInput(sf::View &view);
 
@@ -20,7 +25,10 @@ public:
 
     Map(sf::View* view);
     void generate();
+    void generatePlants();
+
     void update(sf::View& view);
+
     void render(sf::RenderWindow &window);
 
     MapTile* getTile(sf::Vector2f);

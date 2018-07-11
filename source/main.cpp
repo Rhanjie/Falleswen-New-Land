@@ -6,6 +6,8 @@
 int main() {
     sf::RenderWindow window(sf::VideoMode(800, 600), "izoGame");
 
+    std::srand(std::time(0));
+
     Logger::setDebugMode(true);
     Logger::info("Window was created!");
 

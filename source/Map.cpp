@@ -5,7 +5,19 @@ Map::Map(sf::View* view) {
     terrainType["GRASS"] = "terrain_grass";
     terrainType["SAND"] = "terrain_sand";
     terrainType["WATER"] = "terrain_water";
-    this->generate();
+
+    plantsType["BUSH_SMALL"] = "small_bush";
+    plantsType["BUSH_SMALL_FRUIT"] = "fruit_small_bush";
+    plantsType["BUSH"] = "bush";
+    plantsType["BUSH_FRUIT"] = "fruit_bush";
+    plantsType["TREE"] = "tree";
+    plantsType["FLOWERS1"] = "flowers1";
+    plantsType["FLOWERS2"] = "flowers2";
+    plantsType["FLOWERS3"] = "flowers3";
+    plantsType["FLOWERS4"] = "flowers4";
+
+    generate();
+    generatePlants();
 }
 
 /**
@@ -23,10 +35,10 @@ void Map::generate() {
     for (int y = 0; y < this->sizeY; y++) {
         for (int x = 0; x < this->sizeX; x++) {
             int los = rand()%100;
-            if (los <= 50) id = terrainType["GRASS_FOREST"];
-            else if (los <= 60) id = terrainType["GRASS"];
-            else if (los <= 70) id = terrainType["SAND"];
-            else id = terrainType["WATER"];
+            if (los <= 30) id = terrainType["GRASS"];
+            else if (los <= 40) id = terrainType["SAND"];
+            else if (los <= 55) id = terrainType["WATER"];
+            else id = terrainType["GRASS_FOREST"];
 
             posX = (x - y) * Map::TILE_WIDTH  / 2;
             posY = (x + y) * Map::TILE_HEIGHT / 2;
@@ -54,7 +66,54 @@ void Map::generate() {
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
 
-            this->tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY, colorsInt, colorsVarInt);
+            tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY, colorsInt, colorsVarInt);
+        }
+    }
+}
+
+/**
+ * Generating the plants on map
+ */
+void Map::generatePlants() {
+    std::string id, type;
+    int posX = 0, posY = 0, los;
+    MapTile *selTile;
+
+    for (int y = 0; y < this->sizeY; y++) {
+        for (int x = 0; x < this->sizeX; x++) {
+
+            posX = (x - y) * Map::TILE_WIDTH  / 2;
+            posY = (x + y) * Map::TILE_HEIGHT / 2;
+
+            selTile = getTile(sf::Vector2f(posX, posY));
+            if (selTile == nullptr) continue;
+
+            type = selTile->getId();
+            if (type == terrainType["WATER"]) continue;
+
+            // Plants
+            id = "";
+            los = rand()%100;
+            if (los <= 10 && getTile(sf::Vector2f(posX, posY))->getId() == terrainType["GRASS_FOREST"]) {
+                if (rand()%100 <= 50) id = plantsType["BUSH_SMALL"];
+                else id = plantsType["BUSH_SMALL_FRUIT"];
+            }
+            else if (los <= 20 && (type == terrainType["GRASS_FOREST"] || type == terrainType["GRASS"])) {
+                if (rand()%100 <= 50) id = plantsType["BUSH"];
+                else id = plantsType["BUSH_FRUIT"];
+            }
+            else if (los <= 30) id = plantsType["TREE"];
+
+            if (id != "")
+                plants.emplace_back(id, ResourceManager::getTexture(id), posX, posY);
+
+            // Plants - details
+            id = "";
+            los = rand()%100;
+            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
+
+            if (id != "")
+                details.emplace_back(id, ResourceManager::getTexture(id), posX, posY);
         }
     }
 }
@@ -72,7 +131,13 @@ void Map::update(sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto sprite : this->tiles) {
+    for (auto sprite : tiles) {
+        sprite.render(window);
+    }
+    for (auto sprite : details) {
+        sprite.render(window);
+    }
+    for (auto sprite : plants) {
         sprite.render(window);
     }
 }

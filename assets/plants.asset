@@ -13,14 +13,20 @@ small_bush {
 }
 fruit_small_bush {
     texture = assets/plants/fruit_small_bush.png;
+    use_config = true;
 }
 bush {
     texture = assets/plants/bush.png;
 }
 fruit_bush {
     texture = assets/plants/fruit_bush.png;
+    use_config = true;
 }
 tree {
     texture = assets/plants/tree.png;
 }
+flowers1 { texture = assets/plants/flowers1.png; }
+flowers2 { texture = assets/plants/flowers2.png; }
+flowers3 { texture = assets/plants/flowers3.png; }
+flowers4 { texture = assets/plants/flowers4.png; }
 [/plants]
