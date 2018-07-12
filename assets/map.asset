@@ -18,6 +18,7 @@ terrain_water {
     texture = assets/map/water.png;
     color_base = 116,247,250;
     color_variation = 30,30,30;
+    position_diff_y = 3;
 }
 farm {
     texture = assets/map/farm.png;
