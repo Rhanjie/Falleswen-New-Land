@@ -5,7 +5,26 @@ Map::Map(sf::View* view) {
     terrainType["GRASS"] = "terrain_grass";
     terrainType["SAND"] = "terrain_sand";
     terrainType["WATER"] = "terrain_water";
-    this->generate();
+
+    plantsType["BUSH_SMALL"] = "small_bush";
+    plantsType["BUSH_SMALL_FRUIT"] = "fruit_small_bush";
+    plantsType["BUSH"] = "bush";
+    plantsType["BUSH_FRUIT"] = "fruit_bush";
+    plantsType["TREE"] = "tree";
+    plantsType["FLOWERS1"] = "flowers1";
+    plantsType["FLOWERS2"] = "flowers2";
+    plantsType["FLOWERS3"] = "flowers3";
+    plantsType["FLOWERS4"] = "flowers4";
+
+    generate();
+    generatePlants();
+}
+
+sf::Vector2i Map::getIsoPos(sf::Vector2i xy) {
+    return sf::Vector2i(
+        (xy.x - xy.y) * Map::TILE_WIDTH  / 2,
+        (xy.x + xy.y) * Map::TILE_HEIGHT / 2
+    );
 }
 
 /**
@@ -13,7 +32,7 @@ Map::Map(sf::View* view) {
  */
 void Map::generate() {
     std::string id;
-    int posX = 0, posY = 0;
+    sf::Vector2i pos;
 
     std::vector<std::string> v_colors;
     std::vector<std::string> v_colorsVar;
@@ -23,21 +42,20 @@ void Map::generate() {
     for (int y = 0; y < this->sizeY; y++) {
         for (int x = 0; x < this->sizeX; x++) {
             int los = rand()%100;
-            if (los <= 50) id = terrainType["GRASS_FOREST"];
-            else if (los <= 60) id = terrainType["GRASS"];
-            else if (los <= 70) id = terrainType["SAND"];
-            else id = terrainType["WATER"];
+            if (los <= 30) id = terrainType["GRASS"];
+            else if (los <= 40) id = terrainType["SAND"];
+            else if (los <= 55) id = terrainType["WATER"];
+            else id = terrainType["GRASS_FOREST"];
 
-            posX = (x - y) * Map::TILE_WIDTH  / 2;
-            posY = (x + y) * Map::TILE_HEIGHT / 2;
+            pos = getIsoPos(sf::Vector2i(x,y));
 
             std::string posDiff = ResourceManager::getAttribute(id, "position_diff_y");
             if (posDiff != "") {
-                posY += std::stoi(posDiff);
+                pos.y += std::stoi(posDiff);
             }
             posDiff = ResourceManager::getAttribute(id, "position_diff_x");
             if (posDiff != "") {
-                posX += std::stoi(posDiff);
+                pos.x += std::stoi(posDiff);
             }
 
             v_colors = split(',', ResourceManager::getAttribute(id, "color_base"));
@@ -54,7 +72,55 @@ void Map::generate() {
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
 
-            this->tiles.emplace_back(id, ResourceManager::getTexture(id), posX, posY, colorsInt, colorsVarInt);
+            tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
+        }
+    }
+}
+
+/**
+ * Generating the plants on map
+ */
+void Map::generatePlants() {
+    std::string id, type;
+    sf::Vector2i pos;
+    int los;
+    MapTile *selTile;
+
+    for (int y = 0; y < this->sizeY; y++) {
+        for (int x = 0; x < this->sizeX; x++) {
+            pos = getIsoPos(sf::Vector2i(x,y));
+
+            selTile = getTile(sf::Vector2f(pos.x, pos.y));
+            if (selTile == nullptr) continue;
+
+            type = selTile->getId();
+            if (type == terrainType["WATER"]) continue;
+
+            // Plants
+            id = "";
+            los = rand()%100;
+            if (los <= 10 && getTile(sf::Vector2f(pos.x, pos.y))->getId() == terrainType["GRASS_FOREST"]) {
+                if (rand()%100 <= 50) id = plantsType["BUSH_SMALL"];
+                else id = plantsType["BUSH_SMALL_FRUIT"];
+            }
+            else if (los <= 20 && (type == terrainType["GRASS_FOREST"] || type == terrainType["GRASS"])) {
+                if (rand()%100 <= 50) id = plantsType["BUSH"];
+                else id = plantsType["BUSH_FRUIT"];
+            }
+            else if (los <= 30) id = plantsType["TREE"];
+
+            if (id != "") {
+                bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
+                plants.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos);
+            }
+
+            // Plants - details
+            id = "";
+            los = rand()%100;
+            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
+
+            if (id != "")
+                details.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y);
         }
     }
 }
@@ -72,7 +138,13 @@ void Map::update(sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto sprite : this->tiles) {
+    for (auto sprite : tiles) {
+        sprite.render(window);
+    }
+    for (auto sprite : details) {
+        sprite.render(window);
+    }
+    for (auto sprite : plants) {
         sprite.render(window);
     }
 }

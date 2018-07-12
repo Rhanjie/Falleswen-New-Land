@@ -9,19 +9,31 @@ void ResourceManager::loadAll() {
 
     Logger::debug("Texture [default] loaded!");
 
+    // Terrain assets
     ConfigParser cf("assets/map.asset");
     auto config = cf.get()["map"];
+
+    // Plants assets
+    cf.load("assets/plants.asset");
+    config.merge(cf.get()["plants"]);
+
+    // Additional attributes
+    auto attr = cf.get()["plants_config"];
 
     std::string textureId;
     for (auto &key : config) {
         textureId = key.first;
 
-        auxiliaryTexture = new sf::Texture();
-        auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
-        textures[textureId] = auxiliaryTexture;
+        if (config[textureId]["texture"] != "") {
+            auxiliaryTexture = new sf::Texture();
+            auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
+            textures[textureId] = auxiliaryTexture;
+            Logger::debug("Texture [" + textureId + "] loaded!");
+        }
         attributes[textureId] = config[textureId];
-
-        Logger::debug("Texture [" + textureId + "] loaded!");
+        if (config[textureId]["use_config"] == "true") {
+            attributes[textureId].merge(attr[textureId]);
+        }
     }
 
     Logger::info("All textures are loaded");
