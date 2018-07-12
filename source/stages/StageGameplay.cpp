@@ -1,12 +1,12 @@
-#include "GameplayStage.h"
+#include "StageGameplay.h"
 
-GameplayStage::GameplayStage(sf::RenderWindow *window) : Stage(window) {
+StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
     view.setSize(window->getSize().x, window->getSize().y);
 
     Logger::debug("Stage changed to gameplay!");
 }
 
-void GameplayStage::pollEvent(GameManager &gameManager) {
+void StageGameplay::pollEvent(GameManager &gameManager) {
     while (window->pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window->close();
@@ -32,7 +32,7 @@ void GameplayStage::pollEvent(GameManager &gameManager) {
     }
 }
 
-void GameplayStage::serve(GameManager &gameManager) {
+void StageGameplay::serve(GameManager &gameManager) {
     map.update(view);
 
     window->clear(sf::Color(0, 150, 255));

@@ -4,7 +4,7 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "utilities/Logger.h"
 #include "utilities/ResourceManager.h"
-#include "Stage.h"
+#include "stages/Stage.h"
 
 //TODO: How can I remove this declaration?
 class Stage;
@@ -17,11 +17,13 @@ public:
 
     void runGame();
     void setStage(Stage* newStage);
-
-    Stage* stage;
+    inline Stage* getStage();
 
 protected:
     sf::RenderWindow window;
+
+private:
+    Stage* stage;
 };
 
 #endif //IZOGAME_GAMEMANAGER_H

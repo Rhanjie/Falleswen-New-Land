@@ -1,13 +1,13 @@
 #include "GameManager.h"
 
-#include "MenuStage.h"
-#include "GameplayStage.h"
+#include "stages/StageMenu.h"
+#include "stages/StageGameplay.h"
 
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
     window.create(sf::VideoMode(w, h), title);
-    stage = new MenuStage(&window);
+    stage = new StageMenu(&window);
 
     Logger::info("Window was created!");
 }
@@ -21,4 +21,8 @@ void GameManager::runGame() {
 
 void GameManager::setStage(Stage* newStage) {
     stage = newStage;
+}
+
+Stage* GameManager::getStage() {
+    return stage;
 }

@@ -2,9 +2,9 @@
 #define IZOGAME_STAGE_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
-#include "utilities/Logger.h"
-#include "utilities/ResourceManager.h"
-#include "GameManager.h"
+#include "../utilities/Logger.h"
+#include "../utilities/ResourceManager.h"
+#include "../GameManager.h"
 
 //TODO: How can I remove this declaration?
 class GameManager;
