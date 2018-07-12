@@ -109,8 +109,10 @@ void Map::generatePlants() {
             }
             else if (los <= 30) id = plantsType["TREE"];
 
-            if (id != "")
-                plants.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y);
+            if (id != "") {
+                bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
+                plants.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos);
+            }
 
             // Plants - details
             id = "";

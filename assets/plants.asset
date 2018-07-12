@@ -10,9 +10,11 @@ fruit_bush {
 [plants]
 small_bush {
     texture = assets/plants/small_bush.png;
+    center_pos = true;
 }
 fruit_small_bush {
     texture = assets/plants/fruit_small_bush.png;
+    center_pos = true;
     use_config = true;
 }
 bush {
