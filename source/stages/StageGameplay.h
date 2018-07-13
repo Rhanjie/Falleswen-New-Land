@@ -3,6 +3,7 @@
 
 #include "Stage.h"
 #include "StageMenu.h"
+#include "../Camera.h"
 #include "../Map.h"
 
 class StageGameplay: public Stage {
@@ -13,8 +14,7 @@ public:
     void serve(GameManager &gameManager) override;
 
 private:
-    //TODO: Add Camera class
-    sf::View view;
+    Camera camera;
     Map map;
 
 };
