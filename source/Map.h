@@ -18,8 +18,6 @@ private:
     std::map<std::string, std::string> terrainType;
     std::map<std::string, std::string> plantsType;
 
-    void serveInput(sf::View &view);
-
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
@@ -36,6 +34,5 @@ public:
 
     sf::Vector2i getIsoPos(sf::Vector2i xy);
 };
-
 
 #endif //IZOGAME_MAP_H

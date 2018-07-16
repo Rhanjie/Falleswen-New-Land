@@ -133,7 +133,7 @@ void Map::generatePlants() {
  * @param view
  */
 void Map::update(sf::View &view) {
-    this->serveInput(view);
+    //...
 }
 
 /**
@@ -224,23 +224,4 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
     }
 
     *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
-}
-
-/**
- * Serving the input for map transformation
- * @param view
- */
-void Map::serveInput(sf::View &view) {
-    //TODO: Add deltaTime support and some Speed variable
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-        view.move(0, -1);
-
-    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-        view.move(0, 1);
-
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-        view.move(1, 0);
-
-    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-        view.move(-1, 0);
 }
