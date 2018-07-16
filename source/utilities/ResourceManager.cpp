@@ -1,8 +1,9 @@
 #include "ResourceManager.h"
 #include "ConfigParser.h"
+#include "../Map.h"
 
 void ResourceManager::loadAll() {
-    auto auxiliaryTexture = new sf::Texture();
+    auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
     //attributes["default"] = std::map<std::string, std::string> ("default", "");
@@ -25,8 +26,21 @@ void ResourceManager::loadAll() {
         textureId = key.first;
 
         if (config[textureId]["texture"] != "") {
-            auxiliaryTexture = new sf::Texture();
+            auxiliaryTexture = new ExTexture();
             auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
+
+            std::string type = config[textureId]["texture_type"];
+            if (type == "multi" || type == "animation") {
+                int rows = std::stoi(config[textureId]["rows"]);
+                int columns = std::stoi(config[textureId]["columns"]);
+                int wFrame = auxiliaryTexture->getSize().x / Map::TILE_WIDTH;
+                int hFrame = auxiliaryTexture->getSize().y / Map::TILE_HEIGHT;
+
+                auxiliaryTexture->createMultiTexture(type, rows, columns, wFrame, hFrame);
+
+                Logger::debug("Multi ", false);
+            }
+
             textures[textureId] = auxiliaryTexture;
             Logger::debug("Texture [" + textureId + "] loaded!");
         }
