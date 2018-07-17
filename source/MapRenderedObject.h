@@ -3,15 +3,18 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
+#include "utilities/ExTexture.h"
+#include "utilities/ManySprites.h"
 
 class MapRenderedObject {
 private:
     std::string id = "";
     int posX = 0, posY = 0;
     sf::Sprite sprite;
+    ManySprites manySprites;
 
 public:
-    MapRenderedObject(const std::string &id, const sf::Texture &texture, int posX, int posY);
+    MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY);
 
     sf::Sprite &getSprite();
     void setSprite(const sf::Texture &texture);

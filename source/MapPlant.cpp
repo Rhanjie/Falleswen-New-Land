@@ -1,7 +1,7 @@
 #include "MapPlant.h"
 #include "Map.h"
 
-MapPlant::MapPlant(const std::string &id, const sf::Texture &texture, int posX, int posY, bool centerPos)
+MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, bool centerPos)
     : MapRenderedObject(id, texture, posX, posY) {
     sizeW = texture.getSize().x;
     sizeH = texture.getSize().y;

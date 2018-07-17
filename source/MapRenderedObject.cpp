@@ -1,9 +1,12 @@
 #include "MapRenderedObject.h"
 
-MapRenderedObject::MapRenderedObject(const std::string &id, const sf::Texture &texture, int posX, int posY)
-    : id(id), posX(posX), posY(posY) {
-    setSprite(texture);
-    getSprite().setPosition(posX, posY);
+MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY)
+    : id(id), posX(posX), posY(posY)
+    , manySprites(texture) {
+
+    sprite = manySprites.getRandomSprite();
+    //sprite = manySprites.getSprite(0, 0);
+    sprite.setPosition(posX, posY);
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {

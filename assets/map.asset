@@ -3,33 +3,37 @@ terrain_grass_forest {
     texture = assets/map/terrain.png;
     color_base = 141,199,60;
     color_variation = 10,40,10;
-    texture_type = single;
+    texture_type = multi;
+    rows = 1;
+    columns = 3;
 }
 terrain_grass {
     texture = assets/map/terrain.png;
     color_base = 205,207,89;
     color_variation = 40,10,40;
-    texture_type = single;
+    texture_type = multi;
+    rows = 1;
+    columns = 3;
 }
 terrain_sand {
     texture = assets/map/terrain.png;
     color_base = 184,174,143;
     color_variation = 20,20,40;
-    texture_type = single;
+    texture_type = multi;
+    rows = 1;
+    columns = 3;
 }
 terrain_water {
     texture = assets/map/water.png;
     color_base = 116,247,250;
     color_variation = 30,30,30;
     position_diff_y = 3;
-    texture_type = multi;
-    rows = 2;
-    columns = 3;
+    texture_type = single;
 }
 farm {
     texture = assets/map/farm.png;
     texture_type = animation;
-    anim_rows = 1;
-    anim_columns = 4;
+    rows = 2;
+    columns = 3;
 }
 [/map]

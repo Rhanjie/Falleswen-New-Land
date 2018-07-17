@@ -28,13 +28,15 @@ void ResourceManager::loadAll() {
         if (config[textureId]["texture"] != "") {
             auxiliaryTexture = new ExTexture();
             auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
+            auxiliaryTexture->init();
 
             std::string type = config[textureId]["texture_type"];
             if (type == "multi" || type == "animation") {
-                int rows = std::stoi(config[textureId]["rows"]);
-                int columns = std::stoi(config[textureId]["columns"]);
-                int wFrame = auxiliaryTexture->getSize().x / Map::TILE_WIDTH;
-                int hFrame = auxiliaryTexture->getSize().y / Map::TILE_HEIGHT;
+                unsigned int rows = std::stoi(config[textureId]["rows"]);
+                unsigned int columns = std::stoi(config[textureId]["columns"]);
+
+                unsigned int wFrame = auxiliaryTexture->getSize().x / columns;
+                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
 
                 auxiliaryTexture->createMultiTexture(type, rows, columns, wFrame, hFrame);
 
@@ -44,6 +46,7 @@ void ResourceManager::loadAll() {
             textures[textureId] = auxiliaryTexture;
             Logger::debug("Texture [" + textureId + "] loaded!");
         }
+
         attributes[textureId] = config[textureId];
         if (config[textureId]["use_config"] == "true") {
             attributes[textureId].merge(attr[textureId]);
@@ -53,7 +56,7 @@ void ResourceManager::loadAll() {
     Logger::info("All textures are loaded");
 }
 
-sf::Texture &ResourceManager::getTexture(std::string id) {
+ExTexture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
         Logger::warning("Cannot find textures with id: [" + id + "]");
 
