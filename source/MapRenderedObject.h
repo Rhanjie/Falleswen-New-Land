@@ -5,13 +5,13 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include "utilities/ExTexture.h"
 #include "utilities/ManySprites.h"
+#include "utilities/ResourceManager.h"
 
 class MapRenderedObject {
 private:
     std::string id = "";
     int posX = 0, posY = 0;
     sf::Sprite sprite;
-    ManySprites manySprites;
 
 public:
     MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY);

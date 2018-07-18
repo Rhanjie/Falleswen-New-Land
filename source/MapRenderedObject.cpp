@@ -1,11 +1,13 @@
 #include "MapRenderedObject.h"
 
 MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY)
-    : id(id), posX(posX), posY(posY)
-    , manySprites(texture) {
+    : id(id), posX(posX), posY(posY) {
 
-    sprite = manySprites.getRandomSprite();
-    //sprite = manySprites.getSprite(0, 0);
+    if(texture.getType() == "multi" || texture.getType() == "animation")
+        sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
+
+    else sprite.setTexture(texture);
+
     sprite.setPosition(posX, posY);
 }
 
@@ -14,7 +16,8 @@ sf::Sprite &MapRenderedObject::getSprite() {
 }
 
 void MapRenderedObject::setSprite(const sf::Texture &texture) {
-    sprite.setTexture(texture);
+    //sprite.setTexture(texture);
+    //sprite = manySprites.getRandomSprite();
 }
 
 std::string MapRenderedObject::getId() const {

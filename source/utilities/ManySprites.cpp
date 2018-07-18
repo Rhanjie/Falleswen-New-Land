@@ -20,12 +20,8 @@ ManySprites::ManySprites(const ExTexture &texture) {
 }
 
 sf::Sprite &ManySprites::getRandomSprite() {
-
     int y = rand() % sprites.size();
     int x = rand() % sprites[0].size();
-
-    Logger::warning(std::to_string(sprites.size()) + " " + std::to_string(sprites[0].size()));
-    Logger::warning(std::to_string(x) + " " + std::to_string(y));
 
     return sprites[y][x];
 }

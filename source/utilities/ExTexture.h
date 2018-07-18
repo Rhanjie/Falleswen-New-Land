@@ -12,7 +12,7 @@ public:
                             unsigned int rows, unsigned int columns,
                             unsigned int wFrame, unsigned int hFrame);
 
-    std::string getType() {return type;}
+    std::string getType() const {return type;}
     int getRows() const {return rows;}
     int getColumns() const {return columns;}
     int getWFrame() const {return wFrame;}

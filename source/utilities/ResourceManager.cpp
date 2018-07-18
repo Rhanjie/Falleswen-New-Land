@@ -40,11 +40,14 @@ void ResourceManager::loadAll() {
 
                 auxiliaryTexture->createMultiTexture(type, rows, columns, wFrame, hFrame);
 
-                Logger::debug("Multi ", false);
+                multiSprite[textureId] = new ManySprites(*auxiliaryTexture);
+                Logger::debug("Multi texture [" + textureId + "] loaded!");
             }
 
-            textures[textureId] = auxiliaryTexture;
-            Logger::debug("Texture [" + textureId + "] loaded!");
+
+                textures[textureId] = auxiliaryTexture;
+                Logger::debug("Texture [" + textureId + "] loaded!");
+
         }
 
         attributes[textureId] = config[textureId];
@@ -58,12 +61,22 @@ void ResourceManager::loadAll() {
 
 ExTexture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
-        Logger::warning("Cannot find textures with id: [" + id + "]");
+        Logger::warning("Cannot find texture with id: [" + id + "]");
 
         return *ResourceManager::getInstance().textures["default"];
     }
 
     return *ResourceManager::getInstance().textures[id];
+}
+
+ManySprites &ResourceManager::getMultiSprite(std::string id) {
+    if (ResourceManager::getInstance().multiSprite.find(id) == ResourceManager::getInstance().multiSprite.end()) {
+        Logger::warning("Cannot find multi sprite with id: [" + id + "]");
+
+        return *new ManySprites(*ResourceManager::getInstance().textures["default"]);
+    }
+
+    return *ResourceManager::getInstance().multiSprite[id];
 }
 
 std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
