@@ -75,7 +75,13 @@ void Map::generate() {
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
 
-            tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
+            if(ResourceManager::getAttribute(id, "texture_type") == "animation")
+                tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
+
+            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
+
+            //tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
+            //tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
         }
     }
 }
@@ -134,6 +140,16 @@ void Map::generatePlants() {
  */
 void Map::update(sf::View &view) {
     this->serveInput(view);
+
+    for (auto sprite : tiles) {
+        sprite->update();
+    }
+    for (auto sprite : details) {
+        sprite.update();
+    }
+    for (auto sprite : plants) {
+        sprite.update();
+    }
 }
 
 /**
@@ -142,7 +158,7 @@ void Map::update(sf::View &view) {
  */
 void Map::render(sf::RenderWindow &window) {
     for (auto sprite : tiles) {
-        sprite.render(window);
+        sprite->render(window);
     }
     for (auto sprite : details) {
         sprite.render(window);
@@ -160,16 +176,16 @@ void Map::render(sf::RenderWindow &window) {
 MapTile* Map::getTile(sf::Vector2f position) {
     sf::Vector2f fixedPos;
 
-    for (MapTile &tile : tiles) {
+    for (MapTile *tile : tiles) {
         fixedPos = position;
 
-        if (tile.getSprite().getGlobalBounds().contains(position)) {
-            fixedPos.x -= tile.getSprite().getPosition().x;
-            fixedPos.y -= tile.getSprite().getPosition().y;
+        if (tile->getSprite().getGlobalBounds().contains(position)) {
+            fixedPos.x -= tile->getSprite().getPosition().x;
+            fixedPos.y -= tile->getSprite().getPosition().y;
 
             if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
                 fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return &tile;
+                return tile;
             }
         }
     }
@@ -222,6 +238,9 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
     if (posDiff != "") {
         x += std::stoi(posDiff);
     }
+
+    //if(ResourceManager::getAttribute(orgTile->getId(), "texture_type") == "animation")
+        //*orgTile = MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 
     *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 }

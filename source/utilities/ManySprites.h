@@ -16,16 +16,4 @@ public:
     sf::Sprite &getSprite(int x, int y);
 };
 
-/*class Animation: public sf::Sprite {
-    int width = 0;
-    int height = 0;
-
-    void setAnimation() {
-
-    }
-    void play() {
-
-    }
-};*/
-
 #endif //IZOGAME_MANYSPRITES_H

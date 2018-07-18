@@ -8,7 +8,7 @@
 #include "utilities/ResourceManager.h"
 
 class MapRenderedObject {
-private:
+protected:
     std::string id = "";
     int posX = 0, posY = 0;
     sf::Sprite sprite;
@@ -17,7 +17,7 @@ public:
     MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY);
 
     sf::Sprite &getSprite();
-    void setSprite(const sf::Texture &texture);
+    //void setSprite(const sf::Texture &texture);
 
     std::string getId() const;
     void setId(const std::string &id);
@@ -25,6 +25,7 @@ public:
     sf::Vector2i getPosition();
     void setPosition(sf::Vector2i pos);
 
+    virtual void update(){};
     void render(sf::RenderWindow &window);
 };
 

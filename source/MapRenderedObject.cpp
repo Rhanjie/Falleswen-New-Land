@@ -3,7 +3,7 @@
 MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY)
     : id(id), posX(posX), posY(posY) {
 
-    if(texture.getType() == "multi" || texture.getType() == "animation")
+    if(texture.getType() == "multi")
         sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
 
     else sprite.setTexture(texture);
@@ -15,10 +15,10 @@ sf::Sprite &MapRenderedObject::getSprite() {
     return sprite;
 }
 
-void MapRenderedObject::setSprite(const sf::Texture &texture) {
+/*void MapRenderedObject::setSprite(const sf::Texture &texture) {
     //sprite.setTexture(texture);
-    //sprite = manySprites.getRandomSprite();
-}
+    //sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
+}*/
 
 std::string MapRenderedObject::getId() const {
     return id;

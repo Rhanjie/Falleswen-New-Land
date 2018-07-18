@@ -13,10 +13,10 @@ public:
                             unsigned int wFrame, unsigned int hFrame);
 
     std::string getType() const {return type;}
-    int getRows() const {return rows;}
-    int getColumns() const {return columns;}
-    int getWFrame() const {return wFrame;}
-    int getHFrame() const {return hFrame;}
+    unsigned int getRows() const {return rows;}
+    unsigned int getColumns() const {return columns;}
+    unsigned int getWFrame() const {return wFrame;}
+    unsigned int getHFrame() const {return hFrame;}
 
 private:
     //TODO: Add enum class

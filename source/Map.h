@@ -7,10 +7,11 @@
 #include "utilities/Logger.h"
 #include "utilities/ResourceManager.h"
 #include "MapPlant.h"
+#include "MapTileAnimated.h"
 
 class Map {
 private:
-    std::vector<MapTile> tiles;
+    std::vector<MapTile*> tiles;
     std::vector<MapPlant> plants;
     std::vector<MapPlant> details;
 

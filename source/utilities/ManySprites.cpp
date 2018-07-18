@@ -9,12 +9,10 @@ ManySprites::ManySprites(const ExTexture &texture) {
         for(int x = 0; x < texture.getColumns(); x++) {
             sprites[y][x] = sf::Sprite(texture);
 
-            int w1 = texture.getWFrame();
-            int h1 = texture.getHFrame();
-            int x1 = x * w1;
-            int y1 = y * h1;
+            int w = texture.getWFrame();
+            int h = texture.getHFrame();
 
-            sprites[y][x].setTextureRect(sf::IntRect(x1, y1, w1, h1));
+            sprites[y][x].setTextureRect(sf::IntRect(x * w, y * h, w, h));
         }
     }
 }
