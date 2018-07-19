@@ -1,14 +1,29 @@
+#include <cmath>
 #include "Map.h"
+#include "utilities/Noise.h"
 
 /**
  * Loading map assets
  */
 Map::Map(/*sf::View* view*/) {
-    terrainType["GRASS_FOREST"] = "terrain_grass_forest";
+
+    // wielkosc mapy: SMALL, MEDIUM, BIG, HUGE
+    std::string mapSize = "MEDIUM";
+
+    // typ terenu: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
+    // "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
+    std::string typeOfTerrain = "ISLANDS";
+
+    // liczba surowców: LITTLE, MEDIUM, HIGH
+    std::string numOfResources = "MEDIUM";
+
+    // typy terenu
     terrainType["GRASS"] = "terrain_grass";
     terrainType["SAND"] = "terrain_sand";
+    terrainType["DIRT"] = "terrain_dirt";
     terrainType["WATER"] = "terrain_water";
 
+    // typy roslinnosci
     plantsType["BUSH_SMALL"] = "small_bush";
     plantsType["BUSH_SMALL_FRUIT"] = "fruit_small_bush";
     plantsType["BUSH"] = "bush";
@@ -19,8 +34,18 @@ Map::Map(/*sf::View* view*/) {
     plantsType["FLOWERS3"] = "flowers3";
     plantsType["FLOWERS4"] = "flowers4";
 
-    generate();
-    generatePlants();
+    // generowanie mapy
+    if (mapSize == "SMALL") sizeX = sizeY = 35;
+    else if (mapSize == "MEDIUM") sizeX = sizeY = 80;
+    else if (mapSize == "BIG") sizeX = sizeY = 150;
+    else if (mapSize == "HUGE") sizeX = sizeY = 300;
+    else {
+        Logger::error("Unknown map size");
+        sizeX = sizeY = 35;
+    }
+
+    generate(mapSize, typeOfTerrain);
+    generatePlants(numOfResources);
 }
 
 sf::Vector2i Map::getIsoPos(sf::Vector2i xy) {
@@ -33,7 +58,7 @@ sf::Vector2i Map::getIsoPos(sf::Vector2i xy) {
 /**
  * Generating the map
  */
-void Map::generate() {
+void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain) {
     std::string id;
     sf::Vector2i pos;
 
@@ -42,13 +67,80 @@ void Map::generate() {
     int colorsInt[3];
     int colorsVarInt[3];
 
-    for (int y = 0; y < this->sizeY; y++) {
-        for (int x = 0; x < this->sizeX; x++) {
-            int los = rand()%100;
-            if (los <= 30) id = terrainType["GRASS"];
-            else if (los <= 40) id = terrainType["SAND"];
-            else if (los <= 55) id = terrainType["WATER"];
-            else id = terrainType["GRASS_FOREST"];
+    Noise noise;
+
+    // główne ustawienie zróżnicowania terenu, domyślnie jest 1.0f
+    if (typeOfTerrain == "CONTINENTS") noise.setFrequency(0.5);
+    else if (typeOfTerrain == "LAKES") noise.setFrequency(1);
+    else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7);
+    else if (typeOfTerrain == "ARCHIPELAGO") noise.setFrequency(1);
+
+    float posX, posY, step = 50.f, height;
+
+    for (int y = 0; y < sizeY; y++) {
+        for (int x = 0; x < sizeX; x++) {
+
+            // w większości im mniejszy krok, tym większe zróżnicowanie terenu
+            // np. stały ląd ma większy krok, niż archipelag
+            // albo wyspy na dużej mapie mają większy krok, niż na małej mapie, bo wyszedłby archipelag ;)
+            if (mapSize == "SMALL") {
+                if (typeOfTerrain == "CONTINENTS") step = 30.f;
+                else if (typeOfTerrain == "LAKES") step = 15.f;
+                else if (typeOfTerrain == "ISLANDS") step = 13.5f;
+                else if (typeOfTerrain == "ARCHIPELAGO") step = 8.5f;
+            }
+            else if (mapSize == "MEDIUM") {
+                if (typeOfTerrain == "CONTINENTS") step = 50.f;
+                else if (typeOfTerrain == "LAKES") step = 25.f;
+                else if (typeOfTerrain == "ISLANDS") step = 20.f;
+                else if (typeOfTerrain == "ARCHIPELAGO") step = 15.5f;
+            }
+            else if (mapSize == "BIG") {
+                if (typeOfTerrain == "CONTINENTS") step = 50.f;
+                else if (typeOfTerrain == "LAKES") step = 35.5f;
+                else if (typeOfTerrain == "ISLANDS") step = 20.f;
+                else if (typeOfTerrain == "ARCHIPELAGO") step = 19.5f;
+            }
+            else if (mapSize == "HUGE") {
+                if (typeOfTerrain == "CONTINENTS") step = 90.f;
+                else if (typeOfTerrain == "LAKES") step = 50.f;
+                else if (typeOfTerrain == "ISLANDS") step = 35.f;
+                else if (typeOfTerrain == "ARCHIPELAGO") step = 25.f;
+            }
+            else step = 50.f;
+
+            posX = (float)x / step;
+            posY = (float)y / step;
+            height = noise.getValue(posX, posY);
+
+            // height to wysokość terenu, i tak na stałym lądzie woda jest bardzo nisko (15% max wysokości),
+            // ale już na wyspiarskim woda jest wysoko (50-60% max wysokości)
+            if (typeOfTerrain == "CONTINENTS") {
+                if (height <= 0.15f) id = terrainType["WATER"];
+                else if (height <= 0.25f) id = terrainType["SAND"];
+                else if (height <= 0.55f) id = terrainType["DIRT"];
+                else id = terrainType["GRASS"];
+            }
+            else if (typeOfTerrain == "LAKES") {
+                if (height <= 0.35f) id = terrainType["WATER"];
+                else if (height <= 0.55f) id = terrainType["SAND"];
+                else if (height <= 0.65f) id = terrainType["DIRT"];
+                else id = terrainType["GRASS"];
+            }
+            else if (typeOfTerrain == "ISLANDS") {
+                if (height <= 0.50f) id = terrainType["WATER"];
+                else if (height <= 0.65f) id = terrainType["SAND"];
+                else id = terrainType["GRASS"];
+            }
+            else if (typeOfTerrain == "ARCHIPELAGO") {
+                if (height <= 0.60f) id = terrainType["WATER"];
+                else if (height <= 0.90f) id = terrainType["SAND"];
+                else id = terrainType["GRASS"];
+            }
+            else {
+                Logger::error("Unknown type of map terrain (style)");
+                id = terrainType["WATER"];
+            }
 
             pos = getIsoPos(sf::Vector2i(x,y));
 
@@ -74,6 +166,7 @@ void Map::generate() {
                 colorsVarInt[1] = std::stoi(v_colorsVar[1]);
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
+            colorsVarInt[0] = colorsVarInt[1] = colorsVarInt[2] = 0;
 
             tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
         }
@@ -83,14 +176,15 @@ void Map::generate() {
 /**
  * Generating the plants on map
  */
-void Map::generatePlants() {
+void Map::generatePlants(const std::string& numOfResources) {
     std::string id, type;
     sf::Vector2i pos;
-    int los;
+    unsigned short los;
     MapTile *selTile;
+    unsigned short probability[3];
 
-    for (int y = 0; y < this->sizeY; y++) {
-        for (int x = 0; x < this->sizeX; x++) {
+    for (int y = 0; y < sizeY; y++) {
+        for (int x = 0; x < sizeX; x++) {
             pos = getIsoPos(sf::Vector2i(x,y));
 
             selTile = getTile(sf::Vector2f(pos.x, pos.y));
@@ -101,16 +195,65 @@ void Map::generatePlants() {
 
             // Plants
             id = "";
-            los = rand()%100;
-            if (los <= 10 && getTile(sf::Vector2f(pos.x, pos.y))->getId() == terrainType["GRASS_FOREST"]) {
-                if (rand()%100 <= 50) id = plantsType["BUSH_SMALL"];
-                else id = plantsType["BUSH_SMALL_FRUIT"];
+
+            if (numOfResources == "LITTLE") {
+                if (type == terrainType["GRASS"]) {
+                    probability[0] = 5;
+                    probability[1] = 2;
+                    probability[2] = 2;
+                } else if (type == terrainType["DIRT"]) {
+                    probability[0] = 0;
+                    probability[1] = 5;
+                    probability[2] = 5;
+                } else if (type == terrainType["SAND"]) {
+                    probability[0] = 0;
+                    probability[1] = 0;
+                    probability[2] = 1;
+                }
             }
-            else if (los <= 20 && (type == terrainType["GRASS_FOREST"] || type == terrainType["GRASS"])) {
-                if (rand()%100 <= 50) id = plantsType["BUSH"];
-                else id = plantsType["BUSH_FRUIT"];
+            else if (numOfResources == "MEDIUM") {
+                if (type == terrainType["GRASS"]) {
+                    probability[0] = 20;
+                    probability[1] = 5;
+                    probability[2] = 5;
+                } else if (type == terrainType["DIRT"]) {
+                    probability[0] = 0;
+                    probability[1] = 10;
+                    probability[2] = 10;
+                } else if (type == terrainType["SAND"]) {
+                    probability[0] = 0;
+                    probability[1] = 0;
+                    probability[2] = 5;
+                }
             }
-            else if (los <= 30) id = plantsType["TREE"];
+            else if (numOfResources == "HIGH") {
+                if (type == terrainType["GRASS"]) {
+                    probability[0] = 40;
+                    probability[1] = 10;
+                    probability[2] = 10;
+                } else if (type == terrainType["DIRT"]) {
+                    probability[0] = 0;
+                    probability[1] = 20;
+                    probability[2] = 20;
+                } else if (type == terrainType["SAND"]) {
+                    probability[0] = 0;
+                    probability[1] = 0;
+                    probability[2] = 10;
+                }
+            }
+            else {
+                Logger::error("Unknown number of resources");
+                probability[0] = probability[1] = probability[2] = 0;
+            }
+
+            los = rand()%101;
+
+            if (los <= probability[0])
+                id = plantsType["TREE"];
+            else if (los <= probability[0]+probability[1])
+                id = (rand()%100 <= 50) ? plantsType["BUSH"] : plantsType["BUSH_FRUIT"];
+            else if (los <= probability[0]+probability[1]+probability[2])
+                id = (rand()%100 <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
 
             if (id != "") {
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
@@ -133,7 +276,16 @@ void Map::generatePlants() {
  * @param view
  */
 void Map::update(sf::View &view) {
-    //...
+    // we can store pointer to sf::View inside the Map class instead of this variables
+    viewableArea = view.getCenter();
+    viewableAreaSize = view.getSize();
+}
+
+bool Map::isObjectVisible(sf::Vector2i objPos) {
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
 }
 
 /**
@@ -142,13 +294,16 @@ void Map::update(sf::View &view) {
  */
 void Map::render(sf::RenderWindow &window) {
     for (auto sprite : tiles) {
-        sprite.render(window);
+        if (isObjectVisible(sprite.getPosition()))
+            sprite.render(window);
     }
     for (auto sprite : details) {
-        sprite.render(window);
+        if (isObjectVisible(sprite.getPosition()))
+            sprite.render(window);
     }
     for (auto sprite : plants) {
-        sprite.render(window);
+        if (isObjectVisible(sprite.getPosition()))
+            sprite.render(window);
     }
 }
 
@@ -224,4 +379,8 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
     }
 
     *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+}
+
+std::string Map::getTerrainType(const std::string& type) {
+    return terrainType[type];
 }

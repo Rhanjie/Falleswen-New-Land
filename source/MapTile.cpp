@@ -4,8 +4,8 @@ MapTile::MapTile(const std::string &id, const sf::Texture &texture, int posX, in
                  int colorVar[3])
         : MapRenderedObject(id, texture, posX, posY) {
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
-    col.r += (rand()%colorVar[0]/2) - colorVar[0]/2;
-    col.g += (rand()%colorVar[1]/2) - colorVar[1]/2;
-    col.b += (rand()%colorVar[2]/2) - colorVar[2]/2;
+    if (colorVar[0]) col.r += (rand()%colorVar[0]/2) - colorVar[0]/2;
+    if (colorVar[1]) col.g += (rand()%colorVar[1]/2) - colorVar[1]/2;
+    if (colorVar[2]) col.b += (rand()%colorVar[2]/2) - colorVar[2]/2;
     getSprite().setColor(col);
 }
