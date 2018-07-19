@@ -1,0 +1,43 @@
+[characters_config]
+worker {
+    hp = 10;
+    speed = 5;
+}
+warrior {
+    hp = 50;
+    speed = 3;
+}
+[/characters_config]
+
+[worker]
+image {
+    texture = assets/characters/worker.png;
+}
+idle {
+    texture = assets/characters/worker_idle.png;
+}
+walk {
+    texture = assets/characters/worker_walk.png;
+}
+build {
+    texture = assets/characters/worker_build.png;
+}
+gather {
+    texture = assets/characters/worker_gather.png;
+}
+[/worker]
+
+[warrior]
+image {
+    texture = assets/characters/warrior.png;
+}
+idle {
+    texture = assets/characters/warrior_idle.png;
+}
+walk {
+    texture = assets/characters/warrior_walk.png;
+}
+attack {
+    texture = assets/characters/warrior_attack.png;
+}
+[/warrior]
