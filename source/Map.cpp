@@ -117,7 +117,10 @@ void Map::generatePlants() {
 
             if (id != "") {
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
-                plants.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos);
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                    plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(static_cast<float>(rand()%20) / 10), centerPos));
+
+                else plants.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
             }
 
             // Plants - details
@@ -125,8 +128,12 @@ void Map::generatePlants() {
             los = rand()%100;
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
 
-            if (id != "")
-                details.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y);
+            if (id != ""){
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(0.8)));
+
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y));
+            }
         }
     }
 }
@@ -142,10 +149,10 @@ void Map::update(sf::View &view) {
         sprite->update();
     }
     for (auto sprite : details) {
-        sprite.update();
+        sprite->update();
     }
     for (auto sprite : plants) {
-        sprite.update();
+        sprite->update();
     }
 }
 
@@ -158,10 +165,10 @@ void Map::render(sf::RenderWindow &window) {
         sprite->render(window);
     }
     for (auto sprite : details) {
-        sprite.render(window);
+        sprite->render(window);
     }
     for (auto sprite : plants) {
-        sprite.render(window);
+        sprite->render(window);
     }
 }
 
@@ -215,66 +222,9 @@ std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
 
 /**
  * Change ID and texture of the selected map tile
- * @param MapTile orgTile
+ * @param std::vector<MapTile*>::iterator it
  * @param int newId
  */
-/*void Map::setTile(MapTile *orgTile, std::string newId) {
-    float x = orgTile->getSprite().getPosition().x;
-    float y = orgTile->getSprite().getPosition().y;
-
-    std::string posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_y");
-    if (posDiff != "") {
-        y -= std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_x");
-    if (posDiff != "") {
-        x -= std::stoi(posDiff);
-    }
-
-    std::vector<std::string> v_colors;
-    std::vector<std::string> v_colorsVar;
-    int colorsInt[3];
-    int colorsVarInt[3];
-
-    v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
-    if (v_colors.size()) {
-        colorsInt[0] = std::stoi(v_colors[0]);
-        colorsInt[1] = std::stoi(v_colors[1]);
-        colorsInt[2] = std::stoi(v_colors[2]);
-    }
-
-    v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
-    if (v_colorsVar.size()) {
-        colorsVarInt[0] = std::stoi(v_colorsVar[0]);
-        colorsVarInt[1] = std::stoi(v_colorsVar[1]);
-        colorsVarInt[2] = std::stoi(v_colorsVar[2]);
-    }
-
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (posDiff != "") {
-        y += std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (posDiff != "") {
-        x += std::stoi(posDiff);
-    }
-
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
-        auto test = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt,
-                            sf::seconds(0.8));
-
-        //orgTile = &test;
-        auto test2 = dynamic_cast<MapTile*>(test);
-        *orgTile = *test2;
-    }
-    else orgTile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
-
-    //if(ResourceManager::getAttribute(orgTile->getId(), "texture_type") == "animation")
-        //*orgTile = MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
-
-    //*orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
-}*/
-
 void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
 
     float x = (*it)->getSprite().getPosition().x;

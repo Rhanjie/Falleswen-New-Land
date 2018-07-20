@@ -8,12 +8,13 @@
 #include "utilities/ResourceManager.h"
 #include "MapPlant.h"
 #include "MapTileAnimated.h"
+#include "MapPlantAnimated.h"
 
 class Map {
 private:
     std::vector<MapTile*> tiles;
-    std::vector<MapPlant> plants;
-    std::vector<MapPlant> details;
+    std::vector<MapPlant*> plants;
+    std::vector<MapPlant*> details;
 
     int sizeX = 20, sizeY = 20;
     std::map<std::string, std::string> terrainType;

@@ -11,3 +11,7 @@ MapTile::MapTile(const std::string &id, const ExTexture &texture, int posX, int 
 
     getSprite().setColor(col);
 }
+
+void MapTile::update() {
+    MapRenderedObject::update();
+}

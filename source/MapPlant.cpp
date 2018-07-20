@@ -17,3 +17,9 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
 
     setPosition(sf::Vector2i(newX, newY));
 }
+
+void MapPlant::update() {
+    MapRenderedObject::update();
+
+    //...
+}
