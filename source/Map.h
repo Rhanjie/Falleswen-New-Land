@@ -33,7 +33,8 @@ public:
     void render(sf::RenderWindow &window);
 
     MapTile* getTile(sf::Vector2f);
-    void setTile(MapTile *orgTile, std::string newId);
+    std::vector<MapTile*>::iterator getTileIterator(sf::Vector2f);
+    void setTile(std::vector<MapTile*>::iterator it, std::string newId);
 
     sf::Vector2i getIsoPos(sf::Vector2i xy);
 };

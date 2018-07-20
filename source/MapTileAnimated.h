@@ -9,15 +9,7 @@
 
 class MapTileAnimated: public MapTile {
 public:
-    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3], int colorVar[3])
-            : MapTile(id, texture, posX, posY, colorBase, colorVar)
-            , animation(texture, &sprite, sf::seconds(1)){
-
-        if(texture.getType() == "animation")
-            //sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
-            sprite.setTexture(texture);
-
-    }
+    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3], int colorVar[3], sf::Time frameTime);
 
     Animation animation;
 

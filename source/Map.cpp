@@ -75,13 +75,10 @@ void Map::generate() {
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
 
-            if(ResourceManager::getAttribute(id, "texture_type") == "animation")
-                tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
+            if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt, sf::seconds(0.8)));
 
             else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
-
-            //tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
-            //tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
         }
     }
 }
@@ -170,7 +167,7 @@ void Map::render(sf::RenderWindow &window) {
 
 /**
  * Get the map tile from the given screen position (in px)
- * @param sf::Vector2f pos
+ * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(sf::Vector2f position) {
@@ -194,11 +191,34 @@ MapTile* Map::getTile(sf::Vector2f position) {
 }
 
 /**
+ * Get the map tiles iterator from the given screen position (in px)
+ * @param sf::Vector2f position
+ * @return td::vector<MapTile*>::iterator|nothing
+ */
+std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
+    sf::Vector2f fixedPos;
+
+    for(auto tile = tiles.begin(); tile != tiles.end(); tile++) {
+        fixedPos = position;
+
+        if ((*tile)->getSprite().getGlobalBounds().contains(position)) {
+            fixedPos.x -= (*tile)->getSprite().getPosition().x;
+            fixedPos.y -= (*tile)->getSprite().getPosition().y;
+
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                return tile;
+            }
+        }
+    }
+}
+
+/**
  * Change ID and texture of the selected map tile
  * @param MapTile orgTile
  * @param int newId
  */
-void Map::setTile(MapTile *orgTile, std::string newId) {
+/*void Map::setTile(MapTile *orgTile, std::string newId) {
     float x = orgTile->getSprite().getPosition().x;
     float y = orgTile->getSprite().getPosition().y;
 
@@ -239,11 +259,81 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
         x += std::stoi(posDiff);
     }
 
+    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+        auto test = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt,
+                            sf::seconds(0.8));
+
+        //orgTile = &test;
+        auto test2 = dynamic_cast<MapTile*>(test);
+        *orgTile = *test2;
+    }
+    else orgTile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+
     //if(ResourceManager::getAttribute(orgTile->getId(), "texture_type") == "animation")
         //*orgTile = MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 
-    *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+    //*orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+}*/
+
+void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
+
+    float x = (*it)->getSprite().getPosition().x;
+    float y = (*it)->getSprite().getPosition().y;
+
+    std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
+    if (posDiff != "") {
+        y -= std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_x");
+    if (posDiff != "") {
+        x -= std::stoi(posDiff);
+    }
+
+    std::vector<std::string> v_colors;
+    std::vector<std::string> v_colorsVar;
+    int colorsInt[3];
+    int colorsVarInt[3];
+
+    v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
+    if (v_colors.size()) {
+        colorsInt[0] = std::stoi(v_colors[0]);
+        colorsInt[1] = std::stoi(v_colors[1]);
+        colorsInt[2] = std::stoi(v_colors[2]);
+    }
+
+    v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
+    if (v_colorsVar.size()) {
+        colorsVarInt[0] = std::stoi(v_colorsVar[0]);
+        colorsVarInt[1] = std::stoi(v_colorsVar[1]);
+        colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+    }
+
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
+    if (posDiff != "") {
+        y += std::stoi(posDiff);
+    }
+    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
+    if (posDiff != "") {
+        x += std::stoi(posDiff);
+    }
+
+    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+        auto test = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt,
+                                        sf::seconds(0.8));
+
+        (*it) = test;
+        //auto test2 = dynamic_cast<MapTile*>(test);
+        //*(*it) = *test2;
+    }
+    else (*it) = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+
+    //if(ResourceManager::getAttribute(orgTile->getId(), "texture_type") == "animation")
+    //*orgTile = MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+
+    //*orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 }
+
+
 
 /**
  * Serving the input for map transformation

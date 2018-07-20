@@ -44,10 +44,8 @@ void ResourceManager::loadAll() {
                 Logger::debug("Multi texture [" + textureId + "] loaded!");
             }
 
-
-                textures[textureId] = auxiliaryTexture;
-                Logger::debug("Texture [" + textureId + "] loaded!");
-
+            textures[textureId] = auxiliaryTexture;
+            Logger::debug("Texture [" + textureId + "] loaded!");
         }
 
         attributes[textureId] = config[textureId];

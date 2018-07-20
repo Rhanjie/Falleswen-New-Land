@@ -16,10 +16,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), view);
 
-            MapTile* tile = map.getTile(mousePosition);
+            auto tile = map.getTileIterator(mousePosition);
 
-            if (tile != nullptr)
-                map.setTile(tile, "terrain_grass_forest");
+            map.setTile(tile, "terrain_water");
         }
 
         //TODO: Temporary. Delete this code when Camera will be ready

@@ -22,6 +22,8 @@ public:
     std::map<std::string, int> types;
 
     void play();
+
+    //TODO: Not tested yet
     void setAnimation(std::string id);
 
 private:
