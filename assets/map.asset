@@ -28,14 +28,16 @@ terrain_water {
     color_base = 116,247,250;
     color_variation = 30,30,30;
     position_diff_y = 3;
-    texture_type = multi;
+    texture_type = animation;
     rows = 1;
     columns = 2;
+    anim_speed = 0.8;
 }
 farm {
     texture = assets/map/farm.png;
     texture_type = animation;
     rows = 2;
     columns = 3;
+    anim_speed = 0.5;
 }
 [/map]

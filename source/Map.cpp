@@ -116,9 +116,13 @@ void Map::generatePlants() {
             else if (los <= 30) id = plantsType["TREE"];
 
             if (id != "") {
+                float anim_speed = 1;
+                if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
                 if (ResourceManager::getAttribute(id, "texture_type") == "animation")
-                    plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(static_cast<float>(rand()%20) / 10), centerPos));
+                    plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(anim_speed), centerPos));
 
                 else plants.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
             }
@@ -129,8 +133,12 @@ void Map::generatePlants() {
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
 
             if (id != ""){
+                float anim_speed = 1;
+                if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
                 if (ResourceManager::getAttribute(id, "texture_type") == "animation")
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(0.8)));
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(anim_speed)));
 
                 else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y));
             }

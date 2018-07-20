@@ -19,6 +19,10 @@ fruit_small_bush {
 }
 bush {
     texture = assets/plants/bush.png;
+    texture_type = animation;
+    rows = 2;
+    columns = 2;
+    anim_speed = 0.9;
 }
 fruit_bush {
     texture = assets/plants/fruit_bush.png;
