@@ -19,7 +19,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             MapTile* tile = map.getTile(mousePosition);
 
             if (tile != nullptr)
-                map.setTile(tile, "terrain_grass_forest");
+                map.setTile(tile, map.getTerrainType("GRASS"));
         }
 
         camera.handleEvent(event);
