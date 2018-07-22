@@ -1,5 +1,5 @@
 [map]
-terrain_grass_forest {
+terrain_grass {
     texture = assets/map/terrain.png;
     color_base = 141,199,60;
     color_variation = 10,40,10;
@@ -7,7 +7,7 @@ terrain_grass_forest {
     rows = 1;
     maxColumns = 3;
 }
-terrain_grass {
+terrain_sand {
     texture = assets/map/terrain.png;
     color_base = 205,207,89;
     color_variation = 40,10,40;
@@ -15,7 +15,7 @@ terrain_grass {
     rows = 1;
     maxColumns = 3;
 }
-terrain_sand {
+terrain_dirt {
     texture = assets/map/terrain.png;
     color_base = 184,174,143;
     color_variation = 20,20,40;

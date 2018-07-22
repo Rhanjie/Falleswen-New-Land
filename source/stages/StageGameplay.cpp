@@ -1,7 +1,7 @@
 #include "StageGameplay.h"
 
 StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
-    view.setSize(window->getSize().x, window->getSize().y);
+    camera.getView().setSize(window->getSize().x, window->getSize().y);
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -14,29 +14,24 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         //TODO: Move this code into Map's method when building will be implemented
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), view);
+            sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
             auto tile = map.getTileIterator(mousePosition);
 
             map.setTile(tile, "terrain_water");
         }
 
-        //TODO: Temporary. Delete this code when Camera will be ready
-        if (event.type == sf::Event::MouseWheelMoved) {
-            if (event.mouseWheel.delta == 1)
-                view.zoom(0.9);
-            if (event.mouseWheel.delta == -1)
-                view.zoom(1.1);
-        }
+        camera.handleEvent(event);
     }
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
-    map.update(view);
+    camera.handleInput();
+    map.update(camera.getView());
 
     window->clear(sf::Color(0, 150, 255));
 
-    window->setView(view);
+    window->setView(camera.getView());
     map.render(*window);
 
     window->setView(window->getDefaultView());

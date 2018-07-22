@@ -32,6 +32,7 @@ void ResourceManager::loadAll() {
 
             std::string type = config[textureId]["texture_type"];
             if (type == "multi" || type == "animation") {
+                //TODO: Serve std::stoi exceptions
                 unsigned int rows = std::stoi(config[textureId]["rows"]);
                 unsigned int cols = std::stoi(config[textureId]["maxColumns"]);
 
