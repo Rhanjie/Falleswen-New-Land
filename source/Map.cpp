@@ -166,7 +166,6 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 colorsVarInt[1] = std::stoi(v_colorsVar[1]);
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
-            colorsVarInt[0] = colorsVarInt[1] = colorsVarInt[2] = 0;
 
             if (ResourceManager::getAttribute(id, "texture_type") == "animation")
                 tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt, sf::seconds(0.8)));
@@ -403,6 +402,9 @@ std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
             }
         }
     }
+
+    //TODO: Need a better way
+    return tiles.begin();
 }
 
 /**
