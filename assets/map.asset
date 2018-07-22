@@ -5,7 +5,7 @@ terrain_grass_forest {
     color_variation = 10,40,10;
     texture_type = multi;
     rows = 1;
-    columns = 3;
+    maxColumns = 3;
 }
 terrain_grass {
     texture = assets/map/terrain.png;
@@ -13,7 +13,7 @@ terrain_grass {
     color_variation = 40,10,40;
     texture_type = multi;
     rows = 1;
-    columns = 3;
+    maxColumns = 3;
 }
 terrain_sand {
     texture = assets/map/terrain.png;
@@ -21,7 +21,7 @@ terrain_sand {
     color_variation = 20,20,40;
     texture_type = multi;
     rows = 1;
-    columns = 3;
+    maxColumns = 3;
 }
 terrain_water {
     texture = assets/map/water.png;
@@ -30,7 +30,7 @@ terrain_water {
     position_diff_y = 3;
     texture_type = animation;
     rows = 1;
-    columns = 2;
+    maxColumns = 2;
     anim_speed = 0.8;
     anim_1_name = idle;
     anim_1_frames = 2;
@@ -39,7 +39,7 @@ farm {
     texture = assets/map/farm.png;
     texture_type = animation;
     rows = 2;
-    columns = 3;
+    maxColumns = 3;
     anim_speed = 0.5;
 }
 [/map]
