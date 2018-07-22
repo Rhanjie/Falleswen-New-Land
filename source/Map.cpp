@@ -116,13 +116,35 @@ void Map::generatePlants() {
             else if (los <= 30) id = plantsType["TREE"];
 
             if (id != "") {
-                float anim_speed = 1;
-                if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
+                    double anim_speed = 1;
+                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
                     plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(anim_speed), centerPos));
+
+                    //Adding animations
+                    auto plant = dynamic_cast<MapPlantAnimated*>(*(plants.end() - 1));
+
+                    for(int i = 1; i <= plant->getAnimation().texture.getRows(); i++) {
+                        std::string prefix = "anim_" + std::to_string(i) + "_";
+                        std::string name;
+                        int frames = 1;
+
+                        if(ResourceManager::getAttribute(id, prefix + "name") != "") {
+                            name = ResourceManager::getAttribute(id, prefix + "name");
+
+                            if (ResourceManager::getAttribute(id, prefix + "frames") != "") {
+                                frames = std::stoi(ResourceManager::getAttribute(id, prefix + "frames"));
+
+                                plant->getAnimation().add(name, i - 1, frames);
+                            }
+                        }
+                    }
+
+                    //plant->getAnimation().set("other");
+                }
 
                 else plants.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
             }

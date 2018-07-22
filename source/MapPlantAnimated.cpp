@@ -14,3 +14,7 @@ void MapPlantAnimated::update() {
 
     animation.play();
 }
+
+Animation &MapPlantAnimated::getAnimation() {
+    return animation;
+}

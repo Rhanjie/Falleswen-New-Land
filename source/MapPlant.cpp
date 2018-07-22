@@ -3,8 +3,8 @@
 
 MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, bool centerPos)
     : MapRenderedObject(id, texture, posX, posY) {
-    sizeW = texture.getSize().x;
-    sizeH = texture.getSize().y;
+    sizeW = texture.getWFrame();
+    sizeH = texture.getHFrame();
     setCenteredPosition(posX, posY, centerPos);
 }
 

@@ -33,12 +33,12 @@ void ResourceManager::loadAll() {
             std::string type = config[textureId]["texture_type"];
             if (type == "multi" || type == "animation") {
                 unsigned int rows = std::stoi(config[textureId]["rows"]);
-                unsigned int columns = std::stoi(config[textureId]["columns"]);
+                unsigned int cols = std::stoi(config[textureId]["maxColumns"]);
 
-                unsigned int wFrame = auxiliaryTexture->getSize().x / columns;
+                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
                 unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
 
-                auxiliaryTexture->createMultiTexture(type, rows, columns, wFrame, hFrame);
+                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
 
                 multiSprite[textureId] = new ManySprites(*auxiliaryTexture);
                 Logger::debug("Multi texture [" + textureId + "] loaded!");

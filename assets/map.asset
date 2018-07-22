@@ -32,6 +32,8 @@ terrain_water {
     rows = 1;
     columns = 2;
     anim_speed = 0.8;
+    anim_1_name = idle;
+    anim_1_frames = 2;
 }
 farm {
     texture = assets/map/farm.png;

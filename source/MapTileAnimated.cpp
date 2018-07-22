@@ -13,3 +13,7 @@ void MapTileAnimated::update() {
 
     animation.play();
 }
+
+Animation &MapTileAnimated::getAnimation() {
+    return animation;
+}
