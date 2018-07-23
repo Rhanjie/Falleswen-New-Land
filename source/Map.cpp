@@ -166,9 +166,11 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 colorsVarInt[1] = std::stoi(v_colorsVar[1]);
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
-            colorsVarInt[0] = colorsVarInt[1] = colorsVarInt[2] = 0;
 
-            tiles.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt);
+            if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt, sf::seconds(0.8)));
+
+            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
         }
     }
 }
@@ -257,7 +259,34 @@ void Map::generatePlants(const std::string& numOfResources) {
 
             if (id != "") {
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
-                plants.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos);
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
+                    double anim_speed = 1;
+                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
+                    plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(anim_speed), centerPos));
+
+                    //Adding animations
+                    auto plant = dynamic_cast<MapPlantAnimated*>(*(plants.end() - 1));
+
+                    for(int i = 1; i <= plant->getAnimation().texture.getRows(); i++) {
+                        std::string prefix = "anim_" + std::to_string(i) + "_";
+                        std::string name;
+                        int frames = 1;
+
+                        if(ResourceManager::getAttribute(id, prefix + "name") != "") {
+                            name = ResourceManager::getAttribute(id, prefix + "name");
+
+                            if (ResourceManager::getAttribute(id, prefix + "frames") != "") {
+                                frames = std::stoi(ResourceManager::getAttribute(id, prefix + "frames"));
+
+                                plant->getAnimation().add(name, i - 1, frames);
+                            }
+                        }
+                    }
+                }
+
+                else plants.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
             }
 
             // Plants - details
@@ -265,8 +294,16 @@ void Map::generatePlants(const std::string& numOfResources) {
             los = rand()%100;
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
 
-            if (id != "")
-                details.emplace_back(id, ResourceManager::getTexture(id), pos.x, pos.y);
+            if (id != ""){
+                float anim_speed = 1;
+                if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation")
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, sf::seconds(anim_speed)));
+
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y));
+            }
         }
     }
 }
@@ -276,6 +313,16 @@ void Map::generatePlants(const std::string& numOfResources) {
  * @param view
  */
 void Map::update(sf::View &view) {
+    for (auto sprite : tiles) {
+        sprite->update();
+    }
+    for (auto sprite : details) {
+        sprite->update();
+    }
+    for (auto sprite : plants) {
+        sprite->update();
+    }
+
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
@@ -294,37 +341,39 @@ bool Map::isObjectVisible(sf::Vector2i objPos) {
  */
 void Map::render(sf::RenderWindow &window) {
     for (auto sprite : tiles) {
-        if (isObjectVisible(sprite.getPosition()))
-            sprite.render(window);
+        if (isObjectVisible(sprite->getPosition()))
+            sprite->render(window);
     }
+
     for (auto sprite : details) {
-        if (isObjectVisible(sprite.getPosition()))
-            sprite.render(window);
+        if (isObjectVisible(sprite->getPosition()))
+            sprite->render(window);
     }
+
     for (auto sprite : plants) {
-        if (isObjectVisible(sprite.getPosition()))
-            sprite.render(window);
+        if (isObjectVisible(sprite->getPosition()))
+            sprite->render(window);
     }
 }
 
 /**
  * Get the map tile from the given screen position (in px)
- * @param sf::Vector2f pos
+ * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(sf::Vector2f position) {
     sf::Vector2f fixedPos;
 
-    for (MapTile &tile : tiles) {
+    for (MapTile *tile : tiles) {
         fixedPos = position;
 
-        if (tile.getSprite().getGlobalBounds().contains(position)) {
-            fixedPos.x -= tile.getSprite().getPosition().x;
-            fixedPos.y -= tile.getSprite().getPosition().y;
+        if (tile->getSprite().getGlobalBounds().contains(position)) {
+            fixedPos.x -= tile->getSprite().getPosition().x;
+            fixedPos.y -= tile->getSprite().getPosition().y;
 
             if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
                 fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return &tile;
+                return tile;
             }
         }
     }
@@ -333,19 +382,45 @@ MapTile* Map::getTile(sf::Vector2f position) {
 }
 
 /**
+ * Get the map tiles iterator from the given screen position (in px)
+ * @param sf::Vector2f position
+ * @return td::vector<MapTile*>::iterator|nothing
+ */
+std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
+    sf::Vector2f fixedPos;
+
+    for(auto tile = tiles.begin(); tile != tiles.end(); tile++) {
+        fixedPos = position;
+
+        if ((*tile)->getSprite().getGlobalBounds().contains(position)) {
+            fixedPos.x -= (*tile)->getSprite().getPosition().x;
+            fixedPos.y -= (*tile)->getSprite().getPosition().y;
+
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                return tile;
+            }
+        }
+    }
+
+    //TODO: Need a better way
+    return tiles.begin();
+}
+
+/**
  * Change ID and texture of the selected map tile
- * @param MapTile orgTile
+ * @param std::vector<MapTile*>::iterator it
  * @param int newId
  */
-void Map::setTile(MapTile *orgTile, std::string newId) {
-    float x = orgTile->getSprite().getPosition().x;
-    float y = orgTile->getSprite().getPosition().y;
+void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
+    float x = (*it)->getSprite().getPosition().x;
+    float y = (*it)->getSprite().getPosition().y;
 
-    std::string posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_y");
+    std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
     if (posDiff != "") {
         y -= std::stoi(posDiff);
     }
-    posDiff = ResourceManager::getAttribute(orgTile->getId(), "position_diff_x");
+    posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_x");
     if (posDiff != "") {
         x -= std::stoi(posDiff);
     }
@@ -378,9 +453,13 @@ void Map::setTile(MapTile *orgTile, std::string newId) {
         x += std::stoi(posDiff);
     }
 
-    *orgTile = MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+        (*it) = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(0.8));
+    }
+    else (*it) = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
 }
 
 std::string Map::getTerrainType(const std::string& type) {
     return terrainType[type];
 }
+

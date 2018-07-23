@@ -19,6 +19,7 @@ fruit_small_bush {
 }
 bush {
     texture = assets/plants/bush.png;
+    texture_type = single;
 }
 fruit_bush {
     texture = assets/plants/fruit_bush.png;

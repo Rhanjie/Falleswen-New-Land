@@ -4,10 +4,13 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
 #include "Logger.h"
+#include "ExTexture.h"
+#include "ManySprites.h"
 
 class ResourceManager {
 public:
-    static sf::Texture &getTexture(std::string id);
+    static ExTexture &getTexture(std::string id);
+    static ManySprites &getMultiSprite(std::string id);
     static std::string &getAttribute(const std::string &id, const std::string &attr);
 
     ResourceManager(const ResourceManager&) = delete;
@@ -16,13 +19,12 @@ public:
     static ResourceManager &getInstance();
 
 private:
-    std::map<std::string, sf::Texture*> textures;
+    std::map<std::string, ExTexture*> textures;
+    std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, std::map<std::string, std::string>> attributes;
 
     ResourceManager();
     void loadAll();
-
-
 
 };
 

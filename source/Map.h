@@ -7,12 +7,14 @@
 #include "utilities/Logger.h"
 #include "utilities/ResourceManager.h"
 #include "MapPlant.h"
+#include "MapTileAnimated.h"
+#include "MapPlantAnimated.h"
 
 class Map {
 private:
-    std::vector<MapTile> tiles;
-    std::vector<MapPlant> plants;
-    std::vector<MapPlant> details;
+    std::vector<MapTile*> tiles;
+    std::vector<MapPlant*> plants;
+    std::vector<MapPlant*> details;
 
     int sizeX = 150, sizeY = 150;
     std::map<std::string, std::string> terrainType;
@@ -31,7 +33,8 @@ public:
     void render(sf::RenderWindow &window);
 
     MapTile* getTile(sf::Vector2f);
-    void setTile(MapTile *orgTile, std::string newId);
+    std::vector<MapTile*>::iterator getTileIterator(sf::Vector2f);
+    void setTile(std::vector<MapTile*>::iterator it, std::string newId);
 
     sf::Vector2i getIsoPos(sf::Vector2i xy);
 

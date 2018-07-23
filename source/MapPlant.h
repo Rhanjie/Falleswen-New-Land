@@ -7,12 +7,14 @@
 #include "MapRenderedObject.h"
 
 class MapPlant : public MapRenderedObject {
-private:
+protected:
     int sizeW, sizeH;
-    void setCenteredPosition(int posX, int posY, bool centered);
+    virtual void setCenteredPosition(int posX, int posY, bool centered);
 
 public:
-    MapPlant(const std::string &id, const sf::Texture &texture, int posX, int posY, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, bool centerPos = false);
+
+    void update() override;
 };
 
 

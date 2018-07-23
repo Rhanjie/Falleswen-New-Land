@@ -3,26 +3,43 @@ terrain_grass {
     texture = assets/map/terrain.png;
     color_base = 141,199,60;
     color_variation = 10,40,10;
+    texture_type = multi;
+    rows = 1;
+    max_columns = 3;
 }
 terrain_sand {
     texture = assets/map/terrain.png;
     color_base = 205,207,89;
     color_variation = 40,10,40;
+    texture_type = multi;
+    rows = 1;
+    max_columns = 3;
 }
 terrain_dirt {
     texture = assets/map/terrain.png;
     color_base = 184,174,143;
     color_variation = 20,20,40;
+    texture_type = multi;
+    rows = 1;
+    max_columns = 3;
 }
 terrain_water {
     texture = assets/map/water.png;
     color_base = 116,247,250;
     color_variation = 30,30,30;
     position_diff_y = 3;
+    texture_type = animation;
+    rows = 1;
+    max_columns = 2;
+    anim_speed = 0.8;
+    anim_1_name = idle;
+    anim_1_frames = 2;
 }
 farm {
     texture = assets/map/farm.png;
-    anim_rows = 1;
-    anim_columns = 4;
+    texture_type = animation;
+    rows = 2;
+    max_columns = 3;
+    anim_speed = 0.5;
 }
 [/map]

@@ -1,8 +1,9 @@
 #include "ResourceManager.h"
 #include "ConfigParser.h"
+#include "../Map.h"
 
 void ResourceManager::loadAll() {
-    auto auxiliaryTexture = new sf::Texture();
+    auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
     //attributes["default"] = std::map<std::string, std::string> ("default", "");
@@ -25,11 +26,29 @@ void ResourceManager::loadAll() {
         textureId = key.first;
 
         if (config[textureId]["texture"] != "") {
-            auxiliaryTexture = new sf::Texture();
+            auxiliaryTexture = new ExTexture();
             auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
+            auxiliaryTexture->init();
+
+            std::string type = config[textureId]["texture_type"];
+            if (type == "multi" || type == "animation") {
+                //TODO: Serve std::stoi exceptions
+                unsigned int rows = std::stoi(config[textureId]["rows"]);
+                unsigned int cols = std::stoi(config[textureId]["max_columns"]);
+
+                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
+                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
+
+                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
+
+                multiSprite[textureId] = new ManySprites(*auxiliaryTexture);
+                Logger::debug("Multi texture [" + textureId + "] loaded!");
+            }
+
             textures[textureId] = auxiliaryTexture;
             Logger::debug("Texture [" + textureId + "] loaded!");
         }
+
         attributes[textureId] = config[textureId];
         if (config[textureId]["use_config"] == "true") {
             attributes[textureId].merge(attr[textureId]);
@@ -39,14 +58,24 @@ void ResourceManager::loadAll() {
     Logger::info("All textures are loaded");
 }
 
-sf::Texture &ResourceManager::getTexture(std::string id) {
+ExTexture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
-        Logger::warning("Cannot find textures with id: [" + id + "]");
+        Logger::warning("Cannot find texture with id: [" + id + "]");
 
         return *ResourceManager::getInstance().textures["default"];
     }
 
     return *ResourceManager::getInstance().textures[id];
+}
+
+ManySprites &ResourceManager::getMultiSprite(std::string id) {
+    if (ResourceManager::getInstance().multiSprite.find(id) == ResourceManager::getInstance().multiSprite.end()) {
+        Logger::warning("Cannot find multi sprite with id: [" + id + "]");
+
+        return *new ManySprites(*ResourceManager::getInstance().textures["default"]);
+    }
+
+    return *ResourceManager::getInstance().multiSprite[id];
 }
 
 std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
