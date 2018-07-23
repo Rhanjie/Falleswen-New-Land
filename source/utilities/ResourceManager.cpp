@@ -34,7 +34,7 @@ void ResourceManager::loadAll() {
             if (type == "multi" || type == "animation") {
                 //TODO: Serve std::stoi exceptions
                 unsigned int rows = std::stoi(config[textureId]["rows"]);
-                unsigned int cols = std::stoi(config[textureId]["maxColumns"]);
+                unsigned int cols = std::stoi(config[textureId]["max_columns"]);
 
                 unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
                 unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
