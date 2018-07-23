@@ -3,9 +3,9 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
-#include "utilities/ExTexture.h"
-#include "utilities/ManySprites.h"
-#include "utilities/ResourceManager.h"
+#include "../utilities/graphics/ExTexture.h"
+#include "../utilities/graphics/ManySprites.h"
+#include "../utilities/graphics/ResourceManager.h"
 
 class MapRenderedObject {
 protected:

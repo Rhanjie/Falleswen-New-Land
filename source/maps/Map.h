@@ -3,12 +3,12 @@
 
 #include <vector>
 #include <SFML/Graphics/Texture.hpp>
-#include "MapTile.h"
-#include "utilities/Logger.h"
-#include "utilities/ResourceManager.h"
-#include "MapPlant.h"
-#include "MapTileAnimated.h"
-#include "MapPlantAnimated.h"
+#include "../utilities/Logger.h"
+#include "../utilities/graphics/ResourceManager.h"
+#include "tiles/MapTile.h"
+#include "tiles/MapTileAnimated.h"
+#include "objects/MapPlant.h"
+#include "objects/MapPlantAnimated.h"
 
 class Map {
 private:

@@ -1,6 +1,6 @@
 #include <cmath>
 #include "Map.h"
-#include "utilities/Noise.h"
+#include "../utilities/Noise.h"
 
 /**
  * Loading map assets

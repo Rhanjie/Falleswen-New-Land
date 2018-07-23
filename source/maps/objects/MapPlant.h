@@ -4,7 +4,7 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Texture.hpp>
-#include "MapRenderedObject.h"
+#include "../MapRenderedObject.h"
 
 class MapPlant : public MapRenderedObject {
 protected:

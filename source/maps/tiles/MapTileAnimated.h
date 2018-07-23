@@ -3,8 +3,8 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
-#include "utilities/ExTexture.h"
-#include "utilities/Animation.h"
+#include "../../utilities/graphics/ExTexture.h"
+#include "../../utilities/graphics/Animation.h"
 #include "MapTile.h"
 
 class MapTileAnimated: public MapTile {

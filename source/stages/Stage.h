@@ -3,7 +3,7 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../utilities/Logger.h"
-#include "../utilities/ResourceManager.h"
+#include "../utilities/graphics/ResourceManager.h"
 #include "../GameManager.h"
 
 //TODO: How can I remove this declaration?

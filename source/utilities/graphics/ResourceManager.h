@@ -3,7 +3,7 @@
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
-#include "Logger.h"
+#include "../Logger.h"
 #include "ExTexture.h"
 #include "ManySprites.h"
 

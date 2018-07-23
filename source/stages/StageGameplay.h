@@ -3,8 +3,8 @@
 
 #include "Stage.h"
 #include "StageMenu.h"
-#include "../Camera.h"
-#include "../Map.h"
+#include "../utilities/Camera.h"
+#include "../maps/Map.h"
 
 class StageGameplay: public Stage {
 public:
