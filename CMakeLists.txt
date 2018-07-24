@@ -18,8 +18,12 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*.cpp"
     "${DIR_SOURCE}/utilities/*.h"
     "${DIR_SOURCE}/utilities/*.cpp"
+    "${DIR_SOURCE}/utilities/graphics/*.h"
+    "${DIR_SOURCE}/utilities/graphics/*.cpp"
     "${DIR_SOURCE}/stages/*.h"
     "${DIR_SOURCE}/stages/*.cpp"
+    "${DIR_SOURCE}/maps/*.h"
+    "${DIR_SOURCE}/maps/*.cpp"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})

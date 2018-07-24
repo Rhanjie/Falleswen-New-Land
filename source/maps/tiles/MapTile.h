@@ -1,7 +1,7 @@
 #ifndef IZOGAME_MAPTILE_H
 #define IZOGAME_MAPTILE_H
 
-#include "MapRenderedObject.h"
+#include "../MapRenderedObject.h"
 
 class MapTile : public MapRenderedObject {
 public:

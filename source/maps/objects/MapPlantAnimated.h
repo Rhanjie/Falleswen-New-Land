@@ -2,7 +2,7 @@
 #define IZOGAME_MAPPLANTANIMATED_H
 
 #include "MapPlant.h"
-#include "utilities/Animation.h"
+#include "../../utilities/graphics/Animation.h"
 
 class MapPlantAnimated : public MapPlant {
 public:

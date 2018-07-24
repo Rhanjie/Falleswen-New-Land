@@ -1,6 +1,6 @@
 #include "ResourceManager.h"
-#include "ConfigParser.h"
-#include "../Map.h"
+#include "../ConfigParser.h"
+#include "../../maps/Map.h"
 
 void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
