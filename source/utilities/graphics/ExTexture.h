@@ -3,7 +3,7 @@
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
-#include "Logger.h"
+#include "../Logger.h"
 
 class ExTexture: public sf::Texture {
 public:
