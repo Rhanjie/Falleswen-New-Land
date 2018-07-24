@@ -14,20 +14,13 @@ set(CMAKE_CXX_STANDARD 17)
 
 # EXE
 file(GLOB ALL_SOURCE_FILES
-    "${DIR_SOURCE}/*.h"
-    "${DIR_SOURCE}/*.cpp"
-    "${DIR_SOURCE}/utilities/*.h"
-    "${DIR_SOURCE}/utilities/*.cpp"
-    "${DIR_SOURCE}/utilities/graphics/*.h"
-    "${DIR_SOURCE}/utilities/graphics/*.cpp"
-    "${DIR_SOURCE}/stages/*.h"
-    "${DIR_SOURCE}/stages/*.cpp"
-    "${DIR_SOURCE}/maps/*.h"
-    "${DIR_SOURCE}/maps/*.cpp"
-    "${DIR_SOURCE}/maps/tiles/*.h"
-    "${DIR_SOURCE}/maps/tiles/*.cpp"
-    "${DIR_SOURCE}/maps/objects/*.h"
-    "${DIR_SOURCE}/maps/objects/*.cpp"
+    "${DIR_SOURCE}/*"
+    "${DIR_SOURCE}/utilities/*"
+    "${DIR_SOURCE}/utilities/graphics/*"
+    "${DIR_SOURCE}/stages/*"
+    "${DIR_SOURCE}/maps/*"
+    "${DIR_SOURCE}/maps/tiles/*"
+    "${DIR_SOURCE}/maps/objects/*"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
