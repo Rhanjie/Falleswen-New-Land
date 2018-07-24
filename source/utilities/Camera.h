@@ -13,6 +13,8 @@ public:
 private:
     sf::View view;
 
+    float speed = 20;
+
 };
 
 #endif //IZOGAME_CAMERA_H

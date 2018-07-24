@@ -13,16 +13,16 @@ void Camera::handleEvent(sf::Event &event) {
 void Camera::handleInput() {
     //TODO: Add deltaTime support and some Speed variable
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-        view.move(0, -1);
+        view.move(0, -speed);
 
     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-        view.move(0, 1);
+        view.move(0, speed);
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-        view.move(1, 0);
+        view.move(speed, 0);
 
     else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-        view.move(-1, 0);
+        view.move(-speed, 0);
 }
 
 sf::View &Camera::getView() {
