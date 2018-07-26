@@ -7,12 +7,13 @@
 class MapPlantAnimated : public MapPlant {
 public:
     MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, sf::Time frameTime, bool centerPos = false);
+    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, Animation* synchronizedAnimation, bool centerPos = false);
 
     void update() override;
     Animation& getAnimation();
 
 private:
-    Animation animation;
+    Animation* animation;
 
 };
 

@@ -1,20 +1,33 @@
 #include "MapPlantAnimated.h"
 
 MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, sf::Time frameTime, bool centerPos)
-        : MapPlant(id, texture, posX, posY)
-        , animation(texture, &sprite, frameTime) {
+        : MapPlant(id, texture, posX, posY) {
 
-    sizeW = animation.texture.getWFrame();
-    sizeH = animation.texture.getHFrame();
+    animation = new Animation(texture, frameTime);
+    animation->addSprite(&sprite);
+
+    sizeW = texture.getWFrame();
+    sizeH = texture.getHFrame();
+    setCenteredPosition(posX, posY, centerPos);
+}
+
+MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, Animation* synchronizedAnimation, bool centerPos)
+    : MapPlant(id, texture, posX, posY) {
+
+    animation = synchronizedAnimation;
+    animation->addSprite(&sprite);
+
+    sizeW = texture.getWFrame();
+    sizeH = texture.getHFrame();
     setCenteredPosition(posX, posY, centerPos);
 }
 
 void MapPlantAnimated::update() {
     MapPlant::update();
 
-    animation.play();
+    animation->play();
 }
 
 Animation &MapPlantAnimated::getAnimation() {
-    return animation;
+    return *animation;
 }

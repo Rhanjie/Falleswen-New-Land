@@ -29,6 +29,7 @@ terrain_water {
     color_variation = 30,30,30;
     position_diff_y = 3;
     texture_type = animation;
+    synchronized_anim = true;
     rows = 1;
     max_columns = 2;
     anim_speed = 0.8;
