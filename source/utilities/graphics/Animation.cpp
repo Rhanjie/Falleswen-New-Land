@@ -1,17 +1,11 @@
 #include "Animation.h"
 
-Animation::Animation(const ExTexture &_texture, sf::Sprite *_sprite, sf::Time _frameTime)
+Animation::Animation(const ExTexture &_texture, sf::Time _frameTime)
         : texture(_texture)
-        , sprite(_sprite)
         , frameTime(_frameTime){
-
-    unsigned int w = texture.getWFrame();
-    unsigned int h = texture.getHFrame();
 
     this->add("idle", 0, texture.getColumns());
     this->set("idle");
-
-    sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
 
 void Animation::play() {
@@ -39,10 +33,21 @@ void Animation::setNextFrame() {
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();
 
-    sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
+    int i = 0;
+    for(auto sprite : sprites)
+        sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
 
 void Animation::add(const std::string& id, int row, int columns) {
     data[id].row = row;
     data[id].col = columns;
+}
+
+void Animation::addSprite(sf::Sprite* sprite) {
+    sprites.push_back(sprite);
+
+    unsigned int w = texture.getWFrame();
+    unsigned int h = texture.getHFrame();
+
+    (*(sprites.end() - 1))->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
