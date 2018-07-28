@@ -13,10 +13,10 @@ struct AnimationData {
 
 class Animation {
 public:
-    Animation(const ExTexture &_texture, sf::Sprite *_sprite, sf::Time _frameTime);
+    Animation(const ExTexture &_texture, sf::Time _frameTime);
 
     const ExTexture &texture;
-    sf::Sprite *sprite;
+    std::vector<sf::Sprite*>sprites;
 
     std::map<std::string, AnimationData> data;
 
@@ -24,6 +24,8 @@ public:
 
     void set(const std::string& id);
     void add(const std::string& id, int row, int columns);
+
+    void addSprite(sf::Sprite* sprite);
 
 private:
     sf::Time frameTime;

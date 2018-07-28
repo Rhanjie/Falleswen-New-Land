@@ -47,6 +47,12 @@ void ResourceManager::loadAll() {
 
             textures[textureId] = auxiliaryTexture;
             Logger::debug("Texture [" + textureId + "] loaded!");
+
+            if (type == "animation") {
+                syncAnimations[textureId] = new Animation(*textures[textureId], sf::seconds(0.8));
+
+                Logger::debug("SyncAnimation [" + textureId + "] loaded!");
+            }
         }
 
         attributes[textureId] = config[textureId];
@@ -76,6 +82,16 @@ ManySprites &ResourceManager::getMultiSprite(std::string id) {
     }
 
     return *ResourceManager::getInstance().multiSprite[id];
+}
+
+Animation& ResourceManager::getSyncAnimation(std::string id) {
+    if (ResourceManager::getInstance().syncAnimations.find(id) == ResourceManager::getInstance().syncAnimations.end()) {
+        Logger::warning("Cannot find synchronized animation with id: [" + id + "]");
+
+        return *new Animation(*ResourceManager::getInstance().textures["default"], sf::seconds(1));
+    }
+
+    return *ResourceManager::getInstance().syncAnimations[id];
 }
 
 std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {

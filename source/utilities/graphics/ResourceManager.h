@@ -6,11 +6,13 @@
 #include "../Logger.h"
 #include "ExTexture.h"
 #include "ManySprites.h"
+#include "Animation.h"
 
 class ResourceManager {
 public:
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
+    static Animation &getSyncAnimation(std::string id);
     static std::string &getAttribute(const std::string &id, const std::string &attr);
 
     ResourceManager(const ResourceManager&) = delete;
@@ -21,6 +23,7 @@ public:
 private:
     std::map<std::string, ExTexture*> textures;
     std::map<std::string, ManySprites*> multiSprite;
+    std::map<std::string, Animation*> syncAnimations;
     std::map<std::string, std::map<std::string, std::string>> attributes;
 
     ResourceManager();

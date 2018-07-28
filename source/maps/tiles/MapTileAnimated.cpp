@@ -2,19 +2,37 @@
 
 MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int *colorBase,
                                  int *colorVar, sf::Time frameTime)
-        : MapTile(id, texture, posX, posY, colorBase, colorVar)
-        , animation(texture, &sprite, frameTime) {
+        : MapTile(id, texture, posX, posY, colorBase, colorVar) {
 
-    if(texture.getType() == "animation")
+    animation = new Animation(texture, frameTime);
+
+    if(texture.getType() == "animation") {
         sprite.setTexture(texture);
+
+        animation->addSprite(&sprite);
+    }
 }
+
+MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int *colorBase,
+                                 int *colorVar, Animation &synchronizedAnimation)
+        : MapTile(id, texture, posX, posY, colorBase, colorVar) {
+
+    animation = &synchronizedAnimation;
+
+    if(texture.getType() == "animation") {
+        sprite.setTexture(texture);
+
+        animation->addSprite(&sprite);
+    }
+}
+
 
 void MapTileAnimated::update() {
     MapTile::update();
 
-    animation.play();
+    animation->play();
 }
 
 Animation &MapTileAnimated::getAnimation() {
-    return animation;
+    return *animation;
 }
