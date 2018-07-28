@@ -75,8 +75,9 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
     else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7);
     else if (typeOfTerrain == "ARCHIPELAGO") noise.setFrequency(1);
 
-    float posX, posY, step = 50.f, height, deeperWater = 0, shallowerWater = 0;
+    float posX, posY, step = 50.f, height;
     sf::Vector3f minTerrainHeight;
+    sf::Vector2f waterHeight;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
@@ -123,8 +124,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 else id = terrainType["GRASS"];
 
                 minTerrainHeight = sf::Vector3f(0.25f, 0.55f, 0.7f);
-                shallowerWater = 0.13f;
-                deeperWater = 0.08f;
+                waterHeight = sf::Vector2f(0.08f, 0.13f);
             }
             else if (typeOfTerrain == "LAKES") {
                 if (height <= 0.35f) id = terrainType["WATER"];
@@ -133,8 +133,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 else id = terrainType["GRASS"];
 
                 minTerrainHeight = sf::Vector3f(0.55f, 0.65f, 0.85f);
-                shallowerWater = 0.30f;
-                deeperWater = 0.15f;
+                waterHeight = sf::Vector2f(0.15f, 0.30f);
             }
             else if (typeOfTerrain == "ISLANDS") {
                 if (height <= 0.50f) id = terrainType["WATER"];
@@ -142,8 +141,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 else id = terrainType["GRASS"];
 
                 minTerrainHeight = sf::Vector3f(0.65f, 0.85f, 1.0f);
-                shallowerWater = 0.45f;
-                deeperWater = 0.30f;
+                waterHeight = sf::Vector2f(0.30f, 0.45f);
             }
             else if (typeOfTerrain == "ARCHIPELAGO") {
                 if (height <= 0.60f) id = terrainType["WATER"];
@@ -151,15 +149,13 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 else id = terrainType["GRASS"];
 
                 minTerrainHeight = sf::Vector3f(0.9f, 1.0f, 1.0f);
-                shallowerWater = 0.55f;
-                deeperWater = 0.40f;
+                waterHeight = sf::Vector2f(0.40f, 0.55f);
             }
             else {
                 Logger::error("Unknown type of map terrain (style)");
                 id = terrainType["WATER"];
                 minTerrainHeight = sf::Vector3f(1.0f, 1.0f, 1.0f);
-                shallowerWater = 1;
-                deeperWater = 0;
+                waterHeight = sf::Vector2f(0.0f, 1.0f);
             }
 
             pos = getIsoPos(sf::Vector2i(x,y));
@@ -181,17 +177,17 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
                 // set deeper water (more dark)
                 if (id == terrainType["WATER"]) {
-                    if (height <= deeperWater) {
+                    if (height <= waterHeight.x) {
                         colorsInt[0] -= 15;
                         colorsInt[1] -= 15;
                         colorsInt[2] -= 15;
                     }
-                    if (height <= deeperWater/2) {
+                    if (height <= waterHeight.x/2) {
                         colorsInt[0] -= 15;
                         colorsInt[1] -= 15;
                         colorsInt[2] -= 15;
                     }
-                    if (height >= shallowerWater) {
+                    if (height >= waterHeight.y) {
                         colorsInt[0] += 25;
                         colorsInt[1] += 25;
                         colorsInt[2] += 25;
