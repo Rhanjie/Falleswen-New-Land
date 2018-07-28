@@ -1,9 +1,7 @@
 #ifndef IZOGAME_MAPPLANT_H
 #define IZOGAME_MAPPLANT_H
 
-#include <SFML/Graphics/RenderWindow.hpp>
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
+#include <SFML/Graphics.hpp>
 #include "../MapRenderedObject.h"
 
 class MapPlant : public MapRenderedObject {
