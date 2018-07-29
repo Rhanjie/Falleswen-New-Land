@@ -15,7 +15,7 @@ Map::Map(/*sf::View* view*/) {
     std::string typeOfTerrain = "ISLANDS";
 
     // liczba surowców: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "MEDIUM";
+    std::string numOfResources = "HIGH";
 
     // typy terenu
     terrainType["GRASS"] = "terrain_grass";
@@ -78,6 +78,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
     float posX, posY, step = 50.f, height;
     sf::Vector3f minTerrainHeight;
     sf::Vector2f waterHeight;
+    int tileHeight = 0;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
@@ -145,10 +146,10 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
             }
             else if (typeOfTerrain == "ARCHIPELAGO") {
                 if (height <= 0.60f) id = terrainType["WATER"];
-                else if (height <= 0.90f) id = terrainType["SAND"];
+                else if (height <= 0.75f) id = terrainType["SAND"];
                 else id = terrainType["GRASS"];
 
-                minTerrainHeight = sf::Vector3f(0.9f, 1.0f, 1.0f);
+                minTerrainHeight = sf::Vector3f(0.75f, 1.0f, 1.0f);
                 waterHeight = sf::Vector2f(0.40f, 0.55f);
             }
             else {
@@ -199,16 +200,20 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 if (height <= minTerrainHeight.y) {
                     pos.y -= 3;
                     colorsInt[0] += 20; colorsInt[1] += 20; colorsInt[2] += 20;
+                    tileHeight = 1;
                 }
                 else if (height <= minTerrainHeight.z) {
                     pos.y -= 6;
                     colorsInt[0] += 35; colorsInt[1] += 35; colorsInt[2] += 35;
+                    tileHeight = 2;
                 }
                 else {
                     pos.y -= 9;
                     colorsInt[0] += 50; colorsInt[1] += 50; colorsInt[2] += 50;
+                    tileHeight = 3;
                 }
             }
+            else tileHeight = 0;
 
             if (colorsInt[0] < 0) colorsInt[0] = 0;
             if (colorsInt[1] < 0) colorsInt[1] = 0;
@@ -232,13 +237,15 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
                 if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
                     tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                        colorsVarInt, ResourceManager::getSyncAnimation(id)));
+                                                        colorsVarInt, ResourceManager::getSyncAnimation(id),
+                                                        tileHeight));
 
                 else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                         colorsVarInt, sf::seconds(anim_speed)));
+                                                         colorsVarInt, sf::seconds(anim_speed), tileHeight));
 
             }
-            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt, colorsVarInt));
+            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
+                    colorsVarInt, tileHeight));
         }
     }
 }
@@ -250,18 +257,19 @@ void Map::generatePlants(const std::string& numOfResources) {
     std::string id, type;
     sf::Vector2i pos;
     unsigned short los;
-    MapTile *selTile;
     unsigned short probability[3];
+    int index = 0, tileHeight = 0;
+    MapTile* selTile;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            pos = getIsoPos(sf::Vector2i(x,y));
+            pos = getIsoPos(sf::Vector2i(x+1, y));
 
-            selTile = getTile(sf::Vector2f(pos.x, pos.y));
-            if (selTile == nullptr) continue;
-
+            selTile = tiles[index++];
             type = selTile->getId();
             if (type == terrainType["WATER"]) continue;
+
+            pos.y -= (selTile->getHeight()-1) * 3;
 
             // Plants
             id = "";
@@ -316,14 +324,14 @@ void Map::generatePlants(const std::string& numOfResources) {
                 probability[0] = probability[1] = probability[2] = 0;
             }
 
-            los = rand()%101;
+            los = randInt(100);
 
             if (los <= probability[0])
                 id = plantsType["TREE"];
             else if (los <= probability[0]+probability[1])
-                id = (rand()%100 <= 50) ? plantsType["BUSH"] : plantsType["BUSH_FRUIT"];
+                id = (randInt(100) <= 50) ? plantsType["BUSH"] : plantsType["BUSH_FRUIT"];
             else if (los <= probability[0]+probability[1]+probability[2])
-                id = (rand()%100 <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
+                id = (randInt(100) <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
 
             if (id != "") {
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
@@ -360,8 +368,8 @@ void Map::generatePlants(const std::string& numOfResources) {
 
             // Plants - details
             id = "";
-            los = rand()%100;
-            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(rand()%4+1)];
+            los = randInt(100);
+            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
 
             if (id != "") {
                 if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
