@@ -8,5 +8,7 @@
 
 std::string getCurrentDate(const std::string& format);
 std::vector<std::string> split(char delim, std::string const &text);
+int randInt(int min, int max);
+int randInt(int max);
 
 #endif //IZOGAME_EXTENSIONS_H

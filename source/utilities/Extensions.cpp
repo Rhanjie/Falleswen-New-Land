@@ -29,3 +29,23 @@ std::vector<std::string> split(char delim, std::string const &text) {
     }
     return res;
 }
+
+/**
+ * Get random number in min-max range (inclusive)
+ * @param int min
+ * @param int max
+ * @return int
+ */
+int randInt(int min, int max) {
+    if (max <= min) return min;
+    return rand()%(max - min + 1) + min;
+}
+
+/**
+ * Get random number from 0 to max (inclusive)
+ * @param max
+ * @return
+ */
+int randInt(int max) {
+    return randInt(0, max);
+}

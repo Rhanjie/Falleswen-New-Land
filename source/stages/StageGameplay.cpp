@@ -16,14 +16,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
-            auto tile = map.getTile(mousePosition);
-            if (tile != nullptr) {
-                //Logger::warning("Tile::Position: " + std::to_string(tile->getPosition().x) + " , " +
-                //                std::to_string(tile->getPosition().y));
+            auto tile   = map.getTile(mousePosition);
+            auto object = map.getObject(mousePosition);
 
-                auto object = map.getObject(mousePosition);
-                map.setObject(tile, object, "city_hall", tile->getPosition());
-            }
+            map.setObject(tile, object, "city_hall", tile->getPosition());
         }
 
         camera.handleEvent(event);
