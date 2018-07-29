@@ -9,9 +9,7 @@ city_hall {
 [buildings]
 city_hall {
     texture = assets/buildings/city_hall.png;
-    texture_type = multi;
+    texture_type = single;
     object_type = building;
-    rows = 1;
-    max_columns = 1;
 }
 [/buildings]

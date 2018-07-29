@@ -12,6 +12,8 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
 
+    std::cout << newX << " , " << newY << std::endl;
+
     if (centered) newY += sizeH / 2 - 3;
     else newY += 3;
 

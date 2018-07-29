@@ -50,10 +50,17 @@ Map::Map(/*sf::View* view*/) {
     generatePlants(numOfResources);
 }
 
-sf::Vector2i Map::getIsoPos(sf::Vector2i xy) {
+sf::Vector2i Map::getIsoPos(sf::Vector2i mapPosition) {
     return sf::Vector2i(
-        (xy.x - xy.y) * Map::TILE_WIDTH  / 2,
-        (xy.x + xy.y) * Map::TILE_HEIGHT / 2
+        (mapPosition.x - mapPosition.y) * Map::TILE_WIDTH  / 2,
+        (mapPosition.x + mapPosition.y) * Map::TILE_HEIGHT / 2
+    );
+}
+
+sf::Vector2i Map::getMapPos(sf::Vector2f isoPosition) {
+    return sf::Vector2i(
+            (int)(isoPosition.x / (Map::TILE_WIDTH  / 2) +  isoPosition.y / (Map::TILE_HEIGHT / 2))  / 2,
+            (int)(isoPosition.y / (Map::TILE_HEIGHT / 2) - (isoPosition.x / (Map::TILE_WIDTH  / 2))) / 2
     );
 }
 
@@ -257,7 +264,7 @@ void Map::generatePlants(const std::string& numOfResources) {
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            pos = getIsoPos(sf::Vector2i(x,y));
+            pos = getIsoPos(sf::Vector2i(x + 1,y));
 
             selTile = getTile(sf::Vector2f(pos.x, pos.y));
             if (selTile == nullptr) continue;
@@ -550,13 +557,15 @@ MapPlant *Map::getObject(sf::Vector2f position) {
         fixedPos = position;
 
         if (object->getSprite().getGlobalBounds().contains(position)) {
-            fixedPos.x -= object->getSprite().getPosition().x;
-            fixedPos.y -= object->getSprite().getPosition().y;
+            return object;
 
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+            //fixedPos.x -= object->getSprite().getPosition().x;
+            //fixedPos.y -= object->getSprite().getPosition().y;
+
+            /*if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
                 fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
                 return object;
-            }
+            }*/
         }
     }
 
@@ -584,9 +593,36 @@ std::vector<MapPlant*>::iterator Map::getObjectIterator(sf::Vector2f position) {
     //return objects.begin();
 }
 
-void Map::setObject(std::vector<MapPlant*>::iterator it, std::string newId) {
-    float x = (*it)->getSprite().getPosition().x;
-    float y = (*it)->getSprite().getPosition().y;
+void Map::setObject(MapPlant* plant, const std::string &newId, sf::Vector2i position) {
+    sf::Vector2i pos = position;
+    pos.x += 32;
+    pos.y += 16;
+
+    if (plant != nullptr) {
+        //TODO: sprawdzic, czy obiekt nie blokuje budowania.
+
+        //pos.x = plant->getSprite().getPosition().x;
+        //pos.y = plant->getSprite().getPosition().y;
+
+        delete plant;
+    }
+
+    //Logger::warning(std::to_string(pos.x) + " , " + std::to_string(pos.y));
+
+    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+        double anim_speed = 1;
+
+        if (ResourceManager::getAttribute(newId, "anim_speed") != "")
+            anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+
+        if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
+            objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y, ResourceManager::getSyncAnimation(newId)));
+
+        else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y, sf::seconds(anim_speed)));
+    }
+
+    else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), pos.x, pos.y));
+
 
     /*std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
     if (posDiff != "") {
@@ -606,7 +642,7 @@ void Map::setObject(std::vector<MapPlant*>::iterator it, std::string newId) {
         x += std::stoi(posDiff);
     }*/
 
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+    /*if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
         double anim_speed = 1;
         if (ResourceManager::getAttribute(newId, "anim_speed") != "")
             anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
@@ -616,6 +652,6 @@ void Map::setObject(std::vector<MapPlant*>::iterator it, std::string newId) {
 
         else (*it) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), x, y, sf::seconds(anim_speed));
     }
-    else (*it) = new MapPlant(newId, ResourceManager::getTexture(newId), x, y);
+    else (*it) = new MapPlant(newId, ResourceManager::getTexture(newId), x, y);*/
 }
 

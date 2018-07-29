@@ -40,9 +40,11 @@ public:
 
     MapPlant* getObject(sf::Vector2f position);
     std::vector<MapPlant*>::iterator getObjectIterator(sf::Vector2f position);
-    void setObject(std::vector<MapPlant*>::iterator it, std::string newId);
+    void setObject(MapPlant* plant, const std::string &newId, sf::Vector2i position);
 
+    //TODO: Move this methods to camera class
     sf::Vector2i getIsoPos(sf::Vector2i xy);
+    sf::Vector2i getMapPos(sf::Vector2f xy);
 
     bool isObjectVisible(sf::Vector2i objPos);
 
