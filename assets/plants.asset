@@ -10,26 +10,24 @@ fruit_bush {
 [plants]
 small_bush {
     texture = assets/plants/small_bush.png;
-    object_type = plant;
     center_pos = true;
 }
 fruit_small_bush {
     texture = assets/plants/fruit_small_bush.png;
-    object_type = plant;
     center_pos = true;
     use_config = true;
 }
 bush {
     texture = assets/plants/bush.png;
-    object_type = plant;
+    texture_type = single;
 }
 fruit_bush {
     texture = assets/plants/fruit_bush.png;
-    object_type = plant;
     use_config = true;
 }
 tree {
     texture = assets/plants/tree.png;
+    build_block = true;
 }
 flowers1 { texture = assets/plants/flowers1.png; }
 flowers2 { texture = assets/plants/flowers2.png; }

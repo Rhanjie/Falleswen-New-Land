@@ -7,12 +7,16 @@
 class MapPlant : public MapRenderedObject {
 protected:
     int sizeW, sizeH;
+    bool buildBlock;
+
     virtual void setCenteredPosition(int posX, int posY, bool centered);
 
 public:
-    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, bool buildBlock, bool centerPos = false);
 
     void update() override;
+
+    bool getBuildBlock();
 };
 
 

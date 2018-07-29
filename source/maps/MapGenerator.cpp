@@ -170,22 +170,26 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 colorsVarInt[2] = std::stoi(v_colorsVar[2]);
             }
 
+            bool buildBlock = false;
+            if (ResourceManager::getAttribute(id, "build_block") == "true")
+                buildBlock = true;
+
             if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                double anim_speed = 1;
+                float anim_speed = 1;
                 if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+                    anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                 if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
                     tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
                                                         colorsVarInt, ResourceManager::getSyncAnimation(id),
-                                                        tileHeight));
+                                                        buildBlock, tileHeight));
 
                 else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                         colorsVarInt, sf::seconds(anim_speed), tileHeight));
+                                                         colorsVarInt, sf::seconds(anim_speed), buildBlock, tileHeight));
 
             }
             else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                             colorsVarInt, tileHeight));
+                                             colorsVarInt, buildBlock, tileHeight));
         }
     }
 }
@@ -275,14 +279,18 @@ void Map::generatePlants(const std::string& numOfResources) {
                 id = (randInt(100) <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
 
             if (id != "") {
+                bool buildBlock = false;
+                if (ResourceManager::getAttribute(id, "build_block") == "true")
+                    buildBlock = true;
+
                 bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
                 if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    double anim_speed = 1;
+                    float anim_speed = 1;
                     if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+                        anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), centerPos));
+                                                           sf::seconds(anim_speed), buildBlock, centerPos));
 
                     //Adding animations
                     auto plant = dynamic_cast<MapPlantAnimated*>(*(objects.end() - 1));
@@ -304,7 +312,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                     }
                 }
 
-                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
+                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, buildBlock, centerPos));
             }
 
             // Plants - details
@@ -313,16 +321,20 @@ void Map::generatePlants(const std::string& numOfResources) {
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
 
             if (id != "") {
+                bool buildBlock = false;
+                if (ResourceManager::getAttribute(id, "build_block") == "true")
+                    buildBlock = true;
+
                 if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
                     double anim_speed = 1;
                     if (ResourceManager::getAttribute(id, "anim_speed") != "")
                         anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed)));
+                                                           sf::seconds(anim_speed), buildBlock));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y));
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, buildBlock));
             }
         }
     }

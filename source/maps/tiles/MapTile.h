@@ -4,13 +4,16 @@
 #include "../MapRenderedObject.h"
 
 class MapTile : public MapRenderedObject {
+    bool buildBlock;
     int height;
 
 public:
     MapTile(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3], int colorVar[3],
-            int height = 0);
+            bool buildingBlock, int height = 0);
 
     void update() override;
+    bool getBuildBlock();
+
     int getHeight();
     void setHeight(int height);
 };
