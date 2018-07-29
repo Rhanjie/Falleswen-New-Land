@@ -1,8 +1,8 @@
 #include "MapTileAnimated.h"
 
 MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int *colorBase,
-                                 int *colorVar, sf::Time frameTime)
-        : MapTile(id, texture, posX, posY, colorBase, colorVar) {
+                                 int *colorVar, sf::Time frameTime, int height)
+        : MapTile(id, texture, posX, posY, colorBase, colorVar, height) {
 
     animation = new Animation(texture, frameTime);
 
@@ -14,8 +14,8 @@ MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture
 }
 
 MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int *colorBase,
-                                 int *colorVar, Animation &synchronizedAnimation)
-        : MapTile(id, texture, posX, posY, colorBase, colorVar) {
+                                 int *colorVar, Animation &synchronizedAnimation, int height)
+        : MapTile(id, texture, posX, posY, colorBase, colorVar, height) {
 
     animation = &synchronizedAnimation;
 
