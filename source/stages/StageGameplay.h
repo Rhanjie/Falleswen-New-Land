@@ -17,6 +17,9 @@ private:
     Camera camera;
     Map map;
 
+    MapTile* tile = nullptr;
+    sf::Color normalColor;
+
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H

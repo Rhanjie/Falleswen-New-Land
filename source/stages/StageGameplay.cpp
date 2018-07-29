@@ -13,8 +13,20 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         //TODO: Move this code into Map's method when building will be implemented
+        sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+
+        if (tile != nullptr)
+            tile->getSprite().setColor(normalColor);
+
+        tile = map.getTile(mousePosition);
+
+        if (tile != nullptr) {
+            normalColor = tile->getSprite().getColor();
+
+            tile->getSprite().setColor(sf::Color::Yellow);
+        }
+
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
             auto tile   = map.getTile(mousePosition);
             auto object = map.getObject(mousePosition);

@@ -2,6 +2,7 @@
 #define IZOGAME_CAMERA_H
 
 #include <SFML/Graphics.hpp>
+#include "../maps/Map.h"
 
 class Camera {
 public:
@@ -9,6 +10,9 @@ public:
     void handleInput();
 
     sf::View &getView();
+
+    static sf::Vector2i getIsoPosition(sf::Vector2i xy);
+    static sf::Vector2i getMapPosition(sf::Vector2f xy);
 
 private:
     sf::View view;

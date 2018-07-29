@@ -1,12 +1,14 @@
 #ifndef IZOGAME_MAP_H
 #define IZOGAME_MAP_H
 
-#include <vector>
 #include <SFML/Graphics/Texture.hpp>
 #include "../utilities/Logger.h"
+#include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
+
 #include "tiles/MapTile.h"
 #include "tiles/MapTileAnimated.h"
+
 #include "objects/MapPlant.h"
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
@@ -42,9 +44,6 @@ public:
     std::vector<MapPlant*>::iterator getObjectIterator(sf::Vector2f position);
     void setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf::Vector2i position);
 
-    //TODO: Move this methods to camera class
-    sf::Vector2i getIsoPos(sf::Vector2i xy);
-    sf::Vector2i getMapPos(sf::Vector2f xy);
 
     bool isObjectVisible(sf::Vector2i objPos);
 
