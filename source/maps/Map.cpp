@@ -197,21 +197,12 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
             }
 
             if (id != terrainType["WATER"] && height >= minTerrainHeight.x) {
-                if (height <= minTerrainHeight.y) {
-                    pos.y -= 3;
-                    colorsInt[0] += 20; colorsInt[1] += 20; colorsInt[2] += 20;
-                    tileHeight = 1;
-                }
-                else if (height <= minTerrainHeight.z) {
-                    pos.y -= 6;
-                    colorsInt[0] += 35; colorsInt[1] += 35; colorsInt[2] += 35;
-                    tileHeight = 2;
-                }
-                else {
-                    pos.y -= 9;
-                    colorsInt[0] += 50; colorsInt[1] += 50; colorsInt[2] += 50;
-                    tileHeight = 3;
-                }
+                if (height <= minTerrainHeight.y) tileHeight = 1;
+                else if (height <= minTerrainHeight.z) tileHeight = 2;
+                else tileHeight = 3;
+
+                pos.y -= tileHeight * 3;
+                colorsInt[0] += 20 + (tileHeight-1) * 15;
             }
             else tileHeight = 0;
 
