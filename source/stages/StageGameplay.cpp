@@ -16,9 +16,16 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
-            auto tile = map.getTileIterator(mousePosition);
+            /*auto tile = dynamic_cast<MapTileAnimated*>(map.getTile(mousePosition));
 
-            map.setTile(tile, "terrain_water");
+            if (tile != nullptr) {
+                for (auto it : tile->getAnimation().data)
+                    Logger::debug(it.first + " -> " + std::to_string(it.second.col));
+
+            } else Logger::debug("Object is not animated!");*/
+
+            auto object = map.getObjectIterator(mousePosition);
+            map.setObject(object, "city_hall");
         }
 
         camera.handleEvent(event);

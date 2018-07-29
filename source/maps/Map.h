@@ -9,16 +9,18 @@
 #include "tiles/MapTileAnimated.h"
 #include "objects/MapPlant.h"
 #include "objects/MapPlantAnimated.h"
+#include "objects/buildings/MapBuilding.h"
 
 class Map {
 private:
     std::vector<MapTile*> tiles;
-    std::vector<MapPlant*> plants;
+    std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
 
     int sizeX = 150, sizeY = 150;
     std::map<std::string, std::string> terrainType;
     std::map<std::string, std::string> plantsType;
+    std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
 
 public:
@@ -32,9 +34,13 @@ public:
 
     void render(sf::RenderWindow &window);
 
-    MapTile* getTile(sf::Vector2f);
-    std::vector<MapTile*>::iterator getTileIterator(sf::Vector2f);
+    MapTile* getTile(sf::Vector2f position);
+    std::vector<MapTile*>::iterator getTileIterator(sf::Vector2f position);
     void setTile(std::vector<MapTile*>::iterator it, std::string newId);
+
+    MapPlant* getObject(sf::Vector2f position);
+    std::vector<MapPlant*>::iterator getObjectIterator(sf::Vector2f position);
+    void setObject(std::vector<MapPlant*>::iterator it, std::string newId);
 
     sf::Vector2i getIsoPos(sf::Vector2i xy);
 

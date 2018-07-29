@@ -16,7 +16,7 @@ public:
                     int colorVar[3], Animation &synchronizedAnimation);
 
     void update() override;
-    Animation &getAnimation();
+    Animation& getAnimation();
 
 private:
     Animation* animation;
