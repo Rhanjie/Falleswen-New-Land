@@ -40,7 +40,7 @@ public:
 
     MapPlant* getObject(sf::Vector2f position);
     std::vector<MapPlant*>::iterator getObjectIterator(sf::Vector2f position);
-    void setObject(MapPlant* plant, const std::string &newId, sf::Vector2i position);
+    void setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf::Vector2i position);
 
     //TODO: Move this methods to camera class
     sf::Vector2i getIsoPos(sf::Vector2i xy);

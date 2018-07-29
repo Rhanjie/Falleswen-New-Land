@@ -559,10 +559,11 @@ MapPlant *Map::getObject(sf::Vector2f position) {
         if (object->getSprite().getGlobalBounds().contains(position)) {
             return object;
 
-            //fixedPos.x -= object->getSprite().getPosition().x;
-            //fixedPos.y -= object->getSprite().getPosition().y;
+            //TODO: Fix code below
+            /*fixedPos.x -= object->getSprite().getPosition().x;
+            fixedPos.y -= object->getSprite().getPosition().y;
 
-            /*if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
                 fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
                 return object;
             }*/
@@ -593,65 +594,53 @@ std::vector<MapPlant*>::iterator Map::getObjectIterator(sf::Vector2f position) {
     //return objects.begin();
 }
 
-void Map::setObject(MapPlant* plant, const std::string &newId, sf::Vector2i position) {
-    sf::Vector2i pos = position;
-    pos.x += 32;
-    pos.y += 16;
+void Map::setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf::Vector2i position) {
+    if (tile != nullptr) {
+        sf::Vector2i pos = position;
+        pos.x += 32;
+        pos.y += 16;
 
-    if (plant != nullptr) {
-        //TODO: sprawdzic, czy obiekt nie blokuje budowania.
+        std::string posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
+        if (posDiff != "") {
+            pos.y += std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
+        if (posDiff != "") {
+            pos.x += std::stoi(posDiff);
+        }
 
-        //pos.x = plant->getSprite().getPosition().x;
-        //pos.y = plant->getSprite().getPosition().y;
+        posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
+        if (posDiff != "") {
+            pos.y += std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
+        if (posDiff != "") {
+            pos.x += std::stoi(posDiff);
+        }
 
-        delete plant;
+
+        if (plant != nullptr) {
+            //TODO: sprawdzic, czy obiekt nie blokuje budowania.
+
+            //pos.x = plant->getSprite().getPosition().x;
+            //pos.y = plant->getSprite().getPosition().y;
+
+            delete plant;
+        }
+
+        if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+            double anim_speed = 1;
+
+            if (ResourceManager::getAttribute(newId, "anim_speed") != "")
+                anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+
+            if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
+                objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y,
+                                                       ResourceManager::getSyncAnimation(newId)));
+
+            else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y,
+                                                        sf::seconds(anim_speed)));
+        } else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), pos.x, pos.y));
     }
-
-    //Logger::warning(std::to_string(pos.x) + " , " + std::to_string(pos.y));
-
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
-        double anim_speed = 1;
-
-        if (ResourceManager::getAttribute(newId, "anim_speed") != "")
-            anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
-
-        if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y, ResourceManager::getSyncAnimation(newId)));
-
-        else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y, sf::seconds(anim_speed)));
-    }
-
-    else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), pos.x, pos.y));
-
-
-    /*std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
-    if (posDiff != "") {
-        y -= std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_x");
-    if (posDiff != "") {
-        x -= std::stoi(posDiff);
-    }
-
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (posDiff != "") {
-        y += std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (posDiff != "") {
-        x += std::stoi(posDiff);
-    }*/
-
-    /*if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
-        double anim_speed = 1;
-        if (ResourceManager::getAttribute(newId, "anim_speed") != "")
-            anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
-
-        if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            (*it) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), x, y, ResourceManager::getSyncAnimation(newId));
-
-        else (*it) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), x, y, sf::seconds(anim_speed));
-    }
-    else (*it) = new MapPlant(newId, ResourceManager::getTexture(newId), x, y);*/
 }
 

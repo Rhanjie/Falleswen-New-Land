@@ -22,7 +22,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                 //                std::to_string(tile->getPosition().y));
 
                 auto object = map.getObject(mousePosition);
-                map.setObject(object, "city_hall", tile->getPosition());
+                map.setObject(tile, object, "city_hall", tile->getPosition());
             }
         }
 
