@@ -19,8 +19,8 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
 
-    if (centered) newY += sizeH / 2 - 3;
-    else newY += 3;
+    if (centered) newY += sizeH / 2 - tileUnder->getHeight();
+    else newY += tileUnder->getHeight();
 
     setPosition(sf::Vector2i(newX, newY));
 }

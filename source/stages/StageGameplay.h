@@ -18,10 +18,6 @@ private:
     Map map;
 
     sf::Vector2f mousePosition;
-
-    typedef std::vector<MapTile*>::iterator TileIterator;
-    TileIterator tile;
-
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
