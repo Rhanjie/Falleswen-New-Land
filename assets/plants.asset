@@ -27,7 +27,7 @@ fruit_bush {
 }
 tree {
     texture = assets/plants/tree.png;
-    build_block = true;
+    build_block = false;
 }
 flowers1 { texture = assets/plants/flowers1.png; }
 flowers2 { texture = assets/plants/flowers2.png; }

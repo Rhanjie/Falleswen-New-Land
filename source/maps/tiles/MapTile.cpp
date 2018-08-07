@@ -1,4 +1,6 @@
 #include "MapTile.h"
+#include "../objects/MapPlant.h"
+#include "../Map.h"
 
 MapTile::MapTile(const std::string &id, const ExTexture &texture, int posX, int posY,
                  int colorBase[3], int colorVar[3], bool buildBlock, int height)
@@ -10,6 +12,7 @@ MapTile::MapTile(const std::string &id, const ExTexture &texture, int posX, int 
     if (colorVar[2]) col.b += (rand()%colorVar[2]/2) - colorVar[2]/2;
 
     this->buildBlock = buildBlock;
+    //this->object = Map::nullObject;
 
     getSprite().setColor(col);
     setHeight(height);
@@ -29,4 +32,12 @@ int MapTile::getHeight() {
 
 void MapTile::setHeight(int height) {
     this->height = height;
+}
+
+void MapTile::setObjectOnTile(MapPlant* object) {
+    this->object = object;
+}
+
+MapPlant* MapTile::getObjectOnTile() {
+    return object;
 }

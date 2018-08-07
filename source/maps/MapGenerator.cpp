@@ -290,7 +290,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                         anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), buildBlock, centerPos));
+                                                           sf::seconds(anim_speed), selTile, buildBlock, centerPos));
 
                     //Adding animations
                     auto plant = dynamic_cast<MapPlantAnimated*>(*(objects.end() - 1));
@@ -312,7 +312,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                     }
                 }
 
-                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, buildBlock, centerPos));
+                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock, centerPos));
             }
 
             // Plants - details
@@ -331,10 +331,10 @@ void Map::generatePlants(const std::string& numOfResources) {
                         anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), buildBlock));
+                                                           sf::seconds(anim_speed), selTile, buildBlock));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, buildBlock));
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock));
             }
         }
     }

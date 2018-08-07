@@ -12,26 +12,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             window->close();
         }
 
-        //TODO: Move this code into Map's method when building will be implemented
-        sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-
-        if (tile != nullptr)
-            tile->getSprite().setColor(normalColor);
-
-        tile = map.getTile(mousePosition);
-
-        if (tile != nullptr) {
-            normalColor = tile->getSprite().getColor();
-
-            tile->getSprite().setColor(sf::Color::Yellow);
-        }
+        mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-
-            auto tile   = map.getTile(mousePosition);
-            auto object = map.getObject(mousePosition);
-
-            map.setObject(tile, object, "city_hall", tile->getPosition());
+            map.buildObject("city_hall", mousePosition); //terrain_water
         }
 
         camera.handleEvent(event);
@@ -40,7 +24,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     camera.handleInput();
-    map.update(camera.getView());
+    map.update(mousePosition, camera.getView());
 
     window->clear(sf::Color(0, 150, 255));
 

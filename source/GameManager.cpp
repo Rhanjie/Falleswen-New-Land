@@ -6,7 +6,7 @@
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
-    window.create(sf::VideoMode(w, h), title);
+    window.create(sf::VideoMode(w, h), title, sf::Style::Close);
     stage = new StageMenu(&window);
 
     //TODO: Temporary. Add const-step loop

@@ -53,7 +53,9 @@ Map::Map(/*sf::View* view*/) {
  * Updating the map
  * @param view
  */
-void Map::update(sf::View &view) {
+void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+    selectTileOrObject(mousePosition);
+
     for (auto sprite : tiles) {
         sprite->update();
     }
@@ -150,8 +152,7 @@ std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
         }
     }
 
-    //TODO: Need a better way
-    //return tiles.begin();
+    return tiles.end();
 }
 
 /**
@@ -159,17 +160,23 @@ std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
  * @param std::vector<MapTile*>::iterator it
  * @param int newId
  */
-void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
-    float x = (*it)->getSprite().getPosition().x;
-    float y = (*it)->getSprite().getPosition().y;
+void Map::setTile(std::string newId) {
+    std::string posDiff = "";
+    float x = 0;
+    float y = 0;
 
-    std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
-    if (posDiff != "") {
-        y -= std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_x");
-    if (posDiff != "") {
-        x -= std::stoi(posDiff);
+    if (tile != nullptr) {
+        x = tile->getSprite().getPosition().x;
+        y = tile->getSprite().getPosition().y;
+
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
+        if (posDiff != "") {
+            y -= std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
+        if (posDiff != "") {
+            x -= std::stoi(posDiff);
+        }
     }
 
     std::vector<std::string> v_colors;
@@ -210,11 +217,13 @@ void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
             anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
 
         if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            (*it) = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(newId), buildBlock);
+            tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(newId), buildBlock);
 
-        else (*it) = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(anim_speed), buildBlock);
+        else tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(anim_speed), buildBlock);
     }
-    else (*it) = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
+    else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
+
+    normalColor = tile->getSprite().getColor();
 }
 
 std::string Map::getTerrainType(const std::string& type) {
@@ -222,82 +231,80 @@ std::string Map::getTerrainType(const std::string& type) {
 }
 
 MapPlant *Map::getObject(sf::Vector2f position) {
-    sf::Vector2f fixedPos;
+    for(auto object = objects.rbegin(); object != objects.rend(); object++) {
+        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel((unsigned int)position.x - (*object)->getPosition().x, (unsigned int)position.y - (*object)->getPosition().y);
 
-    for (MapPlant* object : objects) {
-        fixedPos = position;
-
-        if (object->getSprite().getGlobalBounds().contains(position)) {
-            return object;
-
-            //TODO: Fix code below
-            /*fixedPos.x -= object->getSprite().getPosition().x;
-            fixedPos.y -= object->getSprite().getPosition().y;
-
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return object;
-            }*/
+            if (color != sf::Color(0, 0, 0, 0))
+                return *object;
         }
     }
 
     return nullptr;
 }
 
-std::vector<MapPlant*>::iterator Map::getObjectIterator(sf::Vector2f position) {
-    sf::Vector2f fixedPos;
-
+Map::ObjectIterator Map::getObjectIterator(sf::Vector2f position) {
     for(auto object = objects.begin(); object != objects.end(); object++) {
-        fixedPos = position;
-
         if ((*object)->getSprite().getGlobalBounds().contains(position)) {
-            fixedPos.x -= (*object)->getSprite().getPosition().x;
-            fixedPos.y -= (*object)->getSprite().getPosition().y;
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel((unsigned int)position.x - (*object)->getPosition().x, (unsigned int)position.y - (*object)->getPosition().y);
 
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+            if (color != sf::Color(0, 0, 0, 0))
                 return object;
-            }
         }
     }
 
-    //TODO: Need a better way
-    //return objects.begin();
+    return objects.end();
 }
 
-void Map::setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf::Vector2i position) {
+void Map::setObject(const std::string &newId, sf::Vector2f position) {
+    if (tile != nullptr)
+        tile->getSprite().setColor(normalColor);
+
+    if (object == nullptr) {
+        if (tile != nullptr) {
+            object = tile->getObjectOnTile();
+        }
+    }
+
+    else tile = object->getTileUnder();
+
     if (tile != nullptr && tile->getBuildBlock() == false) {
-        sf::Vector2i pos = position;
-        pos.x += Map::TILE_WIDTH  / 2;
-        pos.y += Map::TILE_HEIGHT / 2;
+        position = sf::Vector2f(tile->getPosition());
+        position.x += Map::TILE_WIDTH  / 2;
+        position.y += Map::TILE_HEIGHT / 2;
 
         std::string posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
         if (posDiff != "") {
-            pos.y += std::stoi(posDiff);
+            position.y += std::stoi(posDiff);
         }
         posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
         if (posDiff != "") {
-            pos.x += std::stoi(posDiff);
+            position.x += std::stoi(posDiff);
         }
 
         posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
         if (posDiff != "") {
-            pos.y += std::stoi(posDiff);
+            position.y += std::stoi(posDiff);
         }
         posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
         if (posDiff != "") {
-            pos.x += std::stoi(posDiff);
+            position.x += std::stoi(posDiff);
         }
 
-
-        if (plant != nullptr) {
-            if (plant->getBuildBlock()) {
-                //TODO: Set red color
+        if (object != nullptr) {
+            if (object->getBuildBlock()) {
+                //TODO: Display error
 
                 return;
             }
+        }
 
-            delete plant;
+        else {
+            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, false));
+
+            object = *(objects.end() - 1);
         }
 
         bool buildBlock = false;
@@ -311,12 +318,54 @@ void Map::setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf
                 anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
 
             if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-                objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y,
-                                                       ResourceManager::getSyncAnimation(newId), buildBlock));
+                *object = MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y,
+                                           ResourceManager::getSyncAnimation(newId), tile, buildBlock);
 
-            else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), pos.x, pos.y,
-                                                        sf::seconds(anim_speed), buildBlock));
-        } else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), pos.x, pos.y, buildBlock));
+            else *object = MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y,
+                                            sf::seconds(anim_speed), tile, buildBlock);
+
+        } else *object = MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, buildBlock);
+
+        normalObjectColor = object->getSprite().getColor();
     }
+}
+
+void Map::selectTileOrObject(sf::Vector2f position) {
+    if (tile != nullptr) {
+        if (object != nullptr)
+            object->getSprite().setColor(normalObjectColor);
+
+        tile->getSprite().setColor(normalColor);
+    }
+
+    tile = getTile(position);
+
+    if (tile != nullptr) {
+        object = getObject(position);
+
+        if (object != nullptr) {
+            normalObjectColor = object->getSprite().getColor();
+
+            object->getSprite().setColor(sf::Color::Blue);
+
+            tile = object->getTileUnder();
+        }
+
+        normalColor = tile->getSprite().getColor();
+
+        if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())
+        || (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock()))
+            tile->getSprite().setColor(sf::Color::Red);
+
+        else tile->getSprite().setColor(sf::Color::Yellow);
+    }
+}
+
+void Map::buildTile(std::string id) {
+    setTile(id);
+}
+
+void Map::buildObject(std::string id, sf::Vector2f position) {
+    setObject(id, position);
 }
 

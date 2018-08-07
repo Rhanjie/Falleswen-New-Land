@@ -32,22 +32,30 @@ public:
     void generate(const std::string& mapSize, const std::string& typeOfTerrain);
     void generatePlants(const std::string& numOfResources);
 
-    void update(sf::View& view);
-
+    void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    MapTile* getTile(sf::Vector2f position);
-    std::vector<MapTile*>::iterator getTileIterator(sf::Vector2f position);
-    void setTile(std::vector<MapTile*>::iterator it, std::string newId);
-
-    MapPlant* getObject(sf::Vector2f position);
-    std::vector<MapPlant*>::iterator getObjectIterator(sf::Vector2f position);
-    void setObject(MapTile* tile, MapPlant* plant, const std::string &newId, sf::Vector2i position);
-
-
     bool isObjectVisible(sf::Vector2i objPos);
-
     std::string getTerrainType(const std::string& type);
+
+    typedef std::vector<MapTile*>::iterator TileIterator;
+    MapTile* getTile(sf::Vector2f position);
+    TileIterator getTileIterator(sf::Vector2f position);
+    void setTile(std::string newId);
+
+    typedef std::vector<MapPlant*>::iterator ObjectIterator;
+    MapPlant* getObject(sf::Vector2f position);
+    ObjectIterator getObjectIterator(sf::Vector2f position);
+    void setObject(const std::string &newId, sf::Vector2f position);
+
+    void selectTileOrObject(sf::Vector2f position);
+    void buildTile(std::string id);
+    void buildObject(std::string id, sf::Vector2f position);
+
+    //TODO: Move this variables
+    MapTile* tile = nullptr;
+    MapPlant* object = nullptr;
+    sf::Color normalColor, normalObjectColor;
 };
 
 #endif //IZOGAME_MAP_H

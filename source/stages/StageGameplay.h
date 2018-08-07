@@ -17,8 +17,10 @@ private:
     Camera camera;
     Map map;
 
-    MapTile* tile = nullptr;
-    sf::Color normalColor;
+    sf::Vector2f mousePosition;
+
+    typedef std::vector<MapTile*>::iterator TileIterator;
+    TileIterator tile;
 
 };
 
