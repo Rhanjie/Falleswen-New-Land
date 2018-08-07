@@ -212,9 +212,32 @@ void Map::generatePlants(const std::string& numOfResources) {
 
             selTile = tiles[index++];
             type = selTile->getId();
+            //TODO: Change it
             if (type == terrainType["WATER"]) continue;
 
-            pos.y -= (selTile->getHeight()-1) * 3;
+            pos.y -= (selTile->getHeight() - 1) * 3;
+
+            // Plants - details
+            id = "";
+            los = randInt(100);
+            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
+
+            if (id != "") {
+                bool buildBlock = false;
+                if (ResourceManager::getAttribute(id, "build_block") == "true")
+                    buildBlock = true;
+
+                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
+                    double anim_speed = 1;
+                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
+                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
+                                                           sf::seconds(anim_speed), selTile, buildBlock));
+                }
+
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock));
+            }
 
             // Plants
             id = "";
@@ -269,7 +292,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                 probability[0] = probability[1] = probability[2] = 0;
             }
 
-            los = randInt(100);
+            los = (unsigned short)randInt(100);
 
             if (los <= probability[0])
                 id = plantsType["TREE"];
@@ -313,28 +336,6 @@ void Map::generatePlants(const std::string& numOfResources) {
                 }
 
                 else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock, centerPos));
-            }
-
-            // Plants - details
-            id = "";
-            los = randInt(100);
-            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
-
-            if (id != "") {
-                bool buildBlock = false;
-                if (ResourceManager::getAttribute(id, "build_block") == "true")
-                    buildBlock = true;
-
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    double anim_speed = 1;
-                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), selTile, buildBlock));
-                }
-
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock));
             }
         }
     }
