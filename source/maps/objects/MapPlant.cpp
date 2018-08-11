@@ -9,7 +9,6 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, in
     this->tileUnder = tileUnder;
     this->buildBlock = buildBlock;
 
-
     this->tileUnder->setObjectOnTile(this);
 
     setCenteredPosition(posX, posY, centerPos);

@@ -52,6 +52,8 @@ public:
     void buildTile(std::string id);
     void buildObject(std::string id, sf::Vector2f position);
 
+    void sortObjects();
+
     //TODO: Move this variables
     MapTile* tile = nullptr;
     MapPlant* object = nullptr;

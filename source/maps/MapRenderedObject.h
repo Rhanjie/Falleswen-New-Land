@@ -22,7 +22,7 @@ public:
     std::string getId() const;
     void setId(const std::string &id);
 
-    sf::Vector2i getPosition();
+    sf::Vector2i getPosition() const;
     void setPosition(sf::Vector2i pos);
 
     virtual void update(){};

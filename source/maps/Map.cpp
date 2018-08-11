@@ -47,6 +47,7 @@ Map::Map(/*sf::View* view*/) {
 
     generate(mapSize, typeOfTerrain);
     generatePlants(numOfResources);
+    sortObjects();
 }
 
 /**
@@ -302,7 +303,7 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
         }
 
         else {
-            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, false));
+            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, true));
 
             object = *(objects.end() - 1);
         }
@@ -367,5 +368,16 @@ void Map::buildTile(std::string id) {
 
 void Map::buildObject(std::string id, sf::Vector2f position) {
     setObject(id, position);
+
+    sortObjects();
+}
+
+bool isHigherThanFirst(MapPlant* first, MapPlant* second) {
+    return (first->getTileUnder()->getPosition().y < second->getTileUnder()->getPosition().y);
+}
+
+void Map::sortObjects() {
+    //std::sort(details.begin(), details.end(), isHigherThanFirst);
+    std::sort(objects.begin(), objects.end(), isHigherThanFirst);
 }
 

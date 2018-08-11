@@ -16,10 +16,11 @@ public:
             bool buildingBlock, int height = 0);
 
     void update() override;
-    bool getBuildBlock();
-    MapPlant* getObjectOnTile();
 
+    MapPlant* getObjectOnTile();
     void setObjectOnTile(MapPlant* object);
+
+    bool getBuildBlock();
 
     int getHeight();
     void setHeight(int height);

@@ -21,6 +21,12 @@ public:
 
     bool getBuildBlock();
     MapTile* getTileUnder();
+
+    /*bool operator < (MapPlant* object) {
+        std::cout << "operator < " << this->getPosition().y << " < " << object->getPosition().y << std::endl;
+
+        return (this->getPosition().y < object->getPosition().y);
+    }*/
 };
 
 
