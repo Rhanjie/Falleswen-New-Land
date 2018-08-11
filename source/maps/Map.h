@@ -40,12 +40,12 @@ public:
 
     typedef std::vector<MapTile*>::iterator TileIterator;
     MapTile* getTile(sf::Vector2f position);
-    TileIterator getTileIterator(sf::Vector2f position);
+    TileIterator getTileIterator(MapTile* tile);
     void setTile(std::string newId);
 
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     MapPlant* getObject(sf::Vector2f position);
-    ObjectIterator getObjectIterator(sf::Vector2f position);
+    ObjectIterator getObjectIterator(MapPlant* objec);
     void setObject(const std::string &newId, sf::Vector2f position);
 
     void selectTileOrObject(sf::Vector2f position);

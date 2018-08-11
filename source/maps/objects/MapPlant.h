@@ -7,10 +7,10 @@
 
 class MapPlant : public MapRenderedObject {
 protected:
-    int sizeW, sizeH;
-    bool buildBlock;
+    int sizeW = 0, sizeH = 0;
+    bool buildBlock = false;
 
-    MapTile* tileUnder;
+    MapTile* tileUnder = nullptr;
 
     virtual void setCenteredPosition(int posX, int posY, bool centered);
 
@@ -22,11 +22,7 @@ public:
     bool getBuildBlock();
     MapTile* getTileUnder();
 
-    /*bool operator < (MapPlant* object) {
-        std::cout << "operator < " << this->getPosition().y << " < " << object->getPosition().y << std::endl;
-
-        return (this->getPosition().y < object->getPosition().y);
-    }*/
+    static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
 };
 
 

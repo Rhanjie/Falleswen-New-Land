@@ -18,8 +18,8 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
 
-    if (centered) newY += sizeH / 2 - tileUnder->getHeight();
-    else newY += tileUnder->getHeight();
+    //if (centered) newY += sizeH / 2 - tileUnder->getHeight();
+    newY += tileUnder->getHeight();
 
     setPosition(sf::Vector2i(newX, newY));
 }
@@ -34,4 +34,8 @@ bool MapPlant::getBuildBlock() {
 
 MapTile* MapPlant::getTileUnder() {
     return tileUnder;
+}
+
+bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
+    return (first->getTileUnder()->getPosition().y < second->getTileUnder()->getPosition().y);
 }
