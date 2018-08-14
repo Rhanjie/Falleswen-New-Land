@@ -22,7 +22,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         if (map->object != nullptr) {
             normalObjectColor = map->object->getSprite().getColor();
 
-            map->object->getSprite().setColor(sf::Color(150, 150, 150, 255));
+            map->object->getSprite().setColor(sf::Color(100, 100, 100, 255));
 
             map->tile = map->object->getTileUnder();
         }

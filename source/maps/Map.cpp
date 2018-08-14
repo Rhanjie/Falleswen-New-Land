@@ -335,3 +335,16 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
+void Map::interact(sf::Vector2f mousePosition) {
+    if (mapInteraction.getChosenID().empty()) {
+        //TODO:: Display information about object on the HUD
+
+        if (object != nullptr)
+            Logger::debug(object->getId());
+
+        else if(tile != nullptr)
+            Logger::debug(tile->getId());
+    }
+
+    else mapInteraction.buildObject(mousePosition);
+}

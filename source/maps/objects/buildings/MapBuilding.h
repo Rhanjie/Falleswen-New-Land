@@ -11,6 +11,7 @@ public:
 private:
     int hp = 100;
     int cost = 0;
+    //TODO: Workers
 
     sf::Time buildTime = sf::seconds(0);
     sf::Vector2i tileSize;

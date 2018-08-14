@@ -40,6 +40,7 @@ public:
     void setObject(const std::string &newId, sf::Vector2f position);
 
     void sortObjects();
+    void interact(sf::Vector2f mousePosition);
 
     MapInteraction &getInteraction();
 
