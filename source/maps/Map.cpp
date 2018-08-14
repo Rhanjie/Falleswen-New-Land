@@ -3,7 +3,8 @@
 /**
  * Loading map assets
  */
-Map::Map(/*sf::View* view*/) {
+Map::Map(/*sf::View* view*/)
+    : mapInteraction(this){
     //TODO: Load data from options container
 
     //Map size: SMALL, MEDIUM, BIG, HUGE
@@ -92,7 +93,7 @@ void Map::render(sf::RenderWindow &window) {
             sprite->render(window);
     }
 
-    window.draw(mapInteraction.chosenObject);
+    window.draw(mapInteraction.getChosenObject());
 }
 
 /**
@@ -215,7 +216,7 @@ void Map::setTile(std::string newId) {
     }
     else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
 
-    mapInteraction.normalColor = tile->getSprite().getColor();
+    mapInteraction.setNormalColor(tile->getSprite().getColor());
 }
 
 std::string Map::getTerrainType(const std::string& type) {
@@ -247,7 +248,7 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
 
 void Map::setObject(const std::string &newId, sf::Vector2f position) {
     if (tile != nullptr)
-        tile->getSprite().setColor(mapInteraction.normalColor);
+        tile->getSprite().setColor(mapInteraction.getNormalColor());
 
     if (object == nullptr) {
         if (tile != nullptr) {
@@ -293,7 +294,7 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
         }
 
         else {
-            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, true));
+            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), (int)position.x, (int)position.y, tile, true));
 
             object = *(objects.end() - 1);
             objectIt = getObjectIterator(object);
@@ -309,7 +310,7 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
         if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
             float anim_speed = 1;
 
-            if (ResourceManager::getAttribute(newId, "anim_speed") != "")
+            if (!ResourceManager::getAttribute(newId, "anim_speed").empty())
                 anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
 
             if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
@@ -321,22 +322,16 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
 
         } else (*objectIt) = new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, buildBlock);
 
-        mapInteraction.normalObjectColor = object->getSprite().getColor();
+        mapInteraction.setNormalObjectColor(object->getSprite().getColor());
     }
-}
-
-void Map::buildTile() {
-    setTile(mapInteraction.chosenID);
-}
-
-void Map::buildObject(sf::Vector2f position) {
-    setObject(mapInteraction.chosenID, position);
-
-    sortObjects();
 }
 
 void Map::sortObjects() {
     //std::sort(details.begin(), details.end(), MapPlant::isHigherThanFirst);
     std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
+}
+
+MapInteraction &Map::getInteraction() {
+    return mapInteraction;
 }
 

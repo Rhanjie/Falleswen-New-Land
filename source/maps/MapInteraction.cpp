@@ -1,6 +1,11 @@
 #include "MapInteraction.h"
 #include "Map.h"
 
+MapInteraction::MapInteraction(Map* map)
+    : map(map){
+
+}
+
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     if (map->tile != nullptr) {
         if (map->object != nullptr)
@@ -37,14 +42,14 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
             chosenObject.setColor(sf::Color(255, 255, 255, 120));
         }
 
-        if (!chosenID.empty()) {
+        if (!chosenId.empty()) {
             position = sf::Vector2f(map->tile->getPosition());
-            position.x += Map::TILE_WIDTH / 2;
-            position.y += Map::TILE_HEIGHT / 2;
-            position.x -= ResourceManager::getTexture(chosenID).getWFrame() / 2;
-            position.y -= ResourceManager::getTexture(chosenID).getHFrame();
+            position.x += Map::TILE_WIDTH / 2.0f;
+            position.y += Map::TILE_HEIGHT / 2.0f;
+            position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
+            position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 
-            std::string posDiff = ResourceManager::getAttribute(chosenID, "position_diff_y");
+            std::string posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
             if (!posDiff.empty()) {
                 position.y += std::stoi(posDiff);
             }
@@ -54,11 +59,48 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 }
 
-void MapInteraction::setChosenObject(const std::string& id) {
-    chosenID = id;
+void MapInteraction::buildTile() {
+    //TODO: Costs&stuff
 
-    if (!chosenID.empty())
-        chosenObject.setTexture(ResourceManager::getTexture(chosenID));
+    map->setTile(chosenId);
+}
+
+void MapInteraction::buildObject(sf::Vector2f position) {
+    //TODO: Costs&stuff
+
+    map->setObject(chosenId, position);
+    map->sortObjects();
+}
+
+void MapInteraction::setChosenObject(const std::string& id) {
+    chosenId = id;
+
+    if (!chosenId.empty())
+        chosenObject.setTexture(ResourceManager::getTexture(chosenId));
 
     else chosenObject = sf::Sprite();
+}
+
+void MapInteraction::setNormalColor(sf::Color newColor) {
+    normalColor = newColor;
+}
+
+void MapInteraction::setNormalObjectColor(sf::Color newColor) {
+    normalObjectColor = newColor;
+}
+
+std::string MapInteraction::getChosenID() {
+    return chosenId;
+}
+
+sf::Sprite &MapInteraction::getChosenObject() {
+    return chosenObject;
+}
+
+sf::Color MapInteraction::getNormalColor() {
+    return normalColor;
+}
+
+sf::Color MapInteraction::getNormalObjectColor() {
+    return normalObjectColor;
 }

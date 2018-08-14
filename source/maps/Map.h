@@ -39,22 +39,20 @@ public:
     ObjectIterator getObjectIterator(MapPlant* object);
     void setObject(const std::string &newId, sf::Vector2f position);
 
-    //void selectTileOrObject(sf::Vector2f position);
-    void buildTile();
-    void buildObject(sf::Vector2f position);
-
     void sortObjects();
+
+    MapInteraction &getInteraction();
 
     //TODO: Move this variables
     MapTile* tile = nullptr;
     MapPlant* object = nullptr;
 
-    MapInteraction mapInteraction;
-
 private:
     std::vector<MapTile*> tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
+
+    MapInteraction mapInteraction;
 
     int sizeX = 150, sizeY = 150;
     std::map<std::string, std::string> terrainType;
