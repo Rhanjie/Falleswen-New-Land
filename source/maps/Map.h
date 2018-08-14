@@ -6,6 +6,8 @@
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
 
+#include "MapInteraction.h"
+
 #include "tiles/MapTile.h"
 #include "tiles/MapTileAnimated.h"
 
@@ -14,17 +16,6 @@
 #include "objects/buildings/MapBuilding.h"
 
 class Map {
-private:
-    std::vector<MapTile*> tiles;
-    std::vector<MapPlant*> objects;
-    std::vector<MapPlant*> details;
-
-    int sizeX = 150, sizeY = 150;
-    std::map<std::string, std::string> terrainType;
-    std::map<std::string, std::string> plantsType;
-    std::map<std::string, std::string> buildingsType;
-    sf::Vector2f viewableArea, viewableAreaSize;
-
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
@@ -45,19 +36,32 @@ public:
 
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     MapPlant* getObject(sf::Vector2f position);
-    ObjectIterator getObjectIterator(MapPlant* objec);
+    ObjectIterator getObjectIterator(MapPlant* object);
     void setObject(const std::string &newId, sf::Vector2f position);
 
-    void selectTileOrObject(sf::Vector2f position);
-    void buildTile(std::string id);
-    void buildObject(std::string id, sf::Vector2f position);
+    //void selectTileOrObject(sf::Vector2f position);
+    void buildTile();
+    void buildObject(sf::Vector2f position);
 
     void sortObjects();
 
     //TODO: Move this variables
     MapTile* tile = nullptr;
     MapPlant* object = nullptr;
-    sf::Color normalColor, normalObjectColor;
+
+    MapInteraction mapInteraction;
+
+private:
+    std::vector<MapTile*> tiles;
+    std::vector<MapPlant*> objects;
+    std::vector<MapPlant*> details;
+
+    int sizeX = 150, sizeY = 150;
+    std::map<std::string, std::string> terrainType;
+    std::map<std::string, std::string> plantsType;
+    std::map<std::string, std::string> buildingsType;
+    sf::Vector2f viewableArea, viewableAreaSize;
+
 };
 
 #endif //IZOGAME_MAP_H

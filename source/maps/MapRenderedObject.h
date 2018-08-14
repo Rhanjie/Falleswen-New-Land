@@ -8,11 +8,6 @@
 #include "../utilities/graphics/ResourceManager.h"
 
 class MapRenderedObject {
-protected:
-    std::string id = "";
-    int posX = 0, posY = 0;
-    sf::Sprite sprite;
-
 public:
     MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY);
 
@@ -27,6 +22,12 @@ public:
 
     virtual void update(){};
     void render(sf::RenderWindow &window);
+
+protected:
+    std::string id = "";
+    int posX = 0, posY = 0;
+    sf::Sprite sprite;
+
 };
 
 #endif //IZOGAME_MAPRENDEREDOBJECT_H

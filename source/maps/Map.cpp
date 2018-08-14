@@ -55,7 +55,7 @@ Map::Map(/*sf::View* view*/) {
  * @param view
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
-    selectTileOrObject(mousePosition);
+    mapInteraction.selectTileAndObject(this, mousePosition);
 
     for (auto sprite : tiles) {
         sprite->update();
@@ -91,6 +91,8 @@ void Map::render(sf::RenderWindow &window) {
         if (isObjectVisible(sprite->getPosition()))
             sprite->render(window);
     }
+
+    window.draw(mapInteraction.chosenObject);
 }
 
 /**
@@ -213,7 +215,7 @@ void Map::setTile(std::string newId) {
     }
     else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
 
-    normalColor = tile->getSprite().getColor();
+    mapInteraction.normalColor = tile->getSprite().getColor();
 }
 
 std::string Map::getTerrainType(const std::string& type) {
@@ -245,7 +247,7 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
 
 void Map::setObject(const std::string &newId, sf::Vector2f position) {
     if (tile != nullptr)
-        tile->getSprite().setColor(normalColor);
+        tile->getSprite().setColor(mapInteraction.normalColor);
 
     if (object == nullptr) {
         if (tile != nullptr) {
@@ -319,47 +321,16 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
 
         } else (*objectIt) = new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, buildBlock);
 
-        normalObjectColor = object->getSprite().getColor();
+        mapInteraction.normalObjectColor = object->getSprite().getColor();
     }
 }
 
-void Map::selectTileOrObject(sf::Vector2f position) {
-    if (tile != nullptr) {
-        if (object != nullptr)
-            object->getSprite().setColor(normalObjectColor);
-
-        tile->getSprite().setColor(normalColor);
-    }
-
-    tile = getTile(position);
-
-    if (tile != nullptr) {
-        object = getObject(position);
-
-        if (object != nullptr) {
-            normalObjectColor = object->getSprite().getColor();
-
-            object->getSprite().setColor(sf::Color(255, 255, 255, 120));
-
-            tile = object->getTileUnder();
-        }
-
-        normalColor = tile->getSprite().getColor();
-
-        if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())
-        || (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock()))
-            tile->getSprite().setColor(sf::Color::Red);
-
-        else tile->getSprite().setColor(sf::Color::Yellow);
-    }
+void Map::buildTile() {
+    setTile(mapInteraction.chosenID);
 }
 
-void Map::buildTile(std::string id) {
-    setTile(id);
-}
-
-void Map::buildObject(std::string id, sf::Vector2f position) {
-    setObject(id, position);
+void Map::buildObject(sf::Vector2f position) {
+    setObject(mapInteraction.chosenID, position);
 
     sortObjects();
 }

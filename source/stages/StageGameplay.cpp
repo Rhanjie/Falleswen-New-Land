@@ -13,9 +13,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+        map.mapInteraction.setChosenObject("city_hall");
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            map.buildObject("city_hall", mousePosition); //terrain_water
+            map.buildObject(mousePosition); //terrain_water
         }
 
         camera.handleEvent(event);
@@ -32,7 +33,6 @@ void StageGameplay::serve(GameManager &gameManager) {
     map.render(*window);
 
     window->setView(window->getDefaultView());
-
     window->display();
 }
 
