@@ -29,8 +29,13 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
         normalColor = map->tile->getSprite().getColor();
 
+        auto test = map->tile->getObjectOnTile();
+        std::cout << test << std::endl;
+        if(test != nullptr)
+            std::cout << test->getId() << std::endl;
+
         if (map->tile->getBuildBlock() || (map->object != nullptr && map->object->getBuildBlock())
-            || (map->tile->getObjectOnTile() != nullptr && map->tile->getObjectOnTile()->getBuildBlock())) {
+            || (test != nullptr && test->getBuildBlock())) {
             map->tile->getSprite().setColor(sf::Color::Red);
 
             chosenObject.setColor(sf::Color::Red);

@@ -15,7 +15,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
         //TODO: Need HUD and panel with buidings
-        map.getInteraction().setChosenObject("");
+        map.getInteraction().setChosenObject("city_hall");
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             map.interact(mousePosition); //terrain_water
