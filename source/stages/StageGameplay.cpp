@@ -12,13 +12,13 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             window->close();
         }
 
-        //TODO: Move this code into Map's method when building will be implemented
+        mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+
+        //TODO: Need HUD and panel with buidings
+        map.getInteraction().setChosenObject("");
+
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-
-            auto tile = map.getTileIterator(mousePosition);
-
-            map.setTile(tile, "terrain_water");
+            map.interact(mousePosition); //terrain_water
         }
 
         camera.handleEvent(event);
@@ -27,7 +27,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     camera.handleInput();
-    map.update(camera.getView());
+    map.update(mousePosition, camera.getView());
 
     window->clear(sf::Color(0, 150, 255));
 
@@ -35,7 +35,6 @@ void StageGameplay::serve(GameManager &gameManager) {
     map.render(*window);
 
     window->setView(window->getDefaultView());
-
     window->display();
 }
 

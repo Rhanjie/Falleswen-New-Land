@@ -28,7 +28,7 @@ void MapRenderedObject::setId(const std::string &id) {
     this->id = id;
 }
 
-sf::Vector2i MapRenderedObject::getPosition() {
+sf::Vector2i MapRenderedObject::getPosition() const{
     return sf::Vector2i(posX, posY);
 }
 

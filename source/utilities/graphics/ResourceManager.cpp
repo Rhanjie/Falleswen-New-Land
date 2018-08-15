@@ -18,6 +18,10 @@ void ResourceManager::loadAll() {
     cf.load("assets/plants.asset");
     config.merge(cf.get()["plants"]);
 
+    // buildings assets
+    cf.load("assets/buildings.asset");
+    config.merge(cf.get()["buildings"]);
+
     // Additional attributes
     auto attr = cf.get()["plants_config"];
 

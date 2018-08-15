@@ -28,3 +28,17 @@ void Camera::handleInput() {
 sf::View &Camera::getView() {
     return view;
 }
+
+sf::Vector2i Camera::getIsoPosition(sf::Vector2i mapPosition) {
+    return sf::Vector2i(
+            (mapPosition.x - mapPosition.y) * Map::TILE_WIDTH  / 2,
+            (mapPosition.x + mapPosition.y) * Map::TILE_HEIGHT / 2
+    );
+}
+
+sf::Vector2i Camera::getMapPosition(sf::Vector2f isoPosition) {
+    return sf::Vector2i(
+            (int)(isoPosition.x / (Map::TILE_WIDTH  / 2) +  isoPosition.y / (Map::TILE_HEIGHT / 2))  / 2,
+            (int)(isoPosition.y / (Map::TILE_HEIGHT / 2) - (isoPosition.x / (Map::TILE_WIDTH  / 2))) / 2
+    );
+}

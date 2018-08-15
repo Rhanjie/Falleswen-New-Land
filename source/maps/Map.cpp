@@ -1,29 +1,29 @@
-#include <cmath>
 #include "Map.h"
-#include "../utilities/Noise.h"
 
 /**
  * Loading map assets
  */
-Map::Map(/*sf::View* view*/) {
+Map::Map(/*sf::View* view*/)
+    : mapInteraction(this){
+    //TODO: Load data from options container
 
-    // wielkosc mapy: SMALL, MEDIUM, BIG, HUGE
+    //Map size: SMALL, MEDIUM, BIG, HUGE
     std::string mapSize = "MEDIUM";
 
-    // typ terenu: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    // "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
+    //Terrain type: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
+    //(PL) "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
     std::string typeOfTerrain = "ISLANDS";
 
-    // liczba surowców: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "HIGH";
+    //Resources amount: LITTLE, MEDIUM, HIGH
+    std::string numOfResources = "MEDIUM";
 
-    // typy terenu
+    //Tiles
     terrainType["GRASS"] = "terrain_grass";
     terrainType["SAND"] = "terrain_sand";
     terrainType["DIRT"] = "terrain_dirt";
     terrainType["WATER"] = "terrain_water";
 
-    // typy roslinnosci
+    //Plants
     plantsType["BUSH_SMALL"] = "small_bush";
     plantsType["BUSH_SMALL_FRUIT"] = "fruit_small_bush";
     plantsType["BUSH"] = "bush";
@@ -34,7 +34,9 @@ Map::Map(/*sf::View* view*/) {
     plantsType["FLOWERS3"] = "flowers3";
     plantsType["FLOWERS4"] = "flowers4";
 
-    // generowanie mapy
+    buildingsType["CITY_HALL"] = "city_hall";
+
+    //Map Size
     if (mapSize == "SMALL") sizeX = sizeY = 35;
     else if (mapSize == "MEDIUM") sizeX = sizeY = 80;
     else if (mapSize == "BIG") sizeX = sizeY = 150;
@@ -46,363 +48,29 @@ Map::Map(/*sf::View* view*/) {
 
     generate(mapSize, typeOfTerrain);
     generatePlants(numOfResources);
-}
-
-sf::Vector2i Map::getIsoPos(sf::Vector2i xy) {
-    return sf::Vector2i(
-        (xy.x - xy.y) * Map::TILE_WIDTH  / 2,
-        (xy.x + xy.y) * Map::TILE_HEIGHT / 2
-    );
-}
-
-/**
- * Generating the map
- */
-void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain) {
-    std::string id;
-    sf::Vector2i pos;
-
-    std::vector<std::string> v_colors;
-    std::vector<std::string> v_colorsVar;
-    int colorsInt[3];
-    int colorsVarInt[3];
-
-    Noise noise;
-
-    // główne ustawienie zróżnicowania terenu, domyślnie jest 1.0f
-    if (typeOfTerrain == "CONTINENTS") noise.setFrequency(0.5);
-    else if (typeOfTerrain == "LAKES") noise.setFrequency(1);
-    else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7);
-    else if (typeOfTerrain == "ARCHIPELAGO") noise.setFrequency(1);
-
-    float posX, posY, step = 50.f, height;
-    sf::Vector3f minTerrainHeight;
-    sf::Vector2f waterHeight;
-    int tileHeight = 0;
-
-    for (int y = 0; y < sizeY; y++) {
-        for (int x = 0; x < sizeX; x++) {
-
-            // w większości im mniejszy krok, tym większe zróżnicowanie terenu
-            // np. stały ląd ma większy krok, niż archipelag
-            // albo wyspy na dużej mapie mają większy krok, niż na małej mapie, bo wyszedłby archipelag ;)
-            if (mapSize == "SMALL") {
-                if (typeOfTerrain == "CONTINENTS") step = 30.f;
-                else if (typeOfTerrain == "LAKES") step = 15.f;
-                else if (typeOfTerrain == "ISLANDS") step = 13.5f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 8.5f;
-            }
-            else if (mapSize == "MEDIUM") {
-                if (typeOfTerrain == "CONTINENTS") step = 50.f;
-                else if (typeOfTerrain == "LAKES") step = 25.f;
-                else if (typeOfTerrain == "ISLANDS") step = 20.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 15.5f;
-            }
-            else if (mapSize == "BIG") {
-                if (typeOfTerrain == "CONTINENTS") step = 50.f;
-                else if (typeOfTerrain == "LAKES") step = 35.5f;
-                else if (typeOfTerrain == "ISLANDS") step = 20.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 19.5f;
-            }
-            else if (mapSize == "HUGE") {
-                if (typeOfTerrain == "CONTINENTS") step = 90.f;
-                else if (typeOfTerrain == "LAKES") step = 50.f;
-                else if (typeOfTerrain == "ISLANDS") step = 35.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 25.f;
-            }
-            else step = 50.f;
-
-            posX = (float)x / step;
-            posY = (float)y / step;
-            height = noise.getValue(posX, posY);
-
-            // height to wysokość terenu, i tak na stałym lądzie woda jest bardzo nisko (15% max wysokości),
-            // ale już na wyspiarskim woda jest wysoko (50-60% max wysokości)
-            if (typeOfTerrain == "CONTINENTS") {
-                if (height <= 0.15f) id = terrainType["WATER"];
-                else if (height <= 0.25f) id = terrainType["SAND"];
-                else if (height <= 0.55f) id = terrainType["DIRT"];
-                else id = terrainType["GRASS"];
-
-                minTerrainHeight = sf::Vector3f(0.25f, 0.55f, 0.7f);
-                waterHeight = sf::Vector2f(0.08f, 0.13f);
-            }
-            else if (typeOfTerrain == "LAKES") {
-                if (height <= 0.35f) id = terrainType["WATER"];
-                else if (height <= 0.55f) id = terrainType["SAND"];
-                else if (height <= 0.65f) id = terrainType["DIRT"];
-                else id = terrainType["GRASS"];
-
-                minTerrainHeight = sf::Vector3f(0.55f, 0.65f, 0.85f);
-                waterHeight = sf::Vector2f(0.15f, 0.30f);
-            }
-            else if (typeOfTerrain == "ISLANDS") {
-                if (height <= 0.50f) id = terrainType["WATER"];
-                else if (height <= 0.65f) id = terrainType["SAND"];
-                else id = terrainType["GRASS"];
-
-                minTerrainHeight = sf::Vector3f(0.65f, 0.85f, 1.0f);
-                waterHeight = sf::Vector2f(0.30f, 0.45f);
-            }
-            else if (typeOfTerrain == "ARCHIPELAGO") {
-                if (height <= 0.60f) id = terrainType["WATER"];
-                else if (height <= 0.75f) id = terrainType["SAND"];
-                else id = terrainType["GRASS"];
-
-                minTerrainHeight = sf::Vector3f(0.75f, 1.0f, 1.0f);
-                waterHeight = sf::Vector2f(0.40f, 0.55f);
-            }
-            else {
-                Logger::error("Unknown type of map terrain (style)");
-                id = terrainType["WATER"];
-                minTerrainHeight = sf::Vector3f(1.0f, 1.0f, 1.0f);
-                waterHeight = sf::Vector2f(0.0f, 1.0f);
-            }
-
-            pos = getIsoPos(sf::Vector2i(x,y));
-
-            std::string posDiff = ResourceManager::getAttribute(id, "position_diff_y");
-            if (posDiff != "") {
-                pos.y += std::stoi(posDiff);
-            }
-            posDiff = ResourceManager::getAttribute(id, "position_diff_x");
-            if (posDiff != "") {
-                pos.x += std::stoi(posDiff);
-            }
-
-            v_colors = split(',', ResourceManager::getAttribute(id, "color_base"));
-            if (v_colors.size()) {
-                colorsInt[0] = std::stoi(v_colors[0]);
-                colorsInt[1] = std::stoi(v_colors[1]);
-                colorsInt[2] = std::stoi(v_colors[2]);
-
-                // set deeper water (more dark)
-                if (id == terrainType["WATER"]) {
-                    if (height <= waterHeight.x) {
-                        colorsInt[0] -= 15;
-                        colorsInt[1] -= 15;
-                        colorsInt[2] -= 15;
-                    }
-                    if (height <= waterHeight.x/2) {
-                        colorsInt[0] -= 15;
-                        colorsInt[1] -= 15;
-                        colorsInt[2] -= 15;
-                    }
-                    if (height >= waterHeight.y) {
-                        colorsInt[0] += 25;
-                        colorsInt[1] += 25;
-                        colorsInt[2] += 25;
-                    }
-                }
-            }
-
-            if (id != terrainType["WATER"] && height >= minTerrainHeight.x) {
-                if (height <= minTerrainHeight.y) tileHeight = 1;
-                else if (height <= minTerrainHeight.z) tileHeight = 2;
-                else tileHeight = 3;
-
-                pos.y -= tileHeight * 3;
-                colorsInt[0] += 20 + (tileHeight-1) * 15;
-            }
-            else tileHeight = 0;
-
-            if (colorsInt[0] < 0) colorsInt[0] = 0;
-            if (colorsInt[1] < 0) colorsInt[1] = 0;
-            if (colorsInt[2] < 0) colorsInt[2] = 0;
-
-            if (colorsInt[0] > 255) colorsInt[0] = 255;
-            if (colorsInt[1] > 255) colorsInt[1] = 255;
-            if (colorsInt[2] > 255) colorsInt[2] = 255;
-
-            v_colorsVar = split(',', ResourceManager::getAttribute(id, "color_variation"));
-            if (v_colorsVar.size()) {
-                colorsVarInt[0] = std::stoi(v_colorsVar[0]);
-                colorsVarInt[1] = std::stoi(v_colorsVar[1]);
-                colorsVarInt[2] = std::stoi(v_colorsVar[2]);
-            }
-
-            if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                float anim_speed = 1;
-                if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                    anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
-                    tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                        colorsVarInt, ResourceManager::getSyncAnimation(id),
-                                                        tileHeight));
-
-                else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                         colorsVarInt, sf::seconds(anim_speed), tileHeight));
-
-            }
-            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                    colorsVarInt, tileHeight));
-        }
-    }
-}
-
-/**
- * Generating the plants on map
- */
-void Map::generatePlants(const std::string& numOfResources) {
-    std::string id, type;
-    sf::Vector2i pos;
-    unsigned short los;
-    unsigned short probability[3];
-    int index = 0, tileHeight = 0;
-    MapTile* selTile;
-
-    for (int y = 0; y < sizeY; y++) {
-        for (int x = 0; x < sizeX; x++) {
-            pos = getIsoPos(sf::Vector2i(x+1, y));
-
-            selTile = tiles[index++];
-            type = selTile->getId();
-            if (type == terrainType["WATER"]) continue;
-
-            pos.y -= (selTile->getHeight()-1) * 3;
-
-            // Plants
-            id = "";
-
-            if (numOfResources == "LITTLE") {
-                if (type == terrainType["GRASS"]) {
-                    probability[0] = 5;
-                    probability[1] = 2;
-                    probability[2] = 2;
-                } else if (type == terrainType["DIRT"]) {
-                    probability[0] = 0;
-                    probability[1] = 5;
-                    probability[2] = 5;
-                } else if (type == terrainType["SAND"]) {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 1;
-                }
-            }
-            else if (numOfResources == "MEDIUM") {
-                if (type == terrainType["GRASS"]) {
-                    probability[0] = 20;
-                    probability[1] = 5;
-                    probability[2] = 5;
-                } else if (type == terrainType["DIRT"]) {
-                    probability[0] = 0;
-                    probability[1] = 10;
-                    probability[2] = 10;
-                } else if (type == terrainType["SAND"]) {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 5;
-                }
-            }
-            else if (numOfResources == "HIGH") {
-                if (type == terrainType["GRASS"]) {
-                    probability[0] = 40;
-                    probability[1] = 10;
-                    probability[2] = 10;
-                } else if (type == terrainType["DIRT"]) {
-                    probability[0] = 0;
-                    probability[1] = 20;
-                    probability[2] = 20;
-                } else if (type == terrainType["SAND"]) {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 10;
-                }
-            }
-            else {
-                Logger::error("Unknown number of resources");
-                probability[0] = probability[1] = probability[2] = 0;
-            }
-
-            los = randInt(100);
-
-            if (los <= probability[0])
-                id = plantsType["TREE"];
-            else if (los <= probability[0]+probability[1])
-                id = (randInt(100) <= 50) ? plantsType["BUSH"] : plantsType["BUSH_FRUIT"];
-            else if (los <= probability[0]+probability[1]+probability[2])
-                id = (randInt(100) <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
-
-            if (id != "") {
-                bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    double anim_speed = 1;
-                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                    plants.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                          sf::seconds(anim_speed), centerPos));
-
-                    //Adding animations
-                    auto plant = dynamic_cast<MapPlantAnimated*>(*(plants.end() - 1));
-
-                    for(int i = 1; i <= plant->getAnimation().texture.getRows(); i++) {
-                        std::string prefix = "anim_" + std::to_string(i) + "_";
-                        std::string name;
-                        int frames = 1;
-
-                        if(ResourceManager::getAttribute(id, prefix + "name") != "") {
-                            name = ResourceManager::getAttribute(id, prefix + "name");
-
-                            if (ResourceManager::getAttribute(id, prefix + "frames") != "") {
-                                frames = std::stoi(ResourceManager::getAttribute(id, prefix + "frames"));
-
-                                plant->getAnimation().add(name, i - 1, frames);
-                            }
-                        }
-                    }
-                }
-
-                else plants.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, centerPos));
-            }
-
-            // Plants - details
-            id = "";
-            los = randInt(100);
-            if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
-
-            if (id != "") {
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    float anim_speed = 1;
-                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed)));
-                }
-
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y));
-            }
-        }
-    }
+    sortObjects();
 }
 
 /**
  * Updating the map
  * @param view
  */
-void Map::update(sf::View &view) {
+void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+    mapInteraction.selectTileAndObject(this, mousePosition);
+
     for (auto sprite : tiles) {
         sprite->update();
     }
     for (auto sprite : details) {
         sprite->update();
     }
-    for (auto sprite : plants) {
+    for (auto sprite : objects) {
         sprite->update();
     }
 
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-}
-
-bool Map::isObjectVisible(sf::Vector2i objPos) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
 }
 
 /**
@@ -420,11 +88,26 @@ void Map::render(sf::RenderWindow &window) {
             sprite->render(window);
     }
 
-    for (auto sprite : plants) {
+    for (auto sprite : objects) {
         if (isObjectVisible(sprite->getPosition()))
             sprite->render(window);
     }
+
+    window.draw(mapInteraction.getChosenObject());
 }
+
+/**
+ * Check if object is visible
+ * @param sf::Vector2i objPos
+ * @return true|false
+ */
+bool Map::isObjectVisible(sf::Vector2i objPos) {
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
+}
+
 
 /**
  * Get the map tile from the given screen position (in px)
@@ -453,28 +136,16 @@ MapTile* Map::getTile(sf::Vector2f position) {
 
 /**
  * Get the map tiles iterator from the given screen position (in px)
- * @param sf::Vector2f position
- * @return td::vector<MapTile*>::iterator|nothing
+ * @param MapTile* tile
+ * @return std::vector<MapTile*>::iterator
  */
-std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
-    sf::Vector2f fixedPos;
-
-    for(auto tile = tiles.begin(); tile != tiles.end(); tile++) {
-        fixedPos = position;
-
-        if ((*tile)->getSprite().getGlobalBounds().contains(position)) {
-            fixedPos.x -= (*tile)->getSprite().getPosition().x;
-            fixedPos.y -= (*tile)->getSprite().getPosition().y;
-
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return tile;
-            }
-        }
+std::vector<MapTile*>::iterator Map::getTileIterator(MapTile* tile) {
+    for(auto iterator = tiles.begin(); iterator != tiles.end(); iterator++) {
+        if(*iterator == tile)
+            return iterator;
     }
 
-    //TODO: Need a better way
-    return tiles.begin();
+    return tiles.end();
 }
 
 /**
@@ -482,17 +153,23 @@ std::vector<MapTile*>::iterator Map::getTileIterator(sf::Vector2f position) {
  * @param std::vector<MapTile*>::iterator it
  * @param int newId
  */
-void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
-    float x = (*it)->getSprite().getPosition().x;
-    float y = (*it)->getSprite().getPosition().y;
+void Map::setTile(std::string newId) {
+    std::string posDiff = "";
+    float x = 0;
+    float y = 0;
 
-    std::string posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_y");
-    if (posDiff != "") {
-        y -= std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute((*it)->getId(), "position_diff_x");
-    if (posDiff != "") {
-        x -= std::stoi(posDiff);
+    if (tile != nullptr) {
+        x = tile->getSprite().getPosition().x;
+        y = tile->getSprite().getPosition().y;
+
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
+        if (posDiff != "") {
+            y -= std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
+        if (posDiff != "") {
+            x -= std::stoi(posDiff);
+        }
     }
 
     std::vector<std::string> v_colors;
@@ -523,20 +200,151 @@ void Map::setTile(std::vector<MapTile*>::iterator it, std::string newId) {
         x += std::stoi(posDiff);
     }
 
+    bool buildBlock = false;
+    if (ResourceManager::getAttribute(newId, "build_block") == "true")
+        buildBlock = true;
+
     if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
         float anim_speed = 1;
         if (ResourceManager::getAttribute(newId, "anim_speed") != "")
-            anim_speed = std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+            anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
 
         if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            (*it) = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(newId));
+            tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(newId), buildBlock);
 
-        else (*it) = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(anim_speed));
+        else tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(anim_speed), buildBlock);
     }
-    else (*it) = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+    else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
+
+    mapInteraction.setNormalColor(tile->getSprite().getColor());
 }
 
 std::string Map::getTerrainType(const std::string& type) {
     return terrainType[type];
 }
 
+MapPlant *Map::getObject(sf::Vector2f position) {
+    for(auto object = objects.rbegin(); object != objects.rend(); object++) {
+        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel((unsigned int)position.x - (*object)->getPosition().x, (unsigned int)position.y - (*object)->getPosition().y);
+
+            if (color != sf::Color(0, 0, 0, 0))
+                return *object;
+        }
+    }
+
+    return nullptr;
+}
+
+Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
+    for(auto iterator = objects.begin(); iterator != objects.end(); iterator++) {
+        if(*iterator == object)
+            return iterator;
+    }
+
+    return objects.end();
+}
+
+void Map::setObject(const std::string &newId, sf::Vector2f position) {
+    if (tile != nullptr)
+        tile->getSprite().setColor(mapInteraction.getNormalColor());
+
+    if (object == nullptr) {
+        if (tile != nullptr) {
+            object = tile->getObjectOnTile();
+        }
+    }
+
+    else tile = object->getTileUnder();
+
+    if (tile != nullptr && tile->getBuildBlock() == false) {
+        position = sf::Vector2f(tile->getPosition());
+        position.x += Map::TILE_WIDTH  / 2;
+        position.y += Map::TILE_HEIGHT / 2;
+
+        std::string posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
+        if (posDiff != "") {
+            position.y += std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
+        if (posDiff != "") {
+            position.x += std::stoi(posDiff);
+        }
+
+        posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
+        if (posDiff != "") {
+            position.y += std::stoi(posDiff);
+        }
+        posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
+        if (posDiff != "") {
+            position.x += std::stoi(posDiff);
+        }
+
+        ObjectIterator objectIt = objects.end();
+        if (object != nullptr)
+            objectIt = getObjectIterator(object);
+
+        if (objectIt != objects.end()) {
+            if ((*objectIt)->getBuildBlock()) {
+                //TODO: Display error
+
+                return;
+            }
+        }
+
+        else {
+            objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), (int)position.x, (int)position.y, tile, true));
+
+            object = *(objects.end() - 1);
+            objectIt = getObjectIterator(object);
+        }
+
+        if (objectIt == objects.end())
+            return;
+
+        bool buildBlock = false;
+        if (ResourceManager::getAttribute(newId, "build_block") == "true")
+            buildBlock = true;
+
+        if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+            float anim_speed = 1;
+
+            if (!ResourceManager::getAttribute(newId, "anim_speed").empty())
+                anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+
+            if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
+                (*objectIt) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y,
+                                           ResourceManager::getSyncAnimation(newId), tile, buildBlock);
+
+            else (*objectIt) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y,
+                                            sf::seconds(anim_speed), tile, buildBlock);
+
+        } else (*objectIt) = new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, tile, buildBlock);
+
+        mapInteraction.setNormalObjectColor(object->getSprite().getColor());
+    }
+}
+
+void Map::sortObjects() {
+    //std::sort(details.begin(), details.end(), MapPlant::isHigherThanFirst);
+    std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
+}
+
+MapInteraction &Map::getInteraction() {
+    return mapInteraction;
+}
+
+void Map::interact(sf::Vector2f mousePosition) {
+    if (mapInteraction.getChosenID().empty()) {
+        //TODO:: Display information about object on the HUD
+
+        if (object != nullptr)
+            Logger::debug(object->getId());
+
+        else if(tile != nullptr)
+            Logger::debug(tile->getId());
+    }
+
+    else mapInteraction.buildObject(mousePosition);
+}

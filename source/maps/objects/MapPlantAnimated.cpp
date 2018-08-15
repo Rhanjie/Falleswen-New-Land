@@ -1,7 +1,8 @@
 #include "MapPlantAnimated.h"
 
-MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, sf::Time frameTime, bool centerPos)
-        : MapPlant(id, texture, posX, posY) {
+MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+        sf::Time frameTime, MapTile* tileUnder, bool buildBlock, bool centerPos)
+        : MapPlant(id, texture, posX, posY, tileUnder, buildBlock) {
 
     animation = new Animation(texture, frameTime);
     animation->addSprite(&sprite);
@@ -11,10 +12,11 @@ MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &textu
     setCenteredPosition(posX, posY, centerPos);
 }
 
-MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, Animation* synchronizedAnimation, bool centerPos)
-    : MapPlant(id, texture, posX, posY) {
+MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+        Animation &synchronizedAnimation, MapTile* tileUnder, bool buildBlock, bool centerPos)
+    : MapPlant(id, texture, posX, posY, tileUnder, buildBlock) {
 
-    animation = synchronizedAnimation;
+    animation = &synchronizedAnimation;
     animation->addSprite(&sprite);
 
     sizeW = texture.getWFrame();

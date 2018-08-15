@@ -8,6 +8,10 @@ city_hall {
 
 [buildings]
 city_hall {
-    texture = assets/buildings/city_hall.png
+    texture = assets/buildings/city_hall.png;
+    texture_type = single;
+    object_type = building;
+    position_diff_y = 16;
+    build_block = true;
 }
 [/buildings]

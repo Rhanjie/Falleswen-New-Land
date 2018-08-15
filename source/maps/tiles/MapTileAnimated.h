@@ -10,13 +10,13 @@
 class MapTileAnimated: public MapTile {
 public:
     MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3],
-                    int colorVar[3], sf::Time frameTime, int height = 0);
+                    int colorVar[3], sf::Time frameTime, bool buildBlock, int height = 0);
 
     MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3],
-                    int colorVar[3], Animation &synchronizedAnimation, int height = 0);
+                    int colorVar[3], Animation &synchronizedAnimation, bool buildBlock,  int height = 0);
 
     void update() override;
-    Animation &getAnimation();
+    Animation& getAnimation();
 
 private:
     Animation* animation;

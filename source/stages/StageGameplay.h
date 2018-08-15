@@ -17,6 +17,7 @@ private:
     Camera camera;
     Map map;
 
+    sf::Vector2f mousePosition;
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
