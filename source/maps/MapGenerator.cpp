@@ -204,18 +204,19 @@ void Map::generatePlants(const std::string& numOfResources) {
     unsigned short los;
     unsigned short probability[3];
     int index = 0, tileHeight = 0;
-    MapTile* selTile;
+    std::vector<MapTile*>selTiles;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
             pos = Camera::getIsoPosition(sf::Vector2i(x+1, y));
 
-            selTile = tiles[index++];
-            type = selTile->getId();
+            selTiles.clear();
+            selTiles.emplace_back(tiles[index++]);
+            type = (*selTiles.begin())->getId();
             //TODO: Change it
             if (type == terrainType["WATER"]) continue;
 
-            pos.y -= (selTile->getHeight() - 1) * 3;
+            pos.y -= ((*selTiles.begin())->getHeight() - 1) * 3;
 
             // Plants - details
             id = "";
@@ -233,10 +234,10 @@ void Map::generatePlants(const std::string& numOfResources) {
                         anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), selTile, buildBlock));
+                                                           sf::seconds(anim_speed), selTiles, buildBlock));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock));
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTiles, buildBlock));
             }
 
             // Plants
@@ -313,7 +314,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                         anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
                     objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
-                                                           sf::seconds(anim_speed), selTile, buildBlock, centerPos));
+                                                           sf::seconds(anim_speed), selTiles, buildBlock, centerPos));
 
                     //Adding animations
                     auto plant = dynamic_cast<MapPlantAnimated*>(*(objects.end() - 1));
@@ -335,7 +336,7 @@ void Map::generatePlants(const std::string& numOfResources) {
                     }
                 }
 
-                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTile, buildBlock, centerPos));
+                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, selTiles, buildBlock, centerPos));
             }
         }
     }

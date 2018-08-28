@@ -23,10 +23,14 @@ public:
     virtual void update(){};
     void render(sf::RenderWindow &window);
 
+    void setDefaultColor();
+    void resetColor();
+
 protected:
     std::string id = "";
     int posX = 0, posY = 0;
     sf::Sprite sprite;
+    sf::Color normalColor = sf::Color::White;
 
 };
 

@@ -7,19 +7,20 @@
 
 class MapPlant : public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, MapTile* tileUnder, bool buildBlock, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
 
     void update() override;
 
     bool getBuildBlock();
-    MapTile* getTileUnder();
+    std::vector<MapTile*> getTilesUnder();
 
     static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
 
 protected:
     int sizeW = 0, sizeH = 0;
     bool buildBlock = false;
-    MapTile* tileUnder = nullptr;
+    //MapTile* tileUnder = nullptr;
+    std::vector<MapTile*>tilesUnder;
 
     std::string name = "Unnamed";
 

@@ -15,6 +15,11 @@
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 
+struct ChosenTile {
+    MapTile* body = nullptr;
+    sf::Color normalColor = sf::Color::White;
+};
+
 class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
@@ -45,7 +50,9 @@ public:
     MapInteraction &getInteraction();
 
     //TODO: Move this variables
-    MapTile* tile = nullptr;
+    //MapTile* tile = nullptr;
+    std::vector<MapTile*>chosenTiles;
+
     MapPlant* object = nullptr;
 
 private:

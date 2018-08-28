@@ -32,6 +32,8 @@ public:
     sf::Color getNormalColor();
     sf::Color getNormalObjectColor();
 
+    bool canBuild = false;
+
 };
 
 #endif //IZOGAME_MAPINTERACTION_H
