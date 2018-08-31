@@ -14,7 +14,6 @@ private:
     Map* map;
 
     sf::Sprite chosenObject = sf::Sprite();
-    sf::Color normalColor, normalObjectColor;
 
 public:
     explicit MapInteraction(Map* map);
@@ -24,13 +23,9 @@ public:
     void buildObject(sf::Vector2f position);
 
     void setChosenObject(const std::string& id);
-    void setNormalColor(sf::Color newColor);
-    void setNormalObjectColor(sf::Color newColor);
 
     std::string getChosenID();
     sf::Sprite &getChosenObject();
-    sf::Color getNormalColor();
-    sf::Color getNormalObjectColor();
 
     bool canBuild = false;
 

@@ -18,9 +18,17 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
     map->chosenTiles.clear();
 
+    int tiledWidth = 1;
+    if (!ResourceManager::getAttribute(chosenId, "tile_width").empty())
+        tiledWidth = std::stoi(ResourceManager::getAttribute(chosenId, "tile_width"));
+
+    int tiledHeight = 1;
+    if (!ResourceManager::getAttribute(chosenId, "tile_height").empty())
+        tiledHeight = std::stoi(ResourceManager::getAttribute(chosenId, "tile_height"));
+
     //TODO: Chosen object size
-    for(int y = 0; y < 2; y++) {
-        for(int x = 0; x < 2; x++) {
+    for(int y = 0; y < tiledHeight; y++) {
+        for(int x = 0; x < tiledWidth; x++) {
             auto tilePosition = Camera::getMapPosition(position);
             //if (x % 2 != 0)
                 tilePosition.x += x;
@@ -52,8 +60,8 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         position.y += Map::TILE_HEIGHT / 2.0f;
 
         map->chosenTiles.clear();
-        for(int y = 0; y < 2; y++) {
-            for(int x = 0; x < 2; x++) {
+        for(int y = 0; y < tiledHeight; y++) {
+            for(int x = 0; x < tiledWidth; x++) {
                 auto tilePosition = Camera::getMapPosition(position);
                 //if (x % 2 != 0)
                 tilePosition.x += x;
@@ -114,7 +122,9 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 void MapInteraction::buildTile() {
     //TODO: Costs&stuff
 
-    map->setTile(chosenId);
+    if (canBuild) {
+        map->setTile(chosenId);
+    }
 }
 
 void MapInteraction::buildObject(sf::Vector2f position) {
@@ -135,26 +145,10 @@ void MapInteraction::setChosenObject(const std::string& id) {
     else chosenObject = sf::Sprite();
 }
 
-void MapInteraction::setNormalColor(sf::Color newColor) {
-    normalColor = newColor;
-}
-
-void MapInteraction::setNormalObjectColor(sf::Color newColor) {
-    normalObjectColor = newColor;
-}
-
 std::string MapInteraction::getChosenID() {
     return chosenId;
 }
 
 sf::Sprite &MapInteraction::getChosenObject() {
     return chosenObject;
-}
-
-sf::Color MapInteraction::getNormalColor() {
-    return normalColor;
-}
-
-sf::Color MapInteraction::getNormalObjectColor() {
-    return normalObjectColor;
 }

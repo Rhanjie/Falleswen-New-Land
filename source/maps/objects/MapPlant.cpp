@@ -1,13 +1,15 @@
 #include "MapPlant.h"
 #include "../Map.h"
 
-MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos)
+MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos)
     : MapRenderedObject(id, texture, posX, posY) {
     sizeW = texture.getWFrame();
     sizeH = texture.getHFrame();
 
-    this->tilesUnder = tilesUnder;
-    this->buildBlock = buildBlock;
+    this->tilesUnder  = tilesUnder;
+    this->buildBlock  = buildBlock;
+    this->tiledWidth  = tiledW;
+    this->tiledHeight = tiledH;
 
     for(auto tile : this->tilesUnder)
         tile->setObjectOnTile(this);
@@ -33,6 +35,10 @@ void MapPlant::update() {
     MapRenderedObject::update();
 }
 
+sf::Vector2i MapPlant::getSize() {
+    return sf::Vector2i(tiledWidth, tiledHeight);
+}
+
 bool MapPlant::getBuildBlock() {
     return buildBlock;
 }
@@ -42,15 +48,5 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
 }
 
 bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
-    bool isHigher = false;
-
-    for(auto &firstTile : first->getTilesUnder()) {
-        for(auto &secondTile : second->getTilesUnder()) {
-            isHigher = (firstTile->getPosition().y < secondTile->getPosition().y);
-        }
-    }
-
-    return isHigher;
-
-    //return (first->getTileUnder()->getPosition().y < second->getTileUnder()->getPosition().y);
+    return ((*(first->getTilesUnder().end() - 1))->getPosition().y < ((*(second->getTilesUnder().end() - 1))->getPosition().y));
 }

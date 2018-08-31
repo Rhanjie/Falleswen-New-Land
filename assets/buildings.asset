@@ -14,4 +14,14 @@ city_hall {
     position_diff_y = 16;
     build_block = true;
 }
+
+big_house {
+    texture = assets/buildings/big_house.png;
+    texture_type = single;
+    object_type = building;
+    position_diff_y = 16;
+    build_block = true;
+    tile_width = 2;
+    tile_height = 2;
+}
 [/buildings]

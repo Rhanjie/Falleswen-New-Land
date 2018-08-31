@@ -6,9 +6,9 @@
 
 class MapPlantAnimated : public MapPlant {
 public:
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, sf::Time frameTime,
+    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, sf::Time frameTime,
                      std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos = false);
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, Animation &synchronizedAnimation,
+    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, Animation &synchronizedAnimation,
                      std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos = false);
 
     void update() override;

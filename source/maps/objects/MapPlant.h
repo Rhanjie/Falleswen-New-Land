@@ -7,9 +7,11 @@
 
 class MapPlant : public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
 
     void update() override;
+
+    sf::Vector2i getSize();
 
     bool getBuildBlock();
     std::vector<MapTile*> getTilesUnder();
@@ -18,8 +20,9 @@ public:
 
 protected:
     int sizeW = 0, sizeH = 0;
+    int tiledWidth = 1, tiledHeight = 1;
+
     bool buildBlock = false;
-    //MapTile* tileUnder = nullptr;
     std::vector<MapTile*>tilesUnder;
 
     std::string name = "Unnamed";
