@@ -249,23 +249,28 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
     return objects.end();
 }
 
-void Map::setObject(const std::string &newId, sf::Vector2f position) {
+void Map::setObject(const std::string &newId) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
             return;
     }
 
     //position = sf::Vector2f((*(chosenTiles.end() - 1))->getPosition());
-    position = sf::Vector2f(Camera::getIsoPosition(Camera::getMapPosition(position)));
+    //position = sf::Vector2f(Camera::getIsoPosition(Camera::getMapPosition(position)));
+
+    sf::Vector2f position = sf::Vector2f((*(chosenTiles.end() - 1))->getPosition());
+
+    position.x += Map::TILE_WIDTH / 2.0f;
+    position.y += Map::TILE_HEIGHT / 2.0f;
 
     //position.x += Map::TILE_WIDTH / 2;
-    position.y += Map::TILE_HEIGHT;
+    ///position.y += Map::TILE_HEIGHT;
 
     std::string posDiff = ResourceManager::getAttribute((*(chosenTiles.end() - 1))->getId(), "position_diff_y");
     if (posDiff != "") {
         position.y += std::stoi(posDiff);
     }
-    posDiff = ResourceManager::getAttribute((*chosenTiles.begin())->getId(), "position_diff_x");
+    posDiff = ResourceManager::getAttribute((*(chosenTiles.end() - 1))->getId(), "position_diff_x");
     if (posDiff != "") {
         position.x += std::stoi(posDiff);
     }
@@ -329,17 +334,16 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(sf::Vector2f mousePosition) {
+void Map::interact() {
     if (mapInteraction.getChosenID().empty()) {
-        //TODO:: Display information about object on the HUD
+        //TODO: Display information about object on the HUD
 
         if (object != nullptr)
             Logger::debug(object->getId());
 
-        //TODO: Support for large selections
         else if(chosenTiles[0] != nullptr)
             Logger::debug(chosenTiles[0]->getId());
     }
 
-    else mapInteraction.buildObject(mousePosition);
+    else mapInteraction.buildObject();
 }

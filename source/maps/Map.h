@@ -42,10 +42,10 @@ public:
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     MapPlant* getObject(sf::Vector2f position);
     ObjectIterator getObjectIterator(MapPlant* object);
-    void setObject(const std::string &newId, sf::Vector2f position);
+    void setObject(const std::string &newId);
 
     void sortObjects();
-    void interact(sf::Vector2f mousePosition);
+    void interact();
 
     MapInteraction &getInteraction();
 

@@ -23,15 +23,6 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     if (map->object != nullptr) {
         map->object->setDefaultColor();
         map->object->getSprite().setColor(sf::Color(100, 100, 100, 100));
-
-        //TODO: Bad position
-        //position = sf::Vector2f((*(map->object->getTilesUnder().end() - 1))->getPosition());
-        //position.x += Map::TILE_WIDTH / 2.0f;
-        //position.y += Map::TILE_HEIGHT / 2.0f;
-
-        //(*(map->object->getTilesUnder().end() - 1))->getSprite().setColor(sf::Color::Magenta);
-
-        //this->setNeighboringTiles(position);
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
@@ -41,8 +32,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         if (tile != nullptr) {
             tile->setDefaultColor();
 
-            if (tile->getBuildBlock() /*|| (map->object != nullptr && map->object->getBuildBlock())*/
-                || (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock())) {
+            if (tile->getBuildBlock()|| (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
 
                 tile->getSprite().setColor(sf::Color::Red);
@@ -79,11 +69,11 @@ void MapInteraction::buildTile() {
     }
 }
 
-void MapInteraction::buildObject(sf::Vector2f position) {
+void MapInteraction::buildObject() {
     //TODO: Costs&stuff
 
     if (canBuild) {
-        map->setObject(chosenId, position);
+        map->setObject(chosenId);
         map->sortObjects();
     }
 }
@@ -105,7 +95,6 @@ sf::Sprite &MapInteraction::getChosenObject() {
     return chosenObject;
 }
 
-//Todo: Problem with random bad position
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     map->chosenTiles.clear();
 
@@ -117,16 +106,20 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     if (!ResourceManager::getAttribute(chosenId, "tile_height").empty())
         tiledHeight = std::stoi(ResourceManager::getAttribute(chosenId, "tile_height"));
 
+    //TODO:
     for(int y = 0; y < tiledHeight; y++) {
         for(int x = 0; x < tiledWidth; x++) {
             auto tilePosition = Camera::getMapPosition(position);
-            //if (x % 2 != 0)
-            tilePosition.x += x;
-            //else tilePosition.x -= x;
 
-            //if (y % 2 != 0)
-            tilePosition.y += y;
-            //else tilePosition.y -= y;
+            if (!chosenId.empty()) {
+                //if (x % 2 != 0)
+                tilePosition.x += x + (2 - tiledWidth);
+                //else tilePosition.x -= x;
+
+                //if (y % 2 != 0)
+                tilePosition.y += y + (2 - tiledHeight);
+                //else tilePosition.y -= y;
+            }
 
             auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
 

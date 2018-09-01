@@ -19,7 +19,7 @@ public:
 
     void selectTileAndObject(Map* map, sf::Vector2f position);
     void buildTile();
-    void buildObject(sf::Vector2f position);
+    void buildObject();
 
     void setChosenObject(const std::string& id);
 
