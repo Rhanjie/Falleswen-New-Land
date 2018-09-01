@@ -8,12 +8,11 @@ class MapInteraction {
 private:
     std::string chosenId = "";
 
-    //MapTile* tile = nullptr;
-    //MapPlant* object = nullptr;
-
     Map* map;
 
     sf::Sprite chosenObject = sf::Sprite();
+
+    void setNeighboringTiles(sf::Vector2f position);
 
 public:
     explicit MapInteraction(Map* map);
