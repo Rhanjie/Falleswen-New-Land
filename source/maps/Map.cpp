@@ -287,19 +287,18 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
     if (!ResourceManager::getAttribute(newId, "tile_height").empty())
         height = std::stoi(ResourceManager::getAttribute(newId, "tile_height"));
 
-    ObjectIterator objectIt = objects.end();
-    if (object != nullptr)
-        objectIt = getObjectIterator(object);
+    auto objectIt = objects.end();
 
-    if (objectIt == objects.end()) {
-        objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), (int) position.x, (int) position.y, width, height, chosenTiles, true));
+    for(int i = 0; i < chosenTiles.size(); i++) {
+        if (chosenTiles[i]->getObjectOnTile() != nullptr) {
+            objectIt = getObjectIterator(chosenTiles[i]->getObjectOnTile());
 
-        object = *(objects.end() - 1);
-        objectIt = getObjectIterator(object);
+            if(objectIt != objects.end())
+                objects.erase(objectIt);
+
+            (chosenTiles[i]->setObjectOnTile(nullptr));
+        }
     }
-
-    /*if (objectIt == objects.end())
-        return;*/
 
     bool buildBlock = false;
     if (ResourceManager::getAttribute(newId, "build_block") == "true")
@@ -312,13 +311,13 @@ void Map::setObject(const std::string &newId, sf::Vector2f position) {
             anim_speed = (float) std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
 
         if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            (*objectIt) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
-                                               ResourceManager::getSyncAnimation(newId), chosenTiles, buildBlock);
+            objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
+                                               ResourceManager::getSyncAnimation(newId), chosenTiles, buildBlock));
 
-        else (*objectIt) = new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
-                                                sf::seconds(anim_speed), chosenTiles, buildBlock);
+        else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
+                                                sf::seconds(anim_speed), chosenTiles, buildBlock));
 
-    } else (*objectIt) = new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height, chosenTiles, buildBlock);
+    } else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height, chosenTiles, buildBlock));
 }
 
 void Map::sortObjects() {

@@ -35,7 +35,7 @@ void MapPlant::update() {
     MapRenderedObject::update();
 }
 
-sf::Vector2i MapPlant::getSize() {
+sf::Vector2i MapPlant::getTiledSize() {
     return sf::Vector2i(tiledWidth, tiledHeight);
 }
 
@@ -47,6 +47,9 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
     return tilesUnder;
 }
 
+//TODO: Improve this method
 bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
-    return ((*(first->getTilesUnder().end() - 1))->getPosition().y < ((*(second->getTilesUnder().end() - 1))->getPosition().y));
+    return (((*(first->getTilesUnder().end() - 1))->getPosition().y <  ((*(second->getTilesUnder().end() - 1))->getPosition().y))
+        || (((*(first->getTilesUnder().end() - 1))->getPosition().y == ((*(second->getTilesUnder().end() - 1))->getPosition().y))
+                    && first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
 }

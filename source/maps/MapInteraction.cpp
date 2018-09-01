@@ -22,13 +22,16 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
     if (map->object != nullptr) {
         map->object->setDefaultColor();
-        map->object->getSprite().setColor(sf::Color(100, 100, 100, 255));
+        map->object->getSprite().setColor(sf::Color(100, 100, 100, 100));
 
-        position = sf::Vector2f((*(map->object->getTilesUnder().begin()))->getPosition());
-        position.x += Map::TILE_WIDTH / 2.0f;
-        position.y += Map::TILE_HEIGHT / 2.0f;
+        //TODO: Bad position
+        //position = sf::Vector2f((*(map->object->getTilesUnder().end() - 1))->getPosition());
+        //position.x += Map::TILE_WIDTH / 2.0f;
+        //position.y += Map::TILE_HEIGHT / 2.0f;
 
-        this->setNeighboringTiles(position);
+        //(*(map->object->getTilesUnder().end() - 1))->getSprite().setColor(sf::Color::Magenta);
+
+        //this->setNeighboringTiles(position);
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
@@ -102,6 +105,7 @@ sf::Sprite &MapInteraction::getChosenObject() {
     return chosenObject;
 }
 
+//Todo: Problem with random bad position
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     map->chosenTiles.clear();
 
