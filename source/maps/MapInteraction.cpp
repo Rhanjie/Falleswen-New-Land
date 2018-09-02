@@ -1,5 +1,6 @@
 #include "MapInteraction.h"
 #include "Map.h"
+#include "cmath"
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
@@ -106,19 +107,16 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     if (!ResourceManager::getAttribute(chosenId, "tile_height").empty())
         tiledHeight = std::stoi(ResourceManager::getAttribute(chosenId, "tile_height"));
 
-    //TODO:
+    //Or (ceil(WH / 2.0f) - 1)
+    double centeringX = floor(tiledWidth  / 2.0f);
+    double centeringY = floor(tiledHeight / 2.0f);
     for(int y = 0; y < tiledHeight; y++) {
         for(int x = 0; x < tiledWidth; x++) {
             auto tilePosition = Camera::getMapPosition(position);
 
             if (!chosenId.empty()) {
-                //if (x % 2 != 0)
-                tilePosition.x += x + (2 - tiledWidth);
-                //else tilePosition.x -= x;
-
-                //if (y % 2 != 0)
-                tilePosition.y += y + (2 - tiledHeight);
-                //else tilePosition.y -= y;
+                tilePosition.x += (int)(x + (1 - tiledWidth ) + centeringX);
+                tilePosition.y += (int)(y + (1 - tiledHeight) + centeringY);
             }
 
             auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));

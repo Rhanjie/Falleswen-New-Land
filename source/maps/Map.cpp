@@ -255,16 +255,10 @@ void Map::setObject(const std::string &newId) {
             return;
     }
 
-    //position = sf::Vector2f((*(chosenTiles.end() - 1))->getPosition());
-    //position = sf::Vector2f(Camera::getIsoPosition(Camera::getMapPosition(position)));
-
     sf::Vector2f position = sf::Vector2f((*(chosenTiles.end() - 1))->getPosition());
 
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
-
-    //position.x += Map::TILE_WIDTH / 2;
-    ///position.y += Map::TILE_HEIGHT;
 
     std::string posDiff = ResourceManager::getAttribute((*(chosenTiles.end() - 1))->getId(), "position_diff_y");
     if (posDiff != "") {
