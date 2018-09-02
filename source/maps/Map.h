@@ -15,11 +15,6 @@
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 
-struct ChosenTile {
-    MapTile* body = nullptr;
-    sf::Color normalColor = sf::Color::White;
-};
-
 class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
@@ -37,6 +32,7 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     MapTile* getTile(sf::Vector2f position);
     TileIterator getTileIterator(MapTile* tile);
+    //TODO: Not tested yet
     void setTile(std::string newId);
 
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
@@ -48,12 +44,11 @@ public:
     void interact();
 
     MapInteraction &getInteraction();
+    MapTile* getLowestTile();
 
     //TODO: Move this variables
-    //MapTile* tile = nullptr;
     std::vector<MapTile*>chosenTiles;
-
-    MapPlant* object = nullptr;
+    MapPlant* chosenObject = nullptr;
 
 private:
     std::vector<MapTile*> tiles;
@@ -67,7 +62,6 @@ private:
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
-
 };
 
 #endif //IZOGAME_MAP_H

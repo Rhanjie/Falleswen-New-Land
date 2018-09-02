@@ -4,26 +4,24 @@
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
-
 }
 
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     for(auto &tile : map->chosenTiles) {
         if (tile != nullptr) {
-            if (map->object != nullptr)
-                map->object->resetColor();
+            if (map->chosenObject != nullptr)
+                map->chosenObject->resetColor();
 
             tile->resetColor();
         }
     }
 
     this->setNeighboringTiles(position);
+    map->chosenObject = map->getObject(position);
 
-    map->object = map->getObject(position);
-
-    if (map->object != nullptr) {
-        map->object->setDefaultColor();
-        map->object->getSprite().setColor(sf::Color(100, 100, 100, 100));
+    if (map->chosenObject != nullptr) {
+        map->chosenObject->setDefaultColor();
+        map->chosenObject->getSprite().setColor(sf::Color(100, 100, 100, 100));
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
@@ -35,17 +33,16 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
             if (tile->getBuildBlock()|| (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
-
                 tile->getSprite().setColor(sf::Color::Red);
 
                 canBuild = false;
-            } else {
-                tile->getSprite().setColor(sf::Color::Yellow);
             }
+
+            else tile->getSprite().setColor(sf::Color::Yellow);
         }
     }
 
-    auto tileUnderMouse = (*(map->chosenTiles.end() - 1));
+    auto tileUnderMouse = map->getLowestTile();
     if (!chosenId.empty() && tileUnderMouse != nullptr) {
         position = sf::Vector2f(tileUnderMouse->getPosition());
         position.x += Map::TILE_WIDTH / 2.0f;
@@ -53,7 +50,13 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
         position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 
-        std::string posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
+        std::string posDiff;
+        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_x");
+        if (!posDiff.empty()) {
+            position.x += std::stoi(posDiff);
+        }
+
+        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
         if (!posDiff.empty()) {
             position.y += std::stoi(posDiff);
         }
@@ -120,7 +123,6 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
             }
 
             auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
-
             map->chosenTiles.emplace_back(map->getTile(isoPosition));
         }
     }

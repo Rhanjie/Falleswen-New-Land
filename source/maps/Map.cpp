@@ -15,7 +15,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "MEDIUM";
+    std::string numOfResources = "LITTLE";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -155,22 +155,24 @@ std::vector<MapTile*>::iterator Map::getTileIterator(MapTile* tile) {
  */
 
 void Map::setTile(std::string newId) {
-    //TODO: Not supported in this version
+    //TODO: Not tested yet
 
-    /*std::string posDiff = "";
+    std::string posDiff;
     float x = 0;
     float y = 0;
+
+    auto tile = chosenTiles[0];
 
     if (tile != nullptr) {
         x = tile->getSprite().getPosition().x;
         y = tile->getSprite().getPosition().y;
 
         posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
-        if (posDiff != "") {
+        if (!posDiff.empty()) {
             y -= std::stoi(posDiff);
         }
         posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
-        if (posDiff != "") {
+        if (!posDiff.empty()) {
             x -= std::stoi(posDiff);
         }
     }
@@ -181,25 +183,25 @@ void Map::setTile(std::string newId) {
     int colorsVarInt[3];
 
     v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
-    if (v_colors.size()) {
+    if (!v_colors.empty()) {
         colorsInt[0] = std::stoi(v_colors[0]);
         colorsInt[1] = std::stoi(v_colors[1]);
         colorsInt[2] = std::stoi(v_colors[2]);
     }
 
     v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
-    if (v_colorsVar.size()) {
+    if (!v_colorsVar.empty()) {
         colorsVarInt[0] = std::stoi(v_colorsVar[0]);
         colorsVarInt[1] = std::stoi(v_colorsVar[1]);
         colorsVarInt[2] = std::stoi(v_colorsVar[2]);
     }
 
     posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         y += std::stoi(posDiff);
     }
     posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         x += std::stoi(posDiff);
     }
 
@@ -219,7 +221,7 @@ void Map::setTile(std::string newId) {
     }
     else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, buildBlock);
 
-    mapInteraction.setNormalColor(tile->getSprite().getColor());*/
+    tile->setDefaultColor();
 }
 
 std::string Map::getTerrainType(const std::string& type) {
@@ -255,16 +257,17 @@ void Map::setObject(const std::string &newId) {
             return;
     }
 
-    sf::Vector2f position = sf::Vector2f((*(chosenTiles.end() - 1))->getPosition());
+    sf::Vector2f position = sf::Vector2f(this->getLowestTile()->getPosition());
 
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
-    std::string posDiff = ResourceManager::getAttribute((*(chosenTiles.end() - 1))->getId(), "position_diff_y");
+    std::string posDiff;
+    posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_y");
     if (posDiff != "") {
         position.y += std::stoi(posDiff);
     }
-    posDiff = ResourceManager::getAttribute((*(chosenTiles.end() - 1))->getId(), "position_diff_x");
+    posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_x");
     if (posDiff != "") {
         position.x += std::stoi(posDiff);
     }
@@ -287,7 +290,6 @@ void Map::setObject(const std::string &newId) {
         height = std::stoi(ResourceManager::getAttribute(newId, "tile_height"));
 
     auto objectIt = objects.end();
-
     for(int i = 0; i < chosenTiles.size(); i++) {
         if (chosenTiles[i]->getObjectOnTile() != nullptr) {
             objectIt = getObjectIterator(chosenTiles[i]->getObjectOnTile());
@@ -321,6 +323,8 @@ void Map::setObject(const std::string &newId) {
 
 void Map::sortObjects() {
     //std::sort(details.begin(), details.end(), MapPlant::isHigherThanFirst);
+
+    //TODO: Need optimization
     std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
 }
 
@@ -332,12 +336,16 @@ void Map::interact() {
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display information about object on the HUD
 
-        if (object != nullptr)
-            Logger::debug(object->getId());
+        if (chosenObject != nullptr)
+            Logger::debug(chosenObject->getId());
 
         else if(chosenTiles[0] != nullptr)
             Logger::debug(chosenTiles[0]->getId());
     }
 
     else mapInteraction.buildObject();
+}
+
+MapTile* Map::getLowestTile() {
+    return (*(chosenTiles.end() - 1));
 }
