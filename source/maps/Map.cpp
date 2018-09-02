@@ -264,20 +264,20 @@ void Map::setObject(const std::string &newId) {
 
     std::string posDiff;
     posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_y");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         position.y += std::stoi(posDiff);
     }
     posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_x");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         position.x += std::stoi(posDiff);
     }
 
     posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         position.y += std::stoi(posDiff);
     }
     posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (posDiff != "") {
+    if (!posDiff.empty()) {
         position.x += std::stoi(posDiff);
     }
 
