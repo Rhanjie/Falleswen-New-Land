@@ -18,6 +18,10 @@ private:
     Map map;
 
     sf::Vector2f mousePosition;
+
+    //TODO: Move code below to HUD class
+    sf::Font font;
+    sf::Text label;
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
