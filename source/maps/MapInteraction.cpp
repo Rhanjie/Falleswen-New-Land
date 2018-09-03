@@ -1,75 +1,85 @@
 #include "MapInteraction.h"
 #include "Map.h"
+#include "cmath"
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
-
 }
 
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
-    if (map->tile != nullptr) {
-        if (map->object != nullptr)
-            map->object->getSprite().setColor(normalObjectColor);
+    for(auto &tile : map->chosenTiles) {
+        if (tile != nullptr) {
+            if (map->chosenObject != nullptr)
+                map->chosenObject->resetColor();
 
-        map->tile->getSprite().setColor(normalColor);
+            tile->resetColor();
+        }
     }
 
-    map->tile = map->getTile(position);
+    this->setNeighboringTiles(position);
+    map->chosenObject = map->getObject(position);
 
-    if (map->tile != nullptr) {
-        map->object = map->getObject(position);
+    if (map->chosenObject != nullptr) {
+        map->chosenObject->setDefaultColor();
+        map->chosenObject->getSprite().setColor(sf::Color(100, 100, 100, 100));
+    }
 
-        if (map->object != nullptr) {
-            normalObjectColor = map->object->getSprite().getColor();
+    chosenObject.setColor(sf::Color(255, 255, 255, 120));
+    canBuild = true;
 
-            map->object->getSprite().setColor(sf::Color(100, 100, 100, 255));
+    for(auto &tile : map->chosenTiles) {
+        if (tile != nullptr) {
+            tile->setDefaultColor();
 
-            map->tile = map->object->getTileUnder();
-        }
+            if (tile->getBuildBlock()|| (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock())) {
+                chosenObject.setColor(sf::Color(255, 255, 255, 0));
+                tile->getSprite().setColor(sf::Color::Red);
 
-        normalColor = map->tile->getSprite().getColor();
-
-        if (map->tile->getBuildBlock() || (map->object != nullptr && map->object->getBuildBlock())
-            || (map->tile->getObjectOnTile() != nullptr && map->tile->getObjectOnTile()->getBuildBlock())) {
-            map->tile->getSprite().setColor(sf::Color::Red);
-
-            chosenObject.setColor(sf::Color::Red);
-        }
-
-        else {
-            map->tile->getSprite().setColor(sf::Color::Yellow);
-
-            chosenObject.setColor(sf::Color(255, 255, 255, 120));
-        }
-
-        if (!chosenId.empty()) {
-            position = sf::Vector2f(map->tile->getPosition());
-            position.x += Map::TILE_WIDTH / 2.0f;
-            position.y += Map::TILE_HEIGHT / 2.0f;
-            position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
-            position.y -= ResourceManager::getTexture(chosenId).getHFrame();
-
-            std::string posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
-            if (!posDiff.empty()) {
-                position.y += std::stoi(posDiff);
+                canBuild = false;
             }
 
-            chosenObject.setPosition(sf::Vector2f(position));
+            else tile->getSprite().setColor(sf::Color::Yellow);
         }
+    }
+
+    auto lowestTile = map->getLowestTile();
+    if (!chosenId.empty() && lowestTile != nullptr) {
+        position = sf::Vector2f(lowestTile->getPosition());
+        position.x += Map::TILE_WIDTH / 2.0f;
+        position.y += Map::TILE_HEIGHT / 2.0f;
+        position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
+        position.y -= ResourceManager::getTexture(chosenId).getHFrame();
+
+        std::string posDiff;
+        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_x");
+        if (!posDiff.empty()) {
+            position.x += std::stoi(posDiff);
+        }
+
+        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
+        if (!posDiff.empty()) {
+            position.y += std::stoi(posDiff);
+        }
+
+        chosenObject.setPosition(sf::Vector2f(position));
     }
 }
 
 void MapInteraction::buildTile() {
     //TODO: Costs&stuff
 
-    map->setTile(chosenId);
+    if (canBuild) {
+        map->setTile(chosenId);
+    }
 }
 
-void MapInteraction::buildObject(sf::Vector2f position) {
+void MapInteraction::buildObject() {
     //TODO: Costs&stuff
 
-    map->setObject(chosenId, position);
-    map->sortObjects();
+    if (canBuild) {
+        map->setObject(chosenId);
+        map->sortObjects();
+    }
 }
 
 void MapInteraction::setChosenObject(const std::string& id) {
@@ -81,14 +91,6 @@ void MapInteraction::setChosenObject(const std::string& id) {
     else chosenObject = sf::Sprite();
 }
 
-void MapInteraction::setNormalColor(sf::Color newColor) {
-    normalColor = newColor;
-}
-
-void MapInteraction::setNormalObjectColor(sf::Color newColor) {
-    normalObjectColor = newColor;
-}
-
 std::string MapInteraction::getChosenID() {
     return chosenId;
 }
@@ -97,10 +99,31 @@ sf::Sprite &MapInteraction::getChosenObject() {
     return chosenObject;
 }
 
-sf::Color MapInteraction::getNormalColor() {
-    return normalColor;
-}
+void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
+    map->chosenTiles.clear();
 
-sf::Color MapInteraction::getNormalObjectColor() {
-    return normalObjectColor;
+    int tiledWidth = 1;
+    if (!ResourceManager::getAttribute(chosenId, "tile_width").empty())
+        tiledWidth = std::stoi(ResourceManager::getAttribute(chosenId, "tile_width"));
+
+    int tiledHeight = 1;
+    if (!ResourceManager::getAttribute(chosenId, "tile_height").empty())
+        tiledHeight = std::stoi(ResourceManager::getAttribute(chosenId, "tile_height"));
+
+    //Or (ceil(WH / 2.0f) - 1)
+    double centeringX = floor(tiledWidth  / 2.0f);
+    double centeringY = floor(tiledHeight / 2.0f);
+    for(int y = 0; y < tiledHeight; y++) {
+        for(int x = 0; x < tiledWidth; x++) {
+            auto tilePosition = Camera::getMapPosition(position);
+
+            if (!chosenId.empty()) {
+                tilePosition.x += (int)(x + (1 - tiledWidth ) + centeringX);
+                tilePosition.y += (int)(y + (1 - tiledHeight) + centeringY);
+            }
+
+            auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
+            map->chosenTiles.emplace_back(map->getTile(isoPosition));
+        }
+    }
 }

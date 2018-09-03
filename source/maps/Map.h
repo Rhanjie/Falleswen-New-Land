@@ -32,21 +32,23 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     MapTile* getTile(sf::Vector2f position);
     TileIterator getTileIterator(MapTile* tile);
+    //TODO: Not tested yet
     void setTile(std::string newId);
 
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     MapPlant* getObject(sf::Vector2f position);
     ObjectIterator getObjectIterator(MapPlant* object);
-    void setObject(const std::string &newId, sf::Vector2f position);
+    void setObject(const std::string &newId);
 
     void sortObjects();
-    void interact(sf::Vector2f mousePosition);
+    void interact();
 
     MapInteraction &getInteraction();
+    MapTile* getLowestTile();
 
     //TODO: Move this variables
-    MapTile* tile = nullptr;
-    MapPlant* object = nullptr;
+    std::vector<MapTile*>chosenTiles;
+    MapPlant* chosenObject = nullptr;
 
 private:
     std::vector<MapTile*> tiles;
@@ -60,7 +62,6 @@ private:
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
-
 };
 
 #endif //IZOGAME_MAP_H

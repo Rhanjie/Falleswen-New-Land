@@ -8,29 +8,26 @@ class MapInteraction {
 private:
     std::string chosenId = "";
 
-    //MapTile* tile = nullptr;
-    //MapPlant* object = nullptr;
-
     Map* map;
 
     sf::Sprite chosenObject = sf::Sprite();
-    sf::Color normalColor, normalObjectColor;
+
+    void setNeighboringTiles(sf::Vector2f position);
 
 public:
     explicit MapInteraction(Map* map);
 
     void selectTileAndObject(Map* map, sf::Vector2f position);
+    //TODO: Not supported in this version
     void buildTile();
-    void buildObject(sf::Vector2f position);
+    void buildObject();
 
     void setChosenObject(const std::string& id);
-    void setNormalColor(sf::Color newColor);
-    void setNormalObjectColor(sf::Color newColor);
 
     std::string getChosenID();
     sf::Sprite &getChosenObject();
-    sf::Color getNormalColor();
-    sf::Color getNormalObjectColor();
+
+    bool canBuild = false;
 
 };
 

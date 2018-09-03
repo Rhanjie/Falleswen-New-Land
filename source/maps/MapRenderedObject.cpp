@@ -41,3 +41,11 @@ void MapRenderedObject::setPosition(sf::Vector2i pos) {
 void MapRenderedObject::render(sf::RenderWindow &window) {
     window.draw(this->sprite);
 }
+
+void MapRenderedObject::setDefaultColor() {
+    normalColor = sprite.getColor();
+}
+
+void MapRenderedObject::resetColor() {
+    sprite.setColor(normalColor);
+}

@@ -1,4 +1,5 @@
 #include "Camera.h"
+#include <cmath>
 
 void Camera::handleEvent(sf::Event &event) {
     event.type;
@@ -38,7 +39,7 @@ sf::Vector2i Camera::getIsoPosition(sf::Vector2i mapPosition) {
 
 sf::Vector2i Camera::getMapPosition(sf::Vector2f isoPosition) {
     return sf::Vector2i(
-            (int)(isoPosition.x / (Map::TILE_WIDTH  / 2) +  isoPosition.y / (Map::TILE_HEIGHT / 2))  / 2,
-            (int)(isoPosition.y / (Map::TILE_HEIGHT / 2) - (isoPosition.x / (Map::TILE_WIDTH  / 2))) / 2
+            (int)((isoPosition.x / (Map::TILE_WIDTH  / 2) + (isoPosition.y / (Map::TILE_HEIGHT / 2)) + 1) / 2),
+            (int)((isoPosition.y / (Map::TILE_HEIGHT / 2) - (isoPosition.x / (Map::TILE_WIDTH  / 2)) + 1) / 2)
     );
 }
