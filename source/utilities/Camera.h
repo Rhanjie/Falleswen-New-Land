@@ -2,6 +2,7 @@
 #define IZOGAME_CAMERA_H
 
 #include <SFML/Graphics.hpp>
+#include "DeltaTime.h"
 #include "../maps/Map.h"
 
 class Camera {
@@ -17,8 +18,7 @@ public:
 private:
     sf::View view;
 
-    float speed = 20;
-
+    float speed = 800;
 };
 
 #endif //IZOGAME_CAMERA_H

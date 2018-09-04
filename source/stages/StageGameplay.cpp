@@ -3,10 +3,22 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 
+    //TODO: Add loader fonts in the ResourceManager class
+    font.loadFromFile("assets/fonts/Romanica.ttf");
+    label.setFont(font);
+    label.setCharacterSize(25);
+    label.setPosition(5, 0);
+
     Logger::debug("Stage changed to gameplay!");
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
+    DeltaTime::get().update();
+
+    //TODO: Move code below to HUD class
+    label.setString("FPS: " + std::to_string(DeltaTime::getFps())
+                + "\nDT: " + std::to_string(DeltaTime::getDt()));
+
     while (window->pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window->close();
@@ -35,6 +47,7 @@ void StageGameplay::serve(GameManager &gameManager) {
     map.render(*window);
 
     window->setView(window->getDefaultView());
+    window->draw(label);
     window->display();
 }
 

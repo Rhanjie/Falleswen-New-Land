@@ -9,9 +9,6 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     window.create(sf::VideoMode(w, h), title, sf::Style::Close);
     stage = new StageMenu(&window);
 
-    //TODO: Temporary. Add const-step loop
-    window.setFramerateLimit(60);
-
     Logger::info("Window was created!");
 }
 
