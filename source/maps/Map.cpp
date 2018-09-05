@@ -349,3 +349,7 @@ void Map::interact() {
 MapTile* Map::getLowestTile() {
     return (*(chosenTiles.end() - 1));
 }
+
+sf::Vector2i Map::getMapSize() {
+    return sf::Vector2i(sizeX, sizeY);
+}

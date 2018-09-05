@@ -28,6 +28,7 @@ public:
 
     bool isObjectVisible(sf::Vector2i objPos);
     std::string getTerrainType(const std::string& type);
+    sf::Vector2i getMapSize();
 
     typedef std::vector<MapTile*>::iterator TileIterator;
     MapTile* getTile(sf::Vector2f position);

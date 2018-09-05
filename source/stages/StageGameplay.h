@@ -5,6 +5,7 @@
 #include "StageMenu.h"
 #include "../utilities/Camera.h"
 #include "../maps/Map.h"
+#include "../gui/hud/Hud.h"
 
 class StageGameplay: public Stage {
 public:
@@ -20,6 +21,8 @@ private:
     sf::Vector2f mousePosition;
 
     //TODO: Move code below to HUD class
+    Hud hud;
+
     sf::Font font;
     sf::Text label;
 };

@@ -6,10 +6,12 @@ StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
     //TODO: Add loader fonts in the ResourceManager class
     font.loadFromFile("assets/fonts/Romanica.ttf");
     label.setFont(font);
-    label.setCharacterSize(25);
+    label.setCharacterSize(20);
     label.setPosition(5, 0);
 
     Logger::debug("Stage changed to gameplay!");
+
+    hud.generateImage(map);
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
@@ -48,6 +50,8 @@ void StageGameplay::serve(GameManager &gameManager) {
 
     window->setView(window->getDefaultView());
     window->draw(label);
+
+    window->draw(hud.getImage());
     window->display();
 }
 
