@@ -15,7 +15,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "LITTLE";
+    std::string numOfResources = "MEDIUM";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";

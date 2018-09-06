@@ -8,10 +8,11 @@ StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
     label.setFont(font);
     label.setCharacterSize(20);
     label.setPosition(5, 0);
+    label.setColor(sf::Color::Black);
 
     Logger::debug("Stage changed to gameplay!");
 
-    hud.generateImage(map);
+    hud.generateImage(map, window->getSize());
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
