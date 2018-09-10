@@ -2,7 +2,6 @@
 #include <cmath>
 
 void Camera::handleEvent(sf::Event &event) {
-    event.type;
     if (event.type == sf::Event::MouseWheelMoved) {
         if (event.mouseWheel.delta == 1)
             view.zoom(0.9);
