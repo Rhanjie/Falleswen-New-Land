@@ -19,6 +19,7 @@ private:
     Map map;
 
     sf::Vector2f mousePosition;
+    sf::Vector2f windowMousePosition;
 
     //TODO: Move code below to HUD class
     Hud hud;

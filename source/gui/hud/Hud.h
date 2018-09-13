@@ -11,7 +11,7 @@ public:
     void setPixel(unsigned int x, unsigned int y, sf::Color color);
     void setAlpha(unsigned int alpha);
 
-    void setScale(float scale);
+    void scale(float scale);
     void moveMinimap(int x, int y);
 
     void setWindowSize(sf::Vector2u windowSize);

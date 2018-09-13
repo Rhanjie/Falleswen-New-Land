@@ -31,7 +31,7 @@ void Hud::generateImage(Map &map, sf::Vector2u windowSize) {
     sprite = sf::Sprite();
     sprite.setTexture(texture, true);
     sprite.setScale(3, 3);
-    sprite.setTextureRect(sf::Rect(0, 0, 60, 60));
+    sprite.setTextureRect(sf::IntRect(0, 0, 60, 60));
 
     this->setWindowSize(windowSize);
     this->setMinimapSize(sf::Vector2u(60, 60));
@@ -48,7 +48,7 @@ void Hud::setAlpha(unsigned int alpha) {
     this->alpha = (sf::Uint8) alpha;
 }
 
-void Hud::setScale(float scale) {
+void Hud::scale(float scale) {
     sprite.scale(scale, scale);
 
     this->update();
@@ -74,6 +74,8 @@ void Hud::moveMinimap(int x, int y) {
         x = texture.getSize().x - (minimapSize.x / 2);
     if (y > texture.getSize().y - (minimapSize.y / 2))
         y = texture.getSize().y - (minimapSize.y / 2);
+
+    std::cout << minimapSize.x / sprite.getScale().y << " " << minimapSize.y / sprite.getScale().y << std::endl;
 
     sprite.setTextureRect(sf::IntRect(x - (minimapSize.x / 2), y - (minimapSize.y / 2), minimapSize.x, minimapSize.y));
 }

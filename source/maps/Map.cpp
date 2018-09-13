@@ -8,14 +8,14 @@ Map::Map(/*sf::View* view*/)
     //TODO: Load data from options container
 
     //Map size: SMALL, MEDIUM, BIG, HUGE
-    std::string mapSize = "BIG";
+    std::string mapSize = "MEDIUM";
 
     //Terrain type: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
     //(PL) "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "LITTLE";
+    std::string numOfResources = "MEDIUM";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";

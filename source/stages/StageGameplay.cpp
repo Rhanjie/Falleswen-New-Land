@@ -27,7 +27,17 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             window->close();
         }
 
-        camera.handleEvent(event);
+        windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
+        if (hud.getImage().getGlobalBounds().contains(windowMousePosition)) {
+            if (event.type == sf::Event::MouseWheelMoved) {
+                if (event.mouseWheel.delta == 1)
+                    hud.scale(0.9);
+                if (event.mouseWheel.delta == -1)
+                    hud.scale(1.1);
+            }
+        }
+
+        else camera.handleEvent(event);
 
         //TODO: Need HUD and panel with buidings
         map.getInteraction().setChosenObject("big_house");
@@ -43,8 +53,8 @@ void StageGameplay::serve(GameManager &gameManager) {
 
     mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
-    sf::Vector2i test = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
-    hud.moveMinimap(test.x, test.y);
+    sf::Vector2i centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+    hud.moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
     map.update(mousePosition, camera.getView());
 
