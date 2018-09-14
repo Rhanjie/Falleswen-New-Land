@@ -339,7 +339,7 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud) {
+void Map::interact(Minimap& hud) {
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display information about object on the HUD
 

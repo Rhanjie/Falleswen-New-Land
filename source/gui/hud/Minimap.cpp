@@ -1,7 +1,7 @@
-#include "Hud.h"
+#include "Minimap.h"
 #include "../../maps/Map.h"
 
-void Hud::generateImage(Map &map, sf::Vector2u windowSize) {
+void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     sf::Vector2u mapSize = sf::Vector2u(map.getMapSize());
 
     image.create(mapSize.x, mapSize.y, sf::Color::White);
@@ -38,34 +38,34 @@ void Hud::generateImage(Map &map, sf::Vector2u windowSize) {
     this->setMinimapSize(sf::Vector2u(60, 60));
 }
 
-void Hud::setPixel(unsigned int x, unsigned int y, sf::Color color) {
+void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
     image.setPixel(x, y, sf::Color(color.r, color.g, color.b, alpha));
 
     texture.loadFromImage(image);
     sprite.setTexture(texture, true);
 }
 
-void Hud::setAlpha(unsigned int alpha) {
+void Minimap::setAlpha(unsigned int alpha) {
     this->alpha = (sf::Uint8) alpha;
 }
 
-void Hud::scale(float scale) {
+void Minimap::scale(float scale) {
     sprite.scale(scale, scale);
 
     this->update();
 }
 
-void Hud::setWindowSize(sf::Vector2u windowSize) {
+void Minimap::setWindowSize(sf::Vector2u windowSize) {
     this->windowSize = windowSize;
 
     this->update();
 }
 
-void Hud::update() {
+void Minimap::update() {
     sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width * sprite.getScale().x) - 10 , 10);
 }
 
-void Hud::moveMinimap(int x, int y) {
+void Minimap::moveMinimap(int x, int y) {
     if (x < (int)(minimapSize.x / 2))
         x = (int)(minimapSize.x / 2);
     if (y < (int)(minimapSize.y / 2))
@@ -79,11 +79,11 @@ void Hud::moveMinimap(int x, int y) {
     sprite.setTextureRect(sf::IntRect(x - (minimapSize.x / 2), y - (minimapSize.y / 2), minimapSize.x, minimapSize.y));
 }
 
-sf::Sprite &Hud::getImage() {
+sf::Sprite &Minimap::getImage() {
     return sprite;
 }
 
-void Hud::setMinimapSize(sf::Vector2u minimapSize) {
+void Minimap::setMinimapSize(sf::Vector2u minimapSize) {
     this->minimapSize = minimapSize;
 
     this->update();

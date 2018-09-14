@@ -5,7 +5,7 @@
 #include "../../utilities/Extensions.h"
 
 class Map;
-class Hud {
+class Minimap {
 public:
     void generateImage(Map& map, sf::Vector2u windowSize);
     void setPixel(unsigned int x, unsigned int y, sf::Color color);

@@ -5,7 +5,7 @@
 #include "../utilities/Logger.h"
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
-#include "../gui/hud/Hud.h"
+#include "../gui/hud/Minimap.h"
 
 #include "MapInteraction.h"
 
@@ -43,7 +43,7 @@ public:
     void setObject(const std::string &newId);
 
     void sortObjects();
-    void interact(Hud& hud);
+    void interact(Minimap& hud);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();
