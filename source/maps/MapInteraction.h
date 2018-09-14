@@ -20,7 +20,7 @@ public:
     void selectTileAndObject(Map* map, sf::Vector2f position);
     //TODO: Not supported in this version
     void buildTile();
-    void buildObject();
+    bool buildObject();
 
     void setChosenObject(const std::string& id);
 

@@ -1,10 +1,10 @@
 #ifndef IZOGAME_HUD_H
 #define IZOGAME_HUD_H
 
-#include <SFML/Graphics/RenderWindow.hpp>
-#include "../../maps/Map.h"
+#include <SFML/Graphics.hpp>
 #include "../../utilities/Extensions.h"
 
+class Map;
 class Hud {
 public:
     void generateImage(Map& map, sf::Vector2u windowSize);

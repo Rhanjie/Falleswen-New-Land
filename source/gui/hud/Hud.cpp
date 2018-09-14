@@ -1,4 +1,5 @@
 #include "Hud.h"
+#include "../../maps/Map.h"
 
 void Hud::generateImage(Map &map, sf::Vector2u windowSize) {
     sf::Vector2u mapSize = sf::Vector2u(map.getMapSize());
@@ -74,8 +75,6 @@ void Hud::moveMinimap(int x, int y) {
         x = texture.getSize().x - (minimapSize.x / 2);
     if (y > texture.getSize().y - (minimapSize.y / 2))
         y = texture.getSize().y - (minimapSize.y / 2);
-
-    std::cout << minimapSize.x / sprite.getScale().y << " " << minimapSize.y / sprite.getScale().y << std::endl;
 
     sprite.setTextureRect(sf::IntRect(x - (minimapSize.x / 2), y - (minimapSize.y / 2), minimapSize.x, minimapSize.y));
 }

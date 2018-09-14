@@ -43,7 +43,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         map.getInteraction().setChosenObject("big_house");
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            map.interact();
+            map.interact(hud);
         }
     }
 }

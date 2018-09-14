@@ -339,7 +339,7 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact() {
+void Map::interact(Hud& hud) {
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display information about object on the HUD
 
@@ -350,7 +350,15 @@ void Map::interact() {
             Logger::debug(chosenTiles[0]->getId());
     }
 
-    else mapInteraction.buildObject();
+    else if(mapInteraction.buildObject()) {
+        for (auto tileUnder : chosenTiles) {
+            if (tileUnder != nullptr) {
+                auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+
+                hud.setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+            }
+        }
+    }
 }
 
 MapTile* Map::getLowestTile() {
