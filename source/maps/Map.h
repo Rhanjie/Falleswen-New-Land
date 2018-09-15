@@ -5,6 +5,7 @@
 #include "../utilities/Logger.h"
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
+#include "../gui/hud/Minimap.h"
 
 #include "MapInteraction.h"
 
@@ -28,6 +29,7 @@ public:
 
     bool isObjectVisible(sf::Vector2i objPos);
     std::string getTerrainType(const std::string& type);
+    sf::Vector2i getMapSize();
 
     typedef std::vector<MapTile*>::iterator TileIterator;
     MapTile* getTile(sf::Vector2f position);
@@ -41,7 +43,7 @@ public:
     void setObject(const std::string &newId);
 
     void sortObjects();
-    void interact();
+    void interact(Minimap& hud);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();

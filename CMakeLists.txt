@@ -22,6 +22,8 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/maps/tiles/*"
     "${DIR_SOURCE}/maps/objects/*"
     "${DIR_SOURCE}/maps/objects/buildings/*"
+    "${DIR_SOURCE}/gui/*"
+    "${DIR_SOURCE}/gui/hud/*"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})

@@ -15,7 +15,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "LITTLE";
+    std::string numOfResources = "MEDIUM";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -71,6 +71,13 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
+
+    sf::Vector2i test = Camera::getMapPosition(sf::Vector2f(view.getCenter().x, view.getCenter().y));
+    sf::Vector2i test2 = Camera::getIsoPosition(test);
+
+    auto test3 = getTile(sf::Vector2f(test2));
+
+    //test3->getSprite().setColor(sf::Color::Magenta);
 }
 
 /**
@@ -332,7 +339,7 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact() {
+void Map::interact(Minimap& hud) {
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display information about object on the HUD
 
@@ -343,9 +350,21 @@ void Map::interact() {
             Logger::debug(chosenTiles[0]->getId());
     }
 
-    else mapInteraction.buildObject();
+    else if(mapInteraction.buildObject()) {
+        for (auto tileUnder : chosenTiles) {
+            if (tileUnder != nullptr) {
+                auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+
+                hud.setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+            }
+        }
+    }
 }
 
 MapTile* Map::getLowestTile() {
     return (*(chosenTiles.end() - 1));
+}
+
+sf::Vector2i Map::getMapSize() {
+    return sf::Vector2i(sizeX, sizeY);
 }
