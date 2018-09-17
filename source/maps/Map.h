@@ -5,7 +5,6 @@
 #include "../utilities/Logger.h"
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
-#include "../gui/hud/Minimap.h"
 
 #include "MapInteraction.h"
 
@@ -16,6 +15,7 @@
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 
+class Hud;
 class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
@@ -43,7 +43,7 @@ public:
     void setObject(const std::string &newId);
 
     void sortObjects();
-    void interact(Minimap& hud);
+    void interact(Hud& hud);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();

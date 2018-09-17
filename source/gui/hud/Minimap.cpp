@@ -1,5 +1,4 @@
 #include "Minimap.h"
-#include "../../maps/Map.h"
 
 void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     sf::Vector2u mapSize = sf::Vector2u(map.getMapSize());
@@ -47,6 +46,11 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
 
 void Minimap::setAlpha(unsigned int alpha) {
     this->alpha = (sf::Uint8) alpha;
+
+    sf::Color newColor = sprite.getColor();
+    newColor.a = this->alpha;
+
+    sprite.setColor(newColor);
 }
 
 void Minimap::scale(float scale) {
@@ -80,6 +84,10 @@ void Minimap::moveMinimap(int x, int y) {
 }
 
 sf::Sprite &Minimap::getImage() {
+    return sprite;
+}
+
+sf::Sprite Minimap::getConstImage() const {
     return sprite;
 }
 

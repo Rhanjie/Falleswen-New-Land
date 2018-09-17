@@ -1,10 +1,10 @@
-#ifndef IZOGAME_HUD_H
-#define IZOGAME_HUD_H
+#ifndef IZOGAME_MINIMAP_H
+#define IZOGAME_MINIMAP_H
 
 #include <SFML/Graphics.hpp>
 #include "../../utilities/Extensions.h"
+#include "../../maps/Map.h"
 
-class Map;
 class Minimap {
 public:
     void generateImage(Map& map, sf::Vector2u windowSize);
@@ -18,6 +18,7 @@ public:
     void setMinimapSize(sf::Vector2u minimapSize);
 
     sf::Sprite& getImage();
+    sf::Sprite getConstImage() const;
 
 private:
     sf::Image image;
@@ -31,4 +32,4 @@ private:
     void update();
 };
 
-#endif //IZOGAME_HUD_H
+#endif //IZOGAME_MINIMAP_H

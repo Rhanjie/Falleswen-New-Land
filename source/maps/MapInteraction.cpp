@@ -89,8 +89,11 @@ bool MapInteraction::buildObject() {
 void MapInteraction::setChosenObject(const std::string& id) {
     chosenId = id;
 
-    if (!chosenId.empty())
+    if (!chosenId.empty()) {
+        chosenObject = sf::Sprite();
+
         chosenObject.setTexture(ResourceManager::getTexture(chosenId));
+    }
 
     else chosenObject = sf::Sprite();
 }

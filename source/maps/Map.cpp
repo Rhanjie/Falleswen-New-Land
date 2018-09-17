@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "../gui/hud/Hud.h"
 
 /**
  * Loading map assets
@@ -15,7 +16,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "MEDIUM";
+    std::string numOfResources = "LITTLE";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -339,9 +340,12 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Minimap& hud) {
+void Map::interact(Hud& hud) {
+    hud.changeDescription("");
+
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display information about object on the HUD
+        hud.changeDescription("Hello world!");
 
         if (chosenObject != nullptr)
             Logger::debug(chosenObject->getId());
@@ -355,7 +359,7 @@ void Map::interact(Minimap& hud) {
             if (tileUnder != nullptr) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                hud.setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
             }
         }
     }
