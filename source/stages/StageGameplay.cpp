@@ -51,7 +51,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            map.interact(hud);
+            if (hud.interact(map, windowMousePosition) == false)
+                map.interact(hud);
         }
 
         else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {

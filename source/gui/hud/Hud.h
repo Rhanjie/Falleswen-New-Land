@@ -3,24 +3,15 @@
 
 #include <SFML/Graphics.hpp>
 #include "Minimap.h"
-
-class Icon : public sf::Sprite {
-public:
-    Icon(const std::string& buildingId, sf::Texture& texture, sf::Vector2f position, sf::Vector2f size);
-
-    void setAlpha(int alpha);
-
-    std::string getBuildingId();
-private:
-    std::string buildingId = "";
-
-};
+#include "Icon.h"
 
 class Map;
 class Hud : public sf::Drawable {
 public:
     void init(Map& map, sf::Vector2u windowSize);
     void update(Map& map, sf::Vector2f mousePosition);
+
+    bool interact(Map& map, sf::Vector2f mousePosition);
 
     void changeDescription(const std::string& text);
     Minimap &getMinimap();

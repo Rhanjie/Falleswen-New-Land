@@ -72,13 +72,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-
-    sf::Vector2i test = Camera::getMapPosition(sf::Vector2f(view.getCenter().x, view.getCenter().y));
-    sf::Vector2i test2 = Camera::getIsoPosition(test);
-
-    auto test3 = getTile(sf::Vector2f(test2));
-
-    //test3->getSprite().setColor(sf::Color::Magenta);
 }
 
 /**

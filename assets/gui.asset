@@ -1,0 +1,16 @@
+[gui]
+icon_1 {
+    texture = assets/gui/icon1.png;
+    texture_type = single;
+}
+
+icon_2 {
+    texture = assets/gui/icon2.png;
+    texture_type = single;
+}
+
+icon_3 {
+    texture = assets/gui/icon3.png;
+    texture_type = single;
+}
+[/gui]
