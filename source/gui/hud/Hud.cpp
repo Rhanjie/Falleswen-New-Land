@@ -13,9 +13,14 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 
     font.loadFromFile("assets/fonts/Romanica.ttf");
     targetDesc.setFont(font);
-    targetDesc.setCharacterSize(15);
-    targetDesc.setPosition(400, 30);
+    targetDesc.setCharacterSize(20);
+    targetDesc.setPosition(windowSize.x / 2, windowSize.y - 35);
     targetDesc.setColor(sf::Color::White);
+
+    debugLabel.setFont(font);
+    debugLabel.setCharacterSize(20);
+    debugLabel.setPosition(5, 0);
+    debugLabel.setColor(sf::Color::Black);
 
     minimap.generateImage(map, windowSize);
 }
@@ -26,12 +31,13 @@ void Hud::changeDescription(const std::string &text) {
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(background);
-    target.draw(targetDesc);
-
     for(auto icon : panelIcons)
         target.draw(*icon);
 
     target.draw(minimap.getConstImage());
+
+    target.draw(targetDesc);
+    target.draw(debugLabel);
 }
 
 Minimap &Hud::getMinimap() {
@@ -39,6 +45,9 @@ Minimap &Hud::getMinimap() {
 }
 
 void Hud::update(Map &map, sf::Vector2f mousePosition) {
+    debugLabel.setString("FPS: " + std::to_string(DeltaTime::getFps())
+                      + "\nDT: " + std::to_string(DeltaTime::getDt()));
+
     for(auto icon : panelIcons) {
         if (icon->getGlobalBounds().contains(mousePosition)) {
             icon->setAlpha(255);
@@ -60,5 +69,5 @@ bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
         else icon->setAlpha(150);
     }
 
-    return false;
+    return background.getGlobalBounds().contains(mousePosition);
 }

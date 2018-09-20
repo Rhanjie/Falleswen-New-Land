@@ -19,19 +19,15 @@ public:
 private:
     sf::Font font;
     sf::Text targetDesc;
+    sf::Text debugLabel;
 
     sf::Texture backgroundTexture;
     sf::RectangleShape background;
-
     std::vector<Icon*>panelIcons;
-    sf::Texture texture;
-
-    sf::Vector2u windowSize;
 
     Minimap minimap;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
-
 };
 
 #endif //IZOGAME_HUD_H

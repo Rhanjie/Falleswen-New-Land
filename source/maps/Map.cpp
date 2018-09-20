@@ -16,7 +16,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "LITTLE";
+    std::string numOfResources = "HIGH";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -337,14 +337,13 @@ void Map::interact(Hud& hud) {
     hud.changeDescription("");
 
     if (mapInteraction.getChosenID().empty()) {
-        //TODO: Display information about object on the HUD
-        hud.changeDescription("Hello world!");
+        //TODO: Display building info panel
 
         if (chosenObject != nullptr)
-            Logger::debug(chosenObject->getId());
+            hud.changeDescription(chosenObject->getId());
 
         else if(chosenTiles[0] != nullptr)
-            Logger::debug(chosenTiles[0]->getId());
+            hud.changeDescription(chosenTiles[0]->getId());
     }
 
     else if(mapInteraction.buildObject()) {

@@ -22,9 +22,6 @@ private:
     sf::Vector2f windowMousePosition;
 
     Hud hud;
-
-    sf::Font font;
-    sf::Text label;
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
