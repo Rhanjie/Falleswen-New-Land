@@ -90,7 +90,9 @@ void Map::render(sf::RenderWindow &window) {
     }
 
     for (auto sprite : objects) {
-        if (isObjectVisible(sprite->getPosition()))
+        if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
+                sprite->getSprite().getGlobalBounds().width  / 2,
+                sprite->getSprite().getGlobalBounds().height / 2)))
             sprite->render(window);
     }
 
@@ -102,13 +104,12 @@ void Map::render(sf::RenderWindow &window) {
  * @param sf::Vector2i objPos
  * @return true|false
  */
-bool Map::isObjectVisible(sf::Vector2i objPos) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
+bool Map::isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize) {
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2);
 }
-
 
 /**
  * Get the map tile from the given screen position (in px)
