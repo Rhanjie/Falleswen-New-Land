@@ -31,16 +31,16 @@ public:
     std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 
-    typedef std::vector<MapTile*>::iterator TileIterator;
-    MapTile* getTile(sf::Vector2f position);
-    TileIterator getTileIterator(MapTile* tile);
     //TODO: Not tested yet
     void setTile(std::string newId);
+    MapTile* getTile(sf::Vector2f position);
+    typedef std::vector<MapTile*>::iterator TileIterator;
+    TileIterator getTileIterator(MapTile* tile);
 
-    typedef std::vector<MapPlant*>::iterator ObjectIterator;
-    MapPlant* getObject(sf::Vector2f position);
-    ObjectIterator getObjectIterator(MapPlant* object);
     void setObject(const std::string &newId);
+    MapPlant* getObject(sf::Vector2f position);
+    typedef std::vector<MapPlant*>::iterator ObjectIterator;
+    ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
     void interact(Hud& hud);

@@ -10,6 +10,7 @@
 void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain) {
     std::string id;
     sf::Vector2i pos;
+    std::string posDiff;
 
     std::vector<std::string> v_colors;
     std::vector<std::string> v_colorsVar;
@@ -31,7 +32,6 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-
             // w większości im mniejszy krok, tym większe zróżnicowanie terenu
             // np. stały ląd ma większy krok, niż archipelag
             // albo wyspy na dużej mapie mają większy krok, niż na małej mapie, bo wyszedłby archipelag ;)
@@ -110,12 +110,12 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
             pos = Camera::getIsoPosition(sf::Vector2i(x,y));
 
-            std::string posDiff = ResourceManager::getAttribute(id, "position_diff_y");
-            if (posDiff != "") {
+            posDiff = ResourceManager::getAttribute(id, "position_diff_y");
+            if (!posDiff.empty()) {
                 pos.y += std::stoi(posDiff);
             }
             posDiff = ResourceManager::getAttribute(id, "position_diff_x");
-            if (posDiff != "") {
+            if (!posDiff.empty()) {
                 pos.x += std::stoi(posDiff);
             }
 
@@ -201,9 +201,13 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 void Map::generatePlants(const std::string& numOfResources) {
     std::string id, type;
     sf::Vector2i pos;
+
     unsigned short los;
     unsigned short probability[3];
+
     int index = 0, tileHeight = 0;
+    int width = 1, height = 1;
+
     std::vector<MapTile*>selTiles;
 
     for (int y = 0; y < sizeY; y++) {
@@ -228,11 +232,11 @@ void Map::generatePlants(const std::string& numOfResources) {
                 if (ResourceManager::getAttribute(id, "build_block") == "true")
                     buildBlock = true;
 
-                int width = 1;
+                width = 1;
                 if (!ResourceManager::getAttribute(id, "tile_width").empty())
                     width = std::stoi(ResourceManager::getAttribute(id, "tile_width"));
 
-                int height = 1;
+                height = 1;
                 if (!ResourceManager::getAttribute(id, "tile_height").empty())
                     height = std::stoi(ResourceManager::getAttribute(id, "tile_height"));
 
@@ -315,11 +319,11 @@ void Map::generatePlants(const std::string& numOfResources) {
                 if (ResourceManager::getAttribute(id, "build_block") == "true")
                     buildBlock = true;
 
-                int width = 1;
+                width = 1;
                 if (!ResourceManager::getAttribute(id, "tile_width").empty())
                     width = std::stoi(ResourceManager::getAttribute(id, "tile_width"));
 
-                int height = 1;
+                height = 1;
                 if (!ResourceManager::getAttribute(id, "tile_height").empty())
                     height = std::stoi(ResourceManager::getAttribute(id, "tile_height"));
 
