@@ -29,14 +29,13 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
     target.draw(minimap.getConstImage());
 
-    target.draw(targetDesc);
+    target.draw(targetName);
     target.draw(debugLabel);
 }
 
-void Hud::changeDescription(const std::string &text) {
-    targetDesc.setString(text);
-
-    targetDesc.setPosition(100 - targetDesc.getGlobalBounds().width / 2, this->windowSize.y - 180);
+void Hud::setTargetInfo(const std::string &name) {
+    targetName.setString(name);
+    targetName.setPosition(100 - targetName.getGlobalBounds().width / 2, this->windowSize.y - 180);
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -78,10 +77,10 @@ void Hud::createIconPanel() {
     infoPanel.setFillColor(sf::Color(0, 0, 0, 120));
 
     font.loadFromFile("assets/fonts/Romanica.ttf");
-    targetDesc.setFont(font);
-    targetDesc.setCharacterSize(15);
-    targetDesc.setPosition(100, windowSize.y - 180);
-    targetDesc.setColor(sf::Color::White);
+    targetName.setFont(font);
+    targetName.setCharacterSize(15);
+    targetName.setPosition(100, windowSize.y - 180);
+    targetName.setColor(sf::Color::White);
 
     debugLabel.setFont(font);
     debugLabel.setCharacterSize(20);

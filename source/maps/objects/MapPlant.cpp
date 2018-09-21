@@ -21,14 +21,17 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
 
-    //if (centered) newY += sizeH / 2 - tileUnder->getHeight();
+    int yAdjustment = 0;
 
     //TODO: Choice the smallest height
-    /*for(auto tile : this->tilesUnder)
-        tile->setObjectOnTile(this);*/
-    newY += tilesUnder[0]->getHeight();
+    for(auto tile : this->tilesUnder) {
+        std::cout << yAdjustment << " > " << tile->getHeight() << std::endl;
 
-    setPosition(sf::Vector2i(newX, newY));
+        if (yAdjustment > tile->getHeight())
+            yAdjustment = tile->getHeight();
+    }
+
+    setPosition(sf::Vector2i(newX, newY + yAdjustment));
 }
 
 void MapPlant::update() {

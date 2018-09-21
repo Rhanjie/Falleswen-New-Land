@@ -9,8 +9,6 @@ class MapPlant : public MapRenderedObject {
 public:
     MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
 
-    ~MapPlant(){std::cout << id << " deleted!\n";}
-
     void update() override;
 
     sf::Vector2i getTiledSize();

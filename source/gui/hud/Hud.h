@@ -13,12 +13,12 @@ public:
 
     bool interact(Map& map, sf::Vector2f mousePosition);
 
-    void changeDescription(const std::string& text);
+    void setTargetInfo(const std::string &name);
     Minimap &getMinimap();
 
 private:
     sf::Font font;
-    sf::Text targetDesc;
+    sf::Text targetName;
     sf::Text debugLabel;
 
     sf::RectangleShape background;

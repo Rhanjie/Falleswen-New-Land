@@ -53,7 +53,7 @@ public:
     MapPlant* chosenObject = nullptr;
 
 private:
-    std::vector<MapTile*> tiles;
+    std::vector<MapTile*>  tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
 

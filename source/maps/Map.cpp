@@ -16,7 +16,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "HIGH";
+    std::string numOfResources = "LITTLE";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -91,8 +91,8 @@ void Map::render(sf::RenderWindow &window) {
 
     for (auto sprite : objects) {
         if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
-                sprite->getSprite().getGlobalBounds().width  / 2,
-                sprite->getSprite().getGlobalBounds().height / 2)))
+                (int)sprite->getSprite().getGlobalBounds().width  / 2,
+                (int)sprite->getSprite().getGlobalBounds().height / 2)))
             sprite->render(window);
     }
 
@@ -307,7 +307,11 @@ void Map::setObject(const std::string &newId) {
     if (ResourceManager::getAttribute(newId, "build_block") == "true")
         buildBlock = true;
 
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+    if (ResourceManager::getAttribute(newId, "object_type") == "building")
+        objects.push_back(new MapBuilding(newId, ResourceManager::getTexture(newId),
+                position.x, position.y, width, height, chosenTiles, buildBlock));
+
+    else if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
         float anim_speed = 1;
 
         if (!ResourceManager::getAttribute(newId, "anim_speed").empty())
@@ -335,16 +339,23 @@ MapInteraction &Map::getInteraction() {
 }
 
 void Map::interact(Hud& hud) {
-    hud.changeDescription("");
+    hud.setTargetInfo("");
+    std::string name;
 
     if (mapInteraction.getChosenID().empty()) {
         //TODO: Display building info panel
 
-        if (chosenObject != nullptr)
-            hud.changeDescription(chosenObject->getId());
+        if (chosenObject != nullptr) {
+            hud.setTargetInfo(chosenObject->getId());
+
+            /*auto building = dynamic_cast<MapBuilding*>(chosenObject);
+            if(building != nullptr) {
+                //...
+            }*/
+        }
 
         else if(chosenTiles[0] != nullptr)
-            hud.changeDescription(chosenTiles[0]->getId());
+            hud.setTargetInfo(chosenTiles[0]->getId());
     }
 
     else if(mapInteraction.buildObject()) {
