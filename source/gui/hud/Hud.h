@@ -21,11 +21,16 @@ private:
     sf::Text targetDesc;
     sf::Text debugLabel;
 
-    sf::Texture backgroundTexture;
     sf::RectangleShape background;
-    std::vector<Icon*>panelIcons;
+    sf::RectangleShape infoPanel;
+    std::vector<Icon*>iconsPanel;
+
+    sf::Vector2u windowSize;
 
     Minimap minimap;
+
+    void createLeftPanel();
+    void createIconPanel();
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };

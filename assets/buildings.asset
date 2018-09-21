@@ -1,5 +1,7 @@
 [buildings_config]
 city_hall {
+    name = "City Hall";
+    description = "This is a main building that is the heart of the entire city"
     cost = 0;
     build_time = 0;
     hp = 1000;
@@ -23,5 +25,15 @@ big_house {
     build_block = true;
     tile_width = 2;
     tile_height = 2;
+}
+
+stockpile {
+    texture = assets/buildings/stockpile.png;
+    texture_type = single;
+    object_type = building;
+    position_diff_y = 16;
+    build_block = true;
+    tile_width = 3;
+    tile_height = 3;
 }
 [/buildings]

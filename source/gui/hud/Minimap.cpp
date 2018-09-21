@@ -66,7 +66,8 @@ void Minimap::setWindowSize(sf::Vector2u windowSize) {
 }
 
 void Minimap::update() {
-    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width * sprite.getScale().x) - 10 , 10);
+    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) - 10,
+                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 10);
 }
 
 void Minimap::moveMinimap(int x, int y) {
