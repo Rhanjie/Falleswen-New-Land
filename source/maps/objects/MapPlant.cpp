@@ -20,13 +20,9 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, in
 void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
-
     int yAdjustment = 0;
 
-    //TODO: Choice the smallest height
     for(auto tile : this->tilesUnder) {
-        std::cout << yAdjustment << " > " << tile->getHeight() << std::endl;
-
         if (yAdjustment > tile->getHeight())
             yAdjustment = tile->getHeight();
     }

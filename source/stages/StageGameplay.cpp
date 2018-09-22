@@ -1,6 +1,8 @@
 #include "StageGameplay.h"
 
-StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
+StageGameplay::StageGameplay(sf::RenderWindow *window)
+    : Stage(window)
+    , player(sf::Color::Blue, 100) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 
     Logger::debug("Stage changed to gameplay!");
@@ -30,7 +32,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
             if (hud.interact(map, windowMousePosition) == false)
-                map.interact(hud);
+                map.interact(hud, player);
         }
 
         else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {

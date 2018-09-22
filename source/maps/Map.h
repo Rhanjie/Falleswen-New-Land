@@ -6,6 +6,8 @@
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
 
+#include "../players/PlayerData.h"
+
 #include "MapInteraction.h"
 
 #include "tiles/MapTile.h"
@@ -43,7 +45,7 @@ public:
     ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
-    void interact(Hud& hud);
+    void interact(Hud& hud, PlayerData& player);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();

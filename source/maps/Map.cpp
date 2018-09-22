@@ -338,7 +338,7 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud) {
+void Map::interact(Hud& hud, PlayerData& player) {
     hud.setTargetInfo("");
     std::string name;
 
@@ -363,7 +363,7 @@ void Map::interact(Hud& hud) {
             if (tileUnder != nullptr) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, player.getColor()); //getPlayerColor()
             }
         }
     }
