@@ -5,7 +5,6 @@
 #include "../utilities/Logger.h"
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
-#include "../gui/hud/Minimap.h"
 
 #include "MapInteraction.h"
 
@@ -16,6 +15,7 @@
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 
+class Hud;
 class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
@@ -27,23 +27,23 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    bool isObjectVisible(sf::Vector2i objPos);
+    bool isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
     std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 
-    typedef std::vector<MapTile*>::iterator TileIterator;
-    MapTile* getTile(sf::Vector2f position);
-    TileIterator getTileIterator(MapTile* tile);
     //TODO: Not tested yet
     void setTile(std::string newId);
+    MapTile* getTile(sf::Vector2f position);
+    typedef std::vector<MapTile*>::iterator TileIterator;
+    TileIterator getTileIterator(MapTile* tile);
 
-    typedef std::vector<MapPlant*>::iterator ObjectIterator;
-    MapPlant* getObject(sf::Vector2f position);
-    ObjectIterator getObjectIterator(MapPlant* object);
     void setObject(const std::string &newId);
+    MapPlant* getObject(sf::Vector2f position);
+    typedef std::vector<MapPlant*>::iterator ObjectIterator;
+    ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
-    void interact(Minimap& hud);
+    void interact(Hud& hud);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();
@@ -53,7 +53,7 @@ public:
     MapPlant* chosenObject = nullptr;
 
 private:
-    std::vector<MapTile*> tiles;
+    std::vector<MapTile*>  tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
 

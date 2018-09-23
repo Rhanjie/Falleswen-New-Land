@@ -3,24 +3,13 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window) : Stage(window) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 
-    //TODO: Add loader fonts in the ResourceManager class
-    font.loadFromFile("assets/fonts/Romanica.ttf");
-    label.setFont(font);
-    label.setCharacterSize(20);
-    label.setPosition(5, 0);
-    label.setColor(sf::Color::Black);
-
     Logger::debug("Stage changed to gameplay!");
 
-    hud.generateImage(map, window->getSize());
+    hud.init(map, window->getSize());
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
-
-    //TODO: Move code below to HUD class
-    label.setString("FPS: " + std::to_string(DeltaTime::getFps())
-                + "\nDT: " + std::to_string(DeltaTime::getDt()));
 
     while (window->pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
@@ -28,22 +17,24 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
-        if (hud.getImage().getGlobalBounds().contains(windowMousePosition)) {
+        if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
             if (event.type == sf::Event::MouseWheelMoved) {
                 if (event.mouseWheel.delta == 1)
-                    hud.scale(0.9);
+                    hud.getMinimap().scale(0.9);
                 if (event.mouseWheel.delta == -1)
-                    hud.scale(1.1);
+                    hud.getMinimap().scale(1.1);
             }
         }
 
         else camera.handleEvent(event);
 
-        //TODO: Need HUD and panel with buidings
-        map.getInteraction().setChosenObject("big_house");
-
         if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-            map.interact(hud);
+            if (hud.interact(map, windowMousePosition) == false)
+                map.interact(hud);
+        }
+
+        else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+            map.getInteraction().setChosenObject("");
         }
     }
 }
@@ -54,8 +45,9 @@ void StageGameplay::serve(GameManager &gameManager) {
     mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
 
     sf::Vector2i centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
-    hud.moveMinimap(centerTilePosition.x, centerTilePosition.y);
+    hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
+    hud.update(map, windowMousePosition);
     map.update(mousePosition, camera.getView());
 
 
@@ -65,9 +57,8 @@ void StageGameplay::serve(GameManager &gameManager) {
     map.render(*window);
 
     window->setView(window->getDefaultView());
-    window->draw(label);
 
-    window->draw(hud.getImage());
+    window->draw(hud);
     window->display();
 }
 

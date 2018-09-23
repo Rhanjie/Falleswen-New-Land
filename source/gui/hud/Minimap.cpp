@@ -1,27 +1,27 @@
 #include "Minimap.h"
-#include "../../maps/Map.h"
 
 void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     sf::Vector2u mapSize = sf::Vector2u(map.getMapSize());
+    MapTile* tile = nullptr;
 
     image.create(mapSize.x, mapSize.y, sf::Color::White);
     for (unsigned int y = 0; y < mapSize.y; y++) {
         for (unsigned int x = 0; x < mapSize.x; x++) {
-            MapTile* tile = map.getTile(sf::Vector2f(Camera::getIsoPosition(sf::Vector2i(x + 1, y))));
+            tile = map.getTile(sf::Vector2f(Camera::getIsoPosition(sf::Vector2i(x + 1, y))));
 
             if (tile != nullptr) {
-                if(tile->getId() == "terrain_grass")
-                    image.setPixel(x, y, sf::Color(0, (sf::Uint8) randInt(210, 255), 0, alpha));
-
-                else if(tile->getId() == "terrain_sand")
-                    image.setPixel(x, y, sf::Color((sf::Uint8) randInt(200, 255), (sf::Uint8) randInt(200, 255), 0, alpha));
-
-                else if(tile->getId() == "terrain_water")
-                    image.setPixel(x, y, sf::Color(0, 0, (sf::Uint8) randInt(200, 255), alpha));
-
                 MapPlant* object = tile->getObjectOnTile();
                 if (object != nullptr)
                     image.setPixel(x, y, sf::Color(0, 150, 0, alpha));
+
+                else if(tile->getId() == "terrain_grass")
+                    image.setPixel(x, y, sf::Color(0, (sf::Uint8)randInt(210, 255), 0, alpha));
+
+                else if(tile->getId() == "terrain_sand")
+                    image.setPixel(x, y, sf::Color((sf::Uint8)randInt(200, 255), (sf::Uint8)randInt(200, 255), 0, alpha));
+
+                else if(tile->getId() == "terrain_water")
+                    image.setPixel(x, y, sf::Color(0, 0, (sf::Uint8)randInt(200, 255), alpha));
             }
         }
     }
@@ -47,6 +47,11 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
 
 void Minimap::setAlpha(unsigned int alpha) {
     this->alpha = (sf::Uint8) alpha;
+
+    sf::Color newColor = sprite.getColor();
+    newColor.a = this->alpha;
+
+    sprite.setColor(newColor);
 }
 
 void Minimap::scale(float scale) {
@@ -62,7 +67,8 @@ void Minimap::setWindowSize(sf::Vector2u windowSize) {
 }
 
 void Minimap::update() {
-    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width * sprite.getScale().x) - 10 , 10);
+    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) - 10,
+                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 10);
 }
 
 void Minimap::moveMinimap(int x, int y) {
@@ -80,6 +86,10 @@ void Minimap::moveMinimap(int x, int y) {
 }
 
 sf::Sprite &Minimap::getImage() {
+    return sprite;
+}
+
+sf::Sprite Minimap::getConstImage() const {
     return sprite;
 }
 

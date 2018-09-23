@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "../gui/hud/Hud.h"
 
 /**
  * Loading map assets
@@ -15,7 +16,7 @@ Map::Map(/*sf::View* view*/)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "MEDIUM";
+    std::string numOfResources = "HIGH";
 
     //Tiles
     terrainType["GRASS"] = "terrain_grass";
@@ -71,13 +72,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-
-    sf::Vector2i test = Camera::getMapPosition(sf::Vector2f(view.getCenter().x, view.getCenter().y));
-    sf::Vector2i test2 = Camera::getIsoPosition(test);
-
-    auto test3 = getTile(sf::Vector2f(test2));
-
-    //test3->getSprite().setColor(sf::Color::Magenta);
 }
 
 /**
@@ -96,7 +90,9 @@ void Map::render(sf::RenderWindow &window) {
     }
 
     for (auto sprite : objects) {
-        if (isObjectVisible(sprite->getPosition()))
+        if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
+                (int)sprite->getSprite().getGlobalBounds().width  / 2,
+                (int)sprite->getSprite().getGlobalBounds().height / 2)))
             sprite->render(window);
     }
 
@@ -108,13 +104,12 @@ void Map::render(sf::RenderWindow &window) {
  * @param sf::Vector2i objPos
  * @return true|false
  */
-bool Map::isObjectVisible(sf::Vector2i objPos) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
+bool Map::isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize) {
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2);
 }
-
 
 /**
  * Get the map tile from the given screen position (in px)
@@ -312,7 +307,11 @@ void Map::setObject(const std::string &newId) {
     if (ResourceManager::getAttribute(newId, "build_block") == "true")
         buildBlock = true;
 
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+    if (ResourceManager::getAttribute(newId, "object_type") == "building")
+        objects.push_back(new MapBuilding(newId, ResourceManager::getTexture(newId),
+                position.x, position.y, width, height, chosenTiles, buildBlock));
+
+    else if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
         float anim_speed = 1;
 
         if (!ResourceManager::getAttribute(newId, "anim_speed").empty())
@@ -339,15 +338,24 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Minimap& hud) {
-    if (mapInteraction.getChosenID().empty()) {
-        //TODO: Display information about object on the HUD
+void Map::interact(Hud& hud) {
+    hud.setTargetInfo("");
+    std::string name;
 
-        if (chosenObject != nullptr)
-            Logger::debug(chosenObject->getId());
+    if (mapInteraction.getChosenID().empty()) {
+        //TODO: Display building info panel
+
+        if (chosenObject != nullptr) {
+            hud.setTargetInfo(chosenObject->getId());
+
+            /*auto building = dynamic_cast<MapBuilding*>(chosenObject);
+            if(building != nullptr) {
+                //...
+            }*/
+        }
 
         else if(chosenTiles[0] != nullptr)
-            Logger::debug(chosenTiles[0]->getId());
+            hud.setTargetInfo(chosenTiles[0]->getId());
     }
 
     else if(mapInteraction.buildObject()) {
@@ -355,7 +363,7 @@ void Map::interact(Minimap& hud) {
             if (tileUnder != nullptr) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                hud.setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
             }
         }
     }

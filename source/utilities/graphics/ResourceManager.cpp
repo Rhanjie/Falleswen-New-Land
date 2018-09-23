@@ -22,6 +22,10 @@ void ResourceManager::loadAll() {
     cf.load("assets/buildings.asset");
     config.merge(cf.get()["buildings"]);
 
+    // gui assets
+    cf.load("assets/gui.asset");
+    config.merge(cf.get()["gui"]);
+
     // Additional attributes
     auto attr = cf.get()["plants_config"];
 
