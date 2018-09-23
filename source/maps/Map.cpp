@@ -253,7 +253,7 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
     return objects.end();
 }
 
-MapPlant* Map::setObject(const std::string &newId) {
+MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
             return nullptr;
@@ -308,8 +308,8 @@ MapPlant* Map::setObject(const std::string &newId) {
         buildBlock = true;
 
     if (ResourceManager::getAttribute(newId, "object_type") == "building")
-        objects.push_back(new MapBuilding(newId, ResourceManager::getTexture(newId),
-                position.x, position.y, width, height, chosenTiles, buildBlock));
+        objects.push_back(new MapBuildingCityHall(newId, ResourceManager::getTexture(newId), //MapBuilding
+                position.x, position.y, width, height, chosenTiles, &owner, buildBlock));
 
     else if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
         float anim_speed = 1;
@@ -338,7 +338,7 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud, PlayerData& player) {
+void Map::interact(Hud& hud, PlayerData& owner) {
     hud.setTargetInfo("");
 
     std::string name;
@@ -359,7 +359,7 @@ void Map::interact(Hud& hud, PlayerData& player) {
             hud.setTargetInfo(chosenTiles[0]->getId());
     }
 
-    else if((object = mapInteraction.buildObject()) != nullptr) {
+    else if((object = mapInteraction.buildObject(owner)) != nullptr) {
         auto building = dynamic_cast<MapBuilding*>(object);
 
         for (auto tileUnder : chosenTiles) {
@@ -367,13 +367,13 @@ void Map::interact(Hud& hud, PlayerData& player) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
                 if (building != nullptr)
-                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, player.getColor());
+                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
                 else hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
             }
         }
 
         if(building != nullptr)
-            player.registerBuilding(building);
+            owner.registerBuilding(building);
     }
 }
 

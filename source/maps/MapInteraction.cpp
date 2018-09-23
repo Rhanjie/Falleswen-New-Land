@@ -1,6 +1,6 @@
 #include "MapInteraction.h"
 #include "Map.h"
-#include "cmath"
+#include "../players/PlayerData.h"
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
@@ -73,11 +73,11 @@ void MapInteraction::buildTile() {
     }
 }
 
-MapPlant* MapInteraction::buildObject() {
+MapPlant* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
     if (canBuild) {
-        auto object = map->setObject(chosenId);
+        auto object = map->setObject(chosenId, owner);
         map->sortObjects();
 
         return object;

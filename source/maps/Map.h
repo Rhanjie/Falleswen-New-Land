@@ -16,6 +16,7 @@
 #include "objects/MapPlant.h"
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
+#include "objects/buildings/MapBuildingCityHall.h"
 
 class Hud;
 class Map {
@@ -39,13 +40,13 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     TileIterator getTileIterator(MapTile* tile);
 
-    MapPlant* setObject(const std::string &newId);
+    MapPlant* setObject(const std::string &newId, PlayerData& owner);
     MapPlant* getObject(sf::Vector2f position);
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
-    void interact(Hud& hud, PlayerData& player);
+    void interact(Hud& hud, PlayerData& owner);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();

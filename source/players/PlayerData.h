@@ -2,8 +2,8 @@
 #define IZOGAME_PLAYERDATA_H
 
 #include <SFML/Graphics.hpp>
-#include "../maps/objects/buildings/MapBuilding.h"
 
+class MapBuilding;
 class PlayerData {
 public:
     PlayerData(sf::Color color, int money);
@@ -11,13 +11,20 @@ public:
     void deleteBuilding(MapBuilding* building);
 
     sf::Color getColor();
+
+    void addMoney(int money);
+    void addMaxPeople(int people);
+
+    int getMoney();
+    int getPeople();
+    int getMaxPeople();
 protected:
     std::vector<MapBuilding*>buildings;
     sf::Color color = sf::Color::White;
 
     int money = 0;
     int people = 0;
-    int maxPeople = 0;
+    int maxPeople = 5;
 
     //TODO: Research Class
 };

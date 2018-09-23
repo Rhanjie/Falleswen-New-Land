@@ -1,4 +1,5 @@
 #include "PlayerData.h"
+#include "../maps/objects/buildings/MapBuilding.h"
 
 PlayerData::PlayerData(sf::Color color, int money) {
     this->color = color;
@@ -21,4 +22,25 @@ void PlayerData::deleteBuilding(MapBuilding *building) {
             return;
         }
     }
+}
+
+
+void PlayerData::addMoney(int money) {
+    this->money += money;
+}
+
+void PlayerData::addMaxPeople(int people) {
+    this->maxPeople += people;
+}
+
+int PlayerData::getMoney() {
+    return money;
+}
+
+int PlayerData::getPeople() {
+    return people;
+}
+
+int PlayerData::getMaxPeople() {
+    return maxPeople;
 }
