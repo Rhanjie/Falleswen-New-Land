@@ -22,10 +22,10 @@ protected:
     int sizeW = 0, sizeH = 0;
     int tiledWidth = 1, tiledHeight = 1;
 
+    std::string name = "Unnamed";
+
     bool buildBlock = false;
     std::vector<MapTile*>tilesUnder;
-
-    std::string name = "Unnamed";
 
     virtual void setCenteredPosition(int posX, int posY, bool centered);
 

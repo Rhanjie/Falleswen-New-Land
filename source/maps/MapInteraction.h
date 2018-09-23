@@ -2,8 +2,10 @@
 #define IZOGAME_MAPINTERACTION_H
 
 #include <SFML/Graphics.hpp>
+#
 
 class Map;
+class MapPlant;
 class MapInteraction {
 private:
     std::string chosenId = "";
@@ -20,7 +22,7 @@ public:
     void selectTileAndObject(Map* map, sf::Vector2f position);
     //TODO: Not supported in this version
     void buildTile();
-    bool buildObject();
+    MapPlant* buildObject();
 
     void setChosenObject(const std::string& id);
 

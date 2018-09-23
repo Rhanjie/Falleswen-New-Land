@@ -253,10 +253,10 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
     return objects.end();
 }
 
-void Map::setObject(const std::string &newId) {
+MapPlant* Map::setObject(const std::string &newId) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
-            return;
+            return nullptr;
     }
 
     sf::Vector2f position = sf::Vector2f(this->getLowestTile()->getPosition());
@@ -325,11 +325,11 @@ void Map::setObject(const std::string &newId) {
                                                 sf::seconds(anim_speed), chosenTiles, buildBlock));
 
     } else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height, chosenTiles, buildBlock));
+
+    return *(objects.end() - 1);
 }
 
 void Map::sortObjects() {
-    //std::sort(details.begin(), details.end(), MapPlant::isHigherThanFirst);
-
     //TODO: Need optimization
     std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
 }
@@ -340,17 +340,18 @@ MapInteraction &Map::getInteraction() {
 
 void Map::interact(Hud& hud, PlayerData& player) {
     hud.setTargetInfo("");
+
     std::string name;
+    MapPlant* object;
 
     if (mapInteraction.getChosenID().empty()) {
-        //TODO: Display building info panel
-
         if (chosenObject != nullptr) {
             hud.setTargetInfo(chosenObject->getId());
 
+            //TODO: Display building info panel
             /*auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if(building != nullptr) {
-                //...
+            if (building != nullptr) {
+                building.getData();
             }*/
         }
 
@@ -358,14 +359,21 @@ void Map::interact(Hud& hud, PlayerData& player) {
             hud.setTargetInfo(chosenTiles[0]->getId());
     }
 
-    else if(mapInteraction.buildObject()) {
+    else if((object = mapInteraction.buildObject()) != nullptr) {
+        auto building = dynamic_cast<MapBuilding*>(object);
+
         for (auto tileUnder : chosenTiles) {
             if (tileUnder != nullptr) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, player.getColor()); //getPlayerColor()
+                if (building != nullptr)
+                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, player.getColor());
+                else hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
             }
         }
+
+        if(building != nullptr)
+            player.registerBuilding(building);
     }
 }
 

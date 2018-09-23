@@ -39,7 +39,7 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     TileIterator getTileIterator(MapTile* tile);
 
-    void setObject(const std::string &newId);
+    MapPlant* setObject(const std::string &newId);
     MapPlant* getObject(sf::Vector2f position);
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);

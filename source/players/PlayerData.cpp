@@ -8,3 +8,17 @@ PlayerData::PlayerData(sf::Color color, int money) {
 sf::Color PlayerData::getColor() {
     return color;
 }
+
+void PlayerData::registerBuilding(MapBuilding* building) {
+    buildings.emplace_back(building);
+}
+
+void PlayerData::deleteBuilding(MapBuilding *building) {
+    for(auto iterator = buildings.begin(); iterator != buildings.end(); iterator++) {
+        if(*iterator == building) {
+            buildings.erase(iterator);
+
+            return;
+        }
+    }
+}

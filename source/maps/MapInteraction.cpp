@@ -73,17 +73,17 @@ void MapInteraction::buildTile() {
     }
 }
 
-bool MapInteraction::buildObject() {
+MapPlant* MapInteraction::buildObject() {
     //TODO: Costs&stuff
 
     if (canBuild) {
-        map->setObject(chosenId);
+        auto object = map->setObject(chosenId);
         map->sortObjects();
 
-        return true;
+        return object;
     }
 
-    return false;
+    return nullptr;
 }
 
 void MapInteraction::setChosenObject(const std::string& id) {

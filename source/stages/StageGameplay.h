@@ -16,14 +16,16 @@ public:
     void serve(GameManager &gameManager) override;
 
 private:
-    Camera camera;
+    Hud hud;
     Map map;
 
-    sf::Vector2f mousePosition;
-    sf::Vector2f windowMousePosition;
-
+    Camera camera;
     Player player;
-    Hud hud;
+
+    sf::Vector2f fixedMousePosition;
+    sf::Vector2f windowMousePosition;
+    sf::Vector2i centerTilePosition;
+
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H

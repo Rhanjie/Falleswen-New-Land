@@ -2,12 +2,12 @@
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Blue, 100) {
+    , player(sf::Color::Red, 100) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 
-    Logger::debug("Stage changed to gameplay!");
-
     hud.init(map, window->getSize());
+
+    Logger::debug("Stage changed to gameplay!");
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
@@ -44,13 +44,13 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 void StageGameplay::serve(GameManager &gameManager) {
     camera.handleInput();
 
-    mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
 
-    sf::Vector2i centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
     hud.update(map, windowMousePosition);
-    map.update(mousePosition, camera.getView());
+    map.update(fixedMousePosition, camera.getView());
 
 
     window->clear(sf::Color(0, 150, 255));
