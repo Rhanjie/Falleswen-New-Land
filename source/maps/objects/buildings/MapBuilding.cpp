@@ -6,3 +6,7 @@ MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, int po
 
     this->owner = owner;
 }
+
+void MapBuilding::update() {
+    MapPlant::update();
+}

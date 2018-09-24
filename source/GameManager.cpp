@@ -6,7 +6,9 @@
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
-    window.create(sf::VideoMode(w, h), title, sf::Style::Close);
+    settings.antialiasingLevel = 8;
+
+    window.create(sf::VideoMode(w, h), title, sf::Style::Close, settings);
     stage = new StageMenu(&window);
 
     Logger::info("Window was created!");

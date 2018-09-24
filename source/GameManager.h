@@ -21,6 +21,7 @@ public:
 
 protected:
     sf::RenderWindow window;
+    sf::ContextSettings settings;
 
 private:
     Stage* stage;

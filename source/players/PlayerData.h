@@ -10,17 +10,22 @@ public:
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
 
-    sf::Color getColor();
+    void update();
 
     void addMoney(int money);
+    void addPeople(int people);
     void addMaxPeople(int people);
 
+    sf::Color getColor();
     int getMoney();
     int getPeople();
     int getMaxPeople();
 protected:
     std::vector<MapBuilding*>buildings;
     sf::Color color = sf::Color::White;
+
+    //TODO:
+    bool createdCityHall = false;
 
     int money = 0;
     int people = 0;

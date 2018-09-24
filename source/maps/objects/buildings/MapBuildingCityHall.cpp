@@ -9,11 +9,16 @@ MapBuildingCityHall::MapBuildingCityHall(const std::string &id, const ExTexture 
 
 
 void MapBuildingCityHall::update() {
-    MapPlant::update();
+    MapBuilding::update();
 
-    if (clock.getElapsedTime() == sf::seconds(5)) {
+    if (clock.getElapsedTime().asSeconds() >= 1) {
         if(owner->getPeople() < owner->getMaxPeople()) {
-            owner->addMaxPeople(1);
+            owner->addPeople(1);
+
+            //TODO: Move information below to HUD
+            Logger::debug("Amount of people: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()));
+
+            clock.restart();
         }
     }
 }

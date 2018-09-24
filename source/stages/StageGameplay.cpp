@@ -51,6 +51,7 @@ void StageGameplay::serve(GameManager &gameManager) {
 
     hud.update(map, windowMousePosition);
     map.update(fixedMousePosition, camera.getView());
+    player.update();
 
 
     window->clear(sf::Color(0, 150, 255));

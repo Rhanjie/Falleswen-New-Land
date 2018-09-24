@@ -6,8 +6,9 @@ PlayerData::PlayerData(sf::Color color, int money) {
     this->money = money;
 }
 
-sf::Color PlayerData::getColor() {
-    return color;
+void PlayerData::update() {
+    for(MapBuilding* building : buildings)
+        building->update();
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
@@ -24,13 +25,20 @@ void PlayerData::deleteBuilding(MapBuilding *building) {
     }
 }
 
-
 void PlayerData::addMoney(int money) {
     this->money += money;
 }
 
+void PlayerData::addPeople(int people) {
+    this->people += people;
+}
+
 void PlayerData::addMaxPeople(int people) {
     this->maxPeople += people;
+}
+
+sf::Color PlayerData::getColor() {
+    return color;
 }
 
 int PlayerData::getMoney() {

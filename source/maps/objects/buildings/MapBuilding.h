@@ -11,6 +11,7 @@ public:
     MapBuilding(const std::string &id, const ExTexture &texture, int posX, int posY,
                 int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
 
+    void update() override;
     virtual void updatePlayer() = 0;
 
 protected:

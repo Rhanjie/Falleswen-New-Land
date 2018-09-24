@@ -6,20 +6,6 @@ city_hall {
     build_time = 0;
     hp = 1000;
 }
-big_house {
-    name = "Big House";
-    description = "blablabla"
-    cost = 0;
-    build_time = 0;
-    hp = 2000;
-}
-stockpile {
-    name = "Stockpile";
-    description = "blablabla"
-    cost = 0;
-    build_time = 0;
-    hp = 3000;
-}
 [/buildings_config]
 
 [buildings]
@@ -29,16 +15,19 @@ city_hall {
     object_type = building;
     position_diff_y = 16;
     build_block = true;
+    tile_width = 2;
+    tile_height = 2;
 }
 
 big_house {
     texture = assets/buildings/big_house.png;
     texture_type = single;
     object_type = building;
-    position_diff_y = 16;
+    position_diff_x = -19;
+    position_diff_y = 14;
     build_block = true;
     tile_width = 2;
-    tile_height = 2;
+    tile_height = 1;
 }
 
 stockpile {
@@ -47,7 +36,7 @@ stockpile {
     object_type = building;
     position_diff_y = 16;
     build_block = true;
-    tile_width = 3;
-    tile_height = 3;
+    tile_width = 1;
+    tile_height = 1;
 }
 [/buildings]
