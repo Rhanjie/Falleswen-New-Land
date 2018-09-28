@@ -63,7 +63,7 @@ void Hud::createLeftPanel() {
     background.setFillColor(sf::Color(0, 0, 0, 120));
 
     //TODO: Better icon loader
-    std::string idArray[] = {"city_hall", "big_house", "stockpile"};
+    std::string idArray[] = {"city_hall", "house", "wood_camp"};
 
     for(int i = 0; i < 3; i++) {
         iconsPanel.push_back(

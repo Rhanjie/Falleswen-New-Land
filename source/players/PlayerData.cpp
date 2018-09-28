@@ -7,7 +7,7 @@ PlayerData::PlayerData(sf::Color color, int money) {
 }
 
 void PlayerData::update() {
-    for(MapBuilding* building : buildings)
+    for(auto building : buildings)
         building->update();
 }
 

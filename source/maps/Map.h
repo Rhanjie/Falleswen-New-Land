@@ -16,7 +16,9 @@
 #include "objects/MapPlant.h"
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
-#include "objects/buildings/MapBuildingCityHall.h"
+#include "objects/buildings/MapCityHall.h"
+#include "objects/buildings/MapHouse.h"
+#include "objects/buildings/MapWoodCamp.h"
 
 class Hud;
 class Map {
@@ -67,6 +69,9 @@ private:
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    void choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner);
+    void choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner, bool buildBlock);
 };
 
 #endif //IZOGAME_MAP_H
