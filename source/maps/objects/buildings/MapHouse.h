@@ -2,6 +2,7 @@
 #define IZOGAME_MAPHOUSE_H
 
 #include "MapBuilding.h"
+#include "MapCityHall.h"
 
 class MapHouse: public MapBuilding {
 public:
@@ -10,9 +11,9 @@ public:
 
     void update() override;
     void updatePlayer() override;
+    void updateWork() override;
 
 private:
-    sf::Clock clock;
 
 };
 

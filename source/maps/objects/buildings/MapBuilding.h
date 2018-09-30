@@ -13,6 +13,7 @@ public:
 
     void update() override;
     virtual void updatePlayer() = 0;
+    virtual void updateWork() = 0;
 
 protected:
     PlayerData* owner;

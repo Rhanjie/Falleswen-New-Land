@@ -1,5 +1,6 @@
 #include "PlayerData.h"
 #include "../maps/objects/buildings/MapBuilding.h"
+#include "../maps/objects/buildings/MapCityHall.h"
 
 PlayerData::PlayerData(sf::Color color, int money) {
     this->color = color;
@@ -8,17 +9,28 @@ PlayerData::PlayerData(sf::Color color, int money) {
 
 void PlayerData::update() {
     for(auto building : buildings)
-        building->update();
+        building->updateWork();
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
-    buildings.emplace_back(building);
+    if (cityHall != nullptr) {
+        building->updatePlayer();
+        buildings.emplace_back(building);
+    }
+
+    else if (building->getId() == "city_hall") {
+        cityHall = dynamic_cast<MapCityHall*>(building);
+
+        building->updatePlayer();
+        buildings.emplace_back(building);
+    }
 }
 
 void PlayerData::deleteBuilding(MapBuilding *building) {
     for(auto iterator = buildings.begin(); iterator != buildings.end(); iterator++) {
         if(*iterator == building) {
             buildings.erase(iterator);
+            delete building;
 
             return;
         }
@@ -51,4 +63,8 @@ int PlayerData::getPeople() {
 
 int PlayerData::getMaxPeople() {
     return maxPeople;
+}
+
+MapCityHall* PlayerData::getCityHall() {
+    return cityHall;
 }
