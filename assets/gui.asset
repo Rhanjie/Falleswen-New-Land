@@ -13,4 +13,9 @@ icon_3 {
     texture = assets/gui/icon3.png;
     texture_type = single;
 }
+
+icon_4 {
+    texture = assets/gui/icon4.png;
+    texture_type = single;
+}
 [/gui]
