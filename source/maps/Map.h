@@ -43,6 +43,7 @@ public:
     TileIterator getTileIterator(MapTile* tile);
 
     MapPlant* setObject(const std::string &newId, PlayerData& owner);
+    void removeObject(PlayerData& owner);
     MapPlant* getObject(sf::Vector2f position);
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);

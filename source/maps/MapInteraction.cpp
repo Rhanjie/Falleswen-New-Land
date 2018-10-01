@@ -43,7 +43,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     auto lowestTile = map->getLowestTile();
-    if (!chosenId.empty() && lowestTile != nullptr) {
+    if (!chosenId.empty() && chosenId != "delete" && lowestTile != nullptr) {
         position = sf::Vector2f(lowestTile->getPosition());
         position.x += Map::TILE_WIDTH / 2.0f;
         position.y += Map::TILE_HEIGHT / 2.0f;
@@ -65,14 +65,6 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 }
 
-void MapInteraction::buildTile() {
-    //TODO: Costs&stuff
-
-    if (canBuild) {
-        map->setTile(chosenId);
-    }
-}
-
 MapPlant* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
@@ -88,14 +80,10 @@ MapPlant* MapInteraction::buildObject(PlayerData& owner) {
 
 void MapInteraction::setChosenObject(const std::string& id) {
     chosenId = id;
+    chosenObject = sf::Sprite();
 
-    if (!chosenId.empty()) {
-        chosenObject = sf::Sprite();
-
+    if (!chosenId.empty() && chosenId != "delete")
         chosenObject.setTexture(ResourceManager::getTexture(chosenId));
-    }
-
-    else chosenObject = sf::Sprite();
 }
 
 std::string MapInteraction::getChosenID() {

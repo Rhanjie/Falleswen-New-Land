@@ -308,6 +308,22 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     return *(objects.end() - 1);
 }
 
+void Map::removeObject(PlayerData &owner) {
+    if (chosenObject == nullptr)
+        return;
+
+    auto objectIt = objects.end();
+    for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
+        if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
+            objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
+            (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
+
+            if(objectIt != objects.end())
+                objects.erase(objectIt);
+        }
+    }
+}
+
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner) {
     bool buildBlock = false;
     if (ResourceManager::getAttribute(id, "build_block") == "true")
@@ -370,16 +386,18 @@ void Map::interact(Hud& hud, PlayerData& owner) {
     if (mapInteraction.getChosenID().empty()) {
         if (chosenObject != nullptr) {
             hud.setTargetInfo(chosenObject->getId());
-
-            //TODO: Display building info panel
-            /*auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if (building != nullptr) {
-                building.getData();
-            }*/
         }
 
         else if(chosenTiles[0] != nullptr)
             hud.setTargetInfo(chosenTiles[0]->getId());
+    }
+
+    else if (mapInteraction.getChosenID() == "delete") {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        this->removeObject(owner);
+
+        if(building != nullptr)
+            owner.deleteBuilding(building);
     }
 
     else if((object = mapInteraction.buildObject(owner)) != nullptr) {
