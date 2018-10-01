@@ -18,6 +18,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             window->close();
         }
 
+        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
+            window->close();
+        }
+
         windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
         if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
             if (event.type == sf::Event::MouseWheelMoved) {

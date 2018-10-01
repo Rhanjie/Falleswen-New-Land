@@ -8,7 +8,7 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
     settings.antialiasingLevel = 8;
 
-    window.create(sf::VideoMode(w, h), title, sf::Style::Close, settings);
+    window.create(sf::VideoMode(w, h), title, sf::Style::Fullscreen, settings); // sf::Style::Close
     stage = new StageMenu(&window);
 
     Logger::info("Window was created!");

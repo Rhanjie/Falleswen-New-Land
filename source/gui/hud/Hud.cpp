@@ -3,8 +3,13 @@
 void Hud::init(Map& map, sf::Vector2u windowSize) {
     this->windowSize = windowSize;
 
-    this->createLeftPanel();
+    centerPanel.setTexture(ResourceManager::getTexture("hud_center_panel"));
+    leftPanel.setTexture(ResourceManager::getTexture("hud_left_panel"));
+    rightPanel.setTexture(ResourceManager::getTexture("hud_right_panel"));
+
     this->createIconPanel();
+    this->createLeftPanel();
+    this->createRightPanel();
 
     minimap.generateImage(map, windowSize);
 }
@@ -14,16 +19,20 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
                       + "\nDT: " + std::to_string(DeltaTime::getDt()));
 
     for(auto icon : iconsPanel) {
-        if (icon->getGlobalBounds().contains(mousePosition))
+        if (icon->getGlobalBounds().contains(mousePosition)) {
             icon->setAlpha(255);
-
-        else icon->setAlpha(200);
+        }
+        else {
+            icon->setAlpha(150);
+        }
     }
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    target.draw(infoPanel);
-    target.draw(background);
+    target.draw(centerPanel);
+    target.draw(leftPanel);
+    target.draw(rightPanel);
+
     for(auto icon : iconsPanel)
         target.draw(*icon);
 
@@ -35,7 +44,8 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void Hud::setTargetInfo(const std::string &name) {
     targetName.setString(name);
-    targetName.setPosition(100 - targetName.getGlobalBounds().width / 2, this->windowSize.y - 180);
+    targetName.setPosition(35 + leftPanel.getTexture()->getSize().x / 2 - targetName.getGlobalBounds().width / 2,
+            windowSize.y - leftPanel.getTexture()->getSize().y + 3);
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -50,36 +60,26 @@ bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
         else icon->setAlpha(150);
     }
 
-    return background.getGlobalBounds().contains(mousePosition);
+    return centerPanel.getGlobalBounds().contains(mousePosition);
 }
 
 Minimap &Hud::getMinimap() {
     return minimap;
 }
 
-void Hud::createLeftPanel() {
-    background.setPosition(200, windowSize.y - 50);
-    background.setSize(sf::Vector2f(windowSize.x - 400, 50));
-    background.setFillColor(sf::Color(0, 0, 0, 120));
-
-    //TODO: Better icon loader
-    std::string idArray[] = {"city_hall", "house", "wood_camp", "delete"};
-
-    for(int i = 0; i < 4; i++) {
-        iconsPanel.push_back(
-                new Icon(idArray[i], ResourceManager::getTexture("icon_" + std::to_string(i + 1)),
-                         sf::Vector2f(210 + (i * 50), windowSize.y - 45), sf::Vector2f(50, 50)));
-    }
+void Hud::createRightPanel() {
+    rightPanel.setPosition(windowSize.x - 35 - rightPanel.getTexture()->getSize().x,
+                           windowSize.y - 10 - rightPanel.getTexture()->getSize().y);
+    //rightPanel.setRotation(45);
 }
-void Hud::createIconPanel() {
-    infoPanel.setPosition(10, windowSize.y - 190);
-    infoPanel.setSize(sf::Vector2f(180, 180));
-    infoPanel.setFillColor(sf::Color(0, 0, 0, 120));
+
+void Hud::createLeftPanel() {
+    leftPanel.setPosition(35, windowSize.y - 10 - leftPanel.getTexture()->getSize().y);
 
     font.loadFromFile("assets/fonts/Romanica.ttf");
     targetName.setFont(font);
     targetName.setCharacterSize(15);
-    targetName.setPosition(100, windowSize.y - 180);
+    targetName.setPosition(0,0);
     targetName.setColor(sf::Color::White);
 
     debugLabel.setFont(font);
@@ -88,4 +88,18 @@ void Hud::createIconPanel() {
     debugLabel.setColor(sf::Color::Black);
 }
 
+void Hud::createIconPanel() {
+    centerPanel.setScale((windowSize.x - 130*2)/centerPanel.getTexture()->getSize().x, 1.0);
+    centerPanel.setPosition(windowSize.x/2-centerPanel.getTexture()->getSize().x/2,
+            windowSize.y - centerPanel.getTexture()->getSize().y - 10);
 
+    //TODO: Better icon loader
+    std::string idArray[] = {"city_hall", "house", "wood_camp", "delete"};
+
+    float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
+    for (int i = 0; i < 4; i++) {
+        iconsPanel.push_back(
+                new Icon(idArray[i], ResourceManager::getTexture("icon_" + std::to_string(i + 1)),
+                         sf::Vector2f(posX + (i * 40), windowSize.y - 50), sf::Vector2f(35, 31)));
+    }
+}
