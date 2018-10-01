@@ -2,7 +2,6 @@
 #define IZOGAME_PLAYERDATA_H
 
 #include <SFML/Graphics.hpp>
-//#include "/objects/buildings/MapCityHall.h"
 
 class MapBuilding;
 class MapCityHall;

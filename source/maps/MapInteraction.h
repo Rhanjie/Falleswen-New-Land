@@ -3,7 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 
-
 class Map;
 class MapPlant;
 class PlayerData;

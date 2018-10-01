@@ -46,9 +46,11 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
     return tilesUnder;
 }
 
-//TODO: Improve this method
+//TODO: Optimize sort method
 bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
-    return (((*(first->getTilesUnder().end() - 1))->getPosition().y <  ((*(second->getTilesUnder().end() - 1))->getPosition().y))
-        || (((*(first->getTilesUnder().end() - 1))->getPosition().y == ((*(second->getTilesUnder().end() - 1))->getPosition().y))
-                    && first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
+    int  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
+    int secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
+
+    return ((firstY  < secondY) || (firstY == secondY &&
+             first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
 }
