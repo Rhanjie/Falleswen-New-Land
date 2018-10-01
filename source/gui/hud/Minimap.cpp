@@ -26,18 +26,20 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
         }
     }
 
+    unsigned mWidth = 63, mHeight = 59;
+
     texture = sf::Texture();
     texture.loadFromImage(image);
 
     sprite = sf::Sprite();
     sprite.setTexture(texture, true);
     sprite.setScale(3, 3);
-    sprite.setTextureRect(sf::IntRect(0, 0, 60, 60));
+    sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
 
     //sprite.setRotation(45);
 
     this->setWindowSize(windowSize);
-    this->setMinimapSize(sf::Vector2u(60, 60));
+    this->setMinimapSize(sf::Vector2u(mWidth, mHeight));
 }
 
 void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
@@ -69,8 +71,8 @@ void Minimap::setWindowSize(sf::Vector2u windowSize) {
 }
 
 void Minimap::update() {
-    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) - 10,
-                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 10);
+    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) - 42,
+                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 17);
 }
 
 void Minimap::moveMinimap(int x, int y) {
