@@ -20,13 +20,9 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, in
 void MapPlant::setCenteredPosition(int x, int y, bool centered) {
     int newX = x - sizeW / 2;
     int newY = y - sizeH;
-
     int yAdjustment = 0;
 
-    //TODO: Choice the smallest height
     for(auto tile : this->tilesUnder) {
-        std::cout << yAdjustment << " > " << tile->getHeight() << std::endl;
-
         if (yAdjustment > tile->getHeight())
             yAdjustment = tile->getHeight();
     }
@@ -50,9 +46,11 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
     return tilesUnder;
 }
 
-//TODO: Improve this method
+//TODO: Optimize sort method
 bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
-    return (((*(first->getTilesUnder().end() - 1))->getPosition().y <  ((*(second->getTilesUnder().end() - 1))->getPosition().y))
-        || (((*(first->getTilesUnder().end() - 1))->getPosition().y == ((*(second->getTilesUnder().end() - 1))->getPosition().y))
-                    && first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
+    int  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
+    int secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
+
+    return ((firstY  < secondY) || (firstY == secondY &&
+             first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
 }

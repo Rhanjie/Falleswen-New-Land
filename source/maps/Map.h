@@ -6,6 +6,8 @@
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
 
+#include "../players/PlayerData.h"
+
 #include "MapInteraction.h"
 
 #include "tiles/MapTile.h"
@@ -14,6 +16,9 @@
 #include "objects/MapPlant.h"
 #include "objects/MapPlantAnimated.h"
 #include "objects/buildings/MapBuilding.h"
+#include "objects/buildings/MapCityHall.h"
+#include "objects/buildings/MapHouse.h"
+#include "objects/buildings/MapWoodCamp.h"
 
 class Hud;
 class Map {
@@ -37,13 +42,14 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     TileIterator getTileIterator(MapTile* tile);
 
-    void setObject(const std::string &newId);
+    MapPlant* setObject(const std::string &newId, PlayerData& owner);
+    void removeObject(PlayerData& owner);
     MapPlant* getObject(sf::Vector2f position);
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
-    void interact(Hud& hud);
+    void interact(Hud& hud, PlayerData& owner);
 
     MapInteraction &getInteraction();
     MapTile* getLowestTile();
@@ -64,6 +70,9 @@ private:
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    void choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner);
+    void choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner, bool buildBlock);
 };
 
 #endif //IZOGAME_MAP_H

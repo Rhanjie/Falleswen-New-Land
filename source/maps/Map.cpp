@@ -253,10 +253,10 @@ Map::ObjectIterator Map::getObjectIterator(MapPlant* object) {
     return objects.end();
 }
 
-void Map::setObject(const std::string &newId) {
+MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
-            return;
+            return nullptr;
     }
 
     sf::Vector2f position = sf::Vector2f(this->getLowestTile()->getPosition());
@@ -303,33 +303,72 @@ void Map::setObject(const std::string &newId) {
         }
     }
 
+    this->choiceGoodObjectType(newId, position, sf::Vector2i(width, height), owner);
+
+    return *(objects.end() - 1);
+}
+
+void Map::removeObject(PlayerData &owner) {
+    if (chosenObject == nullptr)
+        return;
+
+    auto objectIt = objects.end();
+    for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
+        if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
+            objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
+            (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
+
+            if(objectIt != objects.end())
+                objects.erase(objectIt);
+        }
+    }
+}
+
+void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner) {
     bool buildBlock = false;
-    if (ResourceManager::getAttribute(newId, "build_block") == "true")
+    if (ResourceManager::getAttribute(id, "build_block") == "true")
         buildBlock = true;
 
-    if (ResourceManager::getAttribute(newId, "object_type") == "building")
-        objects.push_back(new MapBuilding(newId, ResourceManager::getTexture(newId),
-                position.x, position.y, width, height, chosenTiles, buildBlock));
+    if (ResourceManager::getAttribute(id, "object_type") == "building")
+        this->choiceGoodBuildingType(id, position, size, owner, buildBlock);
 
-    else if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+    else if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
         float anim_speed = 1;
 
-        if (!ResourceManager::getAttribute(newId, "anim_speed").empty())
-            anim_speed = (float) std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+        if (!ResourceManager::getAttribute(id, "anim_speed").empty())
+            anim_speed = (float) std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
-        if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
-            objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
-                                               ResourceManager::getSyncAnimation(newId), chosenTiles, buildBlock));
+        if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
+            objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), position.x, position.y, size.x, size.y,
+                    ResourceManager::getSyncAnimation(id), chosenTiles, buildBlock));
 
-        else objects.push_back(new MapPlantAnimated(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height,
-                                                sf::seconds(anim_speed), chosenTiles, buildBlock));
+        else objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), position.x, position.y, size.x, size.y,
+                sf::seconds(anim_speed), chosenTiles, buildBlock));
 
-    } else objects.push_back(new MapPlant(newId, ResourceManager::getTexture(newId), position.x, position.y, width, height, chosenTiles, buildBlock));
+    } else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), position.x, position.y,
+            size.x, size.y, chosenTiles, buildBlock));
+
+}
+
+void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData &owner, bool buildBlock) {
+    MapBuilding* building;
+
+    if (id == "city_hall")
+        building = new MapCityHall(id, ResourceManager::getTexture(id), position.x, position.y,
+                size.x, size.y, chosenTiles, &owner, buildBlock);
+
+    else if (id == "house")
+        building = new MapHouse(id, ResourceManager::getTexture(id), position.x, position.y,
+                                   size.x, size.y, chosenTiles, &owner, buildBlock);
+
+    else if (id == "wood_camp")
+        building = new MapWoodCamp(id, ResourceManager::getTexture(id), position.x, position.y,
+                                size.x, size.y, chosenTiles, &owner, buildBlock);
+
+    objects.push_back(building);
 }
 
 void Map::sortObjects() {
-    //std::sort(details.begin(), details.end(), MapPlant::isHigherThanFirst);
-
     //TODO: Need optimization
     std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
 }
@@ -338,34 +377,44 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud) {
+void Map::interact(Hud& hud, PlayerData& owner) {
     hud.setTargetInfo("");
+
     std::string name;
+    MapPlant* object;
 
     if (mapInteraction.getChosenID().empty()) {
-        //TODO: Display building info panel
-
         if (chosenObject != nullptr) {
             hud.setTargetInfo(chosenObject->getId());
-
-            /*auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if(building != nullptr) {
-                //...
-            }*/
         }
 
         else if(chosenTiles[0] != nullptr)
             hud.setTargetInfo(chosenTiles[0]->getId());
     }
 
-    else if(mapInteraction.buildObject()) {
+    else if (mapInteraction.getChosenID() == "delete") {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        this->removeObject(owner);
+
+        if(building != nullptr)
+            owner.deleteBuilding(building);
+    }
+
+    else if((object = mapInteraction.buildObject(owner)) != nullptr) {
+        auto building = dynamic_cast<MapBuilding*>(object);
+
         for (auto tileUnder : chosenTiles) {
             if (tileUnder != nullptr) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Red); //getPlayerColor()
+                if (building != nullptr)
+                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+                else hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
             }
         }
+
+        if(building != nullptr)
+            owner.registerBuilding(building);
     }
 }
 

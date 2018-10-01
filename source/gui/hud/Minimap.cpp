@@ -34,6 +34,8 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     sprite.setScale(3, 3);
     sprite.setTextureRect(sf::IntRect(0, 0, 60, 60));
 
+    //sprite.setRotation(45);
+
     this->setWindowSize(windowSize);
     this->setMinimapSize(sf::Vector2u(60, 60));
 }
