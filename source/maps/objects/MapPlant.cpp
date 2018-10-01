@@ -52,5 +52,5 @@ bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
     int secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
 
     return ((firstY  < secondY) || (firstY == secondY &&
-             first->tiledWidth > second->tiledWidth && first->tiledHeight > second->tiledHeight));
+            (first->tiledWidth > second->tiledWidth || first->tiledHeight > second->tiledHeight)));
 }

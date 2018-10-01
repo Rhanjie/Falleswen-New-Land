@@ -18,6 +18,11 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
     debugLabel.setString("FPS: " + std::to_string(DeltaTime::getFps())
                       + "\nDT: " + std::to_string(DeltaTime::getDt()));
 
+    if (target != nullptr) {
+        targetName.setString(target->getName());
+        targetDesc.setString(target->getDesc());
+    }
+
     for(auto icon : iconsPanel) {
         if (icon->getGlobalBounds().contains(mousePosition)) {
             icon->setAlpha(255);
@@ -39,13 +44,19 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(minimap.getConstImage());
 
     target.draw(targetName);
+    target.draw(targetDesc);
     target.draw(debugLabel);
 }
 
-void Hud::setTargetInfo(const std::string &name) {
+void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
+    target = building;
+
     targetName.setString(name);
     targetName.setPosition(35 + leftPanel.getTexture()->getSize().x / 2 - targetName.getGlobalBounds().width / 2,
             windowSize.y - leftPanel.getTexture()->getSize().y + 3);
+
+    targetDesc.setString(desc);
+    targetDesc.setPosition(45, windowSize.y - leftPanel.getTexture()->getSize().y + 30);
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -81,6 +92,7 @@ void Hud::createLeftPanel() {
     targetName.setCharacterSize(15);
     targetName.setPosition(0,0);
     targetName.setColor(sf::Color::White);
+    targetDesc = targetName;
 
     debugLabel.setFont(font);
     debugLabel.setCharacterSize(20);

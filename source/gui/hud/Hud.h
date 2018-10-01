@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include "Minimap.h"
 #include "Icon.h"
+#include "../../maps/objects/buildings/MapBuilding.h"
 
 class Map;
 class Hud : public sf::Drawable {
@@ -13,12 +14,13 @@ public:
 
     bool interact(Map& map, sf::Vector2f mousePosition);
 
-    void setTargetInfo(const std::string &name);
+    void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     Minimap &getMinimap();
 
 private:
     sf::Font font;
     sf::Text targetName;
+    sf::Text targetDesc;
     sf::Text debugLabel;
 
     sf::Sprite leftPanel, centerPanel, rightPanel;
@@ -27,6 +29,7 @@ private:
     sf::Vector2u windowSize;
 
     Minimap minimap;
+    MapBuilding* target;
 
     void createLeftPanel();
     void createRightPanel();

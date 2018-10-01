@@ -15,9 +15,14 @@ public:
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
 
+    std::string getName();
+    std::string getDesc();
+
 protected:
     PlayerData* owner;
     bool isActive = true;
+    std::string name;
+    std::string desc;
 
     int hp = 100;
     int cost = 0;
