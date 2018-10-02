@@ -10,6 +10,12 @@ MapCityHall::MapCityHall(const std::string &id, const ExTexture &texture, int po
     resources["wheat"] = 0;
     resources["flour"] = 0;
     resources["food"] = 20;
+
+    name = "City Hall";
+    desc = "A heart of the settlement \n\nPeople: "  + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
+           "\nWood: "  + std::to_string(resources["wood"]) +
+           "\nStone: " + std::to_string(resources["stone"]) +
+           "\nFood: "  + std::to_string(resources["food"]);
 }
 
 void MapCityHall::update() {
@@ -17,12 +23,14 @@ void MapCityHall::update() {
 }
 
 void MapCityHall::updateWork() {
+    desc = "A heart of the settlement \n\nPeople: "  + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
+           "\nWood: "  + std::to_string(resources["wood"]) +
+           "\nStone: " + std::to_string(resources["stone"]) +
+           "\nFood: "  + std::to_string(resources["food"]);
+
     if (clock.getElapsedTime().asSeconds() >= 1) {
         if(owner->getPeople() < owner->getMaxPeople()) {
             owner->addPeople(1);
-
-            //TODO: Move information below to HUD
-            Logger::debug("Amount of people: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()));
 
             clock.restart();
         }
@@ -38,19 +46,13 @@ int MapCityHall::getResource(const std::string& id) {
 }
 
 void MapCityHall::addResource(const std::string& id, int amount) {
-    if (resources.find(id) != resources.end()) {
+    if (resources.find(id) != resources.end())
         resources[id] += amount;
-
-        Logger::debug(id + "'s amount: " + std::to_string(resources[id]));
-    }
 }
 
 void MapCityHall::setResource(const std::string& id, int amount) {
-    if (resources.find(id) != resources.end()) {
+    if (resources.find(id) != resources.end())
         resources[id] = amount;
-
-        Logger::debug(id + "'s amount: " + std::to_string(resources[id]));
-    }
 }
 
 void MapCityHall::addMoney(int money) {

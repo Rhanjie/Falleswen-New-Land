@@ -10,3 +10,11 @@ MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, int po
 void MapBuilding::update() {
     MapPlant::update();
 }
+
+std::string MapBuilding::getName() {
+    return name;
+}
+
+std::string MapBuilding::getDesc() {
+    return desc;
+}
