@@ -8,7 +8,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     hud.init(map, window->getSize());
 
     //TODO: Test lua
-    state.doString("print(\"Hello world!\")");
+    state.doFile("assets/map.lua");
+    int path = state["tiles"]["grass"]["colorBase"][1];
+    Logger::warning(std::to_string(path));
 
     Logger::debug("Stage changed to gameplay!");
 }
