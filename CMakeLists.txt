@@ -30,6 +30,14 @@ file(GLOB ALL_SOURCE_FILES
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 
+# LUA
+find_package(Lua51 REQUIRED)
+include_directories(/usr/local/include ${LUA_INCLUDE_DIR})
+target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+
+# LuaState
+include_directories(~/Libraries/LuaState/include)
+
 # SFML
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)

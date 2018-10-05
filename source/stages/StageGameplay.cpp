@@ -7,6 +7,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     hud.init(map, window->getSize());
 
+    //TODO: Test lua
+    state.doString("print(\"Hello world!\")");
+
     Logger::debug("Stage changed to gameplay!");
 }
 
