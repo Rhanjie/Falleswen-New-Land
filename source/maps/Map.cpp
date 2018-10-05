@@ -408,12 +408,12 @@ void Map::interact(Hud& hud, PlayerData& owner) {
                     hud.getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getId());
                 }
             }
-        }
 
-        auto building = dynamic_cast<MapBuilding*>(chosenObject);
-        if (this->removeObject(owner) == true) {
-            if (building != nullptr) {
-                owner.deleteBuilding(building);
+            auto building = dynamic_cast<MapBuilding*>(chosenObject);
+            if (this->removeObject(owner) == true) {
+                if (building != nullptr) {
+                    owner.deleteBuilding(building);
+                }
             }
         }
     }

@@ -11,7 +11,6 @@ void Camera::handleEvent(sf::Event &event) {
 }
 
 void Camera::handleInput() {
-    //TODO: Add deltaTime support and some Speed variable
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
         view.move(0, -speed * DeltaTime::getDt());
 

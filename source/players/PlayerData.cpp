@@ -15,6 +15,7 @@ void PlayerData::update() {
 void PlayerData::registerBuilding(MapBuilding* building) {
     if (cityHall != nullptr) {
         building->updatePlayer();
+
         buildings.emplace_back(building);
     }
 
@@ -23,6 +24,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
         if (cityHall != nullptr) {
             building->updatePlayer();
+
             buildings.emplace_back(building);
         }
     }
