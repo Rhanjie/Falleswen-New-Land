@@ -35,10 +35,7 @@ tiles = {
         synchronizedAnim = true,
         rows = 1,
         maxColumns = 2,
-        animSpeed = 0.8,
-        animNames = "idle",
-        -- animations = {w1{"idle", 2, 0.8}, w2{"idle", 2, 0.8}},
-        animFrames = 2,
+        animations = {idle = {2, 0.8}, test = {3, 1.2}},
         buildBlock = true;
     },
 
@@ -49,6 +46,9 @@ tiles = {
         maxColumns = 3,
         animSpeed = 0.5;
     };
-};
+}
 
-print("Script map.lua")
+arraySize = 0
+for index in pairs(tiles) do
+    arraySize = arraySize + 1
+end

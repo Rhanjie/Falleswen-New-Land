@@ -1,0 +1,36 @@
+gui = {
+    icon1 = {
+        texture = "assets/gui/icon1.png",
+        textureType = "single"
+    },
+
+    icon2 = {
+        texture = "assets/gui/icon2.png",
+        textureType = "single"
+    },
+
+    icon3 = {
+        texture = "assets/gui/icon3.png",
+        textureType = "single"
+    },
+
+    icon4 = {
+        texture = "assets/gui/icon4.png",
+        textureType = "single"
+    },
+
+    hudCenterPanel = {
+        texture = "assets/gui/bottom.png",
+        textureType = "single"
+    },
+
+    hudLeftPanel = {
+        texture = "assets/gui/win_with_title.png",
+        textureType = "single"
+    },
+
+    hudRightPanel = {
+        texture = "assets/gui/win.png",
+        textureType = "single"
+    }
+}
