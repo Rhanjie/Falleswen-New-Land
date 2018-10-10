@@ -19,10 +19,10 @@ public:
     std::string getDesc();
 
 protected:
-    PlayerData* owner;
+    PlayerData* owner = nullptr;
     bool isActive = true;
-    std::string name;
-    std::string desc;
+    std::string name = "";
+    std::string desc = "";
 
     int hp = 100;
     int cost = 0;

@@ -308,22 +308,21 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     return *(objects.end() - 1);
 }
 
-bool Map::removeObject(PlayerData &owner) {
-    if (chosenObject == nullptr || chosenObject->getId() == "city_hall")
-        return false;
-
+void Map::removeObject(PlayerData &owner) {
     auto objectIt = objects.end();
     for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
-        if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
-            objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
-            (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
 
-            if(objectIt != objects.end())
-                objects.erase(objectIt);
+        //TODO: HERE CRASH -> getObjectOnTile()
+        if (chosenObject->getTilesUnder()[i] != nullptr) {
+            if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
+                objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
+                (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
+
+                if (objectIt != objects.end())
+                    objects.erase(objectIt);
+            }
         }
     }
-
-    return true;
 }
 
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner) {
@@ -388,7 +387,7 @@ void Map::interact(Hud& hud, PlayerData& owner) {
     if (mapInteraction.getChosenID().empty()) {
         if (chosenObject != nullptr) {
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if (building != nullptr) {
+            if ( building != nullptr) {
                 hud.setTargetInfo(building->getName(), building->getDesc(), building);
             }
 
@@ -399,8 +398,9 @@ void Map::interact(Hud& hud, PlayerData& owner) {
             hud.setTargetInfo(chosenTiles[0]->getId(), "");
     }
 
+    //TODO: Improve deleting objects
     else if (mapInteraction.getChosenID() == "delete") {
-        if (chosenObject != nullptr) {
+        if (chosenObject != nullptr && chosenObject->getId() != "city_hall") {
             for (auto tileUnder : chosenObject->getTilesUnder()) {
                 if (tileUnder != nullptr) {
                     auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
@@ -410,21 +410,14 @@ void Map::interact(Hud& hud, PlayerData& owner) {
             }
 
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if (this->removeObject(owner) == true) {
-                if (building != nullptr) {
-                    owner.deleteBuilding(building);
-                }
-            }
+            if ( building != nullptr)
+                owner.deleteBuilding(building);
+
+            this->removeObject(owner);
         }
     }
 
-    else if (mapInteraction.getChosenID() != "city_hall" || owner.getCityHall() == nullptr) {
-        if(mapInteraction.getChosenID() != "city_hall" && owner.getCityHall() == nullptr)
-            return;
-
-        if ((object = mapInteraction.buildObject(owner)) == nullptr)
-            return;
-
+    else if ((object = mapInteraction.buildObject(owner)) != nullptr){
         auto building = dynamic_cast<MapBuilding*>(object);
 
         for (auto tileUnder : chosenTiles) {
@@ -437,8 +430,12 @@ void Map::interact(Hud& hud, PlayerData& owner) {
             }
         }
 
-        if(building != nullptr)
+        if(building != nullptr) {
+            if(mapInteraction.getChosenID() == "city_hall" && owner.getCityHall() == nullptr)
+                hud.unlockBuildings();
+
             owner.registerBuilding(building);
+        }
     }
 }
 
