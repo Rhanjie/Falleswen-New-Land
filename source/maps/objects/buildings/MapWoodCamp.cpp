@@ -4,10 +4,7 @@ MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, int po
                          int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
         : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
 
-    name = "Wood Camp";
-    desc = "A building that collects woods\n"
-           "and sends it to stockpile.\n\n"
-           "Collected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
 }
 
 
@@ -20,9 +17,7 @@ void MapWoodCamp::updatePlayer() {
 }
 
 void MapWoodCamp::updateWork() {
-    desc = "A building that collects woods\n"
-           "and sends it to stockpile.\n\n"
-           "Collected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
 
     if (timeToReceive.getElapsedTime().asSeconds() >= randInt(1, 3)) {
         woodAmount += 1;

@@ -28,6 +28,8 @@ void ResourceManager::loadAll() {
 
     // Additional attributes
     auto attr = cf.get()["plants_config"];
+    attr.merge(cf.get()["buildings_config"]);
+    attr.merge(cf.get()["animals_config"]);
 
     std::string textureId;
     for (auto &key : config) {

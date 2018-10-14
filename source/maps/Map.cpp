@@ -316,10 +316,10 @@ void Map::removeObject(PlayerData &owner) {
         if (chosenObject->getTilesUnder()[i] != nullptr) {
             if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
                 objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
-                (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
-
                 if (objectIt != objects.end())
                     objects.erase(objectIt);
+
+                chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
             }
         }
     }

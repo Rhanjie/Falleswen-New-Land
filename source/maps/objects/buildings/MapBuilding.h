@@ -15,23 +15,33 @@ public:
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
 
+    bool checkNeededResources();
+
     std::string getName();
     std::string getDesc();
 
+    int getHp();
+    int getMoneyCost();
+    int getWoodCost();
+    int getStoneCost();
+
 protected:
     PlayerData* owner = nullptr;
+    sf::Vector2i tileSize = sf::Vector2i(1, 1);
     bool isActive = true;
+
     std::string name = "";
     std::string desc = "";
+    std::string furtherDesc = "";
 
     int hp = 100;
-    int cost = 0;
+    int moneyCost = 0;
+    int woodCost  = 0;
+    int stoneCost = 0;
 
     //TODO: Workers
 
-    sf::Time buildTime = sf::seconds(0);
-    sf::Vector2i tileSize;
-
+    void loadConfigValues();
 };
 
 #endif //IZOGAME_MAP_BUILDING_H
