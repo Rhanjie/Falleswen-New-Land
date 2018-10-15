@@ -43,7 +43,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     auto lowestTile = map->getLowestTile();
-    if (!chosenId.empty() && chosenId != "delete" && lowestTile != nullptr) {
+    if (!chosenId.empty() && lowestTile != nullptr) {
         position = sf::Vector2f(lowestTile->getPosition());
         position.x += Map::TILE_WIDTH / 2.0f;
         position.y += Map::TILE_HEIGHT / 2.0f;
@@ -68,7 +68,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 MapPlant* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
-    if (canBuild) {
+    if (canBuild && this->checkNeededResources(owner)) {
         auto object = map->setObject(chosenId, owner);
         map->sortObjects();
 
@@ -82,7 +82,9 @@ void MapInteraction::setChosenObject(const std::string& id) {
     chosenId = id;
     chosenObject = sf::Sprite();
 
-    if (!chosenId.empty() && chosenId != "delete")
+    this->loadNeededResources();
+
+    if (!chosenId.empty())
         chosenObject.setTexture(ResourceManager::getTexture(chosenId));
 }
 
@@ -122,3 +124,37 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
         }
     }
 }
+
+void MapInteraction::loadNeededResources() {
+    moneyCost = 0;
+    if (!ResourceManager::getAttribute(chosenId, "money_cost").empty())
+        moneyCost = std::stoi(ResourceManager::getAttribute(chosenId, "money_cost"));
+
+    woodCost = 0;
+    if (!ResourceManager::getAttribute(chosenId, "wood_cost").empty())
+        woodCost = std::stoi(ResourceManager::getAttribute(chosenId, "wood_cost"));
+
+    stoneCost = 0;
+    if (!ResourceManager::getAttribute(chosenId, "stone_cost").empty())
+        stoneCost = std::stoi(ResourceManager::getAttribute(chosenId, "stone_cost"));
+}
+
+bool MapInteraction::checkNeededResources(PlayerData& owner) {
+    if(owner.getCityHall() == nullptr)
+        return true;
+
+    if (owner.getMoney() < moneyCost)
+        return false;
+
+    if (owner.getCityHall()->getResource("wood") < woodCost)
+        return false;
+
+    if (owner.getCityHall()->getResource("stone") < stoneCost)
+        return false;
+
+    owner.addMoney(-moneyCost);
+    owner.getCityHall()->addResource("wood", -woodCost);
+    owner.getCityHall()->addResource("stone", -stoneCost);
+    return true;
+}
+

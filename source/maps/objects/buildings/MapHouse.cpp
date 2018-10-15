@@ -6,18 +6,15 @@ MapHouse::MapHouse(const std::string &id, const ExTexture &texture, int posX, in
 
 }
 
-
 void MapHouse::update() {
     MapBuilding::update();
-
 }
 
+
 void MapHouse::updatePlayer() {
-    owner->getCityHall()->addResource("wood", -5);
     owner->addMaxPeople(5);
 }
 
 void MapHouse::updateWork() {
 
 }
-

@@ -28,6 +28,7 @@ void MapCityHall::update() {
     MapBuilding::update();
 }
 
+
 void MapCityHall::updateWork() {
     furtherDesc = "\n\nPeople: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
                   "\nWood: "   + std::to_string(resources["wood"]) +

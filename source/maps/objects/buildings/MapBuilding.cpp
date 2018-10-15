@@ -22,15 +22,6 @@ void MapBuilding::loadConfigValues() {
 
     if (!ResourceManager::getAttribute(id, "hp").empty())
         hp = std::stoi(ResourceManager::getAttribute(id, "hp"));
-
-    if (!ResourceManager::getAttribute(id, "money_cost").empty())
-        moneyCost = std::stoi(ResourceManager::getAttribute(id, "money_cost"));
-
-    if (!ResourceManager::getAttribute(id, "wood_cost").empty())
-        woodCost = std::stoi(ResourceManager::getAttribute(id, "wood_cost"));
-
-    if (!ResourceManager::getAttribute(id, "stone_cost").empty())
-        stoneCost = std::stoi(ResourceManager::getAttribute(id, "stone_cost"));
 }
 
 std::string MapBuilding::getName() {
@@ -43,22 +34,4 @@ std::string MapBuilding::getDesc() {
 
 int MapBuilding::getHp() {
     return hp;
-}
-
-int MapBuilding::getMoneyCost() {
-    return moneyCost;
-}
-
-int MapBuilding::getWoodCost() {
-    return woodCost;
-}
-
-int MapBuilding::getStoneCost() {
-    return stoneCost;
-}
-
-bool MapBuilding::checkNeededResources() {
-    //if (owner->getCityHall()->getResource("wooden"))
-
-    return true;
 }

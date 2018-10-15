@@ -7,13 +7,12 @@ MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, int po
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
 }
 
-
 void MapWoodCamp::update() {
     MapBuilding::update();
 }
 
+
 void MapWoodCamp::updatePlayer() {
-    owner->getCityHall()->addResource("wood", -5);
 }
 
 void MapWoodCamp::updateWork() {

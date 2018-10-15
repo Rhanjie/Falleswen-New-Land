@@ -388,7 +388,7 @@ void Map::interact(Hud& hud, PlayerData& owner) {
         if (chosenObject != nullptr) {
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
             if ( building != nullptr) {
-                hud.setTargetInfo(building->getName(), building->getDesc(), building);
+                 hud.setTargetInfo(building->getName(), building->getDesc(), building);
             }
 
             else hud.setTargetInfo(chosenObject->getId(), "");
@@ -411,7 +411,7 @@ void Map::interact(Hud& hud, PlayerData& owner) {
 
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
             if ( building != nullptr)
-                owner.deleteBuilding(building);
+                 owner.deleteBuilding(building);
 
             this->removeObject(owner);
         }
@@ -419,6 +419,10 @@ void Map::interact(Hud& hud, PlayerData& owner) {
 
     else if ((object = mapInteraction.buildObject(owner)) != nullptr){
         auto building = dynamic_cast<MapBuilding*>(object);
+
+        /*if(building != nullptr && !building->checkNeededResources()) {
+            this->removeObject(owner);
+        }*/
 
         for (auto tileUnder : chosenTiles) {
             if (tileUnder != nullptr) {
