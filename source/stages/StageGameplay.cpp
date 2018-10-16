@@ -47,7 +47,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        camera.handleInput();
+        camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
