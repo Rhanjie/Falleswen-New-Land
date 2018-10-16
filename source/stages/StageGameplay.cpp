@@ -26,6 +26,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
+
             if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
                 if (event.type == sf::Event::MouseWheelMoved) {
                     if (event.mouseWheel.delta == 1)
@@ -38,7 +39,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                 if (hud.interact(map, windowMousePosition) == false)
                     map.interact(hud, player);
-            } else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+            }
+
+            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
                 map.getInteraction().setChosenObject("");
             }
         }

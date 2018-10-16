@@ -316,13 +316,15 @@ void Map::removeObject(PlayerData &owner) {
         if (chosenObject->getTilesUnder()[i] != nullptr) {
             if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
                 objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
+                chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
+
                 if (objectIt != objects.end())
                     objects.erase(objectIt);
-
-                chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
             }
         }
     }
+
+    chosenObject = nullptr;
 }
 
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner) {
