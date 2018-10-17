@@ -1,6 +1,7 @@
 #include "MapInteraction.h"
 #include "Map.h"
 #include "../players/PlayerData.h"
+#include "../gui/hud/Hud.h"
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
@@ -31,7 +32,14 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         if (tile != nullptr) {
             tile->setDefaultColor();
 
-            if (tile->getBuildBlock()|| (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getBuildBlock())) {
+            if (!this->checkNeededResources(*map->getPlayer())) {
+                chosenObject.setColor(sf::Color(255, 0, 0, 120));
+
+                map->getHud()->setStatement("Not enough resources to building this object!");
+            }
+
+            if (tile->getBuildBlock() || (tile->getObjectOnTile() != nullptr &&
+                tile->getObjectOnTile()->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);
 
@@ -68,7 +76,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 MapPlant* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
-    if (canBuild && this->checkNeededResources(owner)) {
+    if (canBuild && this->checkNeededResources(owner, true)) {
         auto object = map->setObject(chosenId, owner);
         map->sortObjects();
 
@@ -139,7 +147,7 @@ void MapInteraction::loadNeededResources() {
         stoneCost = std::stoi(ResourceManager::getAttribute(chosenId, "stone_cost"));
 }
 
-bool MapInteraction::checkNeededResources(PlayerData& owner) {
+bool MapInteraction::checkNeededResources(PlayerData& owner, bool takeIt) {
     if(owner.getCityHall() == nullptr)
         return true;
 
@@ -152,9 +160,12 @@ bool MapInteraction::checkNeededResources(PlayerData& owner) {
     if (owner.getCityHall()->getResource("stone") < stoneCost)
         return false;
 
-    owner.addMoney(-moneyCost);
-    owner.getCityHall()->addResource("wood", -woodCost);
-    owner.getCityHall()->addResource("stone", -stoneCost);
+    if (takeIt) {
+        owner.addMoney(-moneyCost);
+        owner.getCityHall()->addResource("wood", -woodCost);
+        owner.getCityHall()->addResource("stone", -stoneCost);
+    }
+
     return true;
 }
 

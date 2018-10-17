@@ -31,7 +31,7 @@ private:
 
     void setNeighboringTiles(sf::Vector2f position);
     void loadNeededResources();
-    bool checkNeededResources(PlayerData& owner);
+    bool checkNeededResources(PlayerData& owner, bool takeIt = false);
 
 };
 

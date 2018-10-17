@@ -4,8 +4,11 @@
 /**
  * Loading map assets
  */
-Map::Map(/*sf::View* view*/)
-    : mapInteraction(this){
+Map::Map(PlayerData* player, Hud* hud)
+    : mapInteraction(this)
+    , player(player)
+    , hud(hud) {
+
     //TODO: Load data from options container
 
     //Map size: SMALL, MEDIUM, BIG, HUGE
@@ -57,6 +60,7 @@ Map::Map(/*sf::View* view*/)
  * @param view
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+    hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
     for (auto sprite : tiles) {
@@ -380,8 +384,8 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud, PlayerData& owner) {
-    hud.setTargetInfo("", "");
+void Map::interact(PlayerData& owner) {
+    hud->setTargetInfo("", "");
 
     std::string name;
     MapPlant* object;
@@ -390,14 +394,14 @@ void Map::interact(Hud& hud, PlayerData& owner) {
         if (chosenObject != nullptr) {
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
             if ( building != nullptr) {
-                 hud.setTargetInfo(building->getName(), building->getDesc(), building);
+                 hud->setTargetInfo(building->getName(), building->getDesc(), building);
             }
 
-            else hud.setTargetInfo(chosenObject->getId(), "");
+            else hud->setTargetInfo(chosenObject->getId(), "");
         }
 
         else if(chosenTiles[0] != nullptr)
-            hud.setTargetInfo(chosenTiles[0]->getId(), "");
+            hud->setTargetInfo(chosenTiles[0]->getId(), "");
     }
 
     //TODO: Improve deleting objects
@@ -407,7 +411,7 @@ void Map::interact(Hud& hud, PlayerData& owner) {
                 if (tileUnder != nullptr) {
                     auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                    hud.getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getId());
+                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getId());
                 }
             }
 
@@ -431,14 +435,14 @@ void Map::interact(Hud& hud, PlayerData& owner) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
                 if (building != nullptr)
-                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
-                else hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
+                     hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+                else hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
             }
         }
 
         if(building != nullptr) {
             if(mapInteraction.getChosenID() == "city_hall" && owner.getCityHall() == nullptr)
-                hud.unlockBuildings();
+                hud->unlockBuildings();
 
             owner.registerBuilding(building);
         }
@@ -451,4 +455,12 @@ MapTile* Map::getLowestTile() {
 
 sf::Vector2i Map::getMapSize() {
     return sf::Vector2i(sizeX, sizeY);
+}
+
+PlayerData *Map::getPlayer() {
+    return player;
+}
+
+Hud *Map::getHud() {
+    return hud;
 }

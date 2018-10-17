@@ -16,6 +16,8 @@ public:
     void unlockBuildings();
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
+    void setStatement(const std::string &message);
+
     Minimap &getMinimap();
 
 private:

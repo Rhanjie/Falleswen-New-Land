@@ -132,3 +132,7 @@ void Hud::unlockBuildings() {
                          sf::Vector2f(posX + (i * 40), windowSize.y - 50), sf::Vector2f(35, 31)));
     }
 }
+
+void Hud::setStatement(const std::string &message) {
+    statement.setString(message);
+}
