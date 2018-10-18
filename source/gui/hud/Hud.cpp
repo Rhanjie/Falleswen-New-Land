@@ -43,6 +43,7 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
     target.draw(minimap.getConstImage());
 
+    target.draw(statement);
     target.draw(targetName);
     target.draw(targetDesc);
     target.draw(debugLabel);
@@ -101,17 +102,37 @@ void Hud::createLeftPanel() {
 }
 
 void Hud::createIconPanel() {
+    statement.setFont(font);
+    statement.setColor(sf::Color::Black);
+    statement.setCharacterSize(20);
+    statement.setString("Choose a good place for your city hall");
+    statement.setPosition(windowSize.x / 2 - centerPanel.getTexture()->getSize().x / 2 + 20,
+                           windowSize.y - centerPanel.getTexture()->getSize().y - 40);
+
     centerPanel.setScale((windowSize.x - 130*2)/centerPanel.getTexture()->getSize().x, 1.0);
-    centerPanel.setPosition(windowSize.x/2-centerPanel.getTexture()->getSize().x/2,
+    centerPanel.setPosition(windowSize.x / 2 - centerPanel.getTexture()->getSize().x / 2,
             windowSize.y - centerPanel.getTexture()->getSize().y - 10);
 
-    //TODO: Better icon loader
-    std::string idArray[] = {"city_hall", "house", "wood_camp", "delete"};
-
     float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
-    for (int i = 0; i < 4; i++) {
+    iconsPanel.push_back(new Icon("city_hall", ResourceManager::getTexture("icon_1"),
+                         sf::Vector2f(posX, windowSize.y - 50), sf::Vector2f(35, 31)));
+}
+
+void Hud::unlockBuildings() {
+    statement.setString("");
+
+    //TODO: Better icon loader
+    std::string idArray[] = {"house", "wood_camp", "delete"};
+    float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
+
+    iconsPanel.clear();
+    for (int i = 0; i < 3; i++) {
         iconsPanel.push_back(
-                new Icon(idArray[i], ResourceManager::getTexture("icon_" + std::to_string(i + 1)),
+                new Icon(idArray[i], ResourceManager::getTexture("icon_" + std::to_string(i + 2)),
                          sf::Vector2f(posX + (i * 40), windowSize.y - 50), sf::Vector2f(35, 31)));
     }
+}
+
+void Hud::setStatement(const std::string &message) {
+    statement.setString(message);
 }

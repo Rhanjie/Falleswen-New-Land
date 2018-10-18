@@ -15,6 +15,7 @@ void PlayerData::update() {
 void PlayerData::registerBuilding(MapBuilding* building) {
     if (cityHall != nullptr) {
         building->updatePlayer();
+
         buildings.emplace_back(building);
     }
 
@@ -23,6 +24,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
         if (cityHall != nullptr) {
             building->updatePlayer();
+
             buildings.emplace_back(building);
         }
     }
@@ -32,7 +34,6 @@ void PlayerData::deleteBuilding(MapBuilding *building) {
     for(auto iterator = buildings.begin(); iterator != buildings.end(); iterator++) {
         if(*iterator == building) {
             buildings.erase(iterator);
-            delete building;
 
             return;
         }

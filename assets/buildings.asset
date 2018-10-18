@@ -1,25 +1,28 @@
 [buildings_config]
 city_hall {
-    name = "City Hall";
-    description = "This is a main building that is the heart of the entire city."
-    cost = 0;
-    build_time = 0;
+    name = City Hall;
+    description = This is a main building that is the heart of the entire settlement.;
+    money_cost = 0;
+    wood_cost = 0;
+    stone_cost = 0;
     hp = 1000;
 }
 
 house {
-    name = "House";
-    description = "House for your people. Can accommodate five people."
-    cost = 0;
-    build_time = 0;
+    name = House;
+    description = House for your people. Can accommodate five people.;
+    money_cost = 0;
+    wood_cost = 5;
+    stone_cost = 2;
     hp = 1000;
 }
 
 wood_camp {
-    name = "Wood Camp";
-    description = "A building that collects wood and sends it to stockpile."
-    cost = 0;
-    build_time = 0;
+    name = Wood Camp;
+    description = A building that collects wood and sends it to stockpile.;
+    money_cost = 0;
+    wood_cost = 3;
+    stone_cost = 0;
     hp = 1000;
 }
 [/buildings_config]
@@ -33,6 +36,7 @@ city_hall {
     build_block = true;
     tile_width = 2;
     tile_height = 2;
+    use_config = true;
 }
 
 house {
@@ -43,6 +47,7 @@ house {
     build_block = true;
     tile_width = 1;
     tile_height = 1;
+    use_config = true;
 }
 
 wood_camp {
@@ -54,5 +59,6 @@ wood_camp {
     build_block = true;
     tile_width = 2;
     tile_height = 1;
+    use_config = true;
 }
 [/buildings]

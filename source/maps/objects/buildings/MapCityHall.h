@@ -26,6 +26,7 @@ private:
     int money = 0;
     std::map<std::string, int>resources;
 
+    void setInitialResources();
 };
 
 #endif //IZOGAME_MAPCITYHALL_H

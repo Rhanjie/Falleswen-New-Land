@@ -4,29 +4,36 @@ MapCityHall::MapCityHall(const std::string &id, const ExTexture &texture, int po
         int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
         : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
 
+    this->setInitialResources();
+    furtherDesc = "\n\nPeople: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
+                    "\nWood: "   + std::to_string(resources["wood"]) +
+                    "\nStone: "  + std::to_string(resources["stone"]) +
+                    "\nFood: "   + std::to_string(resources["food"]);
+}
+
+void MapCityHall::setInitialResources() {
     money = 1000;
+
+    //Building resources
     resources["wood"] = 10;
     resources["stone"] = 10;
+
+    //Other resources
     resources["wheat"] = 0;
     resources["flour"] = 0;
     resources["food"] = 20;
-
-    name = "City Hall";
-    desc = "A heart of the settlement \n\nPeople: "  + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
-           "\nWood: "  + std::to_string(resources["wood"]) +
-           "\nStone: " + std::to_string(resources["stone"]) +
-           "\nFood: "  + std::to_string(resources["food"]);
 }
 
 void MapCityHall::update() {
     MapBuilding::update();
 }
 
+
 void MapCityHall::updateWork() {
-    desc = "A heart of the settlement \n\nPeople: "  + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
-           "\nWood: "  + std::to_string(resources["wood"]) +
-           "\nStone: " + std::to_string(resources["stone"]) +
-           "\nFood: "  + std::to_string(resources["food"]);
+    furtherDesc = "\n\nPeople: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
+                  "\nWood: "   + std::to_string(resources["wood"]) +
+                  "\nStone: "  + std::to_string(resources["stone"]) +
+                  "\nFood: "   + std::to_string(resources["food"]);
 
     if (clock.getElapsedTime().asSeconds() >= 1) {
         if(owner->getPeople() < owner->getMaxPeople()) {

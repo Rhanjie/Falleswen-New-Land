@@ -13,8 +13,11 @@ public:
     void update(Map& map, sf::Vector2f mousePosition);
 
     bool interact(Map& map, sf::Vector2f mousePosition);
+    void unlockBuildings();
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
+    void setStatement(const std::string &message);
+
     Minimap &getMinimap();
 
 private:
@@ -22,6 +25,7 @@ private:
     sf::Text targetName;
     sf::Text targetDesc;
     sf::Text debugLabel;
+    sf::Text statement;
 
     sf::Sprite leftPanel, centerPanel, rightPanel;
     std::vector<Icon*> iconsPanel;
@@ -29,7 +33,7 @@ private:
     sf::Vector2u windowSize;
 
     Minimap minimap;
-    MapBuilding* target;
+    MapBuilding* target = nullptr;
 
     void createLeftPanel();
     void createRightPanel();

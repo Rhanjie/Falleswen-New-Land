@@ -6,9 +6,14 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
-    //attributes["default"] = std::map<std::string, std::string> ("default", "");
-
     Logger::debug("Texture [default] loaded!");
+
+    auxiliaryTexture = new ExTexture();
+    auxiliaryTexture->loadFromFile("assets/delete.png");
+    textures["delete"] = auxiliaryTexture;
+    Logger::debug("Texture [delete] loaded!");
+
+    //attributes["default"] = std::map<std::string, std::string> ("default", "");
 
     // Terrain assets
     ConfigParser cf("assets/map.asset");
@@ -28,6 +33,8 @@ void ResourceManager::loadAll() {
 
     // Additional attributes
     auto attr = cf.get()["plants_config"];
+    attr.merge(cf.get()["buildings_config"]);
+    attr.merge(cf.get()["animals_config"]);
 
     std::string textureId;
     for (auto &key : config) {

@@ -25,7 +25,7 @@ class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(/*sf::View* view*/);
+    Map(PlayerData* player, Hud* hud);
     void generate(const std::string& mapSize, const std::string& typeOfTerrain);
     void generatePlants(const std::string& numOfResources);
 
@@ -43,15 +43,17 @@ public:
     TileIterator getTileIterator(MapTile* tile);
 
     MapPlant* setObject(const std::string &newId, PlayerData& owner);
-    bool removeObject(PlayerData& owner);
+    void removeObject(PlayerData& owner);
     MapPlant* getObject(sf::Vector2f position);
     typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
-    void interact(Hud& hud, PlayerData& owner);
+    void interact(PlayerData& owner);
 
     MapInteraction &getInteraction();
+    PlayerData* getPlayer();
+    Hud* getHud();
     MapTile* getLowestTile();
 
     //TODO: Move this variables
@@ -64,6 +66,8 @@ private:
     std::vector<MapPlant*> details;
 
     MapInteraction mapInteraction;
+    PlayerData* player;
+    Hud* hud;
 
     int sizeX = 150, sizeY = 150;
     std::map<std::string, std::string> terrainType;

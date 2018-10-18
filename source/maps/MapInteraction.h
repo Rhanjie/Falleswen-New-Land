@@ -25,7 +25,13 @@ private:
 
     Map* map;
 
+    int moneyCost = 0;
+    int woodCost = 0;
+    int stoneCost = 0;
+
     void setNeighboringTiles(sf::Vector2f position);
+    void loadNeededResources();
+    bool checkNeededResources(PlayerData& owner, bool takeIt = false);
 
 };
 
