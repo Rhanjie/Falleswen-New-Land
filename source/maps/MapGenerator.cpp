@@ -245,11 +245,12 @@ void Map::generatePlants(const std::string& numOfResources) {
                     if (ResourceManager::getAttribute(id, "anim_speed") != "")
                         anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
 
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
-                                                           sf::seconds(anim_speed), selTiles, buildBlock));
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, width,
+                            height, sf::seconds(anim_speed), selTiles, buildBlock));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height, selTiles, buildBlock));
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
+                        selTiles, buildBlock));
             }
 
             // Plants
@@ -355,8 +356,15 @@ void Map::generatePlants(const std::string& numOfResources) {
                         }
                     }
                 }
+                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
+                        selTiles, buildBlock, centerPos));
 
-                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height, selTiles, buildBlock, centerPos));
+                if (id == plantsType["TREE"] || id == plantsType["BUSH"] || id == plantsType["BUSH_FRUIT"]) {
+                    Shadow *shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), pos.x +
+                        std::stoi(ResourceManager::getAttribute(id, "shadow_x")), pos.y +
+                        std::stoi(ResourceManager::getAttribute(id, "shadow_y")));
+                    shadows.push_back(shadow);
+                }
             }
         }
     }

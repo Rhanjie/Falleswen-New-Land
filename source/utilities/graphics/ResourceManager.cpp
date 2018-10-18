@@ -70,6 +70,14 @@ void ResourceManager::loadAll() {
             }
         }
 
+        if (config[textureId]["shadow_texture"] != "") {
+            auxiliaryTexture = new ExTexture();
+            auxiliaryTexture->loadFromFile(config[textureId]["shadow_texture"]);
+            auxiliaryTexture->init();
+            textures[textureId + "_shadow"] = auxiliaryTexture;
+            Logger::debug("Texture [" + textureId + "_shadow] loaded!");
+        }
+
         attributes[textureId] = config[textureId];
         if (config[textureId]["use_config"] == "true") {
             attributes[textureId].merge(attr[textureId]);

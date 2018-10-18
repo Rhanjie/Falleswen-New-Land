@@ -19,6 +19,7 @@
 #include "objects/buildings/MapCityHall.h"
 #include "objects/buildings/MapHouse.h"
 #include "objects/buildings/MapWoodCamp.h"
+#include "Shadow.h"
 
 class Hud;
 class Map {
@@ -64,6 +65,7 @@ private:
     std::vector<MapTile*>  tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
+    std::vector<Shadow*> shadows;
 
     MapInteraction mapInteraction;
     PlayerData* player;

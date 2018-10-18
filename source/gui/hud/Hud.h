@@ -29,6 +29,7 @@ private:
 
     sf::Sprite leftPanel, centerPanel, rightPanel;
     std::vector<Icon*> iconsPanel;
+    sf::Sprite resMoney, resWood, resStone;
 
     sf::Vector2u windowSize;
 
