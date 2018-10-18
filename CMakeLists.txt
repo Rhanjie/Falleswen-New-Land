@@ -32,11 +32,11 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 
 # LUA
 find_package(Lua51 REQUIRED)
-include_directories(/usr/local/include ${LUA_INCLUDE_DIR})
+include_directories(/usr/include/lua5.1)
 target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
 
-# LuaState
-include_directories(~/Libraries/LuaState/include)
+# Sol2 Library
+include_directories(~/Libraries/sol2)
 
 # SFML
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})

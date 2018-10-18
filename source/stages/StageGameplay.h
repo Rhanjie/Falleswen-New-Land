@@ -7,7 +7,7 @@
 #include "../maps/Map.h"
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
-#include <LuaState.h>
+#include "sol.hpp"
 
 class StageGameplay: public Stage {
 public:
@@ -22,9 +22,6 @@ private:
 
     Camera camera;
     Player player;
-
-    //TODO: Test lua
-    lua::State state;
 
     sf::Vector2f fixedMousePosition;
     sf::Vector2f windowMousePosition;

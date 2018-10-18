@@ -1,5 +1,5 @@
 buildingsConfig = {
-    city_hall = {
+    cityHall = {
         name = "City Hall",
         description = "This is a main building that is the heart of the entire city.",
         cost = 0,
@@ -24,7 +24,7 @@ buildingsConfig = {
     }
 }
 
-buildings {
+buildings = {
     cityHall = {
         texture = "assets/buildings/city_hall.png",
         textureType = "single",

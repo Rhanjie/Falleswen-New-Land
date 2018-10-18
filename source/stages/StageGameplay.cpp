@@ -7,10 +7,23 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     hud.init(map, window->getSize());
 
-    //TODO: Test lua
-    state.doFile("assets/map.lua");
-    int path = state["tiles"]["grass"]["colorBase"][1];
-    Logger::warning(std::to_string(path));
+    sol::state lua;
+    lua.open_libraries(sol::lib::base);
+    lua.script(R"(table1 = {"hello", "table"})");
+    lua.script(R"(
+		table2 = {
+		["nestedTable"] = {
+			["key1"] = "value1",
+			["key2"]= "value2",
+		},
+		["name"] = "table2",
+	}
+	)");
+
+    auto nestedTable = lua.get<sol::table>("table2").get<sol::table>("nestedTable");
+
+    std::cout << nestedTable.get<std::string>("key1") << " "
+              << nestedTable.get<std::string>(2) << '\n';
 
     Logger::debug("Stage changed to gameplay!");
 }
