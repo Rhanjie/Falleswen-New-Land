@@ -11,6 +11,14 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
     this->createLeftPanel();
     this->createRightPanel();
 
+    resMoney.setTexture(ResourceManager::getTexture("icon_resource_money"));
+    resWood.setTexture(ResourceManager::getTexture("icon_resource_wood"));
+    resStone.setTexture(ResourceManager::getTexture("icon_resource_stone"));
+
+    resMoney.setPosition(50, windowSize.y-150);
+    resWood.setPosition(50, windowSize.y-125);
+    resStone.setPosition(50, windowSize.y-100);
+
     minimap.generateImage(map, windowSize);
 }
 
@@ -47,6 +55,10 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(targetName);
     target.draw(targetDesc);
     target.draw(debugLabel);
+
+    target.draw(resMoney);
+    target.draw(resWood);
+    target.draw(resStone);
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {

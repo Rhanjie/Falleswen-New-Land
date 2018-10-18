@@ -34,4 +34,19 @@ hud_right_panel {
     texture_type = single;
 }
 
+icon_resource_money {
+    texture = assets/gui/money.png;
+    texture_type = single;
+}
+
+icon_resource_wood {
+    texture = assets/gui/wood.png;
+    texture_type = single;
+}
+
+icon_resource_stone {
+    texture = assets/gui/stone.png;
+    texture_type = single;
+}
+
 [/gui]

@@ -20,14 +20,23 @@ fruit_small_bush {
 bush {
     texture = assets/plants/bush.png;
     texture_type = single;
+    shadow_texture = assets/plants/bush_shadow.png;
+    shadow_x = -26;
+    shadow_y = -15;
 }
 fruit_bush {
     texture = assets/plants/fruit_bush.png;
     use_config = true;
+    shadow_texture = assets/plants/bush_shadow.png;
+    shadow_x = -26;
+    shadow_y = -15;
 }
 tree {
     texture = assets/plants/tree.png;
     build_block = false;
+    shadow_texture = assets/plants/tree_shadow.png;
+    shadow_x = -57;
+    shadow_y = -18;
 }
 flowers1 { texture = assets/plants/flowers1.png; }
 flowers2 { texture = assets/plants/flowers2.png; }

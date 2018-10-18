@@ -93,6 +93,13 @@ void Map::render(sf::RenderWindow &window) {
             sprite->render(window);
     }
 
+    for (auto sprite : shadows) {
+        if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
+                (int)sprite->getSprite().getGlobalBounds().width  / 2,
+                (int)sprite->getSprite().getGlobalBounds().height / 2)))
+            sprite->render(window);
+    }
+
     for (auto sprite : objects) {
         if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
                 (int)sprite->getSprite().getGlobalBounds().width  / 2,
@@ -372,6 +379,11 @@ void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vect
         building = new MapWoodCamp(id, ResourceManager::getTexture(id), position.x, position.y,
                                 size.x, size.y, chosenTiles, &owner, buildBlock);
 
+    Shadow* shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), position.x +
+        std::stoi(ResourceManager::getAttribute(id, "shadow_x")), position.y +
+        std::stoi(ResourceManager::getAttribute(id, "shadow_y")));
+
+    shadows.push_back(shadow);
     objects.push_back(building);
 }
 

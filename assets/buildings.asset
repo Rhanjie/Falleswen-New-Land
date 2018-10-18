@@ -32,10 +32,13 @@ city_hall {
     texture = assets/buildings/city_hall.png;
     texture_type = single;
     object_type = building;
-    position_diff_y = 16;
+    position_diff_y = 5;
     build_block = true;
     tile_width = 2;
     tile_height = 2;
+    shadow_texture = assets/buildings/city_hall_shadow.png;
+    shadow_x = -105;
+    shadow_y = -81;
     use_config = true;
 }
 
@@ -47,6 +50,9 @@ house {
     build_block = true;
     tile_width = 1;
     tile_height = 1;
+    shadow_texture = assets/buildings/house_shadow.png;
+    shadow_x = -55;
+    shadow_y = -37;
     use_config = true;
 }
 
@@ -59,6 +65,9 @@ wood_camp {
     build_block = true;
     tile_width = 2;
     tile_height = 1;
+    shadow_texture = assets/buildings/wood_camp_shadow.png;
+    shadow_x = -70;
+    shadow_y = -52;
     use_config = true;
 }
 [/buildings]
