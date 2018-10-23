@@ -19,23 +19,23 @@ Map::Map(/*sf::View* view*/)
     std::string numOfResources = "HIGH";
 
     //Tiles
-    terrainType["GRASS"] = "terrain_grass";
-    terrainType["SAND"] = "terrain_sand";
-    terrainType["DIRT"] = "terrain_dirt";
-    terrainType["WATER"] = "terrain_water";
+    terrainType["GRASS"] = "grass";
+    terrainType["SAND"] = "sand";
+    terrainType["DIRT"] = "dirt";
+    terrainType["WATER"] = "water";
 
     //Plants
-    plantsType["BUSH_SMALL"] = "small_bush";
-    plantsType["BUSH_SMALL_FRUIT"] = "fruit_small_bush";
+    plantsType["BUSH_SMALL"] = "smallBush";
+    plantsType["BUSH_SMALL_FRUIT"] = "fruitSmallBush";
     plantsType["BUSH"] = "bush";
-    plantsType["BUSH_FRUIT"] = "fruit_bush";
+    plantsType["BUSH_FRUIT"] = "fruitBush";
     plantsType["TREE"] = "tree";
     plantsType["FLOWERS1"] = "flowers1";
     plantsType["FLOWERS2"] = "flowers2";
     plantsType["FLOWERS3"] = "flowers3";
     plantsType["FLOWERS4"] = "flowers4";
 
-    buildingsType["CITY_HALL"] = "city_hall";
+    buildingsType["CITY_HALL"] = "cityHall";
 
     //Map Size
     if (mapSize == "SMALL") sizeX = sizeY = 35;

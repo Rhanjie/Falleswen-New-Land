@@ -10,27 +10,80 @@ void ResourceManager::loadAll() {
 
     Logger::debug("Texture [default] loaded!");
 
-    // Terrain assets
-    ConfigParser cf("assets/map.asset");
-    auto config = cf.get()["map"];
 
-    // Plants assets
-    cf.load("assets/plants.asset");
-    config.merge(cf.get()["plants"]);
+    script.open_libraries(sol::lib::base);
+    script.script_file("assets/tiles.lua");
+    script.script_file("assets/plants.lua");
+    script.script_file("assets/buildings.lua");
+    script.script_file("assets/gui.lua");
 
-    // buildings assets
-    cf.load("assets/buildings.asset");
-    config.merge(cf.get()["buildings"]);
+    std::string files[4] = {"tiles", "plants", "buildings", "gui"};
 
-    // gui assets
-    cf.load("assets/gui.asset");
-    config.merge(cf.get()["gui"]);
+    for (int i = 0; i < 4; i++) { //!files[i].empty()
+        sol::table table = script[files[i]];
 
-    // Additional attributes
-    auto attr = cf.get()["plants_config"];
+        std::string textureId;
+        for (const auto &key_value_pair : table) {
+            sol::object rawKey = key_value_pair.first;
+            textureId = rawKey.as<std::string>();
 
-    std::string textureId;
-    for (auto &key : config) {
+            /*sol::table conf_table;
+            if (script[files[i]][textureId] != sol::nil)
+                conf_table = script[files[i]][textureId];*/
+
+            /*for (const auto& key_value_pair : conf_table ) {
+                sol::object rawValue = key_value_pair.first; //sol::object
+
+                std::string value;
+                if (rawValue != sol::nil) {
+                    value = rawValue.as<std::string>();
+
+                    //std::cout << "Key: " << key << " Value: " << value << std::endl;
+                }
+            }*/
+
+            if (script[files[i]][textureId]["texture"] != sol::nil) {
+                auxiliaryTexture = new ExTexture();
+                auxiliaryTexture->loadFromFile(script[files[i]][textureId]["texture"]);
+                auxiliaryTexture->init();
+
+                std::string type = "single";
+                if (script[files[i]][textureId]["texture_type"] != sol::nil)
+                    type = script[files[i]][textureId]["texture_type"];
+
+                if (type == "multi" || type == "animation") {
+                    unsigned int rows = 1;
+                    unsigned int cols = 1;
+
+                    if (script[files[i]][textureId]["rows"] != sol::nil)
+                        rows = script[files[i]][textureId]["rows"];
+
+                    if (script[files[i]][textureId]["maxColumns"] != sol::nil)
+                        cols = script[files[i]][textureId]["maxColumns"];
+
+                    unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
+                    unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
+
+                    auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
+
+                    multiSprite[textureId] = new ManySprites(*auxiliaryTexture);
+                    Logger::debug("Multi texture [" + textureId + "] loaded!");
+                }
+
+                textures[textureId] = auxiliaryTexture;
+                Logger::debug("Texture [" + textureId + "] loaded!");
+
+                if (type == "animation") {
+                    syncAnimations[textureId] = new Animation(*textures[textureId], sf::seconds(0.8));
+
+                    Logger::debug("SyncAnimation [" + textureId + "] loaded!");
+                }
+            }
+        }
+    }
+
+
+    /*for (auto &key : config) {
         textureId = key.first;
 
         if (config[textureId]["texture"] != "") {
@@ -67,7 +120,7 @@ void ResourceManager::loadAll() {
         if (config[textureId]["use_config"] == "true") {
             attributes[textureId].merge(attr[textureId]);
         }
-    }
+    }*/
 
     Logger::info("All textures are loaded");
 }

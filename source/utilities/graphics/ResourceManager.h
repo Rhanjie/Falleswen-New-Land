@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
+#include "sol.hpp"
 #include "../Logger.h"
 #include "ExTexture.h"
 #include "ManySprites.h"
@@ -25,6 +26,8 @@ private:
     std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, Animation*> syncAnimations;
     std::map<std::string, std::map<std::string, std::string>> attributes;
+
+    sol::state script;
 
     ResourceManager();
     void loadAll();

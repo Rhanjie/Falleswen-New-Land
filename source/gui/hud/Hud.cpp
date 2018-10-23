@@ -3,9 +3,9 @@
 void Hud::init(Map& map, sf::Vector2u windowSize) {
     this->windowSize = windowSize;
 
-    centerPanel.setTexture(ResourceManager::getTexture("hud_center_panel"));
-    leftPanel.setTexture(ResourceManager::getTexture("hud_left_panel"));
-    rightPanel.setTexture(ResourceManager::getTexture("hud_right_panel"));
+    centerPanel.setTexture(ResourceManager::getTexture("hudCenterPanel"));
+    leftPanel.setTexture(ResourceManager::getTexture("hudLeftPanel"));
+    rightPanel.setTexture(ResourceManager::getTexture("hudRightPanel"));
 
     this->createIconPanel();
     this->createLeftPanel();
@@ -106,12 +106,12 @@ void Hud::createIconPanel() {
             windowSize.y - centerPanel.getTexture()->getSize().y - 10);
 
     //TODO: Better icon loader
-    std::string idArray[] = {"city_hall", "house", "wood_camp", "delete"};
+    std::string idArray[] = {"cityHall", "house", "woodCamp", "delete"};
 
     float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
     for (int i = 0; i < 4; i++) {
         iconsPanel.push_back(
-                new Icon(idArray[i], ResourceManager::getTexture("icon_" + std::to_string(i + 1)),
+                new Icon(idArray[i], ResourceManager::getTexture("icon" + std::to_string(i + 1)),
                          sf::Vector2f(posX + (i * 40), windowSize.y - 50), sf::Vector2f(35, 31)));
     }
 }

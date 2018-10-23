@@ -7,46 +7,6 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     hud.init(map, window->getSize());
 
-    sol::state lua;
-    lua.open_libraries(sol::lib::base);
-    lua.script_file("assets/tiles.lua");
-
-    sol::nested<std::map<std::string, std::vector<std::string>>> raw = lua["tiles"];
-
-    const auto& listmap = raw.source;
-    for (const auto& kvp : listmap) {
-        std::cout << "Texture ID: " << kvp.first << std::endl;
-        std::string path = "<fail path>";
-
-        if (lua["tile"][kvp.first]["texture"] != sol::nil)
-            path = lua["tile"][kvp.first]["texture"];
-
-        std::cout << "Texture Path: " << path << std::endl;
-
-        sol::table conf_table = lua["tiles"][kvp.first];
-
-        for (const auto& key_value_pair : conf_table ) {
-            sol::object key = key_value_pair.first; //sol::object
-            sol::object value = key_value_pair.second;
-
-            std::string test;
-            if (key != sol::nil)
-                test = key.as<std::string>();
-
-            std::string test2;
-            if (value != sol::nil) {
-                test2 = value.as<std::string>();
-
-                if (!test2.empty()) {
-                    std::cout << "   " << test << " -> " << test2 << std::endl;
-                }
-
-                std::cout << "   " << test << " -> <Tablica albo null>" << std::endl;
-            }
-        }
-
-    }
-
     Logger::debug("Stage changed to gameplay!");
 }
 

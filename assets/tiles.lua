@@ -47,8 +47,3 @@ tiles = {
         animSpeed = 0.5;
     };
 }
-
-arraySize = 0
-for index in pairs(tiles) do
-    arraySize = arraySize + 1
-end

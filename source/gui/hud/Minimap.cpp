@@ -41,13 +41,13 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
 }
 
 void Minimap::clearPixel(unsigned int x, unsigned int y, const std::string &id) {
-    if(id == "terrain_grass")
+    if(id == "grass")
         image.setPixel(x, y, sf::Color(0, (sf::Uint8)randInt(210, 255), 0, alpha));
 
-    else if(id == "terrain_sand")
+    else if(id == "sand")
         image.setPixel(x, y, sf::Color((sf::Uint8)randInt(200, 255), (sf::Uint8)randInt(200, 255), 0, alpha));
 
-    else if(id == "terrain_water")
+    else if(id == "water")
         image.setPixel(x, y, sf::Color(0, 0, (sf::Uint8)randInt(200, 255), alpha));
 
     texture.loadFromImage(image);
