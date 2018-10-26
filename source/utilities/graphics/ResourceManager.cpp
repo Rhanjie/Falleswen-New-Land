@@ -23,24 +23,21 @@ void ResourceManager::loadAll() {
         sol::table table = script[files[i]];
 
         std::string textureId;
-        for (const auto &key_value_pair : table) {
-            sol::object rawKey = key_value_pair.first;
+        for (const auto &pair : table) {
+            sol::object rawKey = pair.first;
             textureId = rawKey.as<std::string>();
 
-            /*sol::table conf_table;
+            sol::table argsTable;
             if (script[files[i]][textureId] != sol::nil)
-                conf_table = script[files[i]][textureId];*/
+                argsTable = script[files[i]][textureId];
 
-            /*for (const auto& key_value_pair : conf_table ) {
-                sol::object rawValue = key_value_pair.first; //sol::object
+            for (const auto& key_value_pair : argsTable) {
+                sol::object rawArg = key_value_pair.first;
+                sol::object rawValue = key_value_pair.second;
 
-                std::string value;
-                if (rawValue != sol::nil) {
-                    value = rawValue.as<std::string>();
-
-                    //std::cout << "Key: " << key << " Value: " << value << std::endl;
-                }
-            }*/
+                if (rawValue != sol::nil)
+                    attributes[textureId].insert(std::make_pair(rawArg.as<std::string>(), rawValue));
+            }
 
             if (script[files[i]][textureId]["texture"] != sol::nil) {
                 auxiliaryTexture = new ExTexture();
@@ -48,8 +45,8 @@ void ResourceManager::loadAll() {
                 auxiliaryTexture->init();
 
                 std::string type = "single";
-                if (script[files[i]][textureId]["texture_type"] != sol::nil)
-                    type = script[files[i]][textureId]["texture_type"];
+                if (script[files[i]][textureId]["textureType"] != sol::nil)
+                    type = script[files[i]][textureId]["textureType"];
 
                 if (type == "multi" || type == "animation") {
                     unsigned int rows = 1;
@@ -82,44 +79,9 @@ void ResourceManager::loadAll() {
         }
     }
 
-
-    /*for (auto &key : config) {
-        textureId = key.first;
-
-        if (config[textureId]["texture"] != "") {
-            auxiliaryTexture = new ExTexture();
-            auxiliaryTexture->loadFromFile(config[textureId]["texture"]);
-            auxiliaryTexture->init();
-
-            std::string type = config[textureId]["texture_type"];
-            if (type == "multi" || type == "animation") {
-                //TODO: Serve std::stoi exceptions
-                unsigned int rows = std::stoi(config[textureId]["rows"]);
-                unsigned int cols = std::stoi(config[textureId]["max_columns"]);
-
-                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
-                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
-
-                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
-
-                multiSprite[textureId] = new ManySprites(*auxiliaryTexture);
-                Logger::debug("Multi texture [" + textureId + "] loaded!");
-            }
-
-            textures[textureId] = auxiliaryTexture;
-            Logger::debug("Texture [" + textureId + "] loaded!");
-
-            if (type == "animation") {
-                syncAnimations[textureId] = new Animation(*textures[textureId], sf::seconds(0.8));
-
-                Logger::debug("SyncAnimation [" + textureId + "] loaded!");
-            }
-        }
-
-        attributes[textureId] = config[textureId];
-        if (config[textureId]["use_config"] == "true") {
-            attributes[textureId].merge(attr[textureId]);
-        }
+    /*attributes[textureId] = config[textureId];
+    if (config[textureId]["use_config"] == "true") {
+        attributes[textureId].merge(attr[textureId]);
     }*/
 
     Logger::info("All textures are loaded");
@@ -155,7 +117,17 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     return *ResourceManager::getInstance().syncAnimations[id];
 }
 
-std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
+/*std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
+    if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
+        ResourceManager::getInstance().attributes[id].find(attr) ==
+        ResourceManager::getInstance().attributes[id].end()) {
+        //Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
+        return ResourceManager::getInstance().attributes["default"]["default"].as<std::string>();
+    }
+    return ResourceManager::getInstance().attributes[id][attr].as<std::string>();
+}*/
+
+sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::string &attr) {
     if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
         ResourceManager::getInstance().attributes[id].find(attr) ==
         ResourceManager::getInstance().attributes[id].end()) {

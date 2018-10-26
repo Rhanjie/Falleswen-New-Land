@@ -19,7 +19,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
         buildings.emplace_back(building);
     }
 
-    else if (building->getId() == "city_hall") {
+    else if (building->getId() == "cityHall") {
         cityHall = dynamic_cast<MapCityHall*>(building);
 
         if (cityHall != nullptr) {

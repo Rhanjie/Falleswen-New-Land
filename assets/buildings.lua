@@ -30,7 +30,7 @@ buildings = {
         textureType = "single",
         objectType = "building",
         positionDiffY = 16,
-        buildBlock = true,
+        buildBlock = "true",
         tileWidth = 2,
         tileHeight = 2
     },
@@ -40,7 +40,7 @@ buildings = {
         textureType = "single",
         objectType = "building",
         positionDiffY = 16,
-        buildBlock = true,
+        buildBlock = "true",
         tileWidth = 1,
         tileHeight = 1
     },
@@ -51,7 +51,7 @@ buildings = {
         objectType = "building",
         positionDiffX = -19,
         positionDiffY = 14,
-        buildBlock = true,
+        buildBlock = "true",
         tileWidth = 2,
         tileHeight = 1
     }

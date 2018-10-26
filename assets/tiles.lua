@@ -32,11 +32,11 @@ tiles = {
         colorVariation = {30, 30, 30},
         positionDiffY = 3,
         textureType = "animation",
-        synchronizedAnim = true,
+        synchronizedAnim = "true",
         rows = 1,
         maxColumns = 2,
         animations = {idle = {2, 0.8}, test = {3, 1.2}},
-        buildBlock = true;
+        buildBlock = "true";
     },
 
     farm = {

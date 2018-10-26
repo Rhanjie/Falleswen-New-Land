@@ -14,7 +14,8 @@ public:
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
-    static std::string &getAttribute(const std::string &id, const std::string &attr);
+    //static std::string &getAttribute(const std::string &id, const std::string &attr);
+    static sol::object &getRawAttribute(const std::string &id, const std::string &attr);
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
@@ -25,7 +26,7 @@ private:
     std::map<std::string, ExTexture*> textures;
     std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, Animation*> syncAnimations;
-    std::map<std::string, std::map<std::string, std::string>> attributes;
+    std::map<std::string, std::map<std::string, sol::object>> attributes;
 
     sol::state script;
 

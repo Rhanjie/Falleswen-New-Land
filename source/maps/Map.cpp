@@ -159,7 +159,7 @@ std::vector<MapTile*>::iterator Map::getTileIterator(MapTile* tile) {
 void Map::setTile(std::string newId) {
     //TODO: Not tested yet
 
-    std::string posDiff;
+    int posDiff;
     float x = 0;
     float y = 0;
 
@@ -169,54 +169,64 @@ void Map::setTile(std::string newId) {
         x = tile->getSprite().getPosition().x;
         y = tile->getSprite().getPosition().y;
 
-        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_y");
-        if (!posDiff.empty()) {
-            y -= std::stoi(posDiff);
+        posDiff = 0;
+        posDiff = ResourceManager::getRawAttribute(tile->getId(), "positionDiffY").as<int>();
+        if (posDiff != 0) {
+            y -= posDiff;
         }
-        posDiff = ResourceManager::getAttribute(tile->getId(), "position_diff_x");
-        if (!posDiff.empty()) {
-            x -= std::stoi(posDiff);
+
+        posDiff = 0;
+        posDiff = ResourceManager::getRawAttribute(tile->getId(), "positionDiffX").as<int>();
+        if (posDiff != 0) {
+            x -= posDiff;
         }
     }
 
-    std::vector<std::string> v_colors;
-    std::vector<std::string> v_colorsVar;
+    sol::table colors;
+    sol::table colorsVar;
     int colorsInt[3];
     int colorsVarInt[3];
 
-    v_colors = split(',', ResourceManager::getAttribute(newId, "color_base"));
-    if (!v_colors.empty()) {
-        colorsInt[0] = std::stoi(v_colors[0]);
-        colorsInt[1] = std::stoi(v_colors[1]);
-        colorsInt[2] = std::stoi(v_colors[2]);
+    colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
+    if (colors != sol::nil) {
+        for(int i = 0; i < colors.size(); i++) {
+            if (i >= 3) break;
+
+            colorsInt[i] = colors[i];
+        }
     }
 
-    v_colorsVar = split(',', ResourceManager::getAttribute(newId, "color_variation"));
-    if (!v_colorsVar.empty()) {
-        colorsVarInt[0] = std::stoi(v_colorsVar[0]);
-        colorsVarInt[1] = std::stoi(v_colorsVar[1]);
-        colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+    colorsVar = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
+    if (colorsVar != sol::nil) {
+        for(int i = 0; i < colorsVar.size(); i++) {
+            if (i >= 3) break;
+
+            colorsVarInt[i] = colorsVar[i];
+        }
     }
 
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (!posDiff.empty()) {
-        y += std::stoi(posDiff);
+    posDiff = 0;
+    posDiff = ResourceManager::getRawAttribute(newId, "positionDiffY").as<int>();
+    if (posDiff != 0) {
+        y += posDiff;
     }
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (!posDiff.empty()) {
-        x += std::stoi(posDiff);
+
+    posDiff= 0;
+    posDiff = ResourceManager::getRawAttribute(newId, "positionDiffX").as<int>();
+    if (posDiff != 0) {
+        x += posDiff;
     }
 
     bool buildBlock = false;
-    if (ResourceManager::getAttribute(newId, "build_block") == "true")
+    if (ResourceManager::getRawAttribute(newId, "buildBlock").as<std::string>() == "true")
         buildBlock = true;
 
-    if (ResourceManager::getAttribute(newId, "texture_type") == "animation") {
+    if (ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
         float anim_speed = 1;
-        if (ResourceManager::getAttribute(newId, "anim_speed") != "")
-            anim_speed = (float)std::atof(ResourceManager::getAttribute(newId, "anim_speed").c_str());
+        if (ResourceManager::getRawAttribute(newId, "animSpeed") != sol::nil)
+            anim_speed = ResourceManager::getRawAttribute(newId, "animSpeed").as<float>();
 
-        if (ResourceManager::getAttribute(newId, "synchronized_anim") == "true")
+        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
             tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(newId), buildBlock);
 
         else tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, sf::seconds(anim_speed), buildBlock);
@@ -264,32 +274,47 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
-    std::string posDiff;
-    posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_y");
-    if (!posDiff.empty()) {
-        position.y += std::stoi(posDiff);
-    }
-    posDiff = ResourceManager::getAttribute(this->getLowestTile()->getId(), "position_diff_x");
-    if (!posDiff.empty()) {
-        position.x += std::stoi(posDiff);
+    int posDiff;
+
+    posDiff = 0;
+    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY").as<int>();
+        if (posDiff != 0) {
+            position.y += posDiff;
+        }
     }
 
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_y");
-    if (!posDiff.empty()) {
-        position.y += std::stoi(posDiff);
+    posDiff = 0;
+    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX").as<int>();
+        if (posDiff != 0) {
+            position.x += posDiff;
+        }
     }
-    posDiff = ResourceManager::getAttribute(newId, "position_diff_x");
-    if (!posDiff.empty()) {
-        position.x += std::stoi(posDiff);
+
+    posDiff = 0;
+    if (ResourceManager::getRawAttribute(newId, "positionDiffY") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(newId, "positionDiffY").as<int>();
+        if (posDiff != 0) {
+            position.y += posDiff;
+        }
+    }
+
+    posDiff = 0;
+    if (ResourceManager::getRawAttribute(newId, "positionDiffX") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(newId, "positionDiffX").as<int>();
+        if (posDiff != 0) {
+            position.x += posDiff;
+        }
     }
 
     int width = 1;
-    if (!ResourceManager::getAttribute(newId, "tile_width").empty())
-        width = std::stoi(ResourceManager::getAttribute(newId, "tile_width"));
+    if (ResourceManager::getRawAttribute(newId, "tileWidth") != sol::nil)
+        width = ResourceManager::getRawAttribute(newId, "tileWidth").as<int>();
 
     int height = 1;
-    if (!ResourceManager::getAttribute(newId, "tile_height").empty())
-        height = std::stoi(ResourceManager::getAttribute(newId, "tile_height"));
+    if (ResourceManager::getRawAttribute(newId, "tileHeight") != sol::nil)
+        height = ResourceManager::getRawAttribute(newId, "tileHeight").as<int>();
 
     auto objectIt = objects.end();
     for(int i = 0; i < chosenTiles.size(); i++) {
@@ -299,7 +324,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
             if(objectIt != objects.end())
                 objects.erase(objectIt);
 
-            (chosenTiles[i]->setObjectOnTile(nullptr));
+            chosenTiles[i]->setObjectOnTile(nullptr);
         }
     }
 
@@ -309,7 +334,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
 }
 
 bool Map::removeObject(PlayerData &owner) {
-    if (chosenObject == nullptr || chosenObject->getId() == "city_hall")
+    if (chosenObject == nullptr || chosenObject->getId() == "cityHall")
         return false;
 
     auto objectIt = objects.end();
@@ -328,19 +353,19 @@ bool Map::removeObject(PlayerData &owner) {
 
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner) {
     bool buildBlock = false;
-    if (ResourceManager::getAttribute(id, "build_block") == "true")
+    if (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true")
         buildBlock = true;
 
-    if (ResourceManager::getAttribute(id, "object_type") == "building")
+    if (ResourceManager::getRawAttribute(id, "objectType").as<std::string>() == "building")
         this->choiceGoodBuildingType(id, position, size, owner, buildBlock);
 
-    else if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
+    else if (ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
         float anim_speed = 1;
 
-        if (!ResourceManager::getAttribute(id, "anim_speed").empty())
-            anim_speed = (float) std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
+        if (ResourceManager::getRawAttribute(id, "animSpeed") != sol::nil)
+            anim_speed = ResourceManager::getRawAttribute(id, "animSpeed").as<float>();
 
-        if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
+        if (ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true")
             objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), position.x, position.y, size.x, size.y,
                     ResourceManager::getSyncAnimation(id), chosenTiles, buildBlock));
 
@@ -355,7 +380,7 @@ void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector
 void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData &owner, bool buildBlock) {
     MapBuilding* building;
 
-    if (id == "city_hall")
+    if (id == "cityHall")
         building = new MapCityHall(id, ResourceManager::getTexture(id), position.x, position.y,
                 size.x, size.y, chosenTiles, &owner, buildBlock);
 
@@ -363,9 +388,11 @@ void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vect
         building = new MapHouse(id, ResourceManager::getTexture(id), position.x, position.y,
                                    size.x, size.y, chosenTiles, &owner, buildBlock);
 
-    else if (id == "wood_camp")
+    else if (id == "woodCamp")
         building = new MapWoodCamp(id, ResourceManager::getTexture(id), position.x, position.y,
                                 size.x, size.y, chosenTiles, &owner, buildBlock);
+
+    else return;
 
     objects.push_back(building);
 }
@@ -418,8 +445,8 @@ void Map::interact(Hud& hud, PlayerData& owner) {
         }
     }
 
-    else if (mapInteraction.getChosenID() != "city_hall" || owner.getCityHall() == nullptr) {
-        if(mapInteraction.getChosenID() != "city_hall" && owner.getCityHall() == nullptr)
+    else if (mapInteraction.getChosenID() != "cityHall" || owner.getCityHall() == nullptr) {
+        if(mapInteraction.getChosenID() != "cityHall" && owner.getCityHall() == nullptr)
             return;
 
         if ((object = mapInteraction.buildObject(owner)) == nullptr)
