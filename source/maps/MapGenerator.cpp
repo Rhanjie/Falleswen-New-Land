@@ -187,22 +187,27 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                     buildBlock = true;
             }
 
-            if (ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                float anim_speed = 1;
-                if (ResourceManager::getRawAttribute(id, "animSpeed") != sol::nil)
-                    anim_speed = ResourceManager::getRawAttribute(id, "animSpeed").as<float>();
+            if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil) {
+                if (ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
+                    float animSpeed = 1;
+                    if (ResourceManager::getRawAttribute(id, "animSpeed") != sol::nil)
+                        animSpeed = ResourceManager::getRawAttribute(id, "animSpeed").as<float>();
 
-                if (ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true")
-                    tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                        colorsVarInt, ResourceManager::getSyncAnimation(id),
-                                                        buildBlock, tileHeight));
+                    if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil) {
+                        if (ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true")
+                            tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
+                                    colorsInt, colorsVarInt, ResourceManager::getSyncAnimation(id), buildBlock, tileHeight));
+                    }
 
-                else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                         colorsVarInt, sf::seconds(anim_speed), buildBlock, tileHeight));
+                    else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y,
+                            colorsInt, colorsVarInt, sf::seconds(animSpeed), buildBlock, tileHeight));
 
+                    continue;
+                }
             }
-            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                             colorsVarInt, buildBlock, tileHeight));
+
+            tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y,
+                    colorsInt, colorsVarInt, buildBlock, tileHeight));
         }
     }
 }
