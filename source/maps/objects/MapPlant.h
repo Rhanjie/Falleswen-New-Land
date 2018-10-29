@@ -5,9 +5,10 @@
 #include "../MapRenderedObject.h"
 #include "../tiles/MapTile.h"
 
-class MapPlant : public MapRenderedObject {
+class MapPlant: public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture,
+             int posX, int posY, std::vector<MapTile*> tilesUnder);
 
     void update() override;
 
@@ -25,9 +26,11 @@ protected:
     std::string name = "Unnamed";
 
     bool buildBlock = false;
+    bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
 
     virtual void setCenteredPosition(int posX, int posY, bool centered);
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

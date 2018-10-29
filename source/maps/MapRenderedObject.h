@@ -33,6 +33,7 @@ protected:
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;
 
+    virtual void loadLuaValues(const ExTexture &texture);
 };
 
 #endif //IZOGAME_MAPRENDEREDOBJECT_H

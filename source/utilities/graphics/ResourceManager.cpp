@@ -31,9 +31,9 @@ void ResourceManager::loadAll() {
             if (script[files[i]][textureId] != sol::nil)
                 argsTable = script[files[i]][textureId];
 
-            for (const auto& key_value_pair : argsTable) {
-                sol::object rawArg = key_value_pair.first;
-                sol::object rawValue = key_value_pair.second;
+            for (const auto& rawPair : argsTable) {
+                sol::object rawArg = rawPair.first;
+                sol::object rawValue = rawPair.second;
 
                 if (rawValue != sol::nil)
                     attributes[textureId].insert(std::make_pair(rawArg.as<std::string>(), rawValue));
@@ -70,16 +70,47 @@ void ResourceManager::loadAll() {
                 textures[textureId] = auxiliaryTexture;
                 Logger::debug("Texture [" + textureId + "] loaded!");
 
+                //TODO: Finish loading animations from lua file
                 if (type == "animation") {
                     if (script[files[i]][textureId]["synchronizedAnim"] != sol::nil) {
-                        std::string test = script[files[i]][textureId]["synchronizedAnim"];
-
                         if ((std::string) script[files[i]][textureId]["synchronizedAnim"] == "true") {
                             float frameTime = 1;
 
+                            if (script[files[i]][textureId]["animations"] != sol::nil) {
+                                sol::table animations = script[files[i]][textureId]["animations"];
+                                bool first = false;
+                                for (const auto &rawPair : animations) {
+                                    if (first == false) {
+                                        syncAnimations[textureId] = new Animation(*textures[textureId], 2, sf::seconds(frameTime));
+
+                                        first = true;
+                                        continue;
+                                    }
+
+                                    std::string animName11;
+                                    std::string animName22;
+                                    int row = 1;
+                                    int columns = 1;
+
+                                    sol::object rawKey11 = pair.first;
+                                    animName11 = rawKey11.as<std::string>();
+
+                                    sol::object rawKey22 = pair.second;
+                                    animName22 = rawKey22.as<std::string>();
+
+                                    std::cout << "Dodaje nowa animacje: " << animName11 << " ... " << animName22 << std::endl;
+
+                                    if (rawKey11 != sol::nil) {
+                                        syncAnimations[textureId]->add(animName11, 1, 2, sf::seconds(1));
+                                    }
+
+
+                                }
+                            }
+
                             //if (script[files[i]][textureId]["synchronizedAnim"])
 
-                            syncAnimations[textureId] = new Animation(*textures[textureId], sf::seconds(0.8));
+
 
                             Logger::debug("SyncAnimation [" + textureId + "] loaded!");
                         }
@@ -121,7 +152,7 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     if (ResourceManager::getInstance().syncAnimations.find(id) == ResourceManager::getInstance().syncAnimations.end()) {
         Logger::warning("Cannot find synchronized animation with id: [" + id + "]");
 
-        return *new Animation(*ResourceManager::getInstance().textures["default"], sf::seconds(1));
+        return *new Animation(*ResourceManager::getInstance().textures["default"], 1, sf::seconds(1));
     }
 
     return *ResourceManager::getInstance().syncAnimations[id];

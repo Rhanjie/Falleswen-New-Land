@@ -9,11 +9,13 @@
 struct AnimationData {
     int row = 1;
     int col = 1;
+
+    sf::Time frameTime = sf::seconds(1);
 };
 
 class Animation {
 public:
-    Animation(const ExTexture &_texture, sf::Time _frameTime);
+    Animation(const ExTexture &_texture, int columns, sf::Time _frameTime);
 
     const ExTexture &texture;
     std::vector<sf::Sprite*>sprites;
@@ -23,7 +25,7 @@ public:
     void play();
 
     void set(const std::string& id);
-    void add(const std::string& id, int row, int columns);
+    void add(const std::string& id, int row, int columns, sf::Time frameTime);
 
     void addSprite(sf::Sprite* sprite);
 

@@ -9,17 +9,17 @@
 
 class MapTileAnimated: public MapTile {
 public:
-    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3],
-                    int colorVar[3], sf::Time frameTime, bool buildBlock, int height = 0);
-
-    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3],
-                    int colorVar[3], Animation &synchronizedAnimation, bool buildBlock,  int height = 0);
+    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+            int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
 
     void update() override;
     Animation& getAnimation();
 
-private:
+protected:
     Animation* animation;
+
+    void loadLuaValues(const ExTexture &texture) override;
+    void loadLuaAnimations(const ExTexture &texture);
 };
 
 #endif //IZOGAME_MAPTILEANIMATED_H

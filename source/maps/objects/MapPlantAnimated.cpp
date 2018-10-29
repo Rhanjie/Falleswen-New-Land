@@ -1,27 +1,21 @@
 #include "MapPlantAnimated.h"
 
-MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH,
-        sf::Time frameTime, std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos)
-        : MapPlant(id, texture, posX, posY, tiledW, tiledH, tilesUnder, buildBlock) {
+MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+        std::vector<MapTile*> tilesUnder, bool synchronized)
+        : MapPlant(id, texture, posX, posY, tilesUnder) {
+    this->loadLuaValues(texture);
 
-    animation = new Animation(texture, frameTime);
-    animation->addSprite(&sprite);
+    if (synchronized)
+        animation = &ResourceManager::getSyncAnimation(id);
 
-    sizeW = texture.getWFrame();
-    sizeH = texture.getHFrame();
-    setCenteredPosition(posX, posY, centerPos);
-}
+    else this->loadLuaAnimations(texture);
 
-MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH,
-        Animation &synchronizedAnimation, std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos)
-    : MapPlant(id, texture, posX, posY, tiledW, tiledH, tilesUnder, buildBlock) {
-
-    animation = &synchronizedAnimation;
-    animation->addSprite(&sprite);
+    if (texture.getType() == "animation") {
+        animation->addSprite(&sprite);
+    }
 
     sizeW = texture.getWFrame();
     sizeH = texture.getHFrame();
-    setCenteredPosition(posX, posY, centerPos);
 }
 
 void MapPlantAnimated::update() {
@@ -32,4 +26,17 @@ void MapPlantAnimated::update() {
 
 Animation &MapPlantAnimated::getAnimation() {
     return *animation;
+}
+
+void MapPlantAnimated::loadLuaValues(const ExTexture &texture) {
+    //MapPlant::loadLuaValues(texture);
+}
+
+void MapPlantAnimated::loadLuaAnimations(const ExTexture &texture) {
+    float animSpeed = 1;
+    if (ResourceManager::getRawAttribute(id, "animSpeed") != sol::nil)
+        animSpeed = ResourceManager::getRawAttribute(id, "animSpeed").as<float>();
+
+    //TODO: Load columns
+    animation = new Animation(texture, 2, sf::seconds(animSpeed));
 }

@@ -2,13 +2,14 @@
 
 MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY)
     : id(id), posX(posX), posY(posY) {
+    this->loadLuaValues(texture);
 
     if(texture.getType() == "multi")
         sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
 
     else sprite.setTexture(texture);
 
-    sprite.setPosition(posX, posY);
+    sprite.setPosition(this->posX, this->posY);
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {
@@ -48,4 +49,22 @@ void MapRenderedObject::setDefaultColor() {
 
 void MapRenderedObject::resetColor() {
     sprite.setColor(normalColor);
+}
+
+void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
+    int posDiff = 0;
+    if (ResourceManager::getRawAttribute(id, "positionDiffY") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(id, "positionDiffY").as<int>();
+        if (posDiff != 0) {
+            posY += posDiff;
+        }
+    }
+
+    posDiff = 0;
+    if (ResourceManager::getRawAttribute(id, "positionDiffX") != sol::nil) {
+        posDiff = ResourceManager::getRawAttribute(id, "positionDiffX").as<int>();
+        if (posDiff != 0) {
+            posX += posDiff;
+        }
+    }
 }

@@ -6,17 +6,17 @@
 
 class MapPlantAnimated : public MapPlant {
 public:
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, sf::Time frameTime,
-                     std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos = false);
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, Animation &synchronizedAnimation,
-                     std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos = false);
+    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+            std::vector<MapTile*> tilesUnder, bool synchronized);
 
     void update() override;
     Animation& getAnimation();
 
-private:
+protected:
     Animation* animation;
 
+    void loadLuaValues(const ExTexture &texture) override;
+    void loadLuaAnimations(const ExTexture &texture);
 };
 
 #endif //IZOGAME_MAPPLANTANIMATED_H

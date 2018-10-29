@@ -1,8 +1,9 @@
 #include "MapWoodCamp.h"
 
 MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, int posX, int posY,
-                         int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
-        : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
+                         std::vector<MapTile *> &tilesUnder, PlayerData* owner)
+        : MapBuilding(id, texture, posX, posY, tilesUnder, owner) {
+    this->loadLuaValues(texture);
 
     name = "Wood Camp";
     desc = "A building that collects woods\n"
@@ -35,4 +36,8 @@ void MapWoodCamp::updateWork() {
 
         woodAmount = 0;
     }
+}
+
+void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
+    //MapBuilding::loadLuaValues(texture);
 }

@@ -9,7 +9,7 @@
 class MapBuilding: public MapPlant {
 public:
     MapBuilding(const std::string &id, const ExTexture &texture, int posX, int posY,
-                int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
+                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     virtual void updatePlayer() = 0;
@@ -31,6 +31,8 @@ protected:
 
     sf::Time buildTime = sf::seconds(0);
     sf::Vector2i tileSize;
+
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

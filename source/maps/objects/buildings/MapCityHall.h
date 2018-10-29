@@ -3,10 +3,10 @@
 
 #include "MapBuilding.h"
 
-class MapCityHall: public MapBuilding {
+class MapCityHall final: public MapBuilding {
 public:
     MapCityHall(const std::string &id, const ExTexture &texture, int posX, int posY,
-                int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
+                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     void updatePlayer() override;
@@ -20,11 +20,13 @@ public:
     void addMoney(int money);
     int getMoney();
 
-private:
+protected:
     sf::Clock clock;
 
     int money = 0;
     std::map<std::string, int>resources;
+
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

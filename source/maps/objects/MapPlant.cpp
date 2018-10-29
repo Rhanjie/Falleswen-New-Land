@@ -1,20 +1,19 @@
 #include "MapPlant.h"
 #include "../Map.h"
 
-MapPlant::MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tilesUnder, bool buildBlock, bool centerPos)
+MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
+                   int posX, int posY, std::vector<MapTile*> tilesUnder)
     : MapRenderedObject(id, texture, posX, posY) {
+    this->loadLuaValues(texture);
     sizeW = texture.getWFrame();
     sizeH = texture.getHFrame();
 
-    this->tilesUnder  = tilesUnder;
-    this->buildBlock  = buildBlock;
-    this->tiledWidth  = tiledW;
-    this->tiledHeight = tiledH;
+    this->tilesUnder = tilesUnder;
 
     for(auto tile : this->tilesUnder)
         tile->setObjectOnTile(this);
 
-    setCenteredPosition(posX, posY, centerPos);
+    setCenteredPosition(this->posX, this->posY, centerPosition);
 }
 
 void MapPlant::setCenteredPosition(int x, int y, bool centered) {
@@ -53,4 +52,22 @@ bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
 
     return ((firstY  < secondY) || (firstY == secondY &&
             (first->tiledWidth > second->tiledWidth || first->tiledHeight > second->tiledHeight)));
+}
+
+void MapPlant::loadLuaValues(const ExTexture &texture) {
+    //MapRenderedObject::loadLuaValues(texture);
+
+    if (ResourceManager::getRawAttribute(id, "buildBlock") != sol::nil) {
+        if (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true")
+            buildBlock = true;
+    }
+
+    if (ResourceManager::getRawAttribute(id, "tileWidth") != sol::nil)
+        this->tiledWidth = ResourceManager::getRawAttribute(id, "tileWidth").as<int>();
+
+    if (ResourceManager::getRawAttribute(id, "tileHeight") != sol::nil)
+        this->tiledHeight = ResourceManager::getRawAttribute(id, "tileHeight").as<int>();
+
+    if (ResourceManager::getRawAttribute(id, "centerPos") != sol::nil)
+        centerPosition = (ResourceManager::getRawAttribute(id, "centerPos").as<std::string>() == "true");
 }

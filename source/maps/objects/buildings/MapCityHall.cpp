@@ -1,8 +1,9 @@
 #include "MapCityHall.h"
 
 MapCityHall::MapCityHall(const std::string &id, const ExTexture &texture, int posX, int posY,
-        int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
-        : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
+        std::vector<MapTile *> &tilesUnder, PlayerData* owner)
+        : MapBuilding(id, texture, posX, posY, tilesUnder, owner) {
+    this->loadLuaValues(texture);
 
     money = 1000;
     resources["wood"] = 10;
@@ -61,4 +62,8 @@ void MapCityHall::addMoney(int money) {
 
 int MapCityHall::getMoney() {
     return money;
+}
+
+void MapCityHall::loadLuaValues(const ExTexture &texture) {
+    //MapBuilding::loadLuaValues(texture);
 }

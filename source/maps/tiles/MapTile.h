@@ -7,8 +7,8 @@
 class MapPlant;
 class MapTile : public MapRenderedObject {
 public:
-    MapTile(const std::string &id, const ExTexture &texture, int posX, int posY, int colorBase[3], int colorVar[3],
-            bool buildingBlock, int height = 0);
+    MapTile(const std::string &id, const ExTexture &texture, int posX, int posY,
+            int colorBase[3], int colorVar[3], int height = 0);
 
     void update() override;
 
@@ -20,11 +20,13 @@ public:
     int getHeight();
     void setHeight(int height);
 
-private:
-    bool buildBlock;
-    int height;
+protected:
+    bool buildBlock = false;
+    int height = 0;
 
     MapPlant* object = nullptr;
+
+    void loadLuaValues(const ExTexture &texture) override;
 };
 
 #endif //IZOGAME_MAPTILE_H
