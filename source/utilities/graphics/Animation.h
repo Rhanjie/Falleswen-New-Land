@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
+#include "ResourceManager.h"
 #include "../Logger.h"
 #include "ExTexture.h"
 
@@ -15,7 +16,7 @@ struct AnimationData {
 
 class Animation {
 public:
-    Animation(const ExTexture &_texture, int columns, sf::Time _frameTime);
+    Animation(const ExTexture &_texture);
 
     const ExTexture &texture;
     std::vector<sf::Sprite*>sprites;
@@ -28,6 +29,8 @@ public:
     void add(const std::string& id, int row, int columns, sf::Time frameTime);
 
     void addSprite(sf::Sprite* sprite);
+
+    void loadAnimationsFromLua(const std::string& id);
 
 private:
     sf::Time frameTime;

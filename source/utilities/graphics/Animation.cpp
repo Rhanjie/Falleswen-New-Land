@@ -1,11 +1,7 @@
 #include "Animation.h"
 
-Animation::Animation(const ExTexture &_texture, int columns, sf::Time _frameTime)
-        : texture(_texture)
-        , frameTime(_frameTime){
-
-    this->add("idle", 0, columns, frameTime); //texture.getColumns()
-    this->set("idle");
+Animation::Animation(const ExTexture &_texture)
+        : texture(_texture) {
 }
 
 void Animation::play() {
@@ -21,6 +17,7 @@ void Animation::set(const std::string& id) {
         currAnimName = id;
         currentAnim  = data[id].row;
         currentFrame = 0;
+        frameTime = data[id].frameTime;
     }
 }
 
@@ -51,4 +48,42 @@ void Animation::addSprite(sf::Sprite* sprite) {
     unsigned int h = texture.getHFrame();
 
     (*(sprites.end() - 1))->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
+}
+
+//TODO: Problem with that method - Freezes application
+void Animation::loadAnimationsFromLua(const std::string &id) {
+    if (ResourceManager::getRawAttribute(id, "animations") != sol::nil) {
+        sol::table animations = ResourceManager::getRawAttribute(id, "animations").as<sol::table>();
+
+        int row = 0;
+        for (const auto &rawPair : animations) {
+            int columns = 1;
+            float frameTime = 1;
+
+            sol::object rawAnimationName = rawPair.first;
+            std::string animationName = rawAnimationName.as<std::string>();
+
+            sol::object rawAnimationValues = rawPair.second;
+            sol::table animationValues = rawAnimationValues.as<sol::table>();
+
+            //TODO: Improve that code
+            int j = 1;
+            for (const auto &values : animationValues) {
+                sol::object rawValue = values.second;
+
+                if (j++ == 1)
+                    columns = rawValue.as<int>();
+                else frameTime = rawValue.as<float>();
+            }
+
+            this->add(animationName, row++, columns, sf::seconds(frameTime));
+
+            Logger::debug(" - New sub animation " + animationName + " added!");
+            Logger::debug("   - Columns  : " + std::to_string(columns));
+            Logger::debug("   - FrameTime: " + std::to_string(frameTime));
+
+            if (currAnimName.empty())
+                this->set(animationName);
+        }
+    }
 }

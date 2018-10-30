@@ -7,8 +7,8 @@
 #include "../Logger.h"
 #include "ExTexture.h"
 #include "ManySprites.h"
-#include "Animation.h"
 
+class Animation;
 class ResourceManager {
 public:
     static ExTexture &getTexture(std::string id);
@@ -22,6 +22,8 @@ public:
 
     static ResourceManager &getInstance();
 
+    void loadAll();
+
 private:
     std::map<std::string, ExTexture*> textures;
     std::map<std::string, ManySprites*> multiSprite;
@@ -29,9 +31,9 @@ private:
     std::map<std::string, std::map<std::string, sol::object>> attributes;
 
     sol::state script;
+    int test = 10;
 
     ResourceManager();
-    void loadAll();
 
 };
 

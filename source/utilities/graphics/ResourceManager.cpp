@@ -1,6 +1,7 @@
 #include "ResourceManager.h"
 #include "../ConfigParser.h"
 #include "../../maps/Map.h"
+#include "Animation.h"
 
 void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
@@ -70,49 +71,15 @@ void ResourceManager::loadAll() {
                 textures[textureId] = auxiliaryTexture;
                 Logger::debug("Texture [" + textureId + "] loaded!");
 
-                //TODO: Finish loading animations from lua file
                 if (type == "animation") {
                     if (script[files[i]][textureId]["synchronizedAnim"] != sol::nil) {
                         if ((std::string) script[files[i]][textureId]["synchronizedAnim"] == "true") {
-                            float frameTime = 1;
-
                             if (script[files[i]][textureId]["animations"] != sol::nil) {
-                                sol::table animations = script[files[i]][textureId]["animations"];
-                                bool first = false;
-                                for (const auto &rawPair : animations) {
-                                    if (first == false) {
-                                        syncAnimations[textureId] = new Animation(*textures[textureId], 2, sf::seconds(frameTime));
+                                syncAnimations[textureId] = new Animation(*textures[textureId]);
+                                Logger::debug("SyncAnimation [" + textureId + "] loaded!");
 
-                                        first = true;
-                                        continue;
-                                    }
-
-                                    std::string animName11;
-                                    std::string animName22;
-                                    int row = 1;
-                                    int columns = 1;
-
-                                    sol::object rawKey11 = pair.first;
-                                    animName11 = rawKey11.as<std::string>();
-
-                                    sol::object rawKey22 = pair.second;
-                                    animName22 = rawKey22.as<std::string>();
-
-                                    std::cout << "Dodaje nowa animacje: " << animName11 << " ... " << animName22 << std::endl;
-
-                                    if (rawKey11 != sol::nil) {
-                                        syncAnimations[textureId]->add(animName11, 1, 2, sf::seconds(1));
-                                    }
-
-
-                                }
+                                syncAnimations[textureId]->loadAnimationsFromLua(textureId);
                             }
-
-                            //if (script[files[i]][textureId]["synchronizedAnim"])
-
-
-
-                            Logger::debug("SyncAnimation [" + textureId + "] loaded!");
                         }
                     }
                 }
@@ -152,7 +119,7 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     if (ResourceManager::getInstance().syncAnimations.find(id) == ResourceManager::getInstance().syncAnimations.end()) {
         Logger::warning("Cannot find synchronized animation with id: [" + id + "]");
 
-        return *new Animation(*ResourceManager::getInstance().textures["default"], 1, sf::seconds(1));
+        return *new Animation(*ResourceManager::getInstance().textures["default"]);
     }
 
     return *ResourceManager::getInstance().syncAnimations[id];
@@ -169,13 +136,18 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
 }*/
 
 sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::string &attr) {
-    if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
-        ResourceManager::getInstance().attributes[id].find(attr) ==
-        ResourceManager::getInstance().attributes[id].end()) {
+    ResourceManager& resourceManager = ResourceManager::getInstance();
+
+    if (id.empty() || attr.empty())
+        return resourceManager.attributes["default"]["default"];
+
+    if (resourceManager.attributes.find(id) == resourceManager.attributes.end() ||
+        resourceManager.attributes[id].find(attr) == resourceManager.attributes[id].end()) {
         //Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
-        return ResourceManager::getInstance().attributes["default"]["default"];
+        return resourceManager.attributes["default"]["default"];
     }
-    return ResourceManager::getInstance().attributes[id][attr];
+
+    return resourceManager.attributes[id][attr];
 }
 
 ResourceManager &ResourceManager::getInstance() {
@@ -183,6 +155,7 @@ ResourceManager &ResourceManager::getInstance() {
     return resourceManager;
 }
 
+//loadAll() method in constructor freezes app
 ResourceManager::ResourceManager() {
-    this->loadAll();
+    //this->loadAll();
 }

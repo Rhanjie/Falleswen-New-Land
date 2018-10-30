@@ -57,10 +57,8 @@ bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
 void MapPlant::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
-    if (ResourceManager::getRawAttribute(id, "buildBlock") != sol::nil) {
-        if (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true")
-            buildBlock = true;
-    }
+    if (ResourceManager::getRawAttribute(id, "buildBlock") != sol::nil)
+        buildBlock = (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true");
 
     if (ResourceManager::getRawAttribute(id, "tileWidth") != sol::nil)
         this->tiledWidth = ResourceManager::getRawAttribute(id, "tileWidth").as<int>();
