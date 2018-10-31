@@ -57,17 +57,17 @@ void StageGameplay::serve(GameManager &gameManager) {
         hud.update(map, windowMousePosition);
         map.update(fixedMousePosition, camera.getView());
         player.update();
+
+
+        window->clear(sf::Color(0, 150, 255));
+
+        window->setView(camera.getView());
+        map.render(*window);
+
+        window->setView(window->getDefaultView());
+
+        window->draw(hud);
+        window->display();
     }
-
-
-    window->clear(sf::Color(0, 150, 255));
-
-    window->setView(camera.getView());
-    map.render(*window);
-
-    window->setView(window->getDefaultView());
-
-    window->draw(hud);
-    window->display();
 }
 
