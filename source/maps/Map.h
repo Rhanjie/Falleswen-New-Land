@@ -71,8 +71,8 @@ private:
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
 
-    void choiceGoodObjectType(std::string id, sf::Vector2f position, PlayerData& owner);
-    void choiceGoodBuildingType(std::string id, sf::Vector2f position, PlayerData& owner);
+    void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
+    void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
 };
 
 #endif //IZOGAME_MAP_H

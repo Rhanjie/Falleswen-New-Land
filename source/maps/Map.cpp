@@ -283,7 +283,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
         }
     }
 
-    this->choiceGoodObjectType(newId, position, owner);
+    this->choiceGoodObjectType(newId, position, chosenTiles, &owner);
 
     return *(objects.end() - 1);
 }
@@ -306,42 +306,46 @@ bool Map::removeObject(PlayerData &owner) {
     return true;
 }
 
-void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, PlayerData& owner) {
-    if (ResourceManager::getRawAttribute(id, "objectType").as<std::string>() == "building")
-        this->choiceGoodBuildingType(id, position, owner);
+void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
+    if (owner != nullptr &&
+        ResourceManager::getRawAttribute(id, "objectType") != sol::nil &&
+        ResourceManager::getRawAttribute(id, "objectType").as<std::string>() == "building") {
 
-    else if (ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-        //TODO: Checking sol::nil
-        if (ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true")
+        this->choiceGoodBuildingType(id, position, tilesUnder, owner);
+    }
+
+    else
+    if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
+        ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
+        if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
+            ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
             objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id),
-                    position.x, position.y, chosenTiles, true));
+                    position.x, position.y, tilesUnder, true));
+         }
 
         else objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id),
-                position.x, position.y, chosenTiles, false));
+                position.x, position.y, tilesUnder, false));
 
-    } else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id),
-            position.x, position.y, chosenTiles));
+    }
+
+    else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), position.x, position.y, tilesUnder));
 
 }
 
-void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, PlayerData &owner) {
-    MapBuilding* building;
+void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
+    if (owner != nullptr) {
+        if (id == "cityHall")
+            objects.push_back(new MapCityHall(id, ResourceManager::getTexture(id),
+                    position.x, position.y, tilesUnder, owner));
 
-    if (id == "cityHall")
-        building = new MapCityHall(id, ResourceManager::getTexture(id),
-                position.x, position.y, chosenTiles, &owner);
+        else if (id == "house")
+            objects.push_back(new MapHouse(id, ResourceManager::getTexture(id),
+                    position.x, position.y, tilesUnder, owner));
 
-    else if (id == "house")
-        building = new MapHouse(id, ResourceManager::getTexture(id),
-                position.x, position.y, chosenTiles, &owner);
-
-    else if (id == "woodCamp")
-        building = new MapWoodCamp(id, ResourceManager::getTexture(id),
-                position.x, position.y, chosenTiles, &owner);
-
-    else return;
-
-    objects.push_back(building);
+        else if (id == "woodCamp")
+            objects.push_back(new MapWoodCamp(id, ResourceManager::getTexture(id),
+                    position.x, position.y, tilesUnder, owner));
+    }
 }
 
 void Map::sortObjects() {

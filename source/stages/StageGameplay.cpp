@@ -54,8 +54,8 @@ void StageGameplay::serve(GameManager &gameManager) {
 
         hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
-        hud.update(map, windowMousePosition);
         map.update(fixedMousePosition, camera.getView());
+        hud.update(map, windowMousePosition);
         player.update();
 
 

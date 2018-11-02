@@ -29,7 +29,7 @@ private:
     sf::Vector2u windowSize;
 
     Minimap minimap;
-    MapBuilding* target;
+    MapBuilding* target = nullptr;
 
     void createLeftPanel();
     void createRightPanel();
