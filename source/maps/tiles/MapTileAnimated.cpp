@@ -1,8 +1,8 @@
 #include "MapTileAnimated.h"
 
-MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                                  int *colorBase, int *colorVar, bool synchronized, int height)
-        : MapTile(id, texture, posX, posY, colorBase, colorVar, height) {
+        : MapTile(id, texture, position, colorBase, colorVar, height) {
     this->loadLuaValues(texture);
 
     sprite.setTexture(texture);

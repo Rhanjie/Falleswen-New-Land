@@ -8,7 +8,7 @@
 class MapPlant: public MapRenderedObject {
 public:
     MapPlant(const std::string &id, const ExTexture &texture,
-             int posX, int posY, std::vector<MapTile*> tilesUnder);
+             sf::Vector2f position, std::vector<MapTile*> tilesUnder);
 
     void update() override;
 
@@ -29,7 +29,7 @@ protected:
     bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
 
-    virtual void setCenteredPosition(int posX, int posY, bool centered);
+    virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
 
 };

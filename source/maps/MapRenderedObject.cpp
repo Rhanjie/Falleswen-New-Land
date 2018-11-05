@@ -1,7 +1,7 @@
 #include "MapRenderedObject.h"
 
-MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY)
-    : id(id), posX(posX), posY(posY) {
+MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position)
+    : id(id), position(position) {
     this->loadLuaValues(texture);
 
     if(texture.getType() == "multi")
@@ -9,7 +9,7 @@ MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &tex
 
     else sprite.setTexture(texture);
 
-    sprite.setPosition(this->posX, this->posY);
+    sprite.setPosition(this->position);
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {
@@ -29,14 +29,13 @@ void MapRenderedObject::setId(const std::string &id) {
     this->id = id;
 }
 
-sf::Vector2i MapRenderedObject::getPosition() const{
-    return sf::Vector2i(posX, posY);
+sf::Vector2f MapRenderedObject::getPosition() const{
+    return position;
 }
 
-void MapRenderedObject::setPosition(sf::Vector2i pos) {
-    posX = pos.x;
-    posY = pos.y;
-    getSprite().setPosition(posX, posY);
+void MapRenderedObject::setPosition(sf::Vector2f pos) {
+    position = pos;
+    getSprite().setPosition(position);
 }
 
 void MapRenderedObject::render(sf::RenderWindow &window) {
@@ -52,19 +51,9 @@ void MapRenderedObject::resetColor() {
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
-    int posDiff = 0;
-    if (ResourceManager::getRawAttribute(id, "positionDiffY") != sol::nil) {
-        posDiff = ResourceManager::getRawAttribute(id, "positionDiffY").as<int>();
-        if (posDiff != 0) {
-            posY += posDiff;
-        }
-    }
+    if (ResourceManager::getRawAttribute(id, "positionDiffY") != sol::nil)
+        position.y += ResourceManager::getRawAttribute(id, "positionDiffY").as<int>();
 
-    posDiff = 0;
-    if (ResourceManager::getRawAttribute(id, "positionDiffX") != sol::nil) {
-        posDiff = ResourceManager::getRawAttribute(id, "positionDiffX").as<int>();
-        if (posDiff != 0) {
-            posX += posDiff;
-        }
-    }
+    if (ResourceManager::getRawAttribute(id, "positionDiffX") != sol::nil)
+        position.x += ResourceManager::getRawAttribute(id, "positionDiffX").as<int>();
 }

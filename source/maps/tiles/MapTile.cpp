@@ -2,9 +2,9 @@
 #include "../objects/MapPlant.h"
 #include "../Map.h"
 
-MapTile::MapTile(const std::string &id, const ExTexture &texture, int posX, int posY,
+MapTile::MapTile(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                  int colorBase[3], int colorVar[3], int height)
-        : MapRenderedObject(id, texture, posX, posY) {
+        : MapRenderedObject(id, texture, position) {
     this->loadLuaValues(texture);
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
 

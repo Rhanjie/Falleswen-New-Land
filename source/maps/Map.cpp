@@ -104,7 +104,7 @@ void Map::render(sf::RenderWindow &window) {
  * @param sf::Vector2i objPos
  * @return true|false
  */
-bool Map::isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize) {
+bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
     return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
             objPos.x <= viewableArea.x + viewableAreaSize.x/2 &&
             objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
@@ -159,27 +159,18 @@ std::vector<MapTile*>::iterator Map::getTileIterator(MapTile* tile) {
 void Map::setTile(std::string newId) {
     //TODO: Not tested yet
 
-    int posDiff;
-    float x = 0;
-    float y = 0;
-
+    sf::Vector2f position;
     auto tile = chosenTiles[0];
 
     if (tile != nullptr) {
-        x = tile->getSprite().getPosition().x;
-        y = tile->getSprite().getPosition().y;
+        position.x = tile->getSprite().getPosition().x;
+        position.y = tile->getSprite().getPosition().y;
 
-        posDiff = 0;
-        posDiff = ResourceManager::getRawAttribute(tile->getId(), "positionDiffY").as<int>();
-        if (posDiff != 0) {
-            y -= posDiff;
-        }
+        if (ResourceManager::getRawAttribute(tile->getId(), "positionDiffY") != sol::nil)
+            position.y -= ResourceManager::getRawAttribute(tile->getId(), "positionDiffY").as<int>();
 
-        posDiff = 0;
-        posDiff = ResourceManager::getRawAttribute(tile->getId(), "positionDiffX").as<int>();
-        if (posDiff != 0) {
-            x -= posDiff;
-        }
+        if (ResourceManager::getRawAttribute(tile->getId(), "positionDiffX") != sol::nil)
+            position.x -= ResourceManager::getRawAttribute(tile->getId(), "positionDiffX").as<int>();
     }
 
     sol::table colors;
@@ -187,32 +178,38 @@ void Map::setTile(std::string newId) {
     int colorsInt[3];
     int colorsVarInt[3];
 
-    colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-    if (colors != sol::nil) {
-        for(int i = 0; i < colors.size(); i++) {
-            if (i >= 3) break;
+    if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
+        colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
+        if (colors != sol::nil) {
+            for (int i = 0; i < colors.size(); i++) {
+                if (i >= 3) break;
 
-            colorsInt[i] = colors[i];
+                colorsInt[i] = colors[i];
+            }
         }
     }
 
-    colorsVar = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-    if (colorsVar != sol::nil) {
-        for(int i = 0; i < colorsVar.size(); i++) {
-            if (i >= 3) break;
+    if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
+        colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
+        if (colorsVar != sol::nil) {
+            for (int i = 0; i < colorsVar.size(); i++) {
+                if (i >= 3) break;
 
-            colorsVarInt[i] = colorsVar[i];
+                colorsVarInt[i] = colorsVar[i];
+            }
         }
     }
 
-    if (ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, true);
+    if (ResourceManager::getRawAttribute(newId, "textureType") != sol::nil &&
+        ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
+        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
+            ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
+            tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
 
-        else tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt, false);
+        else tile = new MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
     }
 
-    else tile = new MapTile(newId, ResourceManager::getTexture(newId), x, y, colorsInt, colorsVarInt);
+    else tile = new MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt);
 
     tile->setDefaultColor();
 }
@@ -225,7 +222,9 @@ MapPlant *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if ((*object)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
-            sf::Color color = image.getPixel((unsigned int)position.x - (*object)->getPosition().x, (unsigned int)position.y - (*object)->getPosition().y);
+            sf::Color color = image.getPixel(
+                    (unsigned int)(position.x - (*object)->getPosition().x),
+                    (unsigned int)(position.y - (*object)->getPosition().y));
 
             if (color != sf::Color(0, 0, 0, 0))
                 return *object;
@@ -255,21 +254,11 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
-    int posDiff = 0;
-    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY") != sol::nil) {
-        posDiff = ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY").as<int>();
-        if (posDiff != 0) {
-            position.y -= posDiff;
-        }
-    }
+    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY") != sol::nil)
+        position.y -= ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffY").as<int>();
 
-    posDiff = 0;
-    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX") != sol::nil) {
-        posDiff = ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX").as<int>();
-        if (posDiff != 0) {
-            position.x -= posDiff;
-        }
-    }
+    if (ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX") != sol::nil)
+        position.x -= ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX").as<int>();
 
     auto objectIt = objects.end();
     for(int i = 0; i < chosenTiles.size(); i++) {
@@ -319,32 +308,27 @@ void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, std::vecto
         ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
-            objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id),
-                    position.x, position.y, tilesUnder, true));
+            objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), position, tilesUnder, true));
          }
 
-        else objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id),
-                position.x, position.y, tilesUnder, false));
+        else objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), position, tilesUnder, false));
 
     }
 
-    else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), position.x, position.y, tilesUnder));
+    else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), position, tilesUnder));
 
 }
 
 void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
     if (owner != nullptr) {
         if (id == "cityHall")
-            objects.push_back(new MapCityHall(id, ResourceManager::getTexture(id),
-                    position.x, position.y, tilesUnder, owner));
+            objects.push_back(new MapCityHall(id, ResourceManager::getTexture(id), position, tilesUnder, owner));
 
         else if (id == "house")
-            objects.push_back(new MapHouse(id, ResourceManager::getTexture(id),
-                    position.x, position.y, tilesUnder, owner));
+            objects.push_back(new MapHouse(id, ResourceManager::getTexture(id), position, tilesUnder, owner));
 
         else if (id == "woodCamp")
-            objects.push_back(new MapWoodCamp(id, ResourceManager::getTexture(id),
-                    position.x, position.y, tilesUnder, owner));
+            objects.push_back(new MapWoodCamp(id, ResourceManager::getTexture(id), position, tilesUnder, owner));
     }
 }
 

@@ -7,7 +7,7 @@
 class MapPlant;
 class MapTile : public MapRenderedObject {
 public:
-    MapTile(const std::string &id, const ExTexture &texture, int posX, int posY,
+    MapTile(const std::string &id, const ExTexture &texture, sf::Vector2f position,
             int colorBase[3], int colorVar[3], int height = 0);
 
     void update() override;

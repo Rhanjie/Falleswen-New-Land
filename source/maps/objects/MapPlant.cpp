@@ -2,8 +2,8 @@
 #include "../Map.h"
 
 MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
-                   int posX, int posY, std::vector<MapTile*> tilesUnder)
-    : MapRenderedObject(id, texture, posX, posY) {
+                   sf::Vector2f position, std::vector<MapTile*> tilesUnder)
+    : MapRenderedObject(id, texture, position) {
     this->loadLuaValues(texture);
     sizeW = texture.getWFrame();
     sizeH = texture.getHFrame();
@@ -13,12 +13,12 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
     for(auto tile : this->tilesUnder)
         tile->setObjectOnTile(this);
 
-    setCenteredPosition(this->posX, this->posY, centerPosition);
+    setCenteredPosition(this->position, centerPosition);
 }
 
-void MapPlant::setCenteredPosition(int x, int y, bool centered) {
-    int newX = x - sizeW / 2;
-    int newY = y - sizeH;
+void MapPlant::setCenteredPosition(sf::Vector2f position, bool centered) {
+    float newX = position.x - sizeW / 2;
+    float newY = position.y - sizeH;
     int yAdjustment = 0;
 
     for(auto tile : this->tilesUnder) {
@@ -26,7 +26,7 @@ void MapPlant::setCenteredPosition(int x, int y, bool centered) {
             yAdjustment = tile->getHeight();
     }
 
-    setPosition(sf::Vector2i(newX, newY + yAdjustment));
+    setPosition(sf::Vector2f(newX, newY + yAdjustment));
 }
 
 void MapPlant::update() {
@@ -47,8 +47,8 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
 
 //TODO: Optimize sort method
 bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
-    int  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
-    int secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
+    float  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
+    float secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
 
     return ((firstY  < secondY) || (firstY == secondY &&
             (first->tiledWidth > second->tiledWidth || first->tiledHeight > second->tiledHeight)));

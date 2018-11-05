@@ -1,8 +1,8 @@
 #include "MapHouse.h"
 
-MapHouse::MapHouse(const std::string &id, const ExTexture &texture, int posX, int posY,
+MapHouse::MapHouse(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                    std::vector<MapTile *> &tilesUnder, PlayerData* owner)
-        : MapBuilding(id, texture, posX, posY, tilesUnder, owner) {
+        : MapBuilding(id, texture, position, tilesUnder, owner) {
     this->loadLuaValues(texture);
 
     name = "House";

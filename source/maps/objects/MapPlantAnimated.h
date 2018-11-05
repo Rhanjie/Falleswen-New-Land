@@ -6,7 +6,7 @@
 
 class MapPlantAnimated : public MapPlant {
 public:
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+    MapPlantAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
             std::vector<MapTile*> tilesUnder, bool synchronized);
 
     void update() override;

@@ -32,7 +32,7 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    bool isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
+    bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
     std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 

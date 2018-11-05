@@ -9,7 +9,7 @@
 
 class MapTileAnimated: public MapTile {
 public:
-    MapTileAnimated(const std::string &id, const ExTexture &texture, int posX, int posY,
+    MapTileAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
             int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
 
     void update() override;

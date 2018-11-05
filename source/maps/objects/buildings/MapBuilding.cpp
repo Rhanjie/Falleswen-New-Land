@@ -1,8 +1,8 @@
 #include "MapBuilding.h"
 
-MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, int posX, int posY,
+MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapPlant(id, texture, posX, posY, tilesUnder) {
+        : MapPlant(id, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 
     this->owner = owner;
