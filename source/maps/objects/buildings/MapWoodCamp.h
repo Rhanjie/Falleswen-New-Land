@@ -4,19 +4,21 @@
 #include "MapBuilding.h"
 #include "MapCityHall.h"
 
-class MapWoodCamp: public MapBuilding {
+class MapWoodCamp final: public MapBuilding {
 public:
-    MapWoodCamp(const std::string &id, const ExTexture &texture, int posX, int posY,
-                int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
+    MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     void updatePlayer() override;
     void updateWork() override;
 
-private:
+protected:
     sf::Clock timeToReceive;
 
     int woodAmount = 0;
+
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

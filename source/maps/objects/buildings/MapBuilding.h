@@ -8,8 +8,8 @@
 
 class MapBuilding: public MapPlant {
 public:
-    MapBuilding(const std::string &id, const ExTexture &texture, int posX, int posY,
-                int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
+    MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     virtual void updatePlayer() = 0;
@@ -32,7 +32,7 @@ protected:
     int hp = 100;
     //TODO: Workers
 
-    void loadConfigValues();
+    void loadLuaValues(const ExTexture &texture) override;
 };
 
 #endif //IZOGAME_MAP_BUILDING_H

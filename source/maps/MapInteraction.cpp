@@ -10,8 +10,10 @@ MapInteraction::MapInteraction(Map* map)
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     for(auto &tile : map->chosenTiles) {
         if (tile != nullptr) {
-            if (map->chosenObject != nullptr)
+            if (map->chosenObject != nullptr) {
                 map->chosenObject->resetColor();
+                map->chosenObject->setShadowAlpha(255);
+            }
 
             tile->resetColor();
         }
@@ -23,6 +25,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     if (map->chosenObject != nullptr) {
         map->chosenObject->setDefaultColor();
         map->chosenObject->getSprite().setColor(sf::Color(100, 100, 100, 100));
+        map->chosenObject->setShadowAlpha(80);
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
@@ -58,15 +61,19 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
         position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 
-        std::string posDiff;
-        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_x");
-        if (!posDiff.empty()) {
-            position.x += std::stoi(posDiff);
+        int posDiff;
+        if (ResourceManager::getRawAttribute(chosenId, "positionDiffX") != sol::nil) {
+            posDiff = ResourceManager::getRawAttribute(chosenId, "positionDiffX").as<int>();
+            if (posDiff != 0) {
+                position.x += posDiff;
+            }
         }
 
-        posDiff = ResourceManager::getAttribute(chosenId, "position_diff_y");
-        if (!posDiff.empty()) {
-            position.y += std::stoi(posDiff);
+        if (ResourceManager::getRawAttribute(chosenId, "positionDiffY")) {
+            posDiff = ResourceManager::getRawAttribute(chosenId, "positionDiffY").as<int>();
+            if (posDiff != 0) {
+                position.y += posDiff;
+            }
         }
 
         chosenObject.setPosition(sf::Vector2f(position));
@@ -108,12 +115,12 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     map->chosenTiles.clear();
 
     int tiledWidth = 1;
-    if (!ResourceManager::getAttribute(chosenId, "tile_width").empty())
-        tiledWidth = std::stoi(ResourceManager::getAttribute(chosenId, "tile_width"));
+    if (ResourceManager::getRawAttribute(chosenId, "tileWidth") != sol::nil)
+        tiledWidth = ResourceManager::getRawAttribute(chosenId, "tileWidth").as<int>();
 
     int tiledHeight = 1;
-    if (!ResourceManager::getAttribute(chosenId, "tile_height").empty())
-        tiledHeight = std::stoi(ResourceManager::getAttribute(chosenId, "tile_height"));
+    if (ResourceManager::getRawAttribute(chosenId, "tileHeight") != sol::nil)
+        tiledHeight = ResourceManager::getRawAttribute(chosenId, "tileHeight").as<int>();
 
     //Or (ceil(WH / 2.0f) - 1)
     double centeringX = floor(tiledWidth  / 2.0f);
@@ -135,16 +142,16 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
 
 void MapInteraction::loadNeededResources() {
     moneyCost = 0;
-    if (!ResourceManager::getAttribute(chosenId, "money_cost").empty())
-        moneyCost = std::stoi(ResourceManager::getAttribute(chosenId, "money_cost"));
+    if (ResourceManager::getRawAttribute(chosenId, "moneyCost") != sol::nil)
+        moneyCost = ResourceManager::getRawAttribute(chosenId, "moneyCost").as<int>();
 
     woodCost = 0;
-    if (!ResourceManager::getAttribute(chosenId, "wood_cost").empty())
-        woodCost = std::stoi(ResourceManager::getAttribute(chosenId, "wood_cost"));
+    if (ResourceManager::getRawAttribute(chosenId, "woodCost") != sol::nil)
+        woodCost = ResourceManager::getRawAttribute(chosenId, "woodCost").as<int>();
 
     stoneCost = 0;
-    if (!ResourceManager::getAttribute(chosenId, "stone_cost").empty())
-        stoneCost = std::stoi(ResourceManager::getAttribute(chosenId, "stone_cost"));
+    if (ResourceManager::getRawAttribute(chosenId, "stoneCost") != sol::nil)
+        stoneCost = ResourceManager::getRawAttribute(chosenId, "stoneCost").as<int>();
 }
 
 bool MapInteraction::checkNeededResources(PlayerData& owner, bool takeIt) {

@@ -4,30 +4,38 @@
 #include <SFML/Graphics.hpp>
 #include "../MapRenderedObject.h"
 #include "../tiles/MapTile.h"
+#include "../Shadow.h"
 
-class MapPlant : public MapRenderedObject {
+class MapPlant: public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH, std::vector<MapTile*> tileUnder, bool buildBlock, bool centerPos = false);
+    MapPlant(const std::string &id, const ExTexture &texture,
+             sf::Vector2f position, std::vector<MapTile*> tilesUnder);
 
     void update() override;
+    void render(sf::RenderWindow &window) override;
 
-    sf::Vector2i getTiledSize();
+    void setShadowAlpha(sf::Uint8 alpha);
 
     bool getBuildBlock();
+    sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
 
     static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
 
 protected:
+    //TODO: Look at this
     int sizeW = 0, sizeH = 0;
-    int tiledWidth = 1, tiledHeight = 1;
+    sf::Vector2i size = sf::Vector2i(1, 1);
 
     std::string name = "Unnamed";
 
     bool buildBlock = false;
+    bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
+    Shadow* shadow = nullptr;
 
-    virtual void setCenteredPosition(int posX, int posY, bool centered);
+    virtual void setCenteredPosition(sf::Vector2f position, bool centered);
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

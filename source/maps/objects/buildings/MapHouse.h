@@ -4,16 +4,17 @@
 #include "MapBuilding.h"
 #include "MapCityHall.h"
 
-class MapHouse: public MapBuilding {
+class MapHouse final: public MapBuilding {
 public:
-    MapHouse(const std::string &id, const ExTexture &texture, int posX, int posY,
-             int tiledW, int tiledH, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos = false);
+    MapHouse(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+             std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     void updatePlayer() override;
     void updateWork() override;
 
-private:
+protected:
+    void loadLuaValues(const ExTexture &texture) override;
 
 };
 

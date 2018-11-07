@@ -1,0 +1,88 @@
+buildingsConfig = {
+    cityHall = {
+        name = "City Hall",
+        description = "This is a main building that is the heart of the entire city.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
+    },
+
+    house = {
+        name = "House",
+        description = "House for your people. Can accommodate five people.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
+    },
+
+    woodCamp = {
+        name = "Wood Camp",
+        description = "A building that collects wood and sends it to stockpile.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
+    }
+}
+
+buildings = {
+    cityHall = {
+        texture = "assets/buildings/city_hall.png",
+        textureType = "single",
+        objectType = "building",
+        positionDiffY = 5,
+        buildBlock = "true",
+        tileWidth = 2,
+        tileHeight = 2,
+        useShadow = "true",
+        shadowTexture = "assets/buildings/city_hall_shadow.png",
+        shadowX = -105,
+        shadowY = -81,
+
+        name = "City Hall",
+        description = "This is a main building that is the heart of the entire city.",
+        moneyCost = 0,
+        woodCost = 0,
+        stoneCost = 0
+    },
+
+    house = {
+        texture = "assets/buildings/house.png",
+        textureType = "single",
+        objectType = "building",
+        positionDiffY = 16,
+        buildBlock = "true",
+        tileWidth = 1,
+        tileHeight = 1,
+        useShadow = "true",
+        shadowTexture = "assets/buildings/house_shadow.png",
+        shadowX = -55,
+        shadowY = -37,
+
+        name = "House",
+        description = "House for your people. Can accommodate five people.",
+        moneyCost = 0,
+        woodCost = 5,
+        stoneCost = 2
+    },
+
+    woodCamp = {
+        texture = "assets/buildings/wood_camp.png",
+        textureType = "single",
+        objectType = "building",
+        positionDiffX = -19,
+        positionDiffY = 14,
+        buildBlock = "true",
+        tileWidth = 2,
+        tileHeight = 1,
+        useShadow = "true",
+        shadowTexture = "assets/buildings/wood_camp_shadow.png",
+        shadowX = -70,
+        shadowY = -52,
+
+        name = "Wood Camp",
+        description = "A building that collects wood and sends it to stockpile.",
+        moneyCost = 0,
+        woodCost = 3,
+        stoneCost = 0
+    }
+}

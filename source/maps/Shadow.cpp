@@ -1,5 +1,5 @@
 #include "Shadow.h"
 
-Shadow::Shadow(const ExTexture& texture, int posX, int posY)
-    : MapRenderedObject("shadow", texture, posX, posY) {
+Shadow::Shadow(const ExTexture& texture, sf::Vector2f position)
+    : MapRenderedObject("shadow", texture, position) {
 }

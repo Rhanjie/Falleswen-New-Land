@@ -9,7 +9,7 @@
 
 class MapRenderedObject {
 public:
-    MapRenderedObject(const std::string &id, const ExTexture &texture, int posX, int posY);
+    MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position);
 
     sf::Sprite &getSprite();
     //void setSprite(const sf::Texture &texture);
@@ -17,22 +17,23 @@ public:
     std::string getId() const;
     void setId(const std::string &id);
 
-    sf::Vector2i getPosition() const;
-    void setPosition(sf::Vector2i pos);
+    sf::Vector2f getPosition() const;
+    void setPosition(sf::Vector2f pos);
 
     virtual void update(){};
-    void render(sf::RenderWindow &window);
+    virtual void render(sf::RenderWindow &window);
 
     void setDefaultColor();
     void resetColor();
 
 protected:
     std::string id = "";
-    int posX = 0, posY = 0;
+    sf::Vector2f position = sf::Vector2f(0, 0);
 
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;
 
+    virtual void loadLuaValues(const ExTexture &texture);
 };
 
 #endif //IZOGAME_MAPRENDEREDOBJECT_H

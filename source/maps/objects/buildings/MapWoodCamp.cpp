@@ -1,8 +1,9 @@
 #include "MapWoodCamp.h"
 
-MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, int posX, int posY,
-                         int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
-        : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
+MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+                         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapBuilding(id, texture, position, tilesUnder, owner) {
+    this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
 }
@@ -29,4 +30,8 @@ void MapWoodCamp::updateWork() {
 
         woodAmount = 0;
     }
+}
+
+void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
+    //MapBuilding::loadLuaValues(texture);
 }
