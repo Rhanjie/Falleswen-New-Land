@@ -1,9 +1,9 @@
 #include "MapHouse.h"
 
-MapHouse::MapHouse(const std::string &id, const ExTexture &texture, int posX, int posY,
-                   int tiledW, int tiledH, std::vector<MapTile *> &tilesUnder, PlayerData* owner, bool centerPos)
-        : MapBuilding(id, texture, posX, posY, tiledW, tiledH, tilesUnder, owner, centerPos) {
-
+MapHouse::MapHouse(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+                   std::vector<MapTile *> &tilesUnder, PlayerData* owner)
+        : MapBuilding(id, texture, position, tilesUnder, owner) {
+    this->loadLuaValues(texture);
 }
 
 void MapHouse::update() {
@@ -18,3 +18,8 @@ void MapHouse::updatePlayer() {
 void MapHouse::updateWork() {
 
 }
+
+void MapHouse::loadLuaValues(const ExTexture &texture) {
+    //MapBuilding::loadLuaValues(texture);
+}
+

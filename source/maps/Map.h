@@ -33,7 +33,7 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    bool isObjectVisible(sf::Vector2i objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
+    bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
     std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 
@@ -65,7 +65,6 @@ private:
     std::vector<MapTile*>  tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
-    std::vector<Shadow*> shadows;
 
     MapInteraction mapInteraction;
     PlayerData* player;
@@ -77,8 +76,8 @@ private:
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
 
-    void choiceGoodObjectType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner);
-    void choiceGoodBuildingType(std::string id, sf::Vector2f position, sf::Vector2i size, PlayerData& owner, bool buildBlock);
+    void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
+    void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
 };
 
 #endif //IZOGAME_MAP_H

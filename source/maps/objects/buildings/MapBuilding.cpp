@@ -1,27 +1,16 @@
 #include "MapBuilding.h"
 #include "MapCityHall.h"
 
-MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, int posX, int posY, int tiledW, int tiledH,
-        std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool centerPos)
-        : MapPlant(id, texture, posX, posY, tiledW, tiledH, tilesUnder, true, centerPos) {
+MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+        std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapPlant(id, texture, position, tilesUnder) {
+    this->loadLuaValues(texture);
 
     this->owner = owner;
-    this->loadConfigValues();
 }
 
 void MapBuilding::update() {
     MapPlant::update();
-}
-
-void MapBuilding::loadConfigValues() {
-    if (!ResourceManager::getAttribute(id, "name").empty())
-        name = ResourceManager::getAttribute(id, "name");
-
-    if (!ResourceManager::getAttribute(id, "description").empty())
-        desc = ResourceManager::getAttribute(id, "description");
-
-    if (!ResourceManager::getAttribute(id, "hp").empty())
-        hp = std::stoi(ResourceManager::getAttribute(id, "hp"));
 }
 
 std::string MapBuilding::getName() {
@@ -34,4 +23,17 @@ std::string MapBuilding::getDesc() {
 
 int MapBuilding::getHp() {
     return hp;
+}
+
+void MapBuilding::loadLuaValues(const ExTexture &texture) {
+    //MapPlant::loadLuaValues(texture);
+
+    if (ResourceManager::getRawAttribute(id, "name") != sol::nil)
+        name = ResourceManager::getRawAttribute(id, "name").as<std::string>();
+
+    if (ResourceManager::getRawAttribute(id, "description") != sol::nil)
+        desc = ResourceManager::getRawAttribute(id, "description").as<std::string>();
+
+    if (ResourceManager::getRawAttribute(id, "hp") != sol::nil)
+        hp = ResourceManager::getRawAttribute(id, "hp").as<int>();
 }

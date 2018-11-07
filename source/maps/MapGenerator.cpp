@@ -9,11 +9,10 @@
  */
 void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain) {
     std::string id;
-    sf::Vector2i pos;
-    std::string posDiff;
+    sf::Vector2f pos;
 
-    std::vector<std::string> v_colors;
-    std::vector<std::string> v_colorsVar;
+    sol::table colors;
+    sol::table colorsVar;
     int colorsInt[3];
     int colorsVarInt[3];
 
@@ -110,22 +109,15 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
             pos = Camera::getIsoPosition(sf::Vector2i(x,y));
 
-            posDiff = ResourceManager::getAttribute(id, "position_diff_y");
-            if (!posDiff.empty()) {
-                pos.y += std::stoi(posDiff);
-            }
-            posDiff = ResourceManager::getAttribute(id, "position_diff_x");
-            if (!posDiff.empty()) {
-                pos.x += std::stoi(posDiff);
-            }
+            colors = ResourceManager::getRawAttribute(id, "colorBase").as<sol::table>();
+            if (colors != sol::nil) {
+                for(int i = 0; i < colors.size(); i++) {
+                    if (i >= 3) break;
 
-            v_colors = split(',', ResourceManager::getAttribute(id, "color_base"));
-            if (v_colors.size()) {
-                colorsInt[0] = std::stoi(v_colors[0]);
-                colorsInt[1] = std::stoi(v_colors[1]);
-                colorsInt[2] = std::stoi(v_colors[2]);
+                    colorsInt[i] = colors[i + 1];
+                }
 
-                // set deeper water (more dark)
+                //Set deeper water (more dark)
                 if (id == terrainType["WATER"]) {
                     if (height <= waterHeight.x) {
                         colorsInt[0] -= 15;
@@ -163,33 +155,29 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
             if (colorsInt[1] > 255) colorsInt[1] = 255;
             if (colorsInt[2] > 255) colorsInt[2] = 255;
 
-            v_colorsVar = split(',', ResourceManager::getAttribute(id, "color_variation"));
-            if (v_colorsVar.size()) {
-                colorsVarInt[0] = std::stoi(v_colorsVar[0]);
-                colorsVarInt[1] = std::stoi(v_colorsVar[1]);
-                colorsVarInt[2] = std::stoi(v_colorsVar[2]);
+            colorsVar = ResourceManager::getRawAttribute(id, "colorVariation").as<sol::table>();
+            if (colorsVar != sol::nil) {
+                for(int i = 0; i < colorsVar.size(); i++) {
+                    if (i >= 3) break;
+
+                    colorsVarInt[i] = colorsVar[i + 1];
+                }
             }
 
-            bool buildBlock = false;
-            if (ResourceManager::getAttribute(id, "build_block") == "true")
-                buildBlock = true;
+            if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
+                ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
+                if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
+                    ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
+                    tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id),
+                            pos, colorsInt, colorsVarInt, true, tileHeight));
+                }
 
-            if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                float anim_speed = 1;
-                if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                    anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                if (ResourceManager::getAttribute(id, "synchronized_anim") == "true")
-                    tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                        colorsVarInt, ResourceManager::getSyncAnimation(id),
-                                                        buildBlock, tileHeight));
-
-                else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                                         colorsVarInt, sf::seconds(anim_speed), buildBlock, tileHeight));
-
+                else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id),
+                        pos, colorsInt, colorsVarInt, false, tileHeight));
             }
-            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id), pos.x, pos.y, colorsInt,
-                                             colorsVarInt, buildBlock, tileHeight));
+
+            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id),
+                    pos, colorsInt, colorsVarInt, tileHeight));
         }
     }
 }
@@ -200,13 +188,12 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
  */
 void Map::generatePlants(const std::string& numOfResources) {
     std::string id, type;
-    sf::Vector2i pos;
+    sf::Vector2f pos;
 
     unsigned short los;
     unsigned short probability[3];
 
     int index = 0, tileHeight = 0;
-    int width = 1, height = 1;
 
     std::vector<MapTile*>selTiles;
 
@@ -217,43 +204,25 @@ void Map::generatePlants(const std::string& numOfResources) {
             selTiles.clear();
             selTiles.emplace_back(tiles[index++]);
             type = (*selTiles.begin())->getId();
-            //TODO: Change it
-            if (type == terrainType["WATER"]) continue;
 
+            if (type == terrainType["WATER"]) continue;
             pos.y -= ((*selTiles.begin())->getHeight() - 1) * 3;
 
-            // Plants - details
+            /** Flowers and details **/
             id = "";
-            los = randInt(100);
+            los = (unsigned short)randInt(100);
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
 
-            if (id != "") {
-                bool buildBlock = false;
-                if (ResourceManager::getAttribute(id, "build_block") == "true")
-                    buildBlock = true;
-
-                width = 1;
-                if (!ResourceManager::getAttribute(id, "tile_width").empty())
-                    width = std::stoi(ResourceManager::getAttribute(id, "tile_width"));
-
-                height = 1;
-                if (!ResourceManager::getAttribute(id, "tile_height").empty())
-                    height = std::stoi(ResourceManager::getAttribute(id, "tile_height"));
-
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    double anim_speed = 1;
-                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, width,
-                            height, sf::seconds(anim_speed), selTiles, buildBlock));
+            if (!id.empty()) {
+                if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
+                    ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
+                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos, selTiles, true));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
-                        selTiles, buildBlock));
+                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos, selTiles));
             }
 
-            // Plants
+            /** Objects and plants **/
             id = "";
 
             if (numOfResources == "LITTLE") {
@@ -315,57 +284,8 @@ void Map::generatePlants(const std::string& numOfResources) {
             else if (los <= probability[0]+probability[1]+probability[2])
                 id = (randInt(100) <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
 
-            if (id != "") {
-                bool buildBlock = false;
-                if (ResourceManager::getAttribute(id, "build_block") == "true")
-                    buildBlock = true;
-
-                width = 1;
-                if (!ResourceManager::getAttribute(id, "tile_width").empty())
-                    width = std::stoi(ResourceManager::getAttribute(id, "tile_width"));
-
-                height = 1;
-                if (!ResourceManager::getAttribute(id, "tile_height").empty())
-                    height = std::stoi(ResourceManager::getAttribute(id, "tile_height"));
-
-                bool centerPos = (ResourceManager::getAttribute(id, "center_pos") == "true");
-                if (ResourceManager::getAttribute(id, "texture_type") == "animation") {
-                    float anim_speed = 1;
-                    if (ResourceManager::getAttribute(id, "anim_speed") != "")
-                        anim_speed = (float)std::atof(ResourceManager::getAttribute(id, "anim_speed").c_str());
-
-                    objects.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
-                                                           sf::seconds(anim_speed), selTiles, buildBlock, centerPos));
-
-                    //Adding animations
-                    auto plant = dynamic_cast<MapPlantAnimated*>(*(objects.end() - 1));
-
-                    for(int i = 1; i <= plant->getAnimation().texture.getRows(); i++) {
-                        std::string prefix = "anim_" + std::to_string(i) + "_";
-                        std::string name;
-                        int frames = 1;
-
-                        if(ResourceManager::getAttribute(id, prefix + "name") != "") {
-                            name = ResourceManager::getAttribute(id, prefix + "name");
-
-                            if (ResourceManager::getAttribute(id, prefix + "frames") != "") {
-                                frames = std::stoi(ResourceManager::getAttribute(id, prefix + "frames"));
-
-                                plant->getAnimation().add(name, i - 1, frames);
-                            }
-                        }
-                    }
-                }
-                else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos.x, pos.y, width, height,
-                        selTiles, buildBlock, centerPos));
-
-                if (id == plantsType["TREE"] || id == plantsType["BUSH"] || id == plantsType["BUSH_FRUIT"]) {
-                    Shadow *shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), pos.x +
-                        std::stoi(ResourceManager::getAttribute(id, "shadow_x")), pos.y +
-                        std::stoi(ResourceManager::getAttribute(id, "shadow_y")));
-                    shadows.push_back(shadow);
-                }
-            }
+            if (!id.empty())
+                this->choiceGoodObjectType(id, pos, selTiles, nullptr);
         }
     }
 }

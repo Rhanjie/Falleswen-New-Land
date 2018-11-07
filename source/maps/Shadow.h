@@ -7,7 +7,7 @@
 
 class Shadow : public MapRenderedObject {
 public:
-    Shadow(const ExTexture& texture, int posX, int posY);
+    Shadow(const ExTexture& texture, sf::Vector2f position);
 };
 
 

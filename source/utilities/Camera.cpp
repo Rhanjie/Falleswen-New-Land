@@ -35,8 +35,8 @@ sf::View &Camera::getView() {
     return view;
 }
 
-sf::Vector2i Camera::getIsoPosition(sf::Vector2i mapPosition) {
-    return sf::Vector2i(
+sf::Vector2f Camera::getIsoPosition(sf::Vector2i mapPosition) {
+    return sf::Vector2f(
             (mapPosition.x - mapPosition.y) * Map::TILE_WIDTH  / 2,
             (mapPosition.x + mapPosition.y) * Map::TILE_HEIGHT / 2
     );

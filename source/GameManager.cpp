@@ -6,6 +6,8 @@
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
+    ResourceManager::getInstance().loadAll();
+
     settings.antialiasingLevel = 8;
 
     window.create(sf::VideoMode(w, h), title, sf::Style::Close, settings); // sf::Style::Close

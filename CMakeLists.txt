@@ -29,10 +29,18 @@ file(GLOB ALL_SOURCE_FILES
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
-
-# SFML
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
+
+# LUA
+find_package(Lua51 REQUIRED)
+include_directories(${LUA_ROOT})
+target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+
+# Sol2 Library
+include_directories(${SOL2_ROOT})
+
+# SFML
 include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
 find_package(SFML COMPONENTS system window graphics network audio)
 if(SFML_FOUND)
