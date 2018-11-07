@@ -14,12 +14,10 @@ public:
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
-    //static std::string &getAttribute(const std::string &id, const std::string &attr);
     static sol::object &getRawAttribute(const std::string &id, const std::string &attr);
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
-
     static ResourceManager &getInstance();
 
     void loadAll();
@@ -31,9 +29,8 @@ private:
     std::map<std::string, std::map<std::string, sol::object>> attributes;
 
     sol::state script;
-    int test = 10;
 
-    ResourceManager();
+    ResourceManager() = default;
 
 };
 

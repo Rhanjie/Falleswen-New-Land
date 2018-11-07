@@ -8,7 +8,7 @@
 class Camera {
 public:
     void handleEvent(sf::Event &event);
-    void handleInput();
+    void handleInput(sf::Vector2f mousePosition);
 
     sf::View &getView();
 

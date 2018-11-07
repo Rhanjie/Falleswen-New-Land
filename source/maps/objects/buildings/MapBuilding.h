@@ -18,22 +18,21 @@ public:
     std::string getName();
     std::string getDesc();
 
+    int getHp();
+
 protected:
-    PlayerData* owner;
+    PlayerData* owner = nullptr;
+    sf::Vector2i tileSize = sf::Vector2i(1, 1);
     bool isActive = true;
-    std::string name;
-    std::string desc;
+
+    std::string name = "";
+    std::string desc = "";
+    std::string furtherDesc = "";
 
     int hp = 100;
-    int cost = 0;
-
     //TODO: Workers
 
-    sf::Time buildTime = sf::seconds(0);
-    sf::Vector2i tileSize;
-
     void loadLuaValues(const ExTexture &texture) override;
-
 };
 
 #endif //IZOGAME_MAP_BUILDING_H

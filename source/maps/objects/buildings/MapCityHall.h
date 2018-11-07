@@ -27,7 +27,7 @@ protected:
     std::map<std::string, int>resources;
 
     void loadLuaValues(const ExTexture &texture) override;
-
+    void setInitialResources();
 };
 
 #endif //IZOGAME_MAPCITYHALL_H

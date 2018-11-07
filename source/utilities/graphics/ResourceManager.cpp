@@ -7,10 +7,16 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
+    Logger::debug("Texture [default] loaded!");
+
+    auxiliaryTexture = new ExTexture();
+    auxiliaryTexture->loadFromFile("assets/delete.png");
+    textures["delete"] = auxiliaryTexture;
+    Logger::debug("Texture [delete] loaded!");
+
     //attributes["default"] = std::map<std::string, std::string> ("default", "");
 
     Logger::debug("Texture [default] loaded!");
-
 
     script.open_libraries(sol::lib::base);
     script.script_file("assets/tiles.lua");
@@ -83,10 +89,19 @@ void ResourceManager::loadAll() {
                         }
                     }
                 }
+
+                if (script[files[i]][textureId]["shadowTexture"] != sol::nil) {
+                    auxiliaryTexture = new ExTexture();
+                    auxiliaryTexture->loadFromFile(script[files[i]][textureId]["shadowTexture"]);
+                    auxiliaryTexture->init();
+                    textures[textureId + "_shadow"] = auxiliaryTexture;
+                    Logger::debug("Texture [" + textureId + "_shadow] loaded!");
+                }
             }
         }
     }
 
+    //TODO: Other attributes
     /*attributes[textureId] = config[textureId];
     if (config[textureId]["use_config"] == "true") {
         attributes[textureId].merge(attr[textureId]);
@@ -125,16 +140,6 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     return *ResourceManager::getInstance().syncAnimations[id];
 }
 
-/*std::string &ResourceManager::getAttribute(const std::string &id, const std::string &attr) {
-    if (ResourceManager::getInstance().attributes.find(id) == ResourceManager::getInstance().attributes.end() ||
-        ResourceManager::getInstance().attributes[id].find(attr) ==
-        ResourceManager::getInstance().attributes[id].end()) {
-        //Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
-        return ResourceManager::getInstance().attributes["default"]["default"].as<std::string>();
-    }
-    return ResourceManager::getInstance().attributes[id][attr].as<std::string>();
-}*/
-
 sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::string &attr) {
     ResourceManager& resourceManager = ResourceManager::getInstance();
 
@@ -153,9 +158,4 @@ sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::
 ResourceManager &ResourceManager::getInstance() {
     static ResourceManager resourceManager;
     return resourceManager;
-}
-
-//loadAll() method in constructor freezes app
-ResourceManager::ResourceManager() {
-    //this->loadAll();
 }

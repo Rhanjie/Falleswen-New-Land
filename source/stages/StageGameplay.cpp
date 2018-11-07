@@ -2,7 +2,8 @@
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Red, 100) {
+    , player(sf::Color::Red, 100)
+    , map(&player, &hud) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 
     hud.init(map, window->getSize());
@@ -26,6 +27,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
+
             if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
                 if (event.type == sf::Event::MouseWheelMoved) {
                     if (event.mouseWheel.delta == 1)
@@ -37,8 +39,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                 if (hud.interact(map, windowMousePosition) == false)
-                    map.interact(hud, player);
-            } else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+                    map.interact(player);
+            }
+
+            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
                 map.getInteraction().setChosenObject("");
             }
         }
@@ -47,7 +51,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        camera.handleInput();
+        camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));

@@ -32,5 +32,20 @@ gui = {
     hudRightPanel = {
         texture = "assets/gui/win.png",
         textureType = "single"
+    },
+
+    iconResourceMoney = {
+        texture = "assets/gui/money.png",
+        textureType = "single"
+    },
+
+    iconResourceWood = {
+        texture = "assets/gui/wood.png",
+        textureType = "single"
+    },
+
+    iconResourceStone = {
+        texture = "assets/gui/stone.png",
+        textureType = "single"
     }
 }

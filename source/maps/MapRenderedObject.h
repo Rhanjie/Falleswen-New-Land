@@ -21,7 +21,7 @@ public:
     void setPosition(sf::Vector2f pos);
 
     virtual void update(){};
-    void render(sf::RenderWindow &window);
+    virtual void render(sf::RenderWindow &window);
 
     void setDefaultColor();
     void resetColor();

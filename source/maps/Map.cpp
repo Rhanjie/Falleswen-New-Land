@@ -4,8 +4,11 @@
 /**
  * Loading map assets
  */
-Map::Map(/*sf::View* view*/)
-    : mapInteraction(this){
+Map::Map(PlayerData* player, Hud* hud)
+    : mapInteraction(this)
+    , player(player)
+    , hud(hud) {
+
     //TODO: Load data from options container
 
     //Map size: SMALL, MEDIUM, BIG, HUGE
@@ -57,6 +60,7 @@ Map::Map(/*sf::View* view*/)
  * @param view
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+    hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
     for (auto sprite : tiles) {
@@ -277,22 +281,21 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     return *(objects.end() - 1);
 }
 
-bool Map::removeObject(PlayerData &owner) {
-    if (chosenObject == nullptr || chosenObject->getId() == "cityHall")
-        return false;
-
+void Map::removeObject(PlayerData &owner) {
     auto objectIt = objects.end();
     for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
-        if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
-            objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
-            (chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr));
+        if (chosenObject->getTilesUnder()[i] != nullptr) {
+            if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
+                objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
+                chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
 
-            if(objectIt != objects.end())
-                objects.erase(objectIt);
+                if (objectIt != objects.end())
+                    objects.erase(objectIt);
+            }
         }
     }
 
-    return true;
+    chosenObject = nullptr;
 }
 
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
@@ -316,7 +319,6 @@ void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, std::vecto
     }
 
     else objects.push_back(new MapPlant(id, ResourceManager::getTexture(id), position, tilesUnder));
-
 }
 
 void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
@@ -341,8 +343,8 @@ MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
-void Map::interact(Hud& hud, PlayerData& owner) {
-    hud.setTargetInfo("", "");
+void Map::interact(PlayerData& owner) {
+    hud->setTargetInfo("", "");
 
     std::string name;
     MapPlant* object;
@@ -350,43 +352,37 @@ void Map::interact(Hud& hud, PlayerData& owner) {
     if (mapInteraction.getChosenID().empty()) {
         if (chosenObject != nullptr) {
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if (building != nullptr) {
-                hud.setTargetInfo(building->getName(), building->getDesc(), building);
+            if ( building != nullptr) {
+                 hud->setTargetInfo(building->getName(), building->getDesc(), building);
             }
 
-            else hud.setTargetInfo(chosenObject->getId(), "");
+            else hud->setTargetInfo(chosenObject->getId(), "");
         }
 
         else if(chosenTiles[0] != nullptr)
-            hud.setTargetInfo(chosenTiles[0]->getId(), "");
+            hud->setTargetInfo(chosenTiles[0]->getId(), "");
     }
 
+    //TODO: Improve deleting objects
     else if (mapInteraction.getChosenID() == "delete") {
-        if (chosenObject != nullptr) {
+        if (chosenObject != nullptr && chosenObject->getId() != "cityHall") {
             for (auto tileUnder : chosenObject->getTilesUnder()) {
                 if (tileUnder != nullptr) {
                     auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
-                    hud.getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getId());
+                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getId());
                 }
             }
 
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if (this->removeObject(owner) == true) {
-                if (building != nullptr) {
-                    owner.deleteBuilding(building);
-                }
-            }
+            if ( building != nullptr)
+                 owner.deleteBuilding(building);
+
+            this->removeObject(owner);
         }
     }
 
-    else if (mapInteraction.getChosenID() != "cityHall" || owner.getCityHall() == nullptr) {
-        if(mapInteraction.getChosenID() != "cityHall" && owner.getCityHall() == nullptr)
-            return;
-
-        if ((object = mapInteraction.buildObject(owner)) == nullptr)
-            return;
-
+    else if ((object = mapInteraction.buildObject(owner)) != nullptr){
         auto building = dynamic_cast<MapBuilding*>(object);
 
         for (auto tileUnder : chosenTiles) {
@@ -394,13 +390,20 @@ void Map::interact(Hud& hud, PlayerData& owner) {
                 auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
 
                 if (building != nullptr)
-                     hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
-                else hud.getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
+                     hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+                else hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
             }
         }
 
-        if(building != nullptr)
+        if(building != nullptr) {
+            if(mapInteraction.getChosenID() == "cityHall" && owner.getCityHall() == nullptr) {
+                hud->unlockBuildings();
+
+                mapInteraction.setChosenObject("");
+            }
+
             owner.registerBuilding(building);
+        }
     }
 }
 
@@ -410,4 +413,12 @@ MapTile* Map::getLowestTile() {
 
 sf::Vector2i Map::getMapSize() {
     return sf::Vector2i(sizeX, sizeY);
+}
+
+PlayerData *Map::getPlayer() {
+    return player;
+}
+
+Hud *Map::getHud() {
+    return hud;
 }

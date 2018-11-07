@@ -5,9 +5,8 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
                    sf::Vector2f position, std::vector<MapTile*> tilesUnder)
     : MapRenderedObject(id, texture, position) {
     this->loadLuaValues(texture);
-    sizeW = texture.getWFrame();
-    sizeH = texture.getHFrame();
-
+    this->sizeW = texture.getWFrame();
+    this->sizeH = texture.getHFrame();
     this->tilesUnder = tilesUnder;
 
     for(auto tile : this->tilesUnder)
@@ -34,7 +33,7 @@ void MapPlant::update() {
 }
 
 sf::Vector2i MapPlant::getTiledSize() {
-    return sf::Vector2i(tiledWidth, tiledHeight);
+    return size;
 }
 
 bool MapPlant::getBuildBlock() {
@@ -51,7 +50,7 @@ bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
     float secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
 
     return ((firstY  < secondY) || (firstY == secondY &&
-            (first->tiledWidth > second->tiledWidth || first->tiledHeight > second->tiledHeight)));
+            (first->size.x > second->size.x || first->size.y > second->size.y)));
 }
 
 void MapPlant::loadLuaValues(const ExTexture &texture) {
@@ -61,11 +60,37 @@ void MapPlant::loadLuaValues(const ExTexture &texture) {
         buildBlock = (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true");
 
     if (ResourceManager::getRawAttribute(id, "tileWidth") != sol::nil)
-        this->tiledWidth = ResourceManager::getRawAttribute(id, "tileWidth").as<int>();
+        size.x = ResourceManager::getRawAttribute(id, "tileWidth").as<int>();
 
     if (ResourceManager::getRawAttribute(id, "tileHeight") != sol::nil)
-        this->tiledHeight = ResourceManager::getRawAttribute(id, "tileHeight").as<int>();
+        size.y = ResourceManager::getRawAttribute(id, "tileHeight").as<int>();
 
     if (ResourceManager::getRawAttribute(id, "centerPos") != sol::nil)
         centerPosition = (ResourceManager::getRawAttribute(id, "centerPos").as<std::string>() == "true");
+
+    if (ResourceManager::getRawAttribute(id, "useShadow") != sol::nil &&
+        ResourceManager::getRawAttribute(id, "useShadow").as<std::string>() == "true") {
+        if (ResourceManager::getRawAttribute(id, "shadowX") != sol::nil &&
+            ResourceManager::getRawAttribute(id, "shadowY") != sol::nil) {
+            shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), sf::Vector2f(
+                    position.x + ResourceManager::getRawAttribute(id, "shadowX").as<int>(),
+                    position.y + ResourceManager::getRawAttribute(id, "shadowY").as<int>()));
+        }
+    }
+}
+
+void MapPlant::render(sf::RenderWindow &window) {
+    if (shadow != nullptr)
+        window.draw(shadow->getSprite());
+
+    MapRenderedObject::render(window);
+}
+
+void MapPlant::setShadowAlpha(sf::Uint8 alpha) {
+    if (shadow != nullptr) {
+        sf::Color newColor = shadow->getSprite().getColor();
+        newColor.a = alpha;
+
+        shadow->getSprite().setColor(newColor);
+    }
 }
