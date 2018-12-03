@@ -12,6 +12,11 @@ void PlayerData::update() {
         building->updateWork();
 }
 
+void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    for(auto human : humans)
+        target.draw(*human);
+}
+
 void PlayerData::registerBuilding(MapBuilding* building) {
     if (cityHall != nullptr) {
         building->updatePlayer();
@@ -38,6 +43,10 @@ void PlayerData::deleteBuilding(MapBuilding *building) {
             return;
         }
     }
+}
+
+void PlayerData::addHuman(Human* human) {
+    humans.emplace_back(human);
 }
 
 void PlayerData::addMoney(int money) {

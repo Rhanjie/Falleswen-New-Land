@@ -7,7 +7,7 @@
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
 
-class MapRenderedObject {
+class MapRenderedObject: public sf::Drawable {
 public:
     MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position);
 
@@ -21,7 +21,6 @@ public:
     void setPosition(sf::Vector2f pos);
 
     virtual void update(){};
-    virtual void render(sf::RenderWindow &window);
 
     void setDefaultColor();
     void resetColor();
@@ -34,6 +33,7 @@ protected:
     sf::Color normalColor = sf::Color::White;
 
     virtual void loadLuaValues(const ExTexture &texture);
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
 #endif //IZOGAME_MAPRENDEREDOBJECT_H

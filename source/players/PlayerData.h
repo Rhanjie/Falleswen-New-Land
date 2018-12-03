@@ -2,6 +2,7 @@
 #define IZOGAME_PLAYERDATA_H
 
 #include <SFML/Graphics.hpp>
+#include "../people/Human.h"
 
 class MapBuilding;
 class MapCityHall;
@@ -13,6 +14,7 @@ public:
 
     void update();
 
+    void addHuman(Human* human);
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
@@ -25,6 +27,7 @@ public:
     MapCityHall* getCityHall();
 
 protected:
+    std::vector<Human*>humans;
     std::vector<MapBuilding*>buildings;
     sf::Color color = sf::Color::White;
 
@@ -34,7 +37,7 @@ protected:
     int people = 0;
     int maxPeople = 5;
 
-    //TODO: Research Class
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };
 
 #endif //IZOGAME_PLAYERDATA_H

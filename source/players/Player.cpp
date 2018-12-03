@@ -5,3 +5,7 @@ Player::Player(sf::Color color, int money)
 
 
 }
+
+void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    PlayerData::draw(target, states);
+}

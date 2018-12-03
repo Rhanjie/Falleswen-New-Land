@@ -79,13 +79,6 @@ void MapPlant::loadLuaValues(const ExTexture &texture) {
     }
 }
 
-void MapPlant::render(sf::RenderWindow &window) {
-    if (shadow != nullptr)
-        window.draw(shadow->getSprite());
-
-    MapRenderedObject::render(window);
-}
-
 void MapPlant::setShadowAlpha(sf::Uint8 alpha) {
     if (shadow != nullptr) {
         sf::Color newColor = shadow->getSprite().getColor();
@@ -93,4 +86,11 @@ void MapPlant::setShadowAlpha(sf::Uint8 alpha) {
 
         shadow->getSprite().setColor(newColor);
     }
+}
+
+void MapPlant::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    if (shadow != nullptr)
+        target.draw(*shadow);
+
+    MapRenderedObject::draw(target, states);
 }

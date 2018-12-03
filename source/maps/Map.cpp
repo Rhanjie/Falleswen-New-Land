@@ -83,21 +83,21 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto sprite : tiles) {
-        if (isObjectVisible(sprite->getPosition()))
-            sprite->render(window);
+    for (auto tile : tiles) {
+        if (isObjectVisible(tile->getPosition()))
+            window.draw(*tile);
     }
 
-    for (auto sprite : details) {
-        if (isObjectVisible(sprite->getPosition()))
-            sprite->render(window);
+    for (auto detail : details) {
+        if (isObjectVisible(detail->getPosition()))
+            window.draw(*detail);
     }
 
-    for (auto sprite : objects) {
-        if (isObjectVisible(sprite->getPosition(), sf::Vector2i(
-                (int)sprite->getSprite().getGlobalBounds().width  / 2,
-                (int)sprite->getSprite().getGlobalBounds().height / 2)))
-            sprite->render(window);
+    for (auto object : objects) {
+        if (isObjectVisible(object->getPosition(), sf::Vector2i(
+                (int)object->getSprite().getGlobalBounds().width  / 2,
+                (int)object->getSprite().getGlobalBounds().height / 2)))
+            window.draw(*object);
     }
 
     window.draw(mapInteraction.getChosenObject());

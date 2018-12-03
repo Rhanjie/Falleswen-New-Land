@@ -55,8 +55,8 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
     if (ResourceManager::getRawAttribute(id, "animations") != sol::nil) {
         sol::table animations = ResourceManager::getRawAttribute(id, "animations").as<sol::table>();
 
-        int row = 0;
         for (const auto &rawPair : animations) {
+            int index = 1;
             int columns = 1;
             float frameTime = 1;
 
@@ -71,14 +71,18 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
             for (const auto &values : animationValues) {
                 sol::object rawValue = values.second;
 
-                if (j++ == 1)
-                    columns = rawValue.as<int>();
-                else frameTime = rawValue.as<float>();
+                switch(j++) {
+                    case 1: index = rawValue.as<int>();
+                    case 2: columns = rawValue.as<int>();
+                    case 3: frameTime = rawValue.as<float>();
+                    default: break;
+                }
             }
 
-            this->add(animationName, row++, columns, sf::seconds(frameTime));
+            this->add(animationName, index, columns, sf::seconds(frameTime));
 
             Logger::debug(" - New sub animation " + animationName + " added!");
+            Logger::debug("   - Index    : " + std::to_string(index));
             Logger::debug("   - Columns  : " + std::to_string(columns));
             Logger::debug("   - FrameTime: " + std::to_string(frameTime));
 
@@ -86,4 +90,7 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
                 this->set(animationName);
         }
     }
+
+    //Set if exist
+    this->set("idle");
 }

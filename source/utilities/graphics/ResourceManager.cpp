@@ -22,11 +22,12 @@ void ResourceManager::loadAll() {
     script.script_file("assets/tiles.lua");
     script.script_file("assets/plants.lua");
     script.script_file("assets/buildings.lua");
+    script.script_file("assets/characters.lua");
     script.script_file("assets/gui.lua");
 
-    std::string files[4] = {"tiles", "plants", "buildings", "gui"};
+    std::string files[] = {"tiles", "plants", "buildings", "characters", "gui"};
 
-    for (int i = 0; i < 4; i++) { //!files[i].empty()
+    for (int i = 0; i < 5; i++) {
         sol::table table = script[files[i]];
 
         std::string textureId;

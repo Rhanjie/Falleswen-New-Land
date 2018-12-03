@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.12)
 
 # Project name
 project(izoGame)
@@ -25,7 +25,7 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/gui/*"
     "${DIR_SOURCE}/gui/hud/*"
     "${DIR_SOURCE}/players/*"
-    "${DIR_SOURCE}/players/*"
+    "${DIR_SOURCE}/people/*"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})

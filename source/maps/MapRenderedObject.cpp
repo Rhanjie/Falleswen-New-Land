@@ -38,10 +38,6 @@ void MapRenderedObject::setPosition(sf::Vector2f pos) {
     getSprite().setPosition(position);
 }
 
-void MapRenderedObject::render(sf::RenderWindow &window) {
-    window.draw(this->sprite);
-}
-
 void MapRenderedObject::setDefaultColor() {
     normalColor = sprite.getColor();
 }
@@ -56,4 +52,8 @@ void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(id, "positionDiffX") != sol::nil)
         position.x += ResourceManager::getRawAttribute(id, "positionDiffX").as<int>();
+}
+
+void MapRenderedObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    target.draw(this->sprite);
 }

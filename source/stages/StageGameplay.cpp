@@ -67,6 +67,7 @@ void StageGameplay::serve(GameManager &gameManager) {
 
         window->setView(camera.getView());
         map.render(*window);
+        window->draw(player);
 
         window->setView(window->getDefaultView());
 

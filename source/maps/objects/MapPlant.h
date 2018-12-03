@@ -12,7 +12,6 @@ public:
              sf::Vector2f position, std::vector<MapTile*> tilesUnder);
 
     void update() override;
-    void render(sf::RenderWindow &window) override;
 
     void setShadowAlpha(sf::Uint8 alpha);
 
@@ -34,6 +33,7 @@ protected:
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;
 
+    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
 
