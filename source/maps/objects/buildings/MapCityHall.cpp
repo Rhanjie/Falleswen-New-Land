@@ -16,8 +16,8 @@ void MapCityHall::setInitialResources() {
     money = 1000;
 
     //Building resources
-    resources["wood"] = 10;
-    resources["stone"] = 10;
+    resources["wood"] = 100;
+    resources["stone"] = 100;
 
     //Other resources
     resources["wheat"] = 0;

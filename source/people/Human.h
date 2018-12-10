@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "../utilities/graphics/Animation.h"
+#include "Task.h"
 
 class Camera;
 class Human: public sf::Drawable {
@@ -11,13 +12,16 @@ public:
 
     void update();
 
-    void addNewTask(std::string taskId);
+    //Todo: Debug second argument
+    void addNewTask(std::string taskId, sf::Vector2f newPosition);
 
     sf::Vector2f getPosition();
     sf::Vector2i getTiledPosition();
     void setPosition(sf::Vector2f newPosition);
+    void move(sf::Vector2f offset);
 
     std::string getName();
+    float getSpeed();
 
 private:
     sf::Sprite sprite;
@@ -26,13 +30,13 @@ private:
     sf::Vector2i positionOnTile;
 
     //TODO: Scriptable tasks
-    //std::vector<Task>vTasks;
+    std::vector<Task*>tasks;
     sol::state lua;
 
     //TODO: Add names list
     std::string name = "John";
     int health = 100;
-    int speed = 1;
+    float speed = 20;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 

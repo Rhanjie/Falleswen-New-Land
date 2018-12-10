@@ -50,9 +50,9 @@ Map::Map(PlayerData* player, Hud* hud)
         sizeX = sizeY = 35;
     }
 
-    generate(mapSize, typeOfTerrain);
-    generatePlants(numOfResources);
-    sortObjects();
+    this->generate(mapSize, typeOfTerrain);
+    this->generatePlants(numOfResources);
+    //this->sortObjects();
 }
 
 /**
@@ -76,6 +76,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
+    this->sortObjects();
 }
 
 /**

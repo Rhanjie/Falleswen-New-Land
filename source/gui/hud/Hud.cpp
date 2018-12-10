@@ -98,18 +98,18 @@ void Hud::createLeftPanel() {
     targetName.setFont(font);
     targetName.setCharacterSize(15);
     targetName.setPosition(0,0);
-    targetName.setColor(sf::Color::White);
+    targetName.setFillColor(sf::Color::White);
     targetDesc = targetName;
 
     debugLabel.setFont(font);
     debugLabel.setCharacterSize(20);
     debugLabel.setPosition(5, 0);
-    debugLabel.setColor(sf::Color::Black);
+    debugLabel.setFillColor(sf::Color::Black);
 }
 
 void Hud::createIconPanel() {
     statement.setFont(font);
-    statement.setColor(sf::Color::Black);
+    statement.setFillColor(sf::Color::Black);
     statement.setCharacterSize(20);
     statement.setString("Choose a good place for your city hall");
     statement.setPosition(windowSize.x / 2 - centerPanel.getTexture()->getSize().x / 2 + 20,
