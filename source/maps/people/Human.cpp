@@ -16,6 +16,7 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
     this->addNewTask("goto", this->building->getPosition());
 
+    //this->animation->set("walk");
     //this->sprite.setColor(this->owner->getColor());
 
     //TODO: Test script
@@ -35,6 +36,8 @@ void Human::update() {
         else tasks[0]->executeTask();
     }
 
+    else this->animation->set("idle");
+
     //lua["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
     //this->setPosition(sf::Vector2f(lua.get<float>("X"), lua.get<float>("Y")));
 }
@@ -48,8 +51,8 @@ void Human::addNewTask(std::string id, sf::Vector2f newPosition) {
     }
 }
 
-sf::Vector2i Human::getTiledPosition() {
-    return positionOnTile;
+void Human::setAnimation(const std::string &id) {
+    animation->set(id);
 }
 
 /*void Human::setPosition(sf::Vector2f newPosition) {
@@ -60,6 +63,10 @@ sf::Vector2i Human::getTiledPosition() {
 void Human::move(sf::Vector2f offset) {
     sprite.move(offset);
     positionOnTile = Camera::getMapPosition(sprite.getPosition());
+}
+
+sf::Vector2i Human::getTiledPosition() {
+    return positionOnTile;
 }
 
 std::string Human::getName() {

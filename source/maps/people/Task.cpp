@@ -30,6 +30,8 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosit
 }
 
 void TaskGoTo::executeTask() {
+    executor->setAnimation("walk");
+
     //TODO: Implement A* algorithm
     if (executor->getPosition().x < newPosition.x)
         executor->move(sf::Vector2f(executor->getSpeed() * DeltaTime::getDt(), 0));

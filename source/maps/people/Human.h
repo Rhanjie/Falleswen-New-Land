@@ -18,8 +18,10 @@ public:
     //Todo: Debug second argument
     void addNewTask(std::string taskId, sf::Vector2f newPosition);
 
-    sf::Vector2i getTiledPosition();
+    void setAnimation(const std::string& id);
+
     void move(sf::Vector2f offset);
+    sf::Vector2i getTiledPosition();
 
     std::string getName();
     float getSpeed();

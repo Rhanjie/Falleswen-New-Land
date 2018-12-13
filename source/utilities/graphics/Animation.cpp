@@ -13,11 +13,13 @@ void Animation::play() {
 }
 
 void Animation::set(const std::string& id) {
-    if (data.find(id) != data.end()) {
-        currAnimName = id;
-        currentAnim  = data[id].row;
-        currentFrame = 0;
-        frameTime = data[id].frameTime;
+    if (id != currAnimName) {
+        if (data.find(id) != data.end()) {
+            currAnimName = id;
+            currentAnim = data[id].row;
+            currentFrame = 0;
+            frameTime = data[id].frameTime;
+        }
     }
 }
 
@@ -90,4 +92,8 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
 
     //Set if exist
     this->set("idle");
+}
+
+std::string Animation::getCurrAnimName() {
+    return currAnimName;
 }
