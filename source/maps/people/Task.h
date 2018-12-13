@@ -2,8 +2,8 @@
 #define IZOGAME_TASK_H
 
 #include <SFML/Graphics.hpp>
-#include "../utilities/graphics/Animation.h"
-#include "../utilities/DeltaTime.h"
+#include "../../utilities/graphics/Animation.h"
+#include "../../utilities/DeltaTime.h"
 
 ///Todo: Add Lua support for workers' tasks
 
@@ -19,7 +19,7 @@ public:
 
 protected:
     std::string id;
-    sol::state script;
+    //sol::state script;
     Human* executor;
 
     bool finished = false;

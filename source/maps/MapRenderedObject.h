@@ -20,14 +20,18 @@ public:
     sf::Vector2f getPosition() const;
     void setPosition(sf::Vector2f pos);
 
+    sf::Vector2i getSize() const;
+
     virtual void update(){};
 
     void setDefaultColor();
     void resetColor();
 
+    static bool isHigherThanFirst(MapRenderedObject* first, MapRenderedObject* second);
+
 protected:
     std::string id = "";
-    sf::Vector2f position = sf::Vector2f(0, 0);
+    //sf::Vector2f position = sf::Vector2f(0, 0);
 
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;

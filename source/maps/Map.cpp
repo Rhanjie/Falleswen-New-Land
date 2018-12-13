@@ -19,7 +19,7 @@ Map::Map(PlayerData* player, Hud* hud)
     std::string typeOfTerrain = "ISLANDS";
 
     //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "HIGH";
+    std::string numOfResources = "LITTLE";
 
     //Tiles
     terrainType["GRASS"] = "grass";
@@ -76,7 +76,25 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-    this->sortObjects();
+
+    if (clock.getElapsedTime() >= sf::seconds(0.05)) {
+        drawable.clear();
+        for (auto &object : objects) {
+            if (isObjectVisible(object->getPosition(), object->getSize())) {
+                drawable.emplace_back(object);
+            }
+        }
+
+        for (auto &human : player->humans) {
+            if (isObjectVisible(human->getPosition(), human->getSize())) {
+                drawable.emplace_back(human);
+            }
+        }
+
+        this->sortObjects();
+
+        clock.restart();
+    }
 }
 
 /**
@@ -94,10 +112,8 @@ void Map::render(sf::RenderWindow &window) {
             window.draw(*detail);
     }
 
-    for (auto object : objects) {
-        if (isObjectVisible(object->getPosition(), sf::Vector2i(
-                (int)object->getSprite().getGlobalBounds().width  / 2,
-                (int)object->getSprite().getGlobalBounds().height / 2)))
+    for (auto object : drawable) {
+        //if (isObjectVisible(object->getPosition(), object->getSize()))
             window.draw(*object);
     }
 
@@ -110,10 +126,10 @@ void Map::render(sf::RenderWindow &window) {
  * @return true|false
  */
 bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2);
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 300 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 300 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 300 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 300);
 }
 
 /**
@@ -337,7 +353,8 @@ void Map::choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vec
 
 void Map::sortObjects() {
     //TODO: Need optimization
-    std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
+    //std::sort(objects.begin(), objects.end(), MapPlant::isHigherThanFirst);
+    std::sort(drawable.begin(), drawable.end(), MapRenderedObject::isHigherThanFirst);
 }
 
 MapInteraction &Map::getInteraction() {

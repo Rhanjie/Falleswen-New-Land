@@ -3,7 +3,7 @@
 
 #include "MapBuilding.h"
 #include "MapCityHall.h"
-#include "../../../people/Human.h"
+#include "../../people/Human.h"
 
 class MapWoodCamp final: public MapBuilding {
 public:

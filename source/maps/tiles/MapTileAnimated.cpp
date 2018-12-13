@@ -5,8 +5,6 @@ MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture
         : MapTile(id, texture, position, colorBase, colorVar, height) {
     this->loadLuaValues(texture);
 
-    sprite.setTexture(texture);
-
     if (synchronized)
         animation = &ResourceManager::getSyncAnimation(id);
 

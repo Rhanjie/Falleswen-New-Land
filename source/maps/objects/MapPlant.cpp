@@ -12,12 +12,12 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
     for(auto tile : this->tilesUnder)
         tile->setObjectOnTile(this);
 
-    setCenteredPosition(this->position, centerPosition);
+    setCenteredPosition(sprite.getPosition(), centerPosition);
 }
 
 void MapPlant::setCenteredPosition(sf::Vector2f position, bool centered) {
-    float newX = position.x - sizeW / 2;
-    float newY = position.y - sizeH;
+    float newX = sprite.getPosition().x - sizeW / 2;
+    float newY = sprite.getPosition().y - sizeH;
     int yAdjustment = 0;
 
     for(auto tile : this->tilesUnder) {
@@ -45,13 +45,13 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
 }
 
 //TODO: Optimize sort method
-bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
+/*bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
     float  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
     float secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
 
     return ((firstY  < secondY) || (firstY == secondY &&
             (first->size.x > second->size.x || first->size.y > second->size.y)));
-}
+}*/
 
 void MapPlant::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
@@ -73,8 +73,8 @@ void MapPlant::loadLuaValues(const ExTexture &texture) {
         if (ResourceManager::getRawAttribute(id, "shadowX") != sol::nil &&
             ResourceManager::getRawAttribute(id, "shadowY") != sol::nil) {
             shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), sf::Vector2f(
-                    position.x + ResourceManager::getRawAttribute(id, "shadowX").as<int>(),
-                    position.y + ResourceManager::getRawAttribute(id, "shadowY").as<int>()));
+                    sprite.getPosition().x + ResourceManager::getRawAttribute(id, "shadowX").as<int>(),
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(id, "shadowY").as<int>()));
         }
     }
 }

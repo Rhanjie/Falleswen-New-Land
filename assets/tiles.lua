@@ -33,9 +33,9 @@ tiles = {
         positionDiffY = 3,
         textureType = "animation",
         synchronizedAnim = "true",
-        rows = 1,
+        rows = 2,
         maxColumns = 3,
-        animations = {idle = {0, 2, 0.8}},
+        animations = {idle = {0, 2, 0.8}, test = {1, 3, 0.5}},
         buildBlock = "true";
     },
 

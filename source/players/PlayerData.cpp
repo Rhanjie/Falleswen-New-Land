@@ -13,8 +13,8 @@ void PlayerData::update() {
 }
 
 void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    for(auto human : humans)
-        target.draw(*human);
+    /*for(auto human : humans)
+        target.draw(*human);*/
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {

@@ -22,6 +22,7 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/maps/tiles/*"
     "${DIR_SOURCE}/maps/objects/*"
     "${DIR_SOURCE}/maps/objects/buildings/*"
+    "${DIR_SOURCE}/maps/people/*"
     "${DIR_SOURCE}/gui/*"
     "${DIR_SOURCE}/gui/hud/*"
     "${DIR_SOURCE}/players/*"

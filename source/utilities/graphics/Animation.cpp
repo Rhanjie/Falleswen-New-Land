@@ -81,10 +81,7 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
 
             this->add(animationName, index, columns, sf::seconds(frameTime));
 
-            Logger::debug(" - New sub animation " + animationName + " added!");
-            Logger::debug("   - Index    : " + std::to_string(index));
-            Logger::debug("   - Columns  : " + std::to_string(columns));
-            Logger::debug("   - FrameTime: " + std::to_string(frameTime));
+            Logger::debug("New sub animation " + animationName + " added!");
 
             if (currAnimName.empty())
                 this->set(animationName);

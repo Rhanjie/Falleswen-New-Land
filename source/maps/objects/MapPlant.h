@@ -19,7 +19,7 @@ public:
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
 
-    static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
+    //static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
 
 protected:
     //TODO: Look at this

@@ -65,6 +65,7 @@ private:
     std::vector<MapTile*>  tiles;
     std::vector<MapPlant*> objects;
     std::vector<MapPlant*> details;
+    std::vector<MapRenderedObject*> drawable;
 
     MapInteraction mapInteraction;
     PlayerData* player;
@@ -75,6 +76,8 @@ private:
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    sf::Clock clock;
 
     void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
     void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);

@@ -1,19 +1,22 @@
 #include "Human.h"
-#include "../utilities/Camera.h"
+#include "../../players/PlayerData.h"
+#include "../objects/buildings/MapBuilding.h"
+#include "../../utilities/Camera.h"
 
-Human::Human(std::string type, sf::Vector2f position)
-    : animation(Animation(ResourceManager::getTexture(type))) {
-    animation.loadAnimationsFromLua(type);
-    sprite.setTexture(ResourceManager::getTexture(type));
-    animation.addSprite(&sprite);
+Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
+    : MapRenderedObject(type, ResourceManager::getTexture(type), owner->getCityHall()->getPosition()) {
 
-    sprite.setPosition(position);
-    this->positionOnTile = Camera::getMapPosition(position);
+    this->animation = new Animation(ResourceManager::getTexture(type));
+    this->animation->loadAnimationsFromLua(type);
+    this->animation->addSprite(&sprite);
 
-    this->addNewTask("goto", sf::Vector2f(400, 200));
-    this->addNewTask("goto", sf::Vector2f(200, 300));
+    this->building = building;
+    this->owner = owner;
 
-    Logger::debug("Human object created!");
+    this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
+    this->addNewTask("goto", this->building->getPosition());
+
+    //this->sprite.setColor(this->owner->getColor());
 
     //TODO: Test script
     /*lua.open_libraries(sol::lib::base);
@@ -23,13 +26,11 @@ Human::Human(std::string type, sf::Vector2f position)
 }
 
 void Human::update() {
-    animation.play();
+    animation->play();
 
     if(!tasks.empty()) {
-        if (tasks[0]->isFinished()) {
+        if (tasks[0]->isFinished())
             tasks.erase(tasks.begin());
-            Logger::debug("Task finished!");
-        }
 
         else tasks[0]->executeTask();
     }
@@ -40,29 +41,21 @@ void Human::update() {
 
 void Human::addNewTask(std::string id, sf::Vector2f newPosition) {
     //TODO: Load script from lua
-    //vTasks.emplace_back("goToPosition");
+    //vTasks.emplace_back(id);
 
     if (id == "goto") {
         tasks.push_back(new TaskGoTo(id, this, newPosition));
     }
 }
 
-void Human::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    target.draw(sprite);
-}
-
-sf::Vector2f Human::getPosition() {
-    return sprite.getPosition();
-}
-
 sf::Vector2i Human::getTiledPosition() {
     return positionOnTile;
 }
 
-void Human::setPosition(sf::Vector2f newPosition) {
+/*void Human::setPosition(sf::Vector2f newPosition) {
     sprite.setPosition(newPosition);
     positionOnTile = Camera::getMapPosition(newPosition);
-}
+}*/
 
 void Human::move(sf::Vector2f offset) {
     sprite.move(offset);

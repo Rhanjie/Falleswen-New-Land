@@ -2,32 +2,34 @@
 #define IZOGAME_HUMAN_H
 
 #include <SFML/Graphics.hpp>
-#include "../utilities/graphics/Animation.h"
+#include "../../utilities/graphics/Animation.h"
+#include "../MapRenderedObject.h"
 #include "Task.h"
 
+class MapBuilding;
+class PlayerData;
 class Camera;
-class Human: public sf::Drawable {
+class Human: public MapRenderedObject {
 public:
-    Human(std::string type, sf::Vector2f position);
+    Human(std::string type, MapBuilding* building, PlayerData* owner);
 
-    void update();
+    void update() override;
 
     //Todo: Debug second argument
     void addNewTask(std::string taskId, sf::Vector2f newPosition);
 
-    sf::Vector2f getPosition();
     sf::Vector2i getTiledPosition();
-    void setPosition(sf::Vector2f newPosition);
     void move(sf::Vector2f offset);
 
     std::string getName();
     float getSpeed();
 
 private:
-    sf::Sprite sprite;
-    Animation animation;
-
+    Animation* animation;
     sf::Vector2i positionOnTile;
+
+    MapBuilding* building;
+    PlayerData* owner;
 
     //TODO: Scriptable tasks
     std::vector<Task*>tasks;
@@ -37,8 +39,6 @@ private:
     std::string name = "John";
     int health = 100;
     float speed = 20;
-
-    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 };
 
