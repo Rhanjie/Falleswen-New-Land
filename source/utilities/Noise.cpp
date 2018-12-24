@@ -132,5 +132,5 @@ float Noise::getValue(float xPos, float yPos) {
 }
 
 void Noise::randomizeSeed() {
-    std::random_shuffle(std::begin(permTab), std::end(permTab));
+    //std::shuffle(std::begin(permTab), std::end(permTab));
 }
