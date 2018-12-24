@@ -1,6 +1,8 @@
 #include "Camera.h"
 #include <cmath>
 
+#include "Extensions.h"
+
 void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
         if (event.mouseWheel.delta == 1)
@@ -11,24 +13,27 @@ void Camera::handleEvent(sf::Event &event) {
 }
 
 void Camera::handleInput(sf::Vector2f mousePosition) {
-    if (sf::Mouse::isButtonPressed(sf::Mouse::Middle)) {
-        view.move((mousePosition.x - getView().getCenter().x) * DeltaTime::getDt(),
-                  (mousePosition.y - getView().getCenter().y) * DeltaTime::getDt());
-    }
+	
+	sf::Vector2f direction = {};
+	float dt = DeltaTime::getDt();
 
-    else {
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
-            view.move(0, -speed * DeltaTime::getDt());
+	if (sf::Mouse::isButtonPressed(sf::Mouse::Middle)) {
+		view.move((mousePosition.x - getView().getCenter().x) * DeltaTime::getDt(),
+			(mousePosition.y - getView().getCenter().y) * DeltaTime::getDt());
+	}
 
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
-            view.move(0, speed * DeltaTime::getDt());
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
+		direction.y = -1.0f;
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
+		direction.y = 1.0f;
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+		direction.x = 1.0f;
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+		direction.x = -1.0f;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-            view.move(speed * DeltaTime::getDt(), 0);
+	direction = Normalize(direction);
 
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-            view.move(-speed * DeltaTime::getDt(), 0);
-    }
+	view.move(direction.x * speed * dt, direction.y * speed * dt);
 }
 
 sf::View &Camera::getView() {

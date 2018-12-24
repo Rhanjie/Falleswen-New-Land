@@ -1,5 +1,7 @@
 #include "Logger.h"
 
+#include <string>
+
 const std::string Logger::INFO_PREFIX       = "[INFO]  : ";
 const std::string Logger::DEBUG_PREFIX      = "[DEBUG] : ";
 const std::string Logger::WARNING_PREFIX    = "[WARN]  : ";

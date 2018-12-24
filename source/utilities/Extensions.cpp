@@ -1,5 +1,7 @@
 #include "Extensions.h"
 
+#include <sstream>
+
 /**
  * Get the current date as a string
  * @param const std::string& format
@@ -48,4 +50,17 @@ int randInt(int min, int max) {
  */
 int randInt(int max) {
     return randInt(0, max);
+}
+
+sf::Vector2f Normalize(sf::Vector2f vec)
+{
+	sf::Vector2f result = {};
+
+	float length = Length<float>(vec);
+	if (length > 0.0f)
+	{
+		result = sf::Vector2(vec.x / length, vec.y / length);
+	}
+
+	return result;
 }

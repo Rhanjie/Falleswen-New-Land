@@ -78,8 +78,10 @@ void ResourceManager::loadAll() {
                 Logger::debug("Texture [" + textureId + "] loaded!");
 
                 if (type == "animation") {
-                    if (script[files[i]][textureId]["synchronizedAnim"] != sol::nil) {
-                        if ((std::string) script[files[i]][textureId]["synchronizedAnim"] == "true") {
+					std::string temp = script[files[i]][textureId]["synchronizedAnim"];
+                    if (temp != std::string()) {
+						temp = script[files[i]][textureId]["synchronizedAnim"];
+                        if ( temp == "true") {
                             if (script[files[i]][textureId]["animations"] != sol::nil) {
                                 syncAnimations[textureId] = new Animation(*textures[textureId]);
                                 Logger::debug("SyncAnimation [" + textureId + "] loaded!");
