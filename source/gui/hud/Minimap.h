@@ -13,7 +13,7 @@ public:
     void setAlpha(unsigned int alpha);
 
     void scale(float scale);
-    void moveMinimap(int x, int y);
+    void moveMinimap(unsigned int x, unsigned int y);
 
     void setWindowSize(sf::Vector2u windowSize);
     void setMinimapSize(sf::Vector2u minimapSize);
