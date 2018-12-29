@@ -3,22 +3,17 @@
 #include "../GameManager.h"
 
 StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
-	Logger::debug("Stage changed to menu!");
+	this->start();
+}
 
+void StageMenu::start() {
 	font.loadFromFile("assets/VT323-Regular.ttf");
 
-	mapSize = "SMALL";
-	terrainType = "CONTINENTS";
+	Logger::debug("Stage changed to menu!");
 }
 
-void StageMenu::start(void)
-{
-	
-}
-
-void StageMenu::exit(void)
-{
-
+void StageMenu::exit() {
+    //...
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
@@ -27,10 +22,8 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             window->close();
         }
 
-		if (event.type == sf::Event::KeyPressed
-			&&event.key.code == sf::Keyboard::Enter)
-		{
-			gameManager.setStage(new StageGameplay(window, mapSize, terrainType));
+		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
+			gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
 		}
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::W)
@@ -57,7 +50,7 @@ void StageMenu::serve(GameManager &gameManager) {
 	text_id = 0;
 
 	// Clamp Selection
-	int selection_min = 1, selection_max = 2;
+	int selection_min = 1, selection_max = 3;
 	selection = selection < selection_min ? selection_min
 		: selection > selection_max ? selection_max
 		: selection;
@@ -75,52 +68,51 @@ void StageMenu::serve(GameManager &gameManager) {
 	left_pressed = false;
 }
 
-void StageMenu::setMapConfiguration(void)
-{
-	std::string mapSizeStrings[4] =
-	{
-		"SMALL",
-		 "MEDIUM",
-		 "BIG",
-		 "HUGE"
-	};
+void StageMenu::setMapConfiguration() {
+	std::string mapSizeStrings[4] = {
+        "SMALL",
+        "MEDIUM",
+        "BIG",
+        "HUGE"
+    };
 
-	std::string terrainTypeStrings[4] =
-	{
-		"CONTINENTS",
-		"LAKES",
-		"ISLANDS",
-		"ARCHIPELAGO"
-	};
+    std::string terrainTypeStrings[4] = {
+        "CONTINENTS",
+        "LAKES",
+        "ISLANDS",
+        "ARCHIPELAGO"
+    };
 
-	mapSize = mapSizeStrings[mapSizeSelection];
-	terrainType = terrainTypeStrings[terrainTypeSelection];
+    std::string numberOfResources[3] = {
+            "LITTLE",
+            "MEDIUM",
+            "HIGH"
+    };
+
+    mapSize = mapSizeStrings[mapSizeSelection];
+    terrainType = terrainTypeStrings[terrainTypeSelection];
+    numOfResources = numberOfResources[numOfResSelection];
 }
 
-int StageMenu::pushMenuElement(sf::String string, int element_selection, int max,
-	int characterSize)
-{
+int StageMenu::pushMenuElement(sf::String string, int element_selection, int max, int characterSize) {
 	sf::Text text;
 	text.setOutlineThickness(4.0f);
 	text.setCharacterSize(characterSize);
 	text.setFont(font);
 
-	if (text_id == selection)
-	{
+	if (text_id == selection) {
 		string.insert(0, "> ");
 		string.insert(string.getSize(), " <");
 
 		text.setCharacterSize(characterSize + 4);
 
-		if (right_pressed)
-		{
+		if (right_pressed) {
 			element_selection++;
 			if (element_selection > max - 1)
 				element_selection = max - 1;
 		}
 
-		if (left_pressed)
-		{
+		if (left_pressed) {
 			element_selection--;
 			if (element_selection < 0)
 				element_selection = 0;
@@ -136,7 +128,7 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 	sf::Vector2f position;
 	position.x = windowHalfSize.x - (textBounds.width / 2.0f);
 	position.y = text_y_offset;
-	text.setPosition(ceil(position.x),ceil(position.y));
+	text.setPosition(ceil(position.x), ceil(position.y));
 
 	text_y_offset += text.getLocalBounds().height * 2.0f;
 	text_id++;
@@ -146,8 +138,7 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 	return element_selection;
 }
 
-void StageMenu::drawMenu(void)
-{
+void StageMenu::drawMenu() {
 	// Title
 	pushMenuElement("FALLESWEN: NEW LAND", 0, 0, 150);
 	text_y_offset += 40.0f;
@@ -155,7 +146,8 @@ void StageMenu::drawMenu(void)
 	// Configuration
 	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize, mapSizeSelection, 4);
 	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType, terrainTypeSelection, 4);
-	text_y_offset += 245.0f;
+    numOfResSelection = pushMenuElement("NUMBER OF RESOURCES: " + numOfResources, numOfResSelection, 3);
+	text_y_offset += 150.0f;
 
 	// ...
 	pushMenuElement("Press ENTER to start the game!", 0, 85);

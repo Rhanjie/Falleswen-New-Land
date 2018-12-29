@@ -7,13 +7,12 @@ void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
         if (event.mouseWheel.delta == 1)
             view.zoom(0.9f);
-		if (event.mouseWheel.delta == -1)
-			view.zoom(1.1f);
+        if (event.mouseWheel.delta == -1)
+            view.zoom(1.1f);
     }
 }
 
 void Camera::handleInput(sf::Vector2f mousePosition) {
-	
 	float final_speed = speed;
 
 	sf::Vector2f direction = {};
@@ -28,16 +27,17 @@ void Camera::handleInput(sf::Vector2f mousePosition) {
 		direction.y = -1.0f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
 		direction.y = 1.0f;
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
 		direction.x = 1.0f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
 		direction.x = -1.0f;
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
 		final_speed = speed + 400.0f;
 
 	direction = Normalize(direction);
 
-	//view.move(direction.x * final_speed * dt, direction.y * final_speed * dt);
 	view.move(direction * final_speed * dt);
 }
 

@@ -2,27 +2,27 @@
 
 #include "../GameManager.h"
 
-StageGameplay::StageGameplay(sf::RenderWindow *window,
-	std::string mapSize, std::string terrainType)
+StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSize,
+        const std::string& terrainType, const std::string& numOfResources)
     : Stage(window)
     , player(sf::Color::Red, 100)
-    , map(&player, &hud) {
-    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
-	Logger::debug("Stage changed to gameplay!");
+    , map(mapSize, terrainType, numOfResources, &player, &hud) {
 
+    this->start();
+}
+
+void StageGameplay::start() {
+	resetGameState();
+
+    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
     hud.init(map, window->getSize());
 
-	printf("Map configuration: %s, %s\n", mapSize.c_str(), terrainType.c_str());
-	map.generate(mapSize, terrainType);
+    map.generate();
+
+    Logger::debug("Stage changed to gameplay!");
 }
 
-void StageGameplay::start(void)
-{
-	resetGameState();
-}
-
-void StageGameplay::exit(void)
-{
+void StageGameplay::exit() {
 
 }
 
@@ -62,7 +62,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             }
 
 			if (event.type == sf::Event::KeyPressed
-				&&event.key.code == sf::Keyboard::Enter)
+				&&event.key.code == sf::Keyboard::Return)
 			{
 				//gameManager.setStage(new StageMenu(window));
 			}
@@ -96,7 +96,7 @@ void StageGameplay::serve(GameManager &gameManager) {
     }
 }
 
-void StageGameplay::resetGameState(void)
+void StageGameplay::resetGameState()
 {
 
 }

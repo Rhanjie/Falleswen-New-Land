@@ -8,8 +8,8 @@ class StageMenu: public Stage {
 public:
     explicit StageMenu(sf::RenderWindow* window);
 
-	void start(void) override;
-	void exit(void) override;
+	void start() override;
+	void exit() override;
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
 private:
@@ -18,28 +18,30 @@ private:
 	sf::Text text;
 
 	// Input
-	bool right_pressed;
-	bool left_pressed;
+	bool right_pressed = false;
+	bool left_pressed = false;
 
 	// Map Configuration
-	std::string mapSize;
-	std::string terrainType;
+	std::string mapSize = "SMALL";
+	std::string terrainType = "ISLANDS";
+	std::string numOfResources = "LITTLE";
 
-	int mapSizeSelection;
-	int terrainTypeSelection;
+	int mapSizeSelection = 0;
+	int terrainTypeSelection = 0;
+	int numOfResSelection = 0;
 
 	// Animation
-	float animation;
+	float animation = 0.0f;
 
 	// Layout Group
-	float text_y_offset;
-	int text_id;
-	int selection;
+	float text_y_offset = 0.0f;
+	int text_id = 0;
+	int selection = 0;
 	
-	void setMapConfiguration(void);
+	void setMapConfiguration();
 	int pushMenuElement(sf::String string, int element_selection, int max,
 		int characterSize = 64);
-	void drawMenu(void);
+	void drawMenu();
 };
 
 #endif //IZOGAME_STAGEMENU_H

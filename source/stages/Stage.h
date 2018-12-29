@@ -10,8 +10,8 @@ class GameManager;
 
 class Stage {
 public:
-	virtual void start(void) = 0;
-	virtual void exit(void) = 0;
+	virtual void start() = 0;
+	virtual void exit() = 0;
     virtual void pollEvent(GameManager &gameManager) = 0;
     virtual void serve(GameManager &gameManager) = 0;
 protected:
