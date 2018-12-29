@@ -36,6 +36,7 @@ private:
 	int text_id;
 	int selection;
 	
+	void setMapConfiguration(void);
 	int pushMenuElement(sf::String string, int element_selection, int max,
 		int characterSize = 64);
 	void drawMenu(void);
