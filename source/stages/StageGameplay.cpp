@@ -1,21 +1,34 @@
 #include "StageGameplay.h"
 
-StageGameplay::StageGameplay(sf::RenderWindow *window)
+#include "../GameManager.h"
+
+StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSize,
+        const std::string& terrainType, const std::string& numOfResources)
     : Stage(window)
     , player(sf::Color::Red, 100)
-    , map(&player, &hud) {
-    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
+    , map(mapSize, terrainType, numOfResources, &player, &hud) {
 
+    this->start();
+}
+
+void StageGameplay::start() {
+	this->resetGameState();
+
+    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
     hud.init(map, window->getSize());
 
     Logger::debug("Stage changed to gameplay!");
+}
+
+void StageGameplay::exit() {
+
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-        if ((event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) || event.type == sf::Event::Closed) {
+        if (event.type == sf::Event::Closed) {
             window->close();
         }
 
@@ -45,6 +58,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
                 map.getInteraction().setChosenObject("");
             }
+
+			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
+				gameManager.setStage(new StageMenu(window));
+			}
         }
     }
 }
@@ -75,3 +92,6 @@ void StageGameplay::serve(GameManager &gameManager) {
     }
 }
 
+void StageGameplay::resetGameState() {
+
+}

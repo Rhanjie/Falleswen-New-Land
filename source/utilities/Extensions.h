@@ -5,6 +5,7 @@
 #include <chrono>
 #include <iomanip>
 #include <vector>
+#include <cmath>
 
 #include <SFML/System/Vector2.hpp>
 

@@ -13,7 +13,8 @@ void Camera::handleEvent(sf::Event &event) {
 }
 
 void Camera::handleInput(sf::Vector2f mousePosition) {
-	
+	float final_speed = speed;
+
 	sf::Vector2f direction = {};
 	float dt = DeltaTime::getDt();
 
@@ -26,14 +27,18 @@ void Camera::handleInput(sf::Vector2f mousePosition) {
 		direction.y = -1.0f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::S))
 		direction.y = 1.0f;
+
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
 		direction.x = 1.0f;
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
 		direction.x = -1.0f;
 
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
+		final_speed = speed + 400.0f;
+
 	direction = Normalize(direction);
 
-	view.move(direction.x * speed * dt, direction.y * speed * dt);
+	view.move(direction * final_speed * dt);
 }
 
 sf::View &Camera::getView() {

@@ -4,10 +4,10 @@
 
 /**
  * Generating tiles on the map
- * @param const std::string& mapSize
- * @param const std::string& typeOfTerrain
  */
-void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain) {
+void Map::generate() {
+    tiles.clear();
+
     std::string id;
     sf::Vector2f pos;
 
@@ -19,10 +19,10 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
     Noise noise;
 
     // główne ustawienie zróżnicowania terenu, domyślnie jest 1.0f
-    if (typeOfTerrain == "CONTINENTS") noise.setFrequency(0.5f);
-    else if (typeOfTerrain == "LAKES") noise.setFrequency(1);
-    else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7f);
-    else if (typeOfTerrain == "ARCHIPELAGO") noise.setFrequency(1);
+    if (type == "CONTINENTS") noise.setFrequency(0.5f);
+    else if (type == "LAKES") noise.setFrequency(1);
+    else if (type == "ISLANDS") noise.setFrequency(0.7f);
+    else if (type == "ARCHIPELAGO") noise.setFrequency(1);
 
     float posX, posY, step = 50.f, height;
     sf::Vector3f minTerrainHeight;
@@ -34,29 +34,29 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
             // w większości im mniejszy krok, tym większe zróżnicowanie terenu
             // np. stały ląd ma większy krok, niż archipelag
             // albo wyspy na dużej mapie mają większy krok, niż na małej mapie, bo wyszedłby archipelag ;)
-            if (mapSize == "SMALL") {
-                if (typeOfTerrain == "CONTINENTS") step = 30.f;
-                else if (typeOfTerrain == "LAKES") step = 15.f;
-                else if (typeOfTerrain == "ISLANDS") step = 13.5f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 8.5f;
+            if (size == "SMALL") {
+                if (type == "CONTINENTS") step = 30.f;
+                else if (type == "LAKES") step = 15.f;
+                else if (type == "ISLANDS") step = 13.5f;
+                else if (type == "ARCHIPELAGO") step = 8.5f;
             }
-            else if (mapSize == "MEDIUM") {
-                if (typeOfTerrain == "CONTINENTS") step = 50.f;
-                else if (typeOfTerrain == "LAKES") step = 25.f;
-                else if (typeOfTerrain == "ISLANDS") step = 20.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 15.5f;
+            else if (size == "MEDIUM") {
+                if (type == "CONTINENTS") step = 50.f;
+                else if (type == "LAKES") step = 25.f;
+                else if (type == "ISLANDS") step = 20.f;
+                else if (type == "ARCHIPELAGO") step = 15.5f;
             }
-            else if (mapSize == "BIG") {
-                if (typeOfTerrain == "CONTINENTS") step = 50.f;
-                else if (typeOfTerrain == "LAKES") step = 35.5f;
-                else if (typeOfTerrain == "ISLANDS") step = 20.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 19.5f;
+            else if (size == "BIG") {
+                if (type == "CONTINENTS") step = 50.f;
+                else if (type == "LAKES") step = 35.5f;
+                else if (type == "ISLANDS") step = 20.f;
+                else if (type == "ARCHIPELAGO") step = 19.5f;
             }
-            else if (mapSize == "HUGE") {
-                if (typeOfTerrain == "CONTINENTS") step = 90.f;
-                else if (typeOfTerrain == "LAKES") step = 50.f;
-                else if (typeOfTerrain == "ISLANDS") step = 35.f;
-                else if (typeOfTerrain == "ARCHIPELAGO") step = 25.f;
+            else if (size == "HUGE") {
+                if (type == "CONTINENTS") step = 90.f;
+                else if (type == "LAKES") step = 50.f;
+                else if (type == "ISLANDS") step = 35.f;
+                else if (type == "ARCHIPELAGO") step = 25.f;
             }
             else step = 50.f;
 
@@ -66,7 +66,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
             // height to wysokość terenu, i tak na stałym lądzie woda jest bardzo nisko (15% max wysokości),
             // ale już na wyspiarskim woda jest wysoko (50-60% max wysokości)
-            if (typeOfTerrain == "CONTINENTS") {
+            if (type == "CONTINENTS") {
                 if (height <= 0.15f) id = terrainType["WATER"];
                 else if (height <= 0.25f) id = terrainType["SAND"];
                 else if (height <= 0.55f) id = terrainType["DIRT"];
@@ -75,7 +75,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 minTerrainHeight = sf::Vector3f(0.25f, 0.55f, 0.7f);
                 waterHeight = sf::Vector2f(0.08f, 0.13f);
             }
-            else if (typeOfTerrain == "LAKES") {
+            else if (type == "LAKES") {
                 if (height <= 0.35f) id = terrainType["WATER"];
                 else if (height <= 0.55f) id = terrainType["SAND"];
                 else if (height <= 0.65f) id = terrainType["DIRT"];
@@ -84,7 +84,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 minTerrainHeight = sf::Vector3f(0.55f, 0.65f, 0.85f);
                 waterHeight = sf::Vector2f(0.15f, 0.30f);
             }
-            else if (typeOfTerrain == "ISLANDS") {
+            else if (type == "ISLANDS") {
                 if (height <= 0.50f) id = terrainType["WATER"];
                 else if (height <= 0.65f) id = terrainType["SAND"];
                 else id = terrainType["GRASS"];
@@ -92,7 +92,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
                 minTerrainHeight = sf::Vector3f(0.65f, 0.85f, 1.0f);
                 waterHeight = sf::Vector2f(0.30f, 0.45f);
             }
-            else if (typeOfTerrain == "ARCHIPELAGO") {
+            else if (type == "ARCHIPELAGO") {
                 if (height <= 0.60f) id = terrainType["WATER"];
                 else if (height <= 0.75f) id = terrainType["SAND"];
                 else id = terrainType["GRASS"];
@@ -186,7 +186,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
  * Generating the plants on the map
  * @param const std::string& numOfResources
  */
-void Map::generatePlants(const std::string& numOfResources) {
+void Map::generatePlants() {
     std::string id, type;
     sf::Vector2f pos;
 

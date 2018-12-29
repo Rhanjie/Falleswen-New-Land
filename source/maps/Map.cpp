@@ -4,22 +4,10 @@
 /**
  * Loading map assets
  */
-Map::Map(PlayerData* player, Hud* hud)
+Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
-
-    //TODO: Load data from options container
-
-    //Map size: SMALL, MEDIUM, BIG, HUGE
-    std::string mapSize = "MEDIUM";
-
-    //Terrain type: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    //(PL) "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
-    std::string typeOfTerrain = "ISLANDS";
-
-    //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "HIGH";
 
     //Tiles
     terrainType["GRASS"] = "grass";
@@ -40,19 +28,27 @@ Map::Map(PlayerData* player, Hud* hud)
 
     buildingsType["CITY_HALL"] = "cityHall";
 
-    //Map Size
-    if (mapSize == "SMALL") sizeX = sizeY = 35;
-    else if (mapSize == "MEDIUM") sizeX = sizeY = 80;
-    else if (mapSize == "BIG") sizeX = sizeY = 150;
-    else if (mapSize == "HUGE") sizeX = sizeY = 300;
+    this->setOptions(size, type, numOfResources);
+}
+
+void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
+    this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
+    this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
+    this->numOfResources = numOfResources;  //LITTLE, MEDIUM, HIGH
+
+    if (this->size == "SMALL")          sizeX = sizeY = 35;
+    else if (this->size == "MEDIUM")    sizeX = sizeY = 80;
+    else if (this->size == "BIG")       sizeX = sizeY = 150;
+    else if (this->size == "HUGE")      sizeX = sizeY = 300;
+
     else {
         Logger::error("Unknown map size");
         sizeX = sizeY = 35;
     }
 
-    generate(mapSize, typeOfTerrain);
-    generatePlants(numOfResources);
-    sortObjects();
+    this->generate();
+    this->generatePlants();
+    this->sortObjects();
 }
 
 /**
