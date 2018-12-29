@@ -3,10 +3,10 @@
 ManySprites::ManySprites(const ExTexture &texture) {
     sprites.resize(texture.getRows());
 
-    for(int y = 0; y < texture.getRows(); y++) {
+    for(unsigned int y = 0; y < texture.getRows(); y++) {
         sprites[y].resize(texture.getColumns());
 
-        for(int x = 0; x < texture.getColumns(); x++) {
+        for(unsigned int x = 0; x < texture.getColumns(); x++) {
             sprites[y][x] = sf::Sprite(texture);
 
             int w = texture.getWFrame();
@@ -24,7 +24,7 @@ sf::Sprite &ManySprites::getRandomSprite() {
     return sprites[y][x];
 }
 
-sf::Sprite &ManySprites::getSprite(int x, int y) {
+sf::Sprite &ManySprites::getSprite(unsigned int x, unsigned int y) {
     if (y <= sprites.size() - 1) {
         if (x <= sprites[y].size() - 1) {
             return sprites[y][x];

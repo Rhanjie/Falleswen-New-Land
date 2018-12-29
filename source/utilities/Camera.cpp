@@ -6,9 +6,9 @@
 void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
         if (event.mouseWheel.delta == 1)
-            view.zoom(0.9);
+            view.zoom(0.9f);
         if (event.mouseWheel.delta == -1)
-            view.zoom(1.1);
+            view.zoom(1.1f);
     }
 }
 
@@ -42,8 +42,8 @@ sf::View &Camera::getView() {
 
 sf::Vector2f Camera::getIsoPosition(sf::Vector2i mapPosition) {
     return sf::Vector2f(
-            (mapPosition.x - mapPosition.y) * Map::TILE_WIDTH  / 2,
-            (mapPosition.x + mapPosition.y) * Map::TILE_HEIGHT / 2
+            (mapPosition.x - mapPosition.y) * (float)Map::TILE_WIDTH  / 2,
+            (mapPosition.x + mapPosition.y) * (float)Map::TILE_HEIGHT / 2
     );
 }
 

@@ -19,9 +19,9 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
     Noise noise;
 
     // główne ustawienie zróżnicowania terenu, domyślnie jest 1.0f
-    if (typeOfTerrain == "CONTINENTS") noise.setFrequency(0.5);
+    if (typeOfTerrain == "CONTINENTS") noise.setFrequency(0.5f);
     else if (typeOfTerrain == "LAKES") noise.setFrequency(1);
-    else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7);
+    else if (typeOfTerrain == "ISLANDS") noise.setFrequency(0.7f);
     else if (typeOfTerrain == "ARCHIPELAGO") noise.setFrequency(1);
 
     float posX, posY, step = 50.f, height;
@@ -111,7 +111,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
             colors = ResourceManager::getRawAttribute(id, "colorBase").as<sol::table>();
             if (colors != sol::nil) {
-                for(int i = 0; i < colors.size(); i++) {
+                for(unsigned int i = 0; i < colors.size(); i++) {
                     if (i >= 3) break;
 
                     colorsInt[i] = colors[i + 1];
@@ -157,7 +157,7 @@ void Map::generate(const std::string& mapSize, const std::string& typeOfTerrain)
 
             colorsVar = ResourceManager::getRawAttribute(id, "colorVariation").as<sol::table>();
             if (colorsVar != sol::nil) {
-                for(int i = 0; i < colorsVar.size(); i++) {
+                for(unsigned int i = 0; i < colorsVar.size(); i++) {
                     if (i >= 3) break;
 
                     colorsVarInt[i] = colorsVar[i + 1];

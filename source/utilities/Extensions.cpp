@@ -62,5 +62,7 @@ sf::Vector2f Normalize(sf::Vector2f vec)
 		result = sf::Vector2(vec.x / length, vec.y / length);
 	}
 
+	
+
 	return result;
 }

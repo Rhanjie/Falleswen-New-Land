@@ -80,7 +80,7 @@ void Minimap::update() {
                        this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 17);
 }
 
-void Minimap::moveMinimap(int x, int y) {
+void Minimap::moveMinimap(unsigned int x, unsigned int y) {
     if (x < (int)(minimapSize.x / 2))
         x = (int)(minimapSize.x / 2);
     if (y < (int)(minimapSize.y / 2))
