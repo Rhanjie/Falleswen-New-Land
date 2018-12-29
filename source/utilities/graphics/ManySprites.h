@@ -13,7 +13,7 @@ public:
     std::vector<std::vector<sf::Sprite>> sprites;
 
     sf::Sprite &getRandomSprite();
-    sf::Sprite &getSprite(int x, int y);
+    sf::Sprite &getSprite(unsigned int x, unsigned int y);
 };
 
 #endif //IZOGAME_MANYSPRITES_H
