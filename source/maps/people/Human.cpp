@@ -27,8 +27,6 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
 }
 
 void Human::update() {
-    animation->play();
-
     if(!tasks.empty()) {
         if (tasks[0]->isFinished())
             tasks.erase(tasks.begin());
@@ -37,6 +35,7 @@ void Human::update() {
     }
 
     else this->animation->set("idle");
+    animation->play();
 
     //lua["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
     //this->setPosition(sf::Vector2f(lua.get<float>("X"), lua.get<float>("Y")));
