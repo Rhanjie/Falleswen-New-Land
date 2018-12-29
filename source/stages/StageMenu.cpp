@@ -63,6 +63,9 @@ void StageMenu::serve(GameManager &gameManager) {
 		: selection;
 
 	// ...
+
+	setMapConfiguration();
+
 	window->clear(sf::Color(0, 150, 255));
 	drawMenu();
 	window->display();
@@ -70,6 +73,28 @@ void StageMenu::serve(GameManager &gameManager) {
 	// Reset Input
 	right_pressed = false;
 	left_pressed = false;
+}
+
+void StageMenu::setMapConfiguration(void)
+{
+	std::string mapSizeStrings[4] =
+	{
+		"SMALL",
+		 "MEDIUM",
+		 "BIG",
+		 "HUGE"
+	};
+
+	std::string terrainTypeStrings[4] =
+	{
+		"CONTINENTS",
+		"LAKES",
+		"ISLANDS",
+		"ARCHIPELAGO"
+	};
+
+	mapSize = mapSizeStrings[mapSizeSelection];
+	terrainType = terrainTypeStrings[terrainTypeSelection];
 }
 
 int StageMenu::pushMenuElement(sf::String string, int element_selection, int max,
@@ -123,34 +148,13 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 
 void StageMenu::drawMenu(void)
 {
-	std::string mapSizeStrings[4] =
-	{
-		"SMALL",
-		 "MEDIUM",
-		 "BIG",
-		 "HUGE"
-	};
-	int mapSizeCount = 4;
-
-	std::string terrainTypeStrings[4] =
-	{
-		"CONTINENTS",
-		"LAKES",
-		"ISLANDS",
-		"ARCHIPELAGO"
-	};
-	int terrainTypeCount = 4;
-
-	mapSize = mapSizeStrings[mapSizeSelection];
-	terrainType = terrainTypeStrings[terrainTypeSelection];
-
 	// Title
 	pushMenuElement("FALLESWEN: NEW LAND", 0, 0, 150);
 	text_y_offset += 40.0f;
 
 	// Configuration
-	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize, mapSizeSelection, mapSizeCount);
-	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType, terrainTypeSelection, terrainTypeCount);
+	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize, mapSizeSelection, 4);
+	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType, terrainTypeSelection, 4);
 	text_y_offset += 245.0f;
 
 	// ...
