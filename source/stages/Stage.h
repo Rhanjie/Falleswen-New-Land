@@ -4,16 +4,16 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../utilities/Logger.h"
 #include "../utilities/graphics/ResourceManager.h"
-#include "../GameManager.h"
 
 //TODO: How can I remove this declaration?
 class GameManager;
 
 class Stage {
 public:
+	virtual void start(void) = 0;
+	virtual void exit(void) = 0;
     virtual void pollEvent(GameManager &gameManager) = 0;
     virtual void serve(GameManager &gameManager) = 0;
-
 protected:
     sf::RenderWindow* window;
     sf::Event event;

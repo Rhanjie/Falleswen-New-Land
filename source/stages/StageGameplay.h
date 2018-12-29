@@ -9,13 +9,18 @@
 #include "../gui/hud/Hud.h"
 #include "sol.hpp"
 
+#include "../GameManager.h"
+
 class StageGameplay: public Stage {
 public:
-    explicit StageGameplay(sf::RenderWindow* window);
+    explicit StageGameplay(sf::RenderWindow* window,
+		std::string mapSize, std::string terrainType);
 
+	void start(void) override;
+	void exit(void) override;
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
-
+	void resetGameState(void);
 private:
     Hud hud;
     Map map;
@@ -26,7 +31,6 @@ private:
     sf::Vector2f fixedMousePosition;
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
-
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
