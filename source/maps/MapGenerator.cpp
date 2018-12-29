@@ -6,6 +6,8 @@
  * Generating tiles on the map
  */
 void Map::generate() {
+    tiles.clear();
+
     std::string id;
     sf::Vector2f pos;
 

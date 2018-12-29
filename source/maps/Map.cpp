@@ -29,9 +29,6 @@ Map::Map(const std::string& size, const std::string& type, const std::string& nu
     buildingsType["CITY_HALL"] = "cityHall";
 
     this->setOptions(size, type, numOfResources);
-    this->generate();
-    this->generatePlants();
-    this->sortObjects();
 }
 
 void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
@@ -48,6 +45,10 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
         Logger::error("Unknown map size");
         sizeX = sizeY = 35;
     }
+
+    this->generate();
+    this->generatePlants();
+    this->sortObjects();
 }
 
 /**

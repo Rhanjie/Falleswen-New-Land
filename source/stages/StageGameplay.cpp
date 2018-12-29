@@ -12,12 +12,10 @@ StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSiz
 }
 
 void StageGameplay::start() {
-	resetGameState();
+	this->resetGameState();
 
     camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
     hud.init(map, window->getSize());
-
-    map.generate();
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -30,7 +28,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-        if ((event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) || event.type == sf::Event::Closed) {
+        if (event.type == sf::Event::Closed) {
             window->close();
         }
 
@@ -61,10 +59,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                 map.getInteraction().setChosenObject("");
             }
 
-			if (event.type == sf::Event::KeyPressed
-				&&event.key.code == sf::Keyboard::Return)
-			{
-				//gameManager.setStage(new StageMenu(window));
+			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
+				gameManager.setStage(new StageMenu(window));
 			}
         }
     }
@@ -96,7 +92,6 @@ void StageGameplay::serve(GameManager &gameManager) {
     }
 }
 
-void StageGameplay::resetGameState()
-{
+void StageGameplay::resetGameState() {
 
 }
