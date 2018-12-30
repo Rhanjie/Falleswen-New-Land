@@ -63,7 +63,7 @@ void Pathfinder::step() {
             this->clearTarget();
 
             //Draw Path
-            Tile* tile = closedList.back();
+            MapTile* tile = closedList.back();
             Node* neighbor = tile->getNode()->getParent();
 
             while(tile->getNode()->getParent() != nullptr) {
@@ -90,12 +90,12 @@ void Pathfinder::step() {
 }
 
 void Pathfinder::exploreNeighbors(int index) {
-    Tile* tile = *(openList.begin() + index);
+    MapTile* tile = *(openList.begin() + index);
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
     tile->setNodeState(Node::ClosedList);
 
-    sf::Vector2i position = tile->getTiledPosition();
+    sf::Vector2i position = Camera::getMapPosition(tile->getPosition()); //tile->getTiledPosition()
     std::vector<sf::Vector2i> neighborPositions {
             sf::Vector2i(position.x + 1, position.y),
             sf::Vector2i(position.x - 1, position.y),
@@ -107,9 +107,9 @@ void Pathfinder::exploreNeighbors(int index) {
     for (auto &neighborPosition : neighborPositions) {
         if (neighborPosition.x >= 0 && neighborPosition.x < map->getMapSize().x &&
             neighborPosition.y >= 0 && neighborPosition.y < map->getMapSize().y) {
-            Tile *neighbor = &map->getTile(neighborPosition);
+            MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
 
-            if (neighbor->getState() != Tile::Collision) {
+            if (neighbor->getState() != MapTile::Collision) {
                 if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
                     if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
                         openList.push_back(neighbor);
@@ -126,8 +126,8 @@ void Pathfinder::exploreNeighbors(int index) {
     }
 }
 
-int Pathfinder::countTotalCost(Tile* tile) {
-    sf::Vector2i difference = target->getTiledPosition() - tile->getTiledPosition();
+int Pathfinder::countTotalCost(MapTile* tile) {
+    sf::Vector2i difference = Camera::getMapPosition(target->getPosition()) - Camera::getMapPosition(tile->getPosition());
     difference.x = abs(difference.x) * 10;
     difference.y = abs(difference.y) * 10;
 
@@ -164,8 +164,8 @@ Pathfinder::Status Pathfinder::getStatus() {
     return status;
 }
 
-int Pathfinder::countHeuristic(Tile *tile) {
-    sf::Vector2i difference = target->getTiledPosition() - tile->getTiledPosition();
+int Pathfinder::countHeuristic(MapTile *tile) {
+    sf::Vector2i difference = Camera::getMapPosition(target->getPosition()) - Camera::getMapPosition(tile->getPosition());
     difference.x = abs(difference.x) * 10;
     difference.y = abs(difference.y) * 10;
 
