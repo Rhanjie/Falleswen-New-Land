@@ -56,10 +56,22 @@ void StageMenu::serve(GameManager &gameManager) {
 		: selection;
 
 	// ...
-
 	setMapConfiguration();
 
-	window->clear(sf::Color(0, 150, 255));
+	// Set Correct Aspect Ratio
+	sf::View view = window->getView();
+	view.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), view.getSize()));
+	window->setView(view);
+
+	window->clear();
+
+	// Draw
+	sf::RectangleShape background;
+
+	background.setSize(window->getView().getSize());
+	background.setFillColor(sf::Color(0, 150, 255));
+	window->draw(background);
+
 	drawMenu();
 	window->display();
 
@@ -121,7 +133,7 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 
 	text.setString(string);
 
-	sf::Vector2f windowSize = (sf::Vector2f)window->getSize();
+	sf::Vector2f windowSize = (sf::Vector2f)window->getView().getSize();
 	sf::Vector2f windowHalfSize = windowSize / 2.0f;
 	sf::FloatRect textBounds = text.getGlobalBounds();
 

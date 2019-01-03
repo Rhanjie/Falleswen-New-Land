@@ -52,17 +52,41 @@ int randInt(int max) {
     return randInt(0, max);
 }
 
-sf::Vector2f Normalize(sf::Vector2f vec)
+sf::Vector2f normalize(sf::Vector2f vec)
 {
 	sf::Vector2f result = {};
 
-	float length = Length<float>(vec);
+	float length = vectorLength(vec);
 	if (length > 0.0f)
 	{
 		result = sf::Vector2(vec.x / length, vec.y / length);
 	}
 
-	
+	return result;
+}
+
+float vectorLength(sf::Vector2f vec)
+{
+	return sqrtf((float)(vec.x * vec.x + vec.y * vec.y));
+}
+
+sf::FloatRect maintainAspectRatio(sf::Vector2f windowSize, sf::Vector2f renderSize)
+{
+	sf::FloatRect result = { 0.0f, 0.0f, 1.0f, 1.0f };
+
+	float renderRatio = renderSize.x / renderSize.y;
+	float windowRatio = windowSize.x / windowSize.y;
+
+	if (windowRatio > renderRatio)
+	{
+		result.width = (windowSize.y * renderRatio) / windowSize.x;
+		result.left = 0.5f - result.width / 2.0f;
+	}
+	else if (windowRatio < renderRatio)
+	{
+		result.height = (windowSize.x / renderRatio) / windowSize.y;
+		result.top = 0.5f - result.height / 2.0f;
+	}
 
 	return result;
 }
