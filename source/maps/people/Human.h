@@ -4,27 +4,34 @@
 #include <SFML/Graphics.hpp>
 #include "../../utilities/graphics/Animation.h"
 #include "../MapRenderedObject.h"
-#include "Task.h"
+#include "TaskGoTo.h"
+#include "TaskGather.h"
+//#include "../../utilities/Camera.h"
 
 class MapBuilding;
 class PlayerData;
 class Camera;
+class Map;
 class Human: public MapRenderedObject {
 public:
     Human(std::string type, MapBuilding* building, PlayerData* owner);
 
     void update() override;
 
-    //Todo: Debug second argument
-    void addNewTask(std::string taskId, sf::Vector2f newPosition);
+    void addNewTask(Task* newTask);
 
     void setAnimation(const std::string& id);
 
     void move(sf::Vector2f offset);
     sf::Vector2i getTiledPosition();
+    sf::Vector2f getLegPosition();
+
+    PlayerData* getOwner();
 
     std::string getName();
     float getSpeed();
+
+    bool isIdle();
 
 private:
     Animation* animation;
@@ -33,14 +40,14 @@ private:
     MapBuilding* building;
     PlayerData* owner;
 
-    //TODO: Scriptable tasks
+    //TODO: Scriptable test
     std::vector<Task*>tasks;
     sol::state lua;
 
     //TODO: Add names list
     std::string name = "John";
     int health = 100;
-    float speed = 20;
+    float speed = 50;
 
 };
 

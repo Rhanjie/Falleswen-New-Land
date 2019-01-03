@@ -1,4 +1,5 @@
 #include "MapWoodCamp.h"
+#include "../../Map.h"
 
 MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                          std::vector<MapTile*> &tilesUnder, PlayerData* owner)
@@ -22,6 +23,15 @@ void MapWoodCamp::updatePlayer() {
 
 void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+
+    //TODO: Lua support
+    if (worker.isIdle()) {
+        //TODO: Find closest tree
+
+        worker.addNewTask(new TaskGoTo(id, &worker, "tree"));
+        worker.addNewTask(new TaskGather(id, &worker));
+        worker.addNewTask(new TaskGoTo(id, &worker, this->getPosition()));
+    }
 
     //TODO: Change that code
     if (timeToReceive.getElapsedTime().asSeconds() >= randInt(1, 3)) {

@@ -2,9 +2,11 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../maps/objects/buildings/MapCityHall.h"
 
-PlayerData::PlayerData(sf::Color color, int money) {
+PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
     this->color = color;
     this->money = money;
+
+    this->mapHandle = mapHandle;
 }
 
 void PlayerData::update() {
@@ -79,4 +81,8 @@ int PlayerData::getMaxPeople() {
 
 MapCityHall* PlayerData::getCityHall() {
     return cityHall;
+}
+
+Map *PlayerData::getMapHandle() {
+    return mapHandle;
 }

@@ -22,37 +22,3 @@ std::string Task::getId() {
 bool Task::isFinished() {
     return finished;
 }
-
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition)
-    : Task(id, executor) {
-
-    this->newPosition = newPosition;
-}
-
-void TaskGoTo::executeTask() {
-    executor->setAnimation("walk");
-
-    float speed = executor->getSpeed() * DeltaTime::getDt();
-
-    //TODO: Implement A* algorithm
-    if (executor->getPosition().x < newPosition.x)
-        executor->move(sf::Vector2f(speed, 0));
-    else if (executor->getPosition().x > newPosition.x)
-        executor->move(sf::Vector2f(-speed, 0));
-
-    if (executor->getPosition().y < newPosition.y)
-        executor->move(sf::Vector2f(0, speed));
-    else if (executor->getPosition().y > newPosition.y)
-        executor->move(sf::Vector2f(0, -speed));
-
-    /*if ((executor->getPosition().x < newPosition.x && executor->getPosition().x + speed > newPosition.x) ||
-        (executor->getPosition().x > newPosition.x && executor->getPosition().x - speed < newPosition.x))
-        executor->setPosition(sf::Vector2f(newPosition.x, executor->getPosition().y));
-
-    if ((executor->getPosition().y < newPosition.y && executor->getPosition().y + speed > newPosition.y) ||
-        (executor->getPosition().y > newPosition.y && executor->getPosition().y - speed < newPosition.y))
-        executor->setPosition(sf::Vector2f(executor->getPosition().x, newPosition.y));*/
-
-    if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
-        finished = true;
-}

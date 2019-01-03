@@ -1,7 +1,7 @@
 #include "Player.h"
 
-Player::Player(sf::Color color, int money)
-    : PlayerData(color, money) {
+Player::Player(sf::Color color, int money, Map* mapHandle)
+    : PlayerData(color, money, mapHandle) {
 
 
 }

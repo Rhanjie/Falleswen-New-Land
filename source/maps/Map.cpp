@@ -298,6 +298,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
     return *(objects.end() - 1);
 }
 
+//TODO: Check this method and try improve
 void Map::removeObject(PlayerData &owner) {
     auto objectIt = objects.end();
     for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
@@ -313,6 +314,19 @@ void Map::removeObject(PlayerData &owner) {
     }
 
     chosenObject = nullptr;
+}
+
+void Map::removeObject(Map::ObjectIterator& iterator) {
+    for(int i = 0; i < (*iterator)->getTilesUnder().size(); i++) {
+        if ((*iterator)->getTilesUnder()[i] != nullptr) {
+            if ((*iterator)->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
+                (*iterator)->getTilesUnder()[i]->setObjectOnTile(nullptr);
+            }
+        }
+    }
+
+    if (iterator != objects.end())
+        objects.erase(iterator);
 }
 
 void Map::choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {

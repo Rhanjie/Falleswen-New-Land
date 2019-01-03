@@ -2,6 +2,7 @@
 #include "../../players/PlayerData.h"
 #include "../objects/buildings/MapBuilding.h"
 #include "../../utilities/Camera.h"
+#include "../Map.h"
 
 Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     : MapRenderedObject(type, ResourceManager::getTexture(type), owner->getCityHall()->getPosition()) {
@@ -14,9 +15,8 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     this->owner = owner;
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->addNewTask("goto", this->building->getPosition());
+    this->addNewTask(new TaskGoTo(id, this, this->building->getPosition()));
 
-    //this->animation->set("walk");
     //this->sprite.setColor(this->owner->getColor());
 
     //TODO: Test script
@@ -35,19 +35,15 @@ void Human::update() {
     }
 
     else this->animation->set("idle");
+
     animation->play();
 
     //lua["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
     //this->setPosition(sf::Vector2f(lua.get<float>("X"), lua.get<float>("Y")));
 }
 
-void Human::addNewTask(std::string id, sf::Vector2f newPosition) {
-    //TODO: Load script from lua
-    //vTasks.emplace_back(id);
-
-    if (id == "goto") {
-        tasks.push_back(new TaskGoTo(id, this, newPosition));
-    }
+void Human::addNewTask(Task *newTask) {
+    tasks.emplace_back(newTask);
 }
 
 void Human::setAnimation(const std::string &id) {
@@ -74,4 +70,16 @@ std::string Human::getName() {
 
 float Human::getSpeed() {
     return speed;
+}
+
+PlayerData *Human::getOwner() {
+    return owner;
+}
+
+bool Human::isIdle() {
+    return tasks.empty();
+}
+
+sf::Vector2f Human::getLegPosition() {
+    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
 }

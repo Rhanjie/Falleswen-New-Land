@@ -27,17 +27,4 @@ protected:
 
 };
 
-class TaskGoTo: public Task {
-public:
-    TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition);
-
-    void executeTask() override;
-
-private:
-
-    sf::Vector2f newPosition;
-
-
-};
-
 #endif //IZOGAME_TASK_H

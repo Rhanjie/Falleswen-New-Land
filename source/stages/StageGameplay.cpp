@@ -2,7 +2,7 @@
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Red, 100)
+    , player(sf::Color::Red, 100, &map)
     , map(&player, &hud) {
     camera.getView().setSize(window->getSize().x, window->getSize().y);
 

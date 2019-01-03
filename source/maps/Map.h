@@ -43,10 +43,11 @@ public:
     typedef std::vector<MapTile*>::iterator TileIterator;
     TileIterator getTileIterator(MapTile* tile);
 
+    typedef std::vector<MapPlant*>::iterator ObjectIterator;
     MapPlant* setObject(const std::string &newId, PlayerData& owner);
     void removeObject(PlayerData& owner);
+    void removeObject(ObjectIterator& iterator);
     MapPlant* getObject(sf::Vector2f position);
-    typedef std::vector<MapPlant*>::iterator ObjectIterator;
     ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
