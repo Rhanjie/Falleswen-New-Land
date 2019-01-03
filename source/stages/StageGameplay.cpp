@@ -14,7 +14,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSiz
 void StageGameplay::start() {
 	this->resetGameState();
 
+    normalView = window->getDefaultView();
     camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
+
     hud.init(map, window->getSize());
 
     Logger::debug("Stage changed to gameplay!");
@@ -28,15 +30,21 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
+        if (event.type == sf::Event::Closed)
             window->close();
-        }
 
         if (event.type == sf::Event::LostFocus)
             isActive = false;
 
         if (event.type == sf::Event::GainedFocus)
             isActive = true;
+
+        //Set Correct Aspect Ratio
+        if (event.type == sf::Event::Resized) {
+            camera.getView().setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), camera.getView().getSize()));
+
+            normalView.setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), normalView.getSize()));
+        }
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getDefaultView());
@@ -73,19 +81,18 @@ void StageGameplay::serve(GameManager &gameManager) {
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
 
-        hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
+        hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
 
         map.update(fixedMousePosition, camera.getView());
         hud.update(map, windowMousePosition);
         player.update();
-
 
         window->clear(sf::Color(0, 150, 255));
 
         window->setView(camera.getView());
         map.render(*window);
 
-        window->setView(window->getDefaultView());
+        window->setView(normalView);
 
         window->draw(hud);
         window->display();

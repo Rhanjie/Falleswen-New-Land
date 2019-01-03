@@ -17,10 +17,16 @@ void StageMenu::exit() {
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
+    //Update Animation
+    DeltaTime::get().update();
+
     while (window->pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
+        if (event.type == sf::Event::Closed)
             window->close();
-        }
+
+        //Set Correct Aspect Ratio
+        if (event.type == sf::Event::Resized)
+            normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
 			gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
@@ -39,45 +45,38 @@ void StageMenu::pollEvent(GameManager &gameManager) {
 }
 
 void StageMenu::serve(GameManager &gameManager) {
-	// Update Animation
-	DeltaTime::get().update();
-
 	float animation_speed = 1.2f;
 	animation += DeltaTime::getDt() * animation_speed;
 
-	// Reset Layout
-	text_y_offset = 0.0f;
-	text_id = 0;
+    // Reset Layout
+    text_y_offset = 0.0f;
+    text_id = 0;
 
-	// Clamp Selection
-	int selection_min = 1, selection_max = 3;
-	selection = selection < selection_min ? selection_min
-		: selection > selection_max ? selection_max
-		: selection;
+    // Clamp Selection
+    int selection_min = 1, selection_max = 3;
+    selection = selection < selection_min ? selection_min
+        : selection > selection_max ? selection_max
+        : selection;
 
 	// ...
-	setMapConfiguration();
+    this->setMapConfiguration();
 
-	// Set Correct Aspect Ratio
-	sf::View view = window->getView();
-	view.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), view.getSize()));
-	window->setView(view);
+    window->clear();
+    window->setView(normalView);
 
-	window->clear();
+    // Draw
+    sf::RectangleShape background;
 
-	// Draw
-	sf::RectangleShape background;
+    background.setSize(window->getView().getSize());
+    background.setFillColor(sf::Color(0, 150, 255));
+    window->draw(background);
 
-	background.setSize(window->getView().getSize());
-	background.setFillColor(sf::Color(0, 150, 255));
-	window->draw(background);
+    this->drawMenu();
+    window->display();
 
-	drawMenu();
-	window->display();
-
-	// Reset Input
-	right_pressed = false;
-	left_pressed = false;
+    // Reset Input
+    right_pressed = false;
+    left_pressed = false;
 }
 
 void StageMenu::setMapConfiguration() {
