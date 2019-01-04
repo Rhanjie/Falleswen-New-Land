@@ -15,7 +15,7 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     this->owner = owner;
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->addNewTask(new TaskGoTo(id, this, this->building->getPosition()));
+    this->addNewTask(new TaskGoTo(id, this, this->building->getCenterPosition()));
 
     //this->sprite.setColor(this->owner->getColor());
 
@@ -80,6 +80,6 @@ bool Human::isIdle() {
     return tasks.empty();
 }
 
-sf::Vector2f Human::getLegPosition() {
+sf::Vector2f Human::getPosition() const {
     return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
 }

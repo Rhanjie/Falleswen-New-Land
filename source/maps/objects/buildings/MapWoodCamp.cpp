@@ -29,8 +29,8 @@ void MapWoodCamp::updateWork() {
         //TODO: Find closest tree
 
         worker.addNewTask(new TaskGoTo(id, &worker, "tree"));
-        worker.addNewTask(new TaskGather(id, &worker));
-        worker.addNewTask(new TaskGoTo(id, &worker, this->getPosition()));
+        worker.addNewTask(new TaskGather(id, &worker, "tree"));
+        worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
     }
 
     //TODO: Change that code

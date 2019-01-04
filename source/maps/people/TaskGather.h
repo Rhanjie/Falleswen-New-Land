@@ -7,7 +7,7 @@
 class Human;
 class TaskGather: public Task {
 public:
-    TaskGather(const std::string& id, Human* executor, MapPlant* target = nullptr);
+    TaskGather(const std::string& id, Human* executor, const std::string& targetId);
 
     void executeTask() override;
 
@@ -16,7 +16,8 @@ private:
     sf::Clock clock;
     double timer = 0;
 
-    MapPlant* target;
+    std::string targetId = "";
+    MapPlant* target = nullptr;
 
 };
 

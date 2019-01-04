@@ -1,7 +1,7 @@
 buildingsConfig = {
     cityHall = {
         name = "City Hall",
-        description = "This is a main building that is the heart of the entire city.",
+        description = "A heart of the entire city.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -9,7 +9,7 @@ buildingsConfig = {
 
     house = {
         name = "House",
-        description = "House for your people. Can accommodate five people.",
+        description = "House for your people.\nCan accommodate five people.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -17,7 +17,7 @@ buildingsConfig = {
 
     woodCamp = {
         name = "Wood Camp",
-        description = "A building that collects wood and sends it to stockpile.",
+        description = "A woodcutter's camp where\nhe collects wood andsends to stockpile.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -39,7 +39,7 @@ buildings = {
         shadowY = -81,
 
         name = "City Hall",
-        description = "This is a main building that is the heart of the entire city.",
+        description = "A heart of the entire city.",
         moneyCost = 0,
         woodCost = 0,
         stoneCost = 0
@@ -59,7 +59,7 @@ buildings = {
         shadowY = -37,
 
         name = "House",
-        description = "House for your people. Can accommodate five people.",
+        description = "House for your people.\nCan accommodate five men.",
         moneyCost = 0,
         woodCost = 5,
         stoneCost = 2
@@ -80,7 +80,7 @@ buildings = {
         shadowY = -52,
 
         name = "Wood Camp",
-        description = "A building that collects wood and sends it to stockpile.",
+        description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
         moneyCost = 0,
         woodCost = 3,
         stoneCost = 0

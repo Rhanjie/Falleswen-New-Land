@@ -32,6 +32,10 @@ sf::Vector2f MapRenderedObject::getPosition() const{
     return sprite.getPosition();
 }
 
+sf::Vector2f MapRenderedObject::getCenterPosition() const {
+    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height / 2);
+}
+
 void MapRenderedObject::setPosition(sf::Vector2f pos) {
     sprite.setPosition(pos);
 }

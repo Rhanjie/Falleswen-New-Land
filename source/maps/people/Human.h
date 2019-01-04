@@ -24,10 +24,9 @@ public:
 
     void move(sf::Vector2f offset);
     sf::Vector2i getTiledPosition();
-    sf::Vector2f getLegPosition();
+    sf::Vector2f getPosition() const override;
 
     PlayerData* getOwner();
-
     std::string getName();
     float getSpeed();
 

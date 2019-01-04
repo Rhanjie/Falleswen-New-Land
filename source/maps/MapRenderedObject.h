@@ -17,7 +17,8 @@ public:
     std::string getId() const;
     void setId(const std::string &id);
 
-    sf::Vector2f getPosition() const;
+    virtual sf::Vector2f getPosition() const;
+    sf::Vector2f getCenterPosition() const;
     void setPosition(sf::Vector2f pos);
 
     sf::Vector2i getSize() const;

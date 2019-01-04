@@ -16,8 +16,6 @@ TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &ta
 }
 
 void TaskGoTo::executeTask() {
-
-
     float speed = executor->getSpeed() * DeltaTime::getDt();
 
     //TODO: Implement A* algorithm
@@ -39,12 +37,9 @@ void TaskGoTo::executeTask() {
         (executor->getPosition().y > newPosition.y && executor->getPosition().y - speed < newPosition.y))
         executor->setPosition(sf::Vector2f(executor->getPosition().x, newPosition.y));*/
 
-    if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
+    if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
         finished = true;
 
-        //executor->addNewTask("gather", this, executor->getOwner()->getMapHandle()->getObject(executor->getPosition()));
-        //executor->addNewTask("gather", sf::Vector2f(0, 0));
-    }
     else executor->setAnimation("walk");
 }
 
@@ -56,10 +51,13 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
         for (int x = tiledPosition.x - 2; x < tiledPosition.x + 2; x++) {
             sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-            MapPlant* object = tile->getObjectOnTile();
 
-            if (object != nullptr && object->getId() == id)
-                return tile->getPosition() + sf::Vector2f(tile->getSprite().getGlobalBounds().width / 4, -tile->getSprite().getGlobalBounds().height / 2);
+            if (tile != nullptr) {
+                MapPlant *object = tile->getObjectOnTile();
+
+                if (object != nullptr && object->getId() == id)
+                    return tile->getCenterPosition();
+            }
         }
     }
 
@@ -67,10 +65,13 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
         for (int x = tiledPosition.x - 2; x < tiledPosition.x + 2; x++) {
             sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-            MapPlant* object = tile->getObjectOnTile();
 
-            if (object != nullptr && object->getId() == id)
-                return tile->getPosition() + sf::Vector2f(tile->getSprite().getGlobalBounds().width / 4, -tile->getSprite().getGlobalBounds().height / 2);
+            if (tile != nullptr) {
+                MapPlant *object = tile->getObjectOnTile();
+
+                if (object != nullptr && object->getId() == id)
+                    return tile->getCenterPosition();
+            }
         }
     }
 
@@ -78,10 +79,13 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
         for (int y = tiledPosition.y - 2; y < tiledPosition.y + 2; y++) {
             sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-            MapPlant* object = tile->getObjectOnTile();
 
-            if (object != nullptr && object->getId() == id)
-                return tile->getPosition() + sf::Vector2f(tile->getSprite().getGlobalBounds().width / 4, -tile->getSprite().getGlobalBounds().height / 2);
+            if (tile != nullptr) {
+                MapPlant *object = tile->getObjectOnTile();
+
+                if (object != nullptr && object->getId() == id)
+                    return tile->getCenterPosition();
+            }
         }
     }
 
@@ -89,13 +93,15 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
         for (int y = tiledPosition.y - 2; y < tiledPosition.y + 2; y++) {
             sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-            MapPlant* object = tile->getObjectOnTile();
 
-            if (object != nullptr && object->getId() == id)
-                return tile->getPosition() + sf::Vector2f(tile->getSprite().getGlobalBounds().width / 4, -tile->getSprite().getGlobalBounds().height / 2);
+            if (tile != nullptr) {
+                MapPlant *object = tile->getObjectOnTile();
+
+                if (object != nullptr && object->getId() == id)
+                    return tile->getCenterPosition();
+            }
         }
     }
 
-    Logger::debug("Not found target with that id");
     return executor->getPosition();
 }

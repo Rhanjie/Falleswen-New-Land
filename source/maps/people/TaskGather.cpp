@@ -3,10 +3,10 @@
 #include "../../players/PlayerData.h"
 #include "../../maps/Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, MapPlant* target)
+TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetId)
         : Task(id, executor) {
 
-    this->target = target;
+    this->targetId = targetId;
 }
 
 void TaskGather::executeTask() {
@@ -14,9 +14,9 @@ void TaskGather::executeTask() {
     timer += 1 * DeltaTime::getDt();
 
     if (target == nullptr) {
-        target = executor->getOwner()->getMapHandle()->getTile(executor->getLegPosition())->getObjectOnTile();
+        target = executor->getOwner()->getMapHandle()->getTile(executor->getPosition())->getObjectOnTile();
 
-        if (target == nullptr)
+        if (target == nullptr || target->getId() != targetId)
             finished = true;
     }
 
