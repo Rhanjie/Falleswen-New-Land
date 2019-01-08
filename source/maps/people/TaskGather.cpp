@@ -9,24 +9,28 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
     this->targetId = targetId;
 }
 
-void TaskGather::executeTask() {
+void TaskGather::start() {
+    target = executor->getOwner()->getMapHandle()->getTile(executor->getPosition())->getObjectOnTile();
+
+    if (target == nullptr || target->getId() != targetId)
+        finished = true;
+
     executor->setAnimation("gather");
+}
+
+void TaskGather::executeTask() {
     timer += 1 * DeltaTime::getDt();
-
-    if (target == nullptr) {
-        target = executor->getOwner()->getMapHandle()->getTile(executor->getPosition())->getObjectOnTile();
-
-        if (target == nullptr || target->getId() != targetId)
-            finished = true;
-    }
 
     //if (clock.getElapsedTime() >= sf::seconds(5))
     if (timer >= 3) {
-        auto it = executor->getOwner()->getMapHandle()->getObjectIterator(target);
-        executor->getOwner()->getMapHandle()->removeObject(it);
+        target = executor->getOwner()->getMapHandle()->getTile(executor->getPosition())->getObjectOnTile();
 
-        //TODO: Remove object and add items to the worker's inventory
+        if (target != nullptr) {
+            auto it = executor->getOwner()->getMapHandle()->getObjectIterator(target);
+            executor->getOwner()->getMapHandle()->removeObject(it);
+        }
 
+        //TODO: Add items to the worker's inventory
         finished = true;
     }
 }

@@ -10,10 +10,12 @@ public:
     TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition);
     TaskGoTo(const std::string& id, Human* executor, const std::string& targetId);
 
+    void start() override;
     void executeTask() override;
 
 private:
     sf::Vector2f newPosition;
+    float executorSpeed;
 
     sf::Vector2f findClosestObject(const std::string& id);
 

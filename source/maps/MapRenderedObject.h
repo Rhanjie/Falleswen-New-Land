@@ -17,9 +17,10 @@ public:
     std::string getId() const;
     void setId(const std::string &id);
 
+    //virtual because humans' position is centered on his feet
     virtual sf::Vector2f getPosition() const;
+    virtual void setPosition(sf::Vector2f newPosition);
     sf::Vector2f getCenterPosition() const;
-    void setPosition(sf::Vector2f pos);
 
     sf::Vector2i getSize() const;
 

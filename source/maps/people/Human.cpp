@@ -27,9 +27,15 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
 }
 
 void Human::update() {
-    if(!tasks.empty()) {
-        if (tasks[0]->isFinished())
+    if (!tasks.empty()) {
+        if (tasks[0]->isFinished()) {
             tasks.erase(tasks.begin());
+
+            if (!tasks.empty())
+                 tasks[0]->start();
+
+            else this->animation->set("idle");
+        }
 
         else tasks[0]->executeTask();
     }
@@ -44,6 +50,9 @@ void Human::update() {
 
 void Human::addNewTask(Task *newTask) {
     tasks.emplace_back(newTask);
+
+    if (tasks.size() == 1)
+        tasks[0]->start();
 }
 
 void Human::setAnimation(const std::string &id) {
@@ -64,6 +73,14 @@ sf::Vector2i Human::getTiledPosition() {
     return positionOnTile;
 }
 
+sf::Vector2f Human::getPosition() const {
+    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
+}
+
+void Human::setPosition(sf::Vector2f newPosition) {
+    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2, newPosition.y - sprite.getGlobalBounds().height);
+}
+
 std::string Human::getName() {
     return name;
 }
@@ -78,8 +95,4 @@ PlayerData *Human::getOwner() {
 
 bool Human::isIdle() {
     return tasks.empty();
-}
-
-sf::Vector2f Human::getPosition() const {
-    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
 }

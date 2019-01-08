@@ -15,11 +15,10 @@ public:
     void updateWork() override;
 
 protected:
-    //TODO: Delete when workers are finished
-    sf::Clock timeToReceive;
-
     Human worker;
     int woodAmount = 0;
+
+    float timer = 0;
 
     void loadLuaValues(const ExTexture &texture) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

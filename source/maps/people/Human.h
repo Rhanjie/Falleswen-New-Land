@@ -25,6 +25,7 @@ public:
     void move(sf::Vector2f offset);
     sf::Vector2i getTiledPosition();
     sf::Vector2f getPosition() const override;
+    void setPosition(sf::Vector2f newPosition) override;
 
     PlayerData* getOwner();
     std::string getName();

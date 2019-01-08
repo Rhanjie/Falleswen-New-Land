@@ -9,6 +9,7 @@ class TaskGather: public Task {
 public:
     TaskGather(const std::string& id, Human* executor, const std::string& targetId);
 
+    void start() override;
     void executeTask() override;
 
 private:

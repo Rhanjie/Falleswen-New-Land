@@ -26,24 +26,28 @@ void MapWoodCamp::updateWork() {
 
     //TODO: Lua support
     if (worker.isIdle()) {
-        //TODO: Find closest tree
+        if (woodAmount >= 10) {
+            worker.addNewTask(new TaskGoTo(id, &worker, worker.getOwner()->getCityHall()->getCenterPosition()));
+            //worker.addNewTask(new TaskGive(id, &worker, "tree"));
+            worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
 
-        worker.addNewTask(new TaskGoTo(id, &worker, "tree"));
-        worker.addNewTask(new TaskGather(id, &worker, "tree"));
-        worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
-    }
+            owner->getCityHall()->addResource("wood", woodAmount);
+            woodAmount = 0;
+        }
 
-    //TODO: Change that code
-    if (timeToReceive.getElapsedTime().asSeconds() >= randInt(1, 3)) {
-        woodAmount += 1;
+        else if (timer >= 3){
+            worker.addNewTask(new TaskGoTo(id, &worker, "tree"));
+            worker.addNewTask(new TaskGather(id, &worker, "tree"));
+            worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
+            //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
 
-        timeToReceive.restart();
-    }
+            //TODO: Change that code
+            woodAmount += 5;
 
-    if (woodAmount >= 10) {
-        owner->getCityHall()->addResource("wood", woodAmount);
+            timer = 0;
+        }
 
-        woodAmount = 0;
+        else timer += 1 * DeltaTime::getDt();
     }
 }
 

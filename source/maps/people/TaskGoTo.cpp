@@ -11,39 +11,45 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosit
 TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &targetId)
         : Task(id, executor) {
 
-    //TODO: Find closest target
     this->newPosition = this->findClosestObject(targetId);
 }
 
-void TaskGoTo::executeTask() {
-    float speed = executor->getSpeed() * DeltaTime::getDt();
+void TaskGoTo::start() {
+    //TODO: Implement A* algorithm and find path
 
-    //TODO: Implement A* algorithm
+    //if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
+    //    finished = true;
+
+    executor->setAnimation("walk");
+}
+
+void TaskGoTo::executeTask() {
+    executorSpeed = executor->getSpeed() * DeltaTime::getDt();
+
     if (executor->getPosition().x < newPosition.x)
-        executor->move(sf::Vector2f(speed, 0));
+        executor->move(sf::Vector2f(executorSpeed, 0));
     else if (executor->getPosition().x > newPosition.x)
-        executor->move(sf::Vector2f(-speed, 0));
+        executor->move(sf::Vector2f(-executorSpeed, 0));
 
     if (executor->getPosition().y < newPosition.y)
-        executor->move(sf::Vector2f(0, speed));
+        executor->move(sf::Vector2f(0, executorSpeed));
     else if (executor->getPosition().y > newPosition.y)
-        executor->move(sf::Vector2f(0, -speed));
+        executor->move(sf::Vector2f(0, -executorSpeed));
 
-    /*if ((executor->getPosition().x < newPosition.x && executor->getPosition().x + speed > newPosition.x) ||
-        (executor->getPosition().x > newPosition.x && executor->getPosition().x - speed < newPosition.x))
-        executor->setPosition(sf::Vector2f(newPosition.x, executor->getPosition().y));
 
-    if ((executor->getPosition().y < newPosition.y && executor->getPosition().y + speed > newPosition.y) ||
-        (executor->getPosition().y > newPosition.y && executor->getPosition().y - speed < newPosition.y))
-        executor->setPosition(sf::Vector2f(executor->getPosition().x, newPosition.y));*/
+    if ((executor->getPosition().x < newPosition.x && executor->getPosition().x + executorSpeed > newPosition.x) ||
+        (executor->getPosition().x > newPosition.x && executor->getPosition().x - executorSpeed < newPosition.x))
+         executor->setPosition(sf::Vector2f(newPosition.x, executor->getPosition().y));
+
+    if ((executor->getPosition().y < newPosition.y && executor->getPosition().y + executorSpeed > newPosition.y) ||
+        (executor->getPosition().y > newPosition.y && executor->getPosition().y - executorSpeed < newPosition.y))
+         executor->setPosition(sf::Vector2f(executor->getPosition().x, newPosition.y));
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
         finished = true;
-
-    else executor->setAnimation("walk");
 }
 
-//TODO: Implement A* algorithm or something
+//TODO: Improve that ugly method
 sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(executor->getPosition());
 

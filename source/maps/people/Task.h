@@ -13,6 +13,7 @@ class Task {
 public:
     Task(const std::string& id, Human* executor);
 
+    virtual void start() = 0;
     virtual void executeTask() = 0;
 
     std::string getId();
