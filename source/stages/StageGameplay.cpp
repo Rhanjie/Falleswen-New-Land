@@ -5,7 +5,7 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSize,
         const std::string& terrainType, const std::string& numOfResources)
     : Stage(window)
-    , player(sf::Color::Red, 100)
+    , player(sf::Color::Red, 100, &map)
     , map(mapSize, terrainType, numOfResources, &player, &hud) {
 
     this->start();

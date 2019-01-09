@@ -85,6 +85,7 @@ private:
 
     sf::Clock clock;
 
+    void setMapElementsID();
     void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
     void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
 };

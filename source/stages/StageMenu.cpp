@@ -7,7 +7,7 @@ StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
 }
 
 void StageMenu::start() {
-	font.loadFromFile("assets/VT323-Regular.ttf");
+	font.loadFromFile("assets/fonts/VT323-Regular.ttf");
 
 	Logger::debug("Stage changed to menu!");
 }
@@ -66,6 +66,9 @@ void StageMenu::serve(GameManager &gameManager) {
 	// Reset Input
 	right_pressed = false;
 	left_pressed = false;
+
+    //ONLY DEBUG
+    gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
 }
 
 void StageMenu::setMapConfiguration() {

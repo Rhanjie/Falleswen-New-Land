@@ -9,25 +9,7 @@ Map::Map(const std::string& size, const std::string& type, const std::string& nu
     , player(player)
     , hud(hud) {
 
-    //Tiles
-    terrainType["GRASS"] = "grass";
-    terrainType["SAND"] = "sand";
-    terrainType["DIRT"] = "dirt";
-    terrainType["WATER"] = "water";
-
-    //Plants
-    plantsType["BUSH_SMALL"] = "smallBush";
-    plantsType["BUSH_SMALL_FRUIT"] = "fruitSmallBush";
-    plantsType["BUSH"] = "bush";
-    plantsType["BUSH_FRUIT"] = "fruitBush";
-    plantsType["TREE"] = "tree";
-    plantsType["FLOWERS1"] = "flowers1";
-    plantsType["FLOWERS2"] = "flowers2";
-    plantsType["FLOWERS3"] = "flowers3";
-    plantsType["FLOWERS4"] = "flowers4";
-
-    buildingsType["CITY_HALL"] = "cityHall";
-
+    this->setMapElementsID();
     this->setOptions(size, type, numOfResources);
 }
 
@@ -451,4 +433,25 @@ PlayerData *Map::getPlayer() {
 
 Hud *Map::getHud() {
     return hud;
+}
+
+void Map::setMapElementsID() {
+    //Tiles
+    terrainType["GRASS"] = "grass";
+    terrainType["SAND"] = "sand";
+    terrainType["DIRT"] = "dirt";
+    terrainType["WATER"] = "water";
+
+    //Plants
+    plantsType["BUSH_SMALL"] = "smallBush";
+    plantsType["BUSH_SMALL_FRUIT"] = "fruitSmallBush";
+    plantsType["BUSH"] = "bush";
+    plantsType["BUSH_FRUIT"] = "fruitBush";
+    plantsType["TREE"] = "tree";
+    plantsType["FLOWERS1"] = "flowers1";
+    plantsType["FLOWERS2"] = "flowers2";
+    plantsType["FLOWERS3"] = "flowers3";
+    plantsType["FLOWERS4"] = "flowers4";
+
+    buildingsType["CITY_HALL"] = "cityHall";
 }
