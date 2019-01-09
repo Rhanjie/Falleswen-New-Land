@@ -18,7 +18,6 @@ public:
     void runGame();
     void setStage(Stage* newStage);
     inline Stage* getStage();
-
 protected:
     sf::RenderWindow window;
     sf::ContextSettings settings;

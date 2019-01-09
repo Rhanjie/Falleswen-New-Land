@@ -15,9 +15,9 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
     resWood.setTexture(ResourceManager::getTexture("iconResourceWood"));
     resStone.setTexture(ResourceManager::getTexture("iconResourceStone"));
 
-    resMoney.setPosition(600, windowSize.y - 43);
-    resWood.setPosition (750, windowSize.y - 43);
-    resStone.setPosition(900, windowSize.y - 43);
+	resMoney.setPosition(600.0f, (float)windowSize.y - 43.0f);
+    resWood.setPosition (750.0f, (float)windowSize.y - 43.0f);
+    resStone.setPosition(900.0f, (float)windowSize.y - 43.0f);
 
     minimap.generateImage(map, windowSize);
 }
@@ -60,10 +60,10 @@ void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBui
 
     targetName.setString(name);
     targetName.setPosition(35 + leftPanel.getTexture()->getSize().x / 2 - targetName.getGlobalBounds().width / 2,
-            windowSize.y - leftPanel.getTexture()->getSize().y + 3);
+            (float)windowSize.y - leftPanel.getTexture()->getSize().y + 3);
 
     targetDesc.setString(desc);
-    targetDesc.setPosition(45, windowSize.y - leftPanel.getTexture()->getSize().y + 30);
+    targetDesc.setPosition(45, (float)windowSize.y - (float)leftPanel.getTexture()->getSize().y + 30);
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -86,13 +86,13 @@ Minimap &Hud::getMinimap() {
 }
 
 void Hud::createRightPanel() {
-    rightPanel.setPosition(windowSize.x - 35 - rightPanel.getTexture()->getSize().x,
-                           windowSize.y - 10 - rightPanel.getTexture()->getSize().y);
+    rightPanel.setPosition((float)windowSize.x - 35 - (float)rightPanel.getTexture()->getSize().x,
+		(float)windowSize.y - 10 - (float)rightPanel.getTexture()->getSize().y);
     //rightPanel.setRotation(45);
 }
 
 void Hud::createLeftPanel() {
-    leftPanel.setPosition(35, windowSize.y - 10 - leftPanel.getTexture()->getSize().y);
+    leftPanel.setPosition(35, (float)windowSize.y - 10 - (float)leftPanel.getTexture()->getSize().y);
 
     font.loadFromFile("assets/fonts/Romanica.ttf");
     targetName.setFont(font);
@@ -112,16 +112,17 @@ void Hud::createIconPanel() {
     statement.setFillColor(sf::Color::Black);
     statement.setCharacterSize(20);
     statement.setString("Choose a good place for your city hall");
-    statement.setPosition(windowSize.x / 2 - centerPanel.getTexture()->getSize().x / 2 + 20,
-                           windowSize.y - centerPanel.getTexture()->getSize().y - 40);
+    statement.setPosition((float)windowSize.x / 2 - (float)centerPanel.getTexture()->getSize().x / 2 + 20,
+                           (float)windowSize.y - (float)centerPanel.getTexture()->getSize().y - 40);
 
-    centerPanel.setScale((windowSize.x - 130*2)/centerPanel.getTexture()->getSize().x, 1.0);
-    centerPanel.setPosition(windowSize.x / 2 - centerPanel.getTexture()->getSize().x / 2,
-            windowSize.y - centerPanel.getTexture()->getSize().y - 10);
+    //TODO: Fix panel scale when windows size is other than 1366x768
+    centerPanel.setScale((windowSize.x - 130*2) / centerPanel.getTexture()->getSize().x, 1.0);
+    centerPanel.setPosition((float)windowSize.x / 2 - (float)centerPanel.getTexture()->getSize().x / 2,
+		(float)windowSize.y - (float)centerPanel.getTexture()->getSize().y - 10);
 
-    float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
+    float posX = (float)windowSize.x/2- (float)centerPanel.getTexture()->getSize().x/2 + 10;
     iconsPanel.push_back(new Icon("cityHall", ResourceManager::getTexture("icon1"),
-                                  sf::Vector2f(posX, windowSize.y - 50), sf::Vector2f(35, 31)));
+                                  sf::Vector2f(posX, (float)windowSize.y - 50), sf::Vector2f(35, 31)));
 }
 
 void Hud::unlockBuildings() {
@@ -130,12 +131,12 @@ void Hud::unlockBuildings() {
     //TODO: Better icon loader
     std::string idArray[] = {"house", "woodCamp", "delete"};
 
-    float posX = windowSize.x/2-centerPanel.getTexture()->getSize().x/2 + 10;
+    float posX = (float)windowSize.x/2- (float)centerPanel.getTexture()->getSize().x/2 + 10;
 
     iconsPanel.clear();
     for (int i = 0; i < 3; i++) {
         iconsPanel.push_back(new Icon(idArray[i], ResourceManager::getTexture("icon" + std::to_string(i + 2)),
-                                      sf::Vector2f(posX + (i * 40), windowSize.y - 50), sf::Vector2f(35, 31)));
+                                      sf::Vector2f(posX + (i * 40), (float)windowSize.y - 50), sf::Vector2f(35, 31)));
     }
 }
 

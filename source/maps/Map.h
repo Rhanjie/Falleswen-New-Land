@@ -26,9 +26,10 @@ class Map {
 public:
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(PlayerData* player, Hud* hud);
-    void generate(const std::string& mapSize, const std::string& typeOfTerrain);
-    void generatePlants(const std::string& numOfResources);
+    Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud);
+    void setOptions(const std::string& size, const std::string& type, const std::string& numOfResources);
+    void generate();
+    void generatePlants();
 
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
@@ -72,7 +73,11 @@ private:
     PlayerData* player;
     Hud* hud;
 
-    int sizeX = 150, sizeY = 150;
+    std::string size = "SMALL";
+    std::string type = "ISLANDS";
+    std::string numOfResources = "LITTLE";
+    int sizeX = 35, sizeY = 35;
+
     std::map<std::string, std::string> terrainType;
     std::map<std::string, std::string> plantsType;
     std::map<std::string, std::string> buildingsType;

@@ -4,22 +4,10 @@
 /**
  * Loading map assets
  */
-Map::Map(PlayerData* player, Hud* hud)
+Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
-
-    //TODO: Load data from options container
-
-    //Map size: SMALL, MEDIUM, BIG, HUGE
-    std::string mapSize = "MEDIUM";
-
-    //Terrain type: CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    //(PL) "Stały ląd, Kraina jezior, Kraj wyspiarski, Archipelag wysp"
-    std::string typeOfTerrain = "ISLANDS";
-
-    //Resources amount: LITTLE, MEDIUM, HIGH
-    std::string numOfResources = "LITTLE";
 
     //Tiles
     terrainType["GRASS"] = "grass";
@@ -40,19 +28,27 @@ Map::Map(PlayerData* player, Hud* hud)
 
     buildingsType["CITY_HALL"] = "cityHall";
 
-    //Map Size
-    if (mapSize == "SMALL") sizeX = sizeY = 35;
-    else if (mapSize == "MEDIUM") sizeX = sizeY = 80;
-    else if (mapSize == "BIG") sizeX = sizeY = 150;
-    else if (mapSize == "HUGE") sizeX = sizeY = 300;
+    this->setOptions(size, type, numOfResources);
+}
+
+void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
+    this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
+    this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
+    this->numOfResources = numOfResources;  //LITTLE, MEDIUM, HIGH
+
+    if (this->size == "SMALL")          sizeX = sizeY = 35;
+    else if (this->size == "MEDIUM")    sizeX = sizeY = 80;
+    else if (this->size == "BIG")       sizeX = sizeY = 150;
+    else if (this->size == "HUGE")      sizeX = sizeY = 300;
+
     else {
         Logger::error("Unknown map size");
         sizeX = sizeY = 35;
     }
 
-    this->generate(mapSize, typeOfTerrain);
-    this->generatePlants(numOfResources);
-    //this->sortObjects();
+    this->generate();
+    this->generatePlants();
+    this->sortObjects();
 }
 
 /**
@@ -203,7 +199,7 @@ void Map::setTile(std::string newId) {
     if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
         colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
         if (colors != sol::nil) {
-            for (int i = 0; i < colors.size(); i++) {
+            for (unsigned int i = 0; i < colors.size(); i++) {
                 if (i >= 3) break;
 
                 colorsInt[i] = colors[i];
@@ -214,7 +210,7 @@ void Map::setTile(std::string newId) {
     if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
         colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
         if (colorsVar != sol::nil) {
-            for (int i = 0; i < colorsVar.size(); i++) {
+            for (unsigned int i = 0; i < colorsVar.size(); i++) {
                 if (i >= 3) break;
 
                 colorsVarInt[i] = colorsVar[i];
@@ -283,7 +279,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
         position.x -= ResourceManager::getRawAttribute(this->getLowestTile()->getId(), "positionDiffX").as<int>();
 
     auto objectIt = objects.end();
-    for(int i = 0; i < chosenTiles.size(); i++) {
+    for(unsigned int i = 0; i < chosenTiles.size(); i++) {
         if (chosenTiles[i]->getObjectOnTile() != nullptr) {
             objectIt = getObjectIterator(chosenTiles[i]->getObjectOnTile());
 
@@ -302,7 +298,7 @@ MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
 //TODO: Check this method and try improve
 void Map::removeObject(PlayerData &owner) {
     auto objectIt = objects.end();
-    for(int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
+    for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
         if (chosenObject->getTilesUnder()[i] != nullptr) {
             if (chosenObject->getTilesUnder()[i]->getObjectOnTile() != nullptr) {
                 objectIt = getObjectIterator(chosenObject->getTilesUnder()[i]->getObjectOnTile());
