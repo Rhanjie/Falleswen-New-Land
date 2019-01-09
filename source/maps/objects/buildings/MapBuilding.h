@@ -10,10 +10,13 @@ class MapBuilding: public MapPlant {
 public:
     MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                 std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+    ~MapBuilding() override;
 
     void update() override;
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
+
+    virtual void deleteBuilding(){};
 
     std::string getName();
     std::string getDesc();

@@ -10,6 +10,7 @@
 class MapRenderedObject: public sf::Drawable {
 public:
     MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position);
+    virtual ~MapRenderedObject();
 
     sf::Sprite &getSprite();
     //void setSprite(const sf::Texture &texture);

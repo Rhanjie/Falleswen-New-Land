@@ -20,6 +20,7 @@ public:
 
     const ExTexture &texture;
     std::vector<sf::Sprite*>sprites;
+    //std::vector<std::shared_ptr<sf::Sprite>>sprites;
 
     std::map<std::string, AnimationData> data;
 

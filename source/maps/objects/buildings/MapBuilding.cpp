@@ -9,6 +9,10 @@ MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, sf::Ve
     this->owner = owner;
 }
 
+MapBuilding::~MapBuilding() {
+    std::cout << "MapBuilding::~MapBuilding()\n";
+}
+
 void MapBuilding::update() {
     MapPlant::update();
 }

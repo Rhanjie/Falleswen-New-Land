@@ -14,7 +14,8 @@ class Camera;
 class Map;
 class Human: public MapRenderedObject {
 public:
-    Human(std::string type, MapBuilding* building, PlayerData* owner);
+    Human(std::string type, MapBuilding* building, PlayerData* owner); //const std::shared_ptr<>
+    ~Human();
 
     void update() override;
 
@@ -37,6 +38,8 @@ private:
     Animation* animation;
     sf::Vector2i positionOnTile;
 
+    //std::shared_ptr<MapBuilding> building;
+    //std::shared_ptr<PlayerData> owner;
     MapBuilding* building;
     PlayerData* owner;
 

@@ -44,7 +44,7 @@ void Animation::add(const std::string& id, int row, int columns, sf::Time frameT
 }
 
 void Animation::addSprite(sf::Sprite* sprite) {
-    sprites.push_back(sprite);
+    sprites.emplace_back(std::move(sprite));
 
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();

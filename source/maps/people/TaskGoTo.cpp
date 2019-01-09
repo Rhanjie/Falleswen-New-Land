@@ -17,8 +17,11 @@ TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &ta
 void TaskGoTo::start() {
     //TODO: Implement A* algorithm and find path
 
-    //if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
-    //    finished = true;
+    if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
+        finished = true;
+
+        return;
+    }
 
     executor->setAnimation("walk");
 }

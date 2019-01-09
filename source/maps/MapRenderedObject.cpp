@@ -11,6 +11,10 @@ MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &tex
     this->loadLuaValues(texture);
 }
 
+MapRenderedObject::~MapRenderedObject() {
+    std::cout << "MapRenderedObject::MapRenderedObject()\n";
+}
+
 sf::Sprite &MapRenderedObject::getSprite() {
     return sprite;
 }

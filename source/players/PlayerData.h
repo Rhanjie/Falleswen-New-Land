@@ -15,7 +15,8 @@ public:
 
     void update();
 
-    void addHuman(Human* human);
+    void addHuman(const std::string& id, Human* human);
+    void removeHuman(const std::string& id);
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
@@ -29,7 +30,8 @@ public:
     Map* getMapHandle();
 
     //TODO: Add getter
-    std::vector<Human*>humans;
+    //std::vector<Human*>humans;
+    std::map<std::string, Human*>humans;
 
 protected:
     //std::vector<Human*>humans;

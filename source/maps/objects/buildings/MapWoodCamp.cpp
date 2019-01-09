@@ -4,10 +4,19 @@
 MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                          std::vector<MapTile*> &tilesUnder, PlayerData* owner)
         : MapBuilding(id, texture, position, tilesUnder, owner)
-        , worker(Human("woodcutter", this, owner)) {
+        , worker(Human("woodcutter", this, owner)) { //std::move
     this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+}
+
+MapWoodCamp::~MapWoodCamp() {
+    std::cout << "MapWoodCamp::~MapWoodCamp()\n";
+    //owner->removeHuman(ownerId);
+}
+
+void MapWoodCamp::deleteBuilding() {
+    owner->removeHuman(ownerId);
 }
 
 void MapWoodCamp::update() {
@@ -18,7 +27,8 @@ void MapWoodCamp::update() {
 
 
 void MapWoodCamp::updatePlayer() {
-    owner->addHuman(&worker);
+    ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
+    owner->addHuman(ownerId, &worker);
 }
 
 void MapWoodCamp::updateWork() {
@@ -58,4 +68,3 @@ void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
 void MapWoodCamp::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapPlant::draw(target, states);
 }
-

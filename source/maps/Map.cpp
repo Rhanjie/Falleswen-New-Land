@@ -86,8 +86,8 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         }
 
         for (auto &human : player->humans) {
-            if (isObjectVisible(human->getPosition(), human->getSize())) {
-                drawable.emplace_back(human);
+            if (isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) { //TODO: Add get() method
+                drawable.emplace_back(human.second);
             }
         }
 
@@ -102,18 +102,19 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto tile : tiles) {
+    for (auto &tile : tiles) {
         if (isObjectVisible(tile->getPosition()))
             window.draw(*tile);
     }
 
-    for (auto detail : details) {
+    for (auto &detail : details) {
         if (isObjectVisible(detail->getPosition()))
             window.draw(*detail);
     }
 
-    for (auto object : drawable) {
+    for (auto &object : drawable) {
         //if (isObjectVisible(object->getPosition(), object->getSize()))
+        if (object != nullptr)
             window.draw(*object);
     }
 
@@ -411,6 +412,7 @@ void Map::interact(PlayerData& owner) {
                  owner.deleteBuilding(building);
 
             this->removeObject(owner);
+            delete chosenObject;
         }
     }
 
