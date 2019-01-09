@@ -7,18 +7,16 @@
 #include <vector>
 #include <cmath>
 
-#include <SFML/System/Vector2.hpp>
-
 std::string getCurrentDate(const std::string& format);
 std::vector<std::string> split(char delim, std::string const &text);
 int randInt(int min, int max);
 int randInt(int max);
 
-template<class _T>_T Length(sf::Vector2<_T> vec)
-{
-	return sqrtf((float)(vec.x * vec.x + vec.y * vec.y));
-}
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Graphics/Rect.hpp>
 
-sf::Vector2f Normalize(sf::Vector2f vec);
+float vectorLength(sf::Vector2f vec);
+sf::Vector2f normalize(sf::Vector2f vec);
+sf::FloatRect maintainAspectRatio(sf::Vector2f windowSize, sf::Vector2f renderSize);
 
 #endif //IZOGAME_EXTENSIONS_H

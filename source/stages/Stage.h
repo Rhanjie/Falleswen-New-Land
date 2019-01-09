@@ -17,6 +17,7 @@ public:
 protected:
     sf::RenderWindow* window;
     sf::Event event;
+    sf::View normalView;
 
     bool isActive = true;
 
