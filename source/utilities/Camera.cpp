@@ -36,7 +36,7 @@ void Camera::handleInput(sf::Vector2f mousePosition) {
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
 		final_speed = speed + 400.0f;
 
-	direction = Normalize(direction);
+	direction = normalize(direction);
 
 	view.move(direction * final_speed * dt);
 }

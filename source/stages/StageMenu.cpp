@@ -17,10 +17,16 @@ void StageMenu::exit() {
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
+    //Update Animation
+    DeltaTime::get().update();
+
     while (window->pollEvent(event)) {
-        if (event.type == sf::Event::Closed) {
+        if (event.type == sf::Event::Closed)
             window->close();
-        }
+
+        //Set Correct Aspect Ratio
+        if (event.type == sf::Event::Resized)
+            normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
 			gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
@@ -39,33 +45,38 @@ void StageMenu::pollEvent(GameManager &gameManager) {
 }
 
 void StageMenu::serve(GameManager &gameManager) {
-	// Update Animation
-	DeltaTime::get().update();
-
 	float animation_speed = 1.2f;
 	animation += DeltaTime::getDt() * animation_speed;
 
-	// Reset Layout
-	text_y_offset = 0.0f;
-	text_id = 0;
+    // Reset Layout
+    text_y_offset = 0.0f;
+    text_id = 0;
 
-	// Clamp Selection
-	int selection_min = 1, selection_max = 3;
-	selection = selection < selection_min ? selection_min
-		: selection > selection_max ? selection_max
-		: selection;
+    // Clamp Selection
+    int selection_min = 1, selection_max = 3;
+    selection = selection < selection_min ? selection_min
+        : selection > selection_max ? selection_max
+        : selection;
 
 	// ...
+    this->setMapConfiguration();
 
-	setMapConfiguration();
+    window->clear();
+    window->setView(normalView);
 
-	window->clear(sf::Color(0, 150, 255));
-	drawMenu();
-	window->display();
+    // Draw
+    sf::RectangleShape background;
 
-	// Reset Input
-	right_pressed = false;
-	left_pressed = false;
+    background.setSize(window->getView().getSize());
+    background.setFillColor(sf::Color(0, 150, 255));
+    window->draw(background);
+
+    this->drawMenu();
+    window->display();
+
+    // Reset Input
+    right_pressed = false;
+    left_pressed = false;
 }
 
 void StageMenu::setMapConfiguration() {
@@ -121,7 +132,7 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 
 	text.setString(string);
 
-	sf::Vector2f windowSize = (sf::Vector2f)window->getSize();
+	sf::Vector2f windowSize = (sf::Vector2f)window->getView().getSize();
 	sf::Vector2f windowHalfSize = windowSize / 2.0f;
 	sf::FloatRect textBounds = text.getGlobalBounds();
 
