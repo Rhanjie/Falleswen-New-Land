@@ -8,7 +8,6 @@ StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSiz
     , player(sf::Color::Red, 100, &map)
     , map(mapSize, terrainType, numOfResources, &player, &hud) {
 
-    this->start();
 }
 
 void StageGameplay::start() {
@@ -68,7 +67,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             }
 
 			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
-				gameManager.setStage(new StageMenu(window));
+				gameManager.switchToMenu();
 			}
         }
     }

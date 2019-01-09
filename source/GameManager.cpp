@@ -11,7 +11,13 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     settings.antialiasingLevel = 8;
 
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
-	stage = new StageMenu(&window);
+	//stage = new StageMenu(&window);
+
+	menu = new StageMenu(&window);
+	gameplay = new StageGameplay(&window, "SMALL", "ISLANDS", "LITTLE");
+
+	stage = nullptr;
+	setStage(gameplay);
 
     Logger::info("Window was created!");
 }
@@ -30,8 +36,18 @@ void GameManager::setStage(Stage* newStage) {
 	    stage->exit();
 
     stage = newStage;
+	stage->start();
 }
 
 Stage* GameManager::getStage() {
     return stage;
+}
+
+void GameManager::switchToMenu(void) {
+	setStage(menu);
+}
+
+void GameManager::switchToGameplay(std::string mapSize, std::string terrainType,
+	std::string numofResources) {
+	setStage(gameplay);
 }

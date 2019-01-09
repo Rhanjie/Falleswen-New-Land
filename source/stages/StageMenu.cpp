@@ -29,7 +29,7 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
-			gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
+			gameManager.switchToGameplay(mapSize, terrainType, numOfResources);
 		}
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::W)
@@ -78,7 +78,8 @@ void StageMenu::serve(GameManager &gameManager) {
     right_pressed = false;
     left_pressed = false;
     //ONLY DEBUG
-    gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
+    //gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
+	//gameManager.switchToGameplay(mapSize, terrainType, numOfResources);
 }
 
 void StageMenu::setMapConfiguration() {
