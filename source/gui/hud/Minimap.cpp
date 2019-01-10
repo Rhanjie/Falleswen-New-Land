@@ -7,7 +7,8 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     image.create(mapSize.x, mapSize.y, sf::Color::White);
     for (unsigned int y = 0; y < mapSize.y; y++) {
         for (unsigned int x = 0; x < mapSize.x; x++) {
-            tile = map.getTile(sf::Vector2f(Camera::getIsoPosition(sf::Vector2i(x + 1, y))));
+            //tile = map.getTile(Camera::getIsoPosition(sf::Vector2i(x, y)));
+            tile = map.getTile(y * mapSize.x + x);
 
             if (tile != nullptr) {
                 this->clearPixel(x, y, tile->getId());

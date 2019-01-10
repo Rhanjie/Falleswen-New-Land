@@ -124,8 +124,9 @@ std::string Map::getTerrainType(const std::string& type) {
 
 unsigned int Map::getTileIndex(sf::Vector2f position) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(position);
+    tiledPosition.x -= 1;
 
-    return (unsigned int)(tiledPosition.y * getMapSize().x + tiledPosition.x);
+    return (unsigned int)(tiledPosition.y * this->getMapSize().x + tiledPosition.x);
 }
 
 /**
@@ -458,8 +459,8 @@ MapInteraction &Map::getInteraction() {
 void Map::interact(PlayerData& owner) {
     hud->setTargetInfo("", "");
 
-    std::string name;
-    MapPlant* object;
+    std::string name = "";
+    MapPlant* object = nullptr;
 
     if (mapInteraction.getChosenID().empty()) {
         if (chosenObject != nullptr) {
