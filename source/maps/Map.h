@@ -38,18 +38,17 @@ public:
     std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 
-    //TODO: Not tested yet
-    void setTile(std::string newId);
+    unsigned int getTileIndex(sf::Vector2f position);
     MapTile* getTile(sf::Vector2f position);
-    typedef std::vector<MapTile*>::iterator TileIterator;
-    TileIterator getTileIterator(MapTile* tile);
+    MapTile* getTile(unsigned int index);
+    void setTile(std::string newId);
+    void setTile(const std::string newId, unsigned int index);
 
-    typedef std::vector<MapPlant*>::iterator ObjectIterator;
+    std::string getObjectId(sf::Vector2f position);
+    MapPlant* getObject(sf::Vector2f position);
+    MapPlant* getObject(const std::string& id);
     MapPlant* setObject(const std::string &newId, PlayerData& owner);
     void removeObject(PlayerData& owner);
-    void removeObject(ObjectIterator& iterator);
-    MapPlant* getObject(sf::Vector2f position);
-    ObjectIterator getObjectIterator(MapPlant* object);
 
     void sortObjects();
     void interact(PlayerData& owner);
@@ -64,13 +63,13 @@ public:
     MapPlant* chosenObject = nullptr;
 
 private:
-    std::vector<MapTile*>  tiles;
-    std::vector<MapPlant*> objects;
-    std::vector<MapPlant*> details;
+    std::vector<MapTile>  tiles;
+    std::map<std::string, MapPlant> objects;
+    std::vector<MapPlant> details;
     std::vector<MapRenderedObject*> drawable;
 
     MapInteraction mapInteraction;
-    PlayerData* player;
+    PlayerData* player; //std::unique_ptr<
     Hud* hud;
 
     std::string size = "SMALL";

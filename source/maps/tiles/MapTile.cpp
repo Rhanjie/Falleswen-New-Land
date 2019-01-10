@@ -5,7 +5,7 @@
 MapTile::MapTile(const std::string &id, const ExTexture &texture, sf::Vector2f position,
                  int colorBase[3], int colorVar[3], int height)
         : MapRenderedObject(id, texture, position)
-        , node(position) {
+        /*, node(position)*/ {
     this->loadLuaValues(texture);
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
 
@@ -35,15 +35,15 @@ void MapTile::setHeight(int height) {
     this->height = height;
 }
 
-void MapTile::setObjectOnTile(MapPlant* object) {
-    this->object = object;
+void MapTile::setObjectIdOnTile(std::string objectId) {
+    this->objectId = objectId;
 }
 
-MapPlant* MapTile::getObjectOnTile() {
-    return object;
+std::string MapTile::getObjectIdOnTile() {
+    return objectId;
 }
 
-void MapTile::setNodeState(Node::State newState) {
+/*void MapTile::setNodeState(Node::State newState) {
     node.setState(newState);
 }
 
@@ -65,7 +65,7 @@ void MapTile::setParent(MapTile *newParent) {
 
 MapTile* MapTile::getParent() {
     return parent;
-}
+}*/
 
 void MapTile::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);

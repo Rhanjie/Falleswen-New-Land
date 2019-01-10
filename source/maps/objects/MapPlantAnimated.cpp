@@ -1,7 +1,7 @@
 #include "MapPlantAnimated.h"
 
 MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
-        std::vector<MapTile*> tilesUnder, bool synchronized)
+        std::vector<MapTile*> &tilesUnder, bool synchronized)
         : MapPlant(id, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 

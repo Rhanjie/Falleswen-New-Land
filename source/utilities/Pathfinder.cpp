@@ -1,6 +1,6 @@
 #include "Pathfinder.h"
 
-Pathfinder::Pathfinder(Map &map) {
+/*Pathfinder::Pathfinder(Map &map) {
     this->map = &map;
 }
 
@@ -170,4 +170,4 @@ int Pathfinder::countHeuristic(MapTile *tile) {
     difference.y = abs(difference.y) * 10;
 
     return difference.x + difference.y;
-}
+}*/

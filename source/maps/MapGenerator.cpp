@@ -168,15 +168,15 @@ void Map::generate() {
                 ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
                 if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
-                    tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id),
+                    tiles.emplace_back(MapTileAnimated(id, ResourceManager::getTexture(id),
                             pos, colorsInt, colorsVarInt, true, tileHeight));
                 }
 
-                else tiles.push_back(new MapTileAnimated(id, ResourceManager::getTexture(id),
+                else tiles.emplace_back(MapTileAnimated(id, ResourceManager::getTexture(id),
                         pos, colorsInt, colorsVarInt, false, tileHeight));
             }
 
-            else tiles.push_back(new MapTile(id, ResourceManager::getTexture(id),
+            else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
                     pos, colorsInt, colorsVarInt, tileHeight));
         }
     }
@@ -202,7 +202,7 @@ void Map::generatePlants() {
             pos = Camera::getIsoPosition(sf::Vector2i(x+1, y));
 
             selTiles.clear();
-            selTiles.emplace_back(tiles[index++]);
+            selTiles.emplace_back(&tiles[index++]);
             type = (*selTiles.begin())->getId();
 
             if (type == terrainType["WATER"]) continue;
@@ -216,10 +216,10 @@ void Map::generatePlants() {
             if (!id.empty()) {
                 if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                    details.push_back(new MapPlantAnimated(id, ResourceManager::getTexture(id), pos, selTiles, true));
+                    details.emplace_back(MapPlantAnimated(id, ResourceManager::getTexture(id), pos, selTiles, true));
                 }
 
-                else details.push_back(new MapPlant(id, ResourceManager::getTexture(id), pos, selTiles));
+                else details.emplace_back(MapPlant(id, ResourceManager::getTexture(id), pos, selTiles));
             }
 
             /** Objects and plants **/

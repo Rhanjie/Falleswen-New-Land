@@ -12,7 +12,7 @@ MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &tex
 }
 
 MapRenderedObject::~MapRenderedObject() {
-    std::cout << "MapRenderedObject::MapRenderedObject()\n";
+    //std::cout << "~MapRenderedObject::MapRenderedObject() --> " << id << "\n";
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {

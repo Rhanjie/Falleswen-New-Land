@@ -9,7 +9,7 @@
 class MapPlant: public MapRenderedObject {
 public:
     MapPlant(const std::string &id, const ExTexture &texture,
-             sf::Vector2f position, std::vector<MapTile*> tilesUnder);
+             sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
 
     void update() override;
 

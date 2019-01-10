@@ -14,26 +14,27 @@ public:
 
     void update() override;
 
-    MapPlant* getObjectOnTile();
-    void setObjectOnTile(MapPlant* object);
+    std::string getObjectIdOnTile();
+    void setObjectIdOnTile(std::string objectId);
 
     bool getBuildBlock();
 
     int getHeight();
     void setHeight(int height);
 
-    void setNodeState(Node::State newState);
-    void setState(State newState);
-    State& getState();
-    Node* getNode();
-
-    void setParent(MapTile* newParent);
-    MapTile* getParent();
+    //TODO: Pathfinding
+    //void setNodeState(Node::State newState);
+    //void setState(State newState);
+    //State& getState();
+    //Node* getNode();
+    //void setParent(MapTile* newParent);
+    //MapTile* getParent();
 
 protected:
-    Node node;
-    MapPlant* object = nullptr;
-    MapTile* parent = nullptr;
+    //Node node;
+    //MapTile* parent = nullptr;
+
+    std::string objectId;
 
     State state = State::NotCollision;
 

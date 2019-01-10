@@ -9,7 +9,7 @@
 #include "../maps/tiles/MapTile.h"
 #include "../maps/Map.h"
 
-class Pathfinder {
+/*class Pathfinder {
 public:
     enum Status {Working, FoundPath, NoPath};
 
@@ -45,6 +45,6 @@ private:
     int countHeuristic(MapTile* tile);
     int countTotalCost(MapTile* tile);
     int findLowestScoreIndex();
-};
+};*/
 
 #endif //ASTARALGORITHM_PATHFINDER_H

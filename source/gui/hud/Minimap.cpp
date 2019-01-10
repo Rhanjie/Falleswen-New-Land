@@ -12,8 +12,8 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
             if (tile != nullptr) {
                 this->clearPixel(x, y, tile->getId());
 
-                MapPlant* object = tile->getObjectOnTile();
-                if (object != nullptr)
+                std::string objectId = tile->getObjectIdOnTile();
+                if (!objectId.empty())
                     image.setPixel(x, y, sf::Color(0, 150, 0, alpha));
             }
         }

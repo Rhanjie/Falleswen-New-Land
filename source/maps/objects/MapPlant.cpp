@@ -2,7 +2,7 @@
 #include "../Map.h"
 
 MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
-                   sf::Vector2f position, std::vector<MapTile*> tilesUnder)
+                   sf::Vector2f position, std::vector<MapTile*> &tilesUnder)
     : MapRenderedObject(id, texture, position) {
     this->loadLuaValues(texture);
     this->sizeW = texture.getWFrame();
@@ -10,7 +10,7 @@ MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
     this->tilesUnder = tilesUnder;
 
     for(auto tile : this->tilesUnder)
-        tile->setObjectOnTile(this);
+        tile->setObjectIdOnTile(id);
 
     setCenteredPosition(sprite.getPosition(), centerPosition);
 }
