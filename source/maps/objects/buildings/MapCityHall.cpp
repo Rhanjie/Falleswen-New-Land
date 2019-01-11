@@ -1,8 +1,8 @@
 #include "MapCityHall.h"
 
-MapCityHall::MapCityHall(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(id, texture, position, tilesUnder, owner) {
+        : MapBuilding(type, uniqueId, texture, position, tilesUnder, owner) {
     this->loadLuaValues(texture);
 
     this->setInitialResources();

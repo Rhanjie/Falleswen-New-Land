@@ -7,7 +7,7 @@
 
 class MapWoodCamp final: public MapBuilding {
 public:
-    MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+    MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                 std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     ~MapWoodCamp() override;

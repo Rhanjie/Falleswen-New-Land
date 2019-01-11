@@ -9,13 +9,13 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position,
             int colorBase[3], int colorVar[3], int height = 0);
 
     void update() override;
 
     std::string getObjectIdOnTile();
-    void setObjectIdOnTile(std::string objectId);
+    void setObjectIdOnTile(const std::string &objectId);
 
     bool getBuildBlock();
 

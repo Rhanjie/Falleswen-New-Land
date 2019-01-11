@@ -1,9 +1,9 @@
 #include "MapWoodCamp.h"
 #include "../../Map.h"
 
-MapWoodCamp::MapWoodCamp(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                          std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(id, texture, position, tilesUnder, owner)
+        : MapBuilding(type, uniqueId, texture, position, tilesUnder, owner)
         , worker(Human("woodcutter", this, owner)) { //std::move
     this->loadLuaValues(texture);
 
@@ -37,18 +37,18 @@ void MapWoodCamp::updateWork() {
     //TODO: Lua support
     if (worker.isIdle()) {
         if (woodAmount >= 10) {
-            worker.addNewTask(new TaskGoTo(id, &worker, worker.getOwner()->getCityHall()->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getCenterPosition()));
             //worker.addNewTask(new TaskGive(id, &worker, "tree"));
-            worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, this->getCenterPosition()));
 
             owner->getCityHall()->addResource("wood", woodAmount);
             woodAmount = 0;
         }
 
         else if (timer >= 3){
-            worker.addNewTask(new TaskGoTo(id, &worker, "tree"));
-            worker.addNewTask(new TaskGather(id, &worker, "tree"));
-            worker.addNewTask(new TaskGoTo(id, &worker, this->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, "tree"));
+            worker.addNewTask(new TaskGather(type, &worker, "tree"));
+            worker.addNewTask(new TaskGoTo(type, &worker, this->getCenterPosition()));
             //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
 
             //TODO: Change that code

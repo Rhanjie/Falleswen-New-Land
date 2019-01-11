@@ -48,7 +48,8 @@ public:
     MapPlant* getObject(sf::Vector2f position);
     MapPlant* getObject(const std::string& id);
     MapPlant* setObject(const std::string &newId, PlayerData& owner);
-    void removeObject(PlayerData& owner);
+    void removeSelectedObject(PlayerData& owner);
+    void removeObject(const std::string &id);
 
     void sortObjects();
     void interact(PlayerData& owner);
@@ -64,9 +65,9 @@ public:
 
 private:
     std::vector<MapTile>  tiles;
-    std::map<std::string, MapPlant> objects;
-    std::vector<MapPlant> details;
+    std::map<std::string, MapPlant*> objects;
     std::vector<MapRenderedObject*> drawable;
+    std::vector<MapPlant> details;
 
     MapInteraction mapInteraction;
     PlayerData* player; //std::unique_ptr<
@@ -76,6 +77,7 @@ private:
     std::string type = "ISLANDS";
     std::string numOfResources = "LITTLE";
     int sizeX = 35, sizeY = 35;
+    int objectIndex = 0;
 
     std::map<std::string, std::string> terrainType;
     std::map<std::string, std::string> plantsType;
@@ -85,8 +87,8 @@ private:
     sf::Clock clock;
 
     void setMapElementsID();
-    void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
-    void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
+    void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
+    void choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
 };
 
 #endif //IZOGAME_MAP_H

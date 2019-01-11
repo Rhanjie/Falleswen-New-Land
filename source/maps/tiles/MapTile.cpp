@@ -2,9 +2,9 @@
 #include "../objects/MapPlant.h"
 #include "../Map.h"
 
-MapTile::MapTile(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position,
                  int colorBase[3], int colorVar[3], int height)
-        : MapRenderedObject(id, texture, position)
+        : MapRenderedObject(type, texture, position)
         /*, node(position)*/ {
     this->loadLuaValues(texture);
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
@@ -35,7 +35,7 @@ void MapTile::setHeight(int height) {
     this->height = height;
 }
 
-void MapTile::setObjectIdOnTile(std::string objectId) {
+void MapTile::setObjectIdOnTile(const std::string &objectId) {
     this->objectId = objectId;
 }
 
@@ -70,6 +70,6 @@ MapTile* MapTile::getParent() {
 void MapTile::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
-    if (ResourceManager::getRawAttribute(id, "buildBlock") != sol::nil)
-        buildBlock = (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true");
+    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
+        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
 }

@@ -11,7 +11,7 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
             tile = map.getTile(y * mapSize.x + x);
 
             if (tile != nullptr) {
-                this->clearPixel(x, y, tile->getId());
+                this->clearPixel(x, y, tile->getType());
 
                 std::string objectId = tile->getObjectIdOnTile();
                 if (!objectId.empty())

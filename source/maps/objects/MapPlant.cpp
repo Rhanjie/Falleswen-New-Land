@@ -1,16 +1,18 @@
 #include "MapPlant.h"
 #include "../Map.h"
 
-MapPlant::MapPlant(const std::string &id, const ExTexture &texture,
+MapPlant::MapPlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
                    sf::Vector2f position, std::vector<MapTile*> &tilesUnder)
-    : MapRenderedObject(id, texture, position) {
+    : MapRenderedObject(type, texture, position) {
     this->loadLuaValues(texture);
+
+    this->uniqueId = uniqueId;
     this->sizeW = texture.getWFrame();
     this->sizeH = texture.getHFrame();
     this->tilesUnder = tilesUnder;
 
     for(auto tile : this->tilesUnder)
-        tile->setObjectIdOnTile(id);
+        tile->setObjectIdOnTile(uniqueId);
 
     setCenteredPosition(sprite.getPosition(), centerPosition);
 }
@@ -30,6 +32,10 @@ void MapPlant::setCenteredPosition(sf::Vector2f position, bool centered) {
 
 void MapPlant::update() {
     MapRenderedObject::update();
+}
+
+std::string MapPlant::getUniqueId() {
+    return uniqueId;
 }
 
 sf::Vector2i MapPlant::getTiledSize() {
@@ -56,25 +62,25 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
 void MapPlant::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
-    if (ResourceManager::getRawAttribute(id, "buildBlock") != sol::nil)
-        buildBlock = (ResourceManager::getRawAttribute(id, "buildBlock").as<std::string>() == "true");
+    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
+        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
 
-    if (ResourceManager::getRawAttribute(id, "tileWidth") != sol::nil)
-        size.x = ResourceManager::getRawAttribute(id, "tileWidth").as<int>();
+    if (ResourceManager::getRawAttribute(type, "tileWidth") != sol::nil)
+        size.x = ResourceManager::getRawAttribute(type, "tileWidth").as<int>();
 
-    if (ResourceManager::getRawAttribute(id, "tileHeight") != sol::nil)
-        size.y = ResourceManager::getRawAttribute(id, "tileHeight").as<int>();
+    if (ResourceManager::getRawAttribute(type, "tileHeight") != sol::nil)
+        size.y = ResourceManager::getRawAttribute(type, "tileHeight").as<int>();
 
-    if (ResourceManager::getRawAttribute(id, "centerPos") != sol::nil)
-        centerPosition = (ResourceManager::getRawAttribute(id, "centerPos").as<std::string>() == "true");
+    if (ResourceManager::getRawAttribute(type, "centerPos") != sol::nil)
+        centerPosition = (ResourceManager::getRawAttribute(type, "centerPos").as<std::string>() == "true");
 
-    if (ResourceManager::getRawAttribute(id, "useShadow") != sol::nil &&
-        ResourceManager::getRawAttribute(id, "useShadow").as<std::string>() == "true") {
-        if (ResourceManager::getRawAttribute(id, "shadowX") != sol::nil &&
-            ResourceManager::getRawAttribute(id, "shadowY") != sol::nil) {
-            shadow = new Shadow(ResourceManager::getTexture(id + "_shadow"), sf::Vector2f(
-                    sprite.getPosition().x + ResourceManager::getRawAttribute(id, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(id, "shadowY").as<int>()));
+    if (ResourceManager::getRawAttribute(type, "useShadow") != sol::nil &&
+        ResourceManager::getRawAttribute(type, "useShadow").as<std::string>() == "true") {
+        if (ResourceManager::getRawAttribute(type, "shadowX") != sol::nil &&
+            ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
+            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
+                    sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()));
         }
     }
 }

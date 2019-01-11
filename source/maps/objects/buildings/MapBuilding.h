@@ -8,7 +8,7 @@
 
 class MapBuilding: public MapPlant {
 public:
-    MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+    MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                 std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 

@@ -1,12 +1,12 @@
 #include "MapTileAnimated.h"
 
-MapTileAnimated::MapTileAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapTileAnimated::MapTileAnimated(const std::string &type, const ExTexture &texture, sf::Vector2f position,
                                  int *colorBase, int *colorVar, bool synchronized, int height)
-        : MapTile(id, texture, position, colorBase, colorVar, height) {
+        : MapTile(type, texture, position, colorBase, colorVar, height) {
     this->loadLuaValues(texture);
 
     if (synchronized)
-        animation = &ResourceManager::getSyncAnimation(id);
+        animation = &ResourceManager::getSyncAnimation(type);
 
     else this->loadLuaAnimations(texture);
 
@@ -31,5 +31,5 @@ void MapTileAnimated::loadLuaValues(const ExTexture &texture) {
 
 void MapTileAnimated::loadLuaAnimations(const ExTexture &texture) {
     animation = new Animation(texture);
-    animation->loadAnimationsFromLua(id);
+    animation->loadAnimationsFromLua(type);
 }

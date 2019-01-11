@@ -1,9 +1,9 @@
 #include "MapRenderedObject.h"
 
-MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position)
-    : id(id) {
+MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position)
+    : type(type) {
     if(texture.getType() == "multi")
-        sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
+        sprite = ResourceManager::getMultiSprite(type).getRandomSprite();
 
     else sprite.setTexture(texture);
 
@@ -12,7 +12,7 @@ MapRenderedObject::MapRenderedObject(const std::string &id, const ExTexture &tex
 }
 
 MapRenderedObject::~MapRenderedObject() {
-    //std::cout << "~MapRenderedObject::MapRenderedObject() --> " << id << "\n";
+    std::cout << "~MapRenderedObject::MapRenderedObject() --> " << type << "\n";
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {
@@ -24,12 +24,13 @@ sf::Sprite &MapRenderedObject::getSprite() {
     //sprite = ResourceManager::getMultiSprite(id).getRandomSprite();
 }*/
 
-std::string MapRenderedObject::getId() const {
-    return id;
+std::string MapRenderedObject::getType() const {
+    return type;
 }
 
-void MapRenderedObject::setId(const std::string &id) {
-    this->id = id;
+//TODO: Deprecated
+void MapRenderedObject::setType(const std::string &type) {
+    this->type = type;
 }
 
 sf::Vector2f MapRenderedObject::getPosition() const{
@@ -53,11 +54,11 @@ void MapRenderedObject::resetColor() {
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(id, "positionDiffY") != sol::nil)
-        sprite.move(0, ResourceManager::getRawAttribute(id, "positionDiffY").as<int>());
+    if (ResourceManager::getRawAttribute(type, "positionDiffY") != sol::nil)
+        sprite.move(0, ResourceManager::getRawAttribute(type, "positionDiffY").as<int>());
 
-    if (ResourceManager::getRawAttribute(id, "positionDiffX") != sol::nil)
-        sprite.move(ResourceManager::getRawAttribute(id, "positionDiffX").as<int>(), 0);
+    if (ResourceManager::getRawAttribute(type, "positionDiffX") != sol::nil)
+        sprite.move(ResourceManager::getRawAttribute(type, "positionDiffX").as<int>(), 0);
 }
 
 void MapRenderedObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {

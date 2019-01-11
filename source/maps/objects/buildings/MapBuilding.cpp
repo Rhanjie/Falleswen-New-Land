@@ -1,9 +1,9 @@
 #include "MapBuilding.h"
 #include "MapCityHall.h"
 
-MapBuilding::MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapPlant(id, texture, position, tilesUnder) {
+        : MapPlant(type, uniqueId, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 
     this->owner = owner;
@@ -32,12 +32,12 @@ int MapBuilding::getHp() {
 void MapBuilding::loadLuaValues(const ExTexture &texture) {
     //MapPlant::loadLuaValues(texture);
 
-    if (ResourceManager::getRawAttribute(id, "name") != sol::nil)
-        name = ResourceManager::getRawAttribute(id, "name").as<std::string>();
+    if (ResourceManager::getRawAttribute(type, "name") != sol::nil)
+        name = ResourceManager::getRawAttribute(type, "name").as<std::string>();
 
-    if (ResourceManager::getRawAttribute(id, "description") != sol::nil)
-        desc = ResourceManager::getRawAttribute(id, "description").as<std::string>();
+    if (ResourceManager::getRawAttribute(type, "description") != sol::nil)
+        desc = ResourceManager::getRawAttribute(type, "description").as<std::string>();
 
-    if (ResourceManager::getRawAttribute(id, "hp") != sol::nil)
-        hp = ResourceManager::getRawAttribute(id, "hp").as<int>();
+    if (ResourceManager::getRawAttribute(type, "hp") != sol::nil)
+        hp = ResourceManager::getRawAttribute(type, "hp").as<int>();
 }

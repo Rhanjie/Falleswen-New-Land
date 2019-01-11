@@ -203,7 +203,7 @@ void Map::generatePlants() {
 
             selTiles.clear();
             selTiles.emplace_back(&tiles[index++]);
-            type = (*selTiles.begin())->getId();
+            type = (*selTiles.begin())->getType();
 
             if (type == terrainType["WATER"]) continue;
             pos.y -= ((*selTiles.begin())->getHeight() - 1) * 3;
@@ -214,12 +214,14 @@ void Map::generatePlants() {
             if (los <= 5) id = plantsType["FLOWERS" + std::to_string(randInt(1,4))];
 
             if (!id.empty()) {
+                std::string uniqueId = id + std::to_string(objectIndex++);
+
                 if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                    details.emplace_back(MapPlantAnimated(id, ResourceManager::getTexture(id), pos, selTiles, true));
+                    details.emplace_back(MapPlantAnimated(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles, true));
                 }
 
-                else details.emplace_back(MapPlant(id, ResourceManager::getTexture(id), pos, selTiles));
+                else details.emplace_back(MapPlant(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles));
             }
 
             /** Objects and plants **/
@@ -284,8 +286,11 @@ void Map::generatePlants() {
             else if (los <= probability[0]+probability[1]+probability[2])
                 id = (randInt(100) <= 50) ? plantsType["BUSH_SMALL"] : plantsType["BUSH_SMALL_FRUIT"];
 
-            if (!id.empty())
-                this->choiceGoodObjectType(id, pos, selTiles, nullptr);
+            if (!id.empty()) {
+                std::string uniqueId = id + std::to_string(objectIndex++);
+
+                this->choiceGoodObjectType(id, uniqueId, pos, selTiles, nullptr);
+            }
         }
     }
 }

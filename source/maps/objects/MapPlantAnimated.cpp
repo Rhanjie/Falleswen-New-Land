@@ -1,12 +1,12 @@
 #include "MapPlantAnimated.h"
 
-MapPlantAnimated::MapPlantAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+MapPlantAnimated::MapPlantAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, bool synchronized)
-        : MapPlant(id, texture, position, tilesUnder) {
+        : MapPlant(type, uniqueId, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 
     if (synchronized)
-        animation = &ResourceManager::getSyncAnimation(id);
+        animation = &ResourceManager::getSyncAnimation(type);
 
     else this->loadLuaAnimations(texture);
 
@@ -34,5 +34,5 @@ void MapPlantAnimated::loadLuaValues(const ExTexture &texture) {
 
 void MapPlantAnimated::loadLuaAnimations(const ExTexture &texture) {
     animation = new Animation(texture);
-    animation->loadAnimationsFromLua(id);
+    animation->loadAnimationsFromLua(type);
 }

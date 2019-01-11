@@ -9,14 +9,14 @@
 
 class MapRenderedObject: public sf::Drawable {
 public:
-    MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position);
+    MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position);
     virtual ~MapRenderedObject();
 
     sf::Sprite &getSprite();
     //void setSprite(const sf::Texture &texture);
 
-    std::string getId() const;
-    void setId(const std::string &id);
+    std::string getType() const;
+    void setType(const std::string &type);
 
     //virtual because humans' position is centered on his feet
     virtual sf::Vector2f getPosition() const;
@@ -33,7 +33,7 @@ public:
     static bool isHigherThanFirst(MapRenderedObject* first, MapRenderedObject* second);
 
 protected:
-    std::string id = "";
+    std::string type = "";
     //sf::Vector2f position = sf::Vector2f(0, 0);
 
     sf::Sprite sprite;

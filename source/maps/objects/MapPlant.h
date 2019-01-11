@@ -8,13 +8,14 @@
 
 class MapPlant: public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture,
+    MapPlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
              sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
 
     void update() override;
 
     void setShadowAlpha(sf::Uint8 alpha);
 
+    std::string getUniqueId();
     bool getBuildBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
@@ -27,6 +28,7 @@ protected:
     sf::Vector2i size = sf::Vector2i(1, 1);
 
     std::string name = "Unnamed";
+    std::string uniqueId = "";
 
     bool buildBlock = false;
     bool centerPosition = false;
