@@ -6,9 +6,9 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
-class MapPlant: public MapRenderedObject {
+class MapObject: public MapRenderedObject {
 public:
-    MapPlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
+    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
              sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
 
     void update() override;
@@ -20,7 +20,7 @@ public:
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
 
-    //static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
+    //static bool isHigherThanFirst(MapObject* first, MapObject* second);
 
 protected:
     //TODO: Look at this

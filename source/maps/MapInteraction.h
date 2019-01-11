@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 
 class Map;
-class MapPlant;
+class MapObject;
 class PlayerData;
 class MapInteraction {
 public:
@@ -12,7 +12,7 @@ public:
 
     void selectTileAndObject(Map* map, sf::Vector2f position);
     void setChosenObject(const std::string& id);
-    MapPlant* buildObject(PlayerData& owner);
+    MapObject* buildObject(PlayerData& owner);
 
     std::string getChosenID();
     sf::Sprite &getChosenObject();

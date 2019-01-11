@@ -303,7 +303,7 @@ std::string Map::getObjectId(sf::Vector2f position) {
     return "notFound";
 }
 
-MapPlant *Map::getObject(sf::Vector2f position) {
+MapObject *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
@@ -319,14 +319,14 @@ MapPlant *Map::getObject(sf::Vector2f position) {
     return nullptr;
 }
 
-MapPlant *Map::getObject(const std::string &id) {
+MapObject *Map::getObject(const std::string &id) {
     //return (objects.find(id) != objects.end()) ? &objects[id] : nullptr;
 
     auto foundObject = objects.find(id);
     return (foundObject != objects.end()) ? foundObject->second : nullptr;
 }
 
-MapPlant* Map::setObject(const std::string &newId, PlayerData& owner) {
+MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
             return nullptr;
@@ -397,14 +397,14 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
-            objects.insert(std::make_pair(uniqueId, new MapPlantAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, true)));
+            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, true)));
          }
 
-        else objects.insert(std::make_pair(uniqueId, new MapPlantAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, false)));
+        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, false)));
 
     }
 
-    else objects.insert(std::make_pair(uniqueId, new MapPlant(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder)));
+    else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder)));
 }
 
 void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
@@ -432,7 +432,7 @@ void Map::interact(PlayerData& owner) {
     hud->setTargetInfo("", "");
 
     std::string name = "";
-    MapPlant* object = nullptr;
+    MapObject* object = nullptr;
 
     if (mapInteraction.getChosenID().empty()) {
         if (chosenObject != nullptr) {

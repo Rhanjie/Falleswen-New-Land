@@ -3,7 +3,7 @@
 
 MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapPlant(type, uniqueId, texture, position, tilesUnder) {
+        : MapObject(type, uniqueId, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 
     this->owner = owner;
@@ -14,7 +14,7 @@ MapBuilding::~MapBuilding() {
 }
 
 void MapBuilding::update() {
-    MapPlant::update();
+    MapObject::update();
 }
 
 std::string MapBuilding::getName() {
@@ -30,7 +30,7 @@ int MapBuilding::getHp() {
 }
 
 void MapBuilding::loadLuaValues(const ExTexture &texture) {
-    //MapPlant::loadLuaValues(texture);
+    //MapObject::loadLuaValues(texture);
 
     if (ResourceManager::getRawAttribute(type, "name") != sol::nil)
         name = ResourceManager::getRawAttribute(type, "name").as<std::string>();

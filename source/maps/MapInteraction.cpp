@@ -41,7 +41,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
                 map->getHud()->setStatement("Not enough resources to building this object!");
             }
 
-            MapPlant* object = map->getObject(tile->getObjectIdOnTile());
+            MapObject* object = map->getObject(tile->getObjectIdOnTile());
             if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);
@@ -80,7 +80,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 }
 
-MapPlant* MapInteraction::buildObject(PlayerData& owner) {
+MapObject* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
     if (canBuild && this->checkNeededResources(owner, true)) {

@@ -218,10 +218,10 @@ void Map::generatePlants() {
 
                 if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                    details.emplace_back(MapPlantAnimated(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles, true));
+                    details.emplace_back(MapObjectAnimated(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles, true));
                 }
 
-                else details.emplace_back(MapPlant(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles));
+                else details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles));
             }
 
             /** Objects and plants **/

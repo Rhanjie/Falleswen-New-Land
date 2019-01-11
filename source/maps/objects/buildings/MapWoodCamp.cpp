@@ -66,5 +66,5 @@ void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
 }
 
 void MapWoodCamp::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    MapPlant::draw(target, states);
+    MapObject::draw(target, states);
 }

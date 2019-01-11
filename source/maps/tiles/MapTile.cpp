@@ -1,5 +1,5 @@
 #include "MapTile.h"
-#include "../objects/MapPlant.h"
+#include "../objects/MapObject.h"
 #include "../Map.h"
 
 MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position,

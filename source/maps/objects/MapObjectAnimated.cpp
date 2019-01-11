@@ -1,8 +1,8 @@
-#include "MapPlantAnimated.h"
+#include "MapObjectAnimated.h"
 
-MapPlantAnimated::MapPlantAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+MapObjectAnimated::MapObjectAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
         std::vector<MapTile*> &tilesUnder, bool synchronized)
-        : MapPlant(type, uniqueId, texture, position, tilesUnder) {
+        : MapObject(type, uniqueId, texture, position, tilesUnder) {
     this->loadLuaValues(texture);
 
     if (synchronized)
@@ -18,21 +18,21 @@ MapPlantAnimated::MapPlantAnimated(const std::string &type, const std::string &u
     sizeH = texture.getHFrame();
 }
 
-void MapPlantAnimated::update() {
-    MapPlant::update();
+void MapObjectAnimated::update() {
+    MapObject::update();
 
     animation->play();
 }
 
-Animation &MapPlantAnimated::getAnimation() {
+Animation &MapObjectAnimated::getAnimation() {
     return *animation;
 }
 
-void MapPlantAnimated::loadLuaValues(const ExTexture &texture) {
-    //MapPlant::loadLuaValues(texture);
+void MapObjectAnimated::loadLuaValues(const ExTexture &texture) {
+    //MapObject::loadLuaValues(texture);
 }
 
-void MapPlantAnimated::loadLuaAnimations(const ExTexture &texture) {
+void MapObjectAnimated::loadLuaAnimations(const ExTexture &texture) {
     animation = new Animation(texture);
     animation->loadAnimationsFromLua(type);
 }

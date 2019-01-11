@@ -13,8 +13,8 @@
 #include "tiles/MapTile.h"
 #include "tiles/MapTileAnimated.h"
 
-#include "objects/MapPlant.h"
-#include "objects/MapPlantAnimated.h"
+#include "objects/MapObject.h"
+#include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 #include "objects/buildings/MapCityHall.h"
 #include "objects/buildings/MapHouse.h"
@@ -45,9 +45,9 @@ public:
     void setTile(const std::string newId, unsigned int index);
 
     std::string getObjectId(sf::Vector2f position);
-    MapPlant* getObject(sf::Vector2f position);
-    MapPlant* getObject(const std::string& id);
-    MapPlant* setObject(const std::string &newId, PlayerData& owner);
+    MapObject* getObject(sf::Vector2f position);
+    MapObject* getObject(const std::string& id);
+    MapObject* setObject(const std::string &newId, PlayerData& owner);
     void removeSelectedObject(PlayerData& owner);
     void removeObject(const std::string &id);
 
@@ -61,13 +61,13 @@ public:
 
     //TODO: Move this variables
     std::vector<MapTile*>chosenTiles;
-    MapPlant* chosenObject = nullptr;
+    MapObject* chosenObject = nullptr;
 
 private:
     std::vector<MapTile>  tiles;
-    std::map<std::string, MapPlant*> objects;
+    std::map<std::string, MapObject*> objects;
     std::vector<MapRenderedObject*> drawable;
-    std::vector<MapPlant> details;
+    std::vector<MapObject> details;
 
     MapInteraction mapInteraction;
     PlayerData* player; //std::unique_ptr<

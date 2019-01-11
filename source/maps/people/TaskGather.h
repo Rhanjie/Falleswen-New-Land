@@ -2,7 +2,7 @@
 #define IZOGAME_TASKGATHER_H
 
 #include "Task.h"
-#include "../../maps/objects/MapPlant.h"
+#include "../objects/MapObject.h"
 
 class Human;
 class TaskGather: public Task {
@@ -18,7 +18,7 @@ private:
     double timer = 0;
 
     std::string targetType = "";
-    MapPlant* target = nullptr;
+    MapObject* target = nullptr;
 
 };
 

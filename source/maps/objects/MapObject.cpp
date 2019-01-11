@@ -1,7 +1,7 @@
-#include "MapPlant.h"
+#include "MapObject.h"
 #include "../Map.h"
 
-MapPlant::MapPlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
+MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
                    sf::Vector2f position, std::vector<MapTile*> &tilesUnder)
     : MapRenderedObject(type, texture, position) {
     this->loadLuaValues(texture);
@@ -17,7 +17,7 @@ MapPlant::MapPlant(const std::string &type, const std::string &uniqueId, const E
     setCenteredPosition(sprite.getPosition(), centerPosition);
 }
 
-void MapPlant::setCenteredPosition(sf::Vector2f position, bool centered) {
+void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
     float newX = sprite.getPosition().x - sizeW / 2;
     float newY = sprite.getPosition().y - sizeH;
     int yAdjustment = 0;
@@ -30,28 +30,28 @@ void MapPlant::setCenteredPosition(sf::Vector2f position, bool centered) {
     setPosition(sf::Vector2f(newX, newY + yAdjustment));
 }
 
-void MapPlant::update() {
+void MapObject::update() {
     MapRenderedObject::update();
 }
 
-std::string MapPlant::getUniqueId() {
+std::string MapObject::getUniqueId() {
     return uniqueId;
 }
 
-sf::Vector2i MapPlant::getTiledSize() {
+sf::Vector2i MapObject::getTiledSize() {
     return size;
 }
 
-bool MapPlant::getBuildBlock() {
+bool MapObject::getBuildBlock() {
     return buildBlock;
 }
 
-std::vector<MapTile*> MapPlant::getTilesUnder() {
+std::vector<MapTile*> MapObject::getTilesUnder() {
     return tilesUnder;
 }
 
 //TODO: Optimize sort method
-/*bool MapPlant::isHigherThanFirst(MapPlant *first, MapPlant *second) {
+/*bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
     float  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
     float secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
 
@@ -59,7 +59,7 @@ std::vector<MapTile*> MapPlant::getTilesUnder() {
             (first->size.x > second->size.x || first->size.y > second->size.y)));
 }*/
 
-void MapPlant::loadLuaValues(const ExTexture &texture) {
+void MapObject::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
     if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
@@ -85,7 +85,7 @@ void MapPlant::loadLuaValues(const ExTexture &texture) {
     }
 }
 
-void MapPlant::setShadowAlpha(sf::Uint8 alpha) {
+void MapObject::setShadowAlpha(sf::Uint8 alpha) {
     if (shadow != nullptr) {
         sf::Color newColor = shadow->getSprite().getColor();
         newColor.a = alpha;
@@ -94,7 +94,7 @@ void MapPlant::setShadowAlpha(sf::Uint8 alpha) {
     }
 }
 
-void MapPlant::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     if (shadow != nullptr)
         target.draw(*shadow);
 

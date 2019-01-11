@@ -4,7 +4,7 @@
 #include "../MapRenderedObject.h"
 #include "../../utilities/Node.h"
 
-class MapPlant;
+class MapObject;
 class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
