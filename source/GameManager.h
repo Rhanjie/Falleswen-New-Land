@@ -22,17 +22,16 @@ public:
     void setStage(Stage* newStage);
     inline Stage* getStage();
 	
-	void switchToMenu(void);
-	void switchToGameplay(std::string mapSize, std::string terrainType,
-		std::string numofResources);
+	void switchToMenu();
+	void switchToGameplay(GameplayOptions &options);
 protected:
     sf::RenderWindow window;
     sf::ContextSettings settings;
 
 private:
-	StageMenu *menu;
-	StageGameplay *gameplay;
-	Stage *stage;
+	StageMenu *menu         = nullptr;
+	StageGameplay *gameplay = nullptr;
+	Stage *stage            = nullptr;
 };
 
 #endif //IZOGAME_GAMEMANAGER_H

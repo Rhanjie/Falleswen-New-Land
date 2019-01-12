@@ -115,6 +115,8 @@ void Hud::createIconPanel() {
     statement.setPosition((float)windowSize.x / 2 - (float)centerPanel.getTexture()->getSize().x / 2 + 20,
                            (float)windowSize.y - (float)centerPanel.getTexture()->getSize().y - 40);
 
+    iconsPanel.clear();
+
     //TODO: Fix panel scale when windows size is other than 1366x768
     centerPanel.setScale((windowSize.x - 130*2) / centerPanel.getTexture()->getSize().x, 1.0);
     centerPanel.setPosition((float)windowSize.x / 2 - (float)centerPanel.getTexture()->getSize().x / 2,

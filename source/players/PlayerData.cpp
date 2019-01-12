@@ -91,3 +91,9 @@ MapCityHall* PlayerData::getCityHall() {
 Map *PlayerData::getMapHandle() {
     return mapHandle;
 }
+
+void PlayerData::reset() {
+    buildings.clear();
+
+    cityHall = nullptr;
+}

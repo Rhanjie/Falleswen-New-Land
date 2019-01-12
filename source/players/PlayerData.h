@@ -14,6 +14,7 @@ public:
     void deleteBuilding(MapBuilding* building);
 
     void update();
+    void reset();
 
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);

@@ -9,7 +9,6 @@ Map::Map(const std::string& size, const std::string& type, const std::string& nu
     , player(player)
     , hud(hud) {
 
-    //this->setMapElementsID();
     this->setOptions(size, type, numOfResources);
 }
 
@@ -18,7 +17,7 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
     this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
     this->numOfResources = numOfResources;  //LITTLE, MEDIUM, HIGH
 
-    if (this->size == "SMALL")          sizeX = sizeY = 35;
+    if      (this->size == "SMALL")     sizeX = sizeY = 35;
     else if (this->size == "MEDIUM")    sizeX = sizeY = 80;
     else if (this->size == "BIG")       sizeX = sizeY = 150;
     else if (this->size == "HUGE")      sizeX = sizeY = 300;
@@ -27,6 +26,14 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
         Logger::error("Unknown map size");
         sizeX = sizeY = 35;
     }
+
+
+    drawable.clear();
+    chosenTiles.clear();
+    chosenObject = nullptr;
+    needUpdate = true;
+
+    player->reset();
 
     this->generate();
     this->sortObjects();

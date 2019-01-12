@@ -9,16 +9,24 @@
 #include "../gui/hud/Hud.h"
 #include "sol.hpp"
 
+struct GameplayOptions{
+    std::string mapSize;
+    std::string terrainType;
+    std::string numOfResources;
+};
+
 class StageGameplay: public Stage {
 public:
-    explicit StageGameplay(sf::RenderWindow* window, const std::string& mapSize,
-            const std::string& terrainType, const std::string& numOfResources);
+    explicit StageGameplay(sf::RenderWindow* window);
 
 	void start() override;
 	void exit() override;
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
 	void resetGameState();
+
+	void setMapSettings(GameplayOptions &gameplayOptions);
+
 private:
     Hud hud;
     Map map;

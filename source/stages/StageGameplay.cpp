@@ -2,12 +2,10 @@
 
 #include "../GameManager.h"
 
-StageGameplay::StageGameplay(sf::RenderWindow *window, const std::string& mapSize,
-        const std::string& terrainType, const std::string& numOfResources)
+StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map)
-    , map(mapSize, terrainType, numOfResources, &player, &hud) {
-
+    , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
 }
 
 void StageGameplay::start() {
@@ -23,6 +21,10 @@ void StageGameplay::start() {
 
 void StageGameplay::exit() {
 
+}
+
+void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
+    map.setOptions(gameplayOptions.mapSize, gameplayOptions.terrainType, gameplayOptions.numOfResources);
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {

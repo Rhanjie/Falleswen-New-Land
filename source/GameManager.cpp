@@ -14,9 +14,8 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     window.setFramerateLimit(120);
 
 	menu     = new StageMenu(&window);
-	gameplay = new StageGameplay(&window, "SMALL", "ISLANDS", "LITTLE");
+	gameplay = new StageGameplay(&window);
 
-	stage = nullptr;
 	this->switchToMenu();
 
     Logger::info("Window was created!");
@@ -47,6 +46,8 @@ void GameManager::switchToMenu() {
 	this->setStage(menu);
 }
 
-void GameManager::switchToGameplay(std::string mapSize, std::string terrainType, std::string numofResources) {
+void GameManager::switchToGameplay(GameplayOptions &options) {
+    gameplay->setMapSettings(options);
+
 	this->setStage(gameplay);
 }

@@ -29,7 +29,12 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
-			gameManager.switchToGameplay(mapSize, terrainType, numOfResources);
+		    GameplayOptions options;
+		    options.mapSize         = mapSize;
+		    options.terrainType     = terrainType;
+		    options.numOfResources  = numOfResources;
+
+			gameManager.switchToGameplay(options);
 		}
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::W)

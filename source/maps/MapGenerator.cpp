@@ -73,7 +73,7 @@ void Map::generate() {
             //height to wysokość terenu, i tak na stałym lądzie woda jest bardzo nisko (15% max wysokości),
             //ale już na wyspiarskim woda jest wysoko (50-60% max wysokości)
             if (type == "CONTINENTS") {
-                if (height <= 0.15f)        id = "water";
+                if      (height <= 0.15f)   id = "water";
                 else if (height <= 0.25f)   id = "sand";
                 else if (height <= 0.55f)   id = "dirt";
                 else                        id = "grass";
@@ -82,7 +82,7 @@ void Map::generate() {
                 waterHeight = sf::Vector2f(0.08f, 0.13f);
             }
             else if (type == "LAKES") {
-                if (height <= 0.35f)        id = "water";
+                if      (height <= 0.35f)   id = "water";
                 else if (height <= 0.55f)   id = "sand";
                 else if (height <= 0.65f)   id = "dirt";
                 else                        id = "grass";
@@ -91,7 +91,7 @@ void Map::generate() {
                 waterHeight = sf::Vector2f(0.15f, 0.30f);
             }
             else if (type == "ISLANDS") {
-                if (height <= 0.50f)        id = "water";
+                if      (height <= 0.50f)   id = "water";
                 else if (height <= 0.65f)   id ="sand";
                 else                        id = "grass";
 
@@ -99,7 +99,7 @@ void Map::generate() {
                 waterHeight = sf::Vector2f(0.30f, 0.45f);
             }
             else if (type == "ARCHIPELAGO") {
-                if (height <= 0.60f)        id = "water";
+                if      (height <= 0.60f)   id = "water";
                 else if (height <= 0.75f)   id = "sand";
                 else                        id = "grass";
 
@@ -193,6 +193,12 @@ void Map::generate() {
 }
 
 void Map::generatePlants() {
+    for (auto object : objects)
+        delete object.second;
+
+    objects.clear();
+    details.clear();
+
     std::string id;
     std::string type;
     sf::Vector2f pos = sf::Vector2f(0, 0);
