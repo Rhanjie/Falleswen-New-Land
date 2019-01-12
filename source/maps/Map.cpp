@@ -9,7 +9,7 @@ Map::Map(const std::string& size, const std::string& type, const std::string& nu
     , player(player)
     , hud(hud) {
 
-    this->setMapElementsID();
+    //this->setMapElementsID();
     this->setOptions(size, type, numOfResources);
 }
 
@@ -29,7 +29,6 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
     }
 
     this->generate();
-    this->generatePlants();
     this->sortObjects();
 }
 
@@ -113,16 +112,11 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
             objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 300);
 }
 
-std::string Map::getTerrainType(const std::string& type) {
-    return terrainType[type];
-}
-
 /**
- * Get the map tile from the given screen position (in px)
+ * Get the map tile index from the given screen position (in px)
  * @param sf::Vector2f position
  * @return unsigned
  */
-
 unsigned int Map::getTileIndex(sf::Vector2f position) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(position);
     tiledPosition.x -= 1;
@@ -157,6 +151,11 @@ MapTile* Map::getTile(sf::Vector2f position) {
     return nullptr;
 }
 
+/**
+ * Get the map tile from the given index
+ * @param unsigned int index
+ * @return MapTile*|nullptr
+ */
 MapTile* Map::getTile(unsigned int index) {
     if (index < tiles.size() - 1)
         return &tiles[index];
@@ -165,12 +164,10 @@ MapTile* Map::getTile(unsigned int index) {
 }
 
 /**
- * Change ID and texture of the selected map tile
- * @param std::vector<MapTile*>::iterator it
- * @param int newId
+ * Change selected map tile
+ * @param const std::string newId
  */
-
-void Map::setTile(const std::string newId) {
+void Map::setChosenTile(const std::string newId) {
     if (chosenTiles[0] == nullptr)
         return;
 
@@ -232,6 +229,11 @@ void Map::setTile(const std::string newId) {
     needUpdate = true;
 }
 
+/**
+ * Change map tile from the given index
+ * @param const std::string newId
+ * @param unsigned int index
+ */
 void Map::setTile(const std::string newId, unsigned int index) {
     if (index >= tiles.size())
         return;
@@ -290,6 +292,11 @@ void Map::setTile(const std::string newId, unsigned int index) {
     needUpdate = true;
 }
 
+/**
+ * Get the map object id from the given screen position
+ * @param sf::Vector2f position
+ * @return std::string
+ */
 std::string Map::getObjectId(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
@@ -306,6 +313,11 @@ std::string Map::getObjectId(sf::Vector2f position) {
     return "notFound";
 }
 
+/**
+ * Get the map object from the given screen position
+ * @param sf::Vector2f position
+ * @return MapObject*
+ */
 MapObject *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if (object->second == nullptr)
@@ -325,6 +337,11 @@ MapObject *Map::getObject(sf::Vector2f position) {
     return nullptr;
 }
 
+/**
+ * Get the map object from the given id
+ * @param const std::string &id
+ * @return MapObject*
+ */
 MapObject *Map::getObject(const std::string &id) {
     //return (objects.find(id) != objects.end()) ? &objects[id] : nullptr;
 
@@ -367,7 +384,11 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     return objects.find(uniqueId)->second;
 }
 
-void Map::removeSelectedObject(PlayerData &owner) {
+/**
+ * Remove the selected map object
+ * @return MapObject*
+ */
+void Map::removeSelectedObject() {
     for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
         std::string objectId = chosenObject->getTilesUnder()[i]->getObjectIdOnTile();
 
@@ -384,6 +405,10 @@ void Map::removeSelectedObject(PlayerData &owner) {
     needUpdate = true;
 }
 
+/**
+ * Remove the map object from the given id
+ * @return MapObject*
+ */
 void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for(int i = 0; i < objects[id]->getTilesUnder().size(); i++)
@@ -396,7 +421,15 @@ void Map::removeObject(const std::string &id) {
     }
 }
 
-void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
+/**
+ * Choice the map object type from the given arguments
+ * @param const std::string& typeId
+ * @param const std::string& uniqueId
+ * @param sf::Vector2f position
+ * @param std::vector<MapTile*> &tilesUnder
+ * @param PlayerData* owner
+ */
+void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
     if (owner != nullptr &&
         ResourceManager::getRawAttribute(typeId, "objectType") != sol::nil &&
         ResourceManager::getRawAttribute(typeId, "objectType").as<std::string>() == "building") {
@@ -419,7 +452,15 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder)));
 }
 
-void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner) {
+/**
+ * Choice the map building type from the given arguments
+ * @param const std::string& typeId
+ * @param const std::string& uniqueId
+ * @param sf::Vector2f position
+ * @param std::vector<MapTile*> &tilesUnder
+ * @param PlayerData* owner
+ */
+void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
     if (owner != nullptr) {
         if (typeId == "cityHall")
             objects.insert(std::make_pair(uniqueId, new MapCityHall(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, owner)));
@@ -432,14 +473,24 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
     }
 }
 
+/**
+ * Sort all visible objects on the map (only visible)
+ */
 void Map::sortObjects() {
     std::sort(drawable.begin(), drawable.end(), MapRenderedObject::isHigherThanFirst);
 }
 
+/**
+ * Get the reference to the MapInteraction object that can manipulating map
+ * @return MapInteraction&
+ */
 MapInteraction &Map::getInteraction() {
     return mapInteraction;
 }
 
+/**
+ * Method to handle player's action on the map
+ */
 void Map::interact(PlayerData& owner) {
     hud->setTargetInfo("", "");
 
@@ -475,8 +526,7 @@ void Map::interact(PlayerData& owner) {
             if ( building != nullptr)
                  owner.deleteBuilding(building);
 
-            this->removeSelectedObject(owner);
-            //delete chosenObject;
+            this->removeSelectedObject();
         }
     }
 
@@ -521,23 +571,14 @@ Hud *Map::getHud() {
     return hud;
 }
 
-void Map::setMapElementsID() {
-    //Tiles
-    terrainType["GRASS"] = "grass";
-    terrainType["SAND"] = "sand";
-    terrainType["DIRT"] = "dirt";
-    terrainType["WATER"] = "water";
+std::vector<MapTile*> *Map::getChosenTiles() {
+    return &chosenTiles;
+}
 
-    //Plants
-    plantsType["BUSH_SMALL"] = "smallBush";
-    plantsType["BUSH_SMALL_FRUIT"] = "fruitSmallBush";
-    plantsType["BUSH"] = "bush";
-    plantsType["BUSH_FRUIT"] = "fruitBush";
-    plantsType["TREE"] = "tree";
-    plantsType["FLOWERS1"] = "flowers1";
-    plantsType["FLOWERS2"] = "flowers2";
-    plantsType["FLOWERS3"] = "flowers3";
-    plantsType["FLOWERS4"] = "flowers4";
+MapObject *Map::getChosenObject() {
+    return chosenObject;
+}
 
-    buildingsType["CITY_HALL"] = "cityHall";
+void Map::setChosenObject(MapObject *object) {
+    chosenObject = object;
 }

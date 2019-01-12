@@ -8,11 +8,11 @@ MapInteraction::MapInteraction(Map* map)
 }
 
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
-    for(auto &tile : map->chosenTiles) {
+    for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
-            if (map->chosenObject != nullptr) {
-                map->chosenObject->resetColor();
-                map->chosenObject->setShadowAlpha(255);
+            if (map->getChosenObject() != nullptr) {
+                map->getChosenObject()->resetColor();
+                map->getChosenObject()->setShadowAlpha(255);
             }
 
             tile->resetColor();
@@ -20,18 +20,18 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     this->setNeighboringTiles(position);
-    map->chosenObject = map->getObject(position);
+    map->setChosenObject(map->getObject(position));
 
-    if (map->chosenObject != nullptr) {
-        map->chosenObject->setDefaultColor();
-        map->chosenObject->getSprite().setColor(sf::Color(100, 100, 100, 100));
-        map->chosenObject->setShadowAlpha(80);
+    if (map->getChosenObject() != nullptr) {
+        map->getChosenObject()->setDefaultColor();
+        map->getChosenObject()->getSprite().setColor(sf::Color(100, 100, 100, 100));
+        map->getChosenObject()->setShadowAlpha(80);
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
     canBuild = true;
 
-    for(auto &tile : map->chosenTiles) {
+    for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
             tile->setDefaultColor();
 
@@ -112,7 +112,7 @@ sf::Sprite &MapInteraction::getChosenObject() {
 }
 
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
-    map->chosenTiles.clear();
+    map->getChosenTiles()->clear();
 
     int tiledWidth = 1;
     if (ResourceManager::getRawAttribute(chosenId, "tileWidth") != sol::nil)
@@ -135,7 +135,7 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
             }
 
             auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
-            map->chosenTiles.emplace_back(map->getTile(isoPosition));
+            map->getChosenTiles()->emplace_back(map->getTile(isoPosition));
         }
     }
 }
