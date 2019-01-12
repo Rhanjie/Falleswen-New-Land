@@ -11,7 +11,6 @@
 #include "MapInteraction.h"
 
 #include "tiles/MapTile.h"
-#include "tiles/MapTileAnimated.h"
 
 #include "objects/MapObject.h"
 #include "objects/MapObjectAnimated.h"
@@ -66,7 +65,7 @@ public:
 
 
 private:
-    std::vector<MapTile>  tiles;
+    std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
     std::vector<MapRenderedObject*> drawable;
     std::vector<MapObject> details;

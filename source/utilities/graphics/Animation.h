@@ -16,7 +16,7 @@ struct AnimationData {
 
 class Animation {
 public:
-    Animation(const ExTexture &_texture);
+    Animation(const ExTexture &texture);
 
     const ExTexture &texture;
     std::vector<sf::Sprite*>sprites;

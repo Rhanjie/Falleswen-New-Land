@@ -1,7 +1,9 @@
 #include "Animation.h"
 
-Animation::Animation(const ExTexture &_texture)
-        : texture(_texture) {
+Animation::Animation(const ExTexture &texture)
+        : texture(texture) {
+
+    sprites.clear();
 }
 
 void Animation::play() {
@@ -32,9 +34,12 @@ void Animation::setNextFrame() {
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();
 
-    int i = 0;
-    for(auto sprite : sprites)
+    for(auto &sprite : sprites) {
+        //std::cout << sprite->getPosition().x << " " << sprite->getPosition().y << std::endl;
+        //sprite->setColor(sf::Color::Magenta);
+
         sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
+    }
 }
 
 void Animation::add(const std::string& id, int row, int columns, sf::Time frameTime) {
@@ -44,16 +49,18 @@ void Animation::add(const std::string& id, int row, int columns, sf::Time frameT
 }
 
 void Animation::addSprite(sf::Sprite* sprite) {
-    sprites.emplace_back(std::move(sprite));
+    sprites.emplace_back(sprite);
 
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();
 
-    (*(sprites.end() - 1))->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
+    sprites.back()->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
 
 //TODO: Problem with that method - Freezes application
 void Animation::loadAnimationsFromLua(const std::string &id) {
+    sprites.clear();
+
     if (ResourceManager::getRawAttribute(id, "animations") != sol::nil) {
         sol::table animations = ResourceManager::getRawAttribute(id, "animations").as<sol::table>();
 

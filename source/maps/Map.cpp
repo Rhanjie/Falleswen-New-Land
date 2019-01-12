@@ -226,12 +226,12 @@ void Map::setChosenTile(const std::string newId) {
         ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tile = MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
+            tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
 
-        else tile = MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+        else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
     }
 
-    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt);
+    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
 
     tile.setDefaultColor();
     needUpdate = true;
@@ -289,12 +289,12 @@ void Map::setTile(const std::string newId, unsigned int index) {
         ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tiles[index] = MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
+            tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
 
-        else tiles[index] = MapTileAnimated(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+        else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
     }
 
-    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt);
+    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
 
     tiles[index].setDefaultColor();
     needUpdate = true;

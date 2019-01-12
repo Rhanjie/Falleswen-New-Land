@@ -176,16 +176,16 @@ void Map::generate() {
                 ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
                 if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
-                    tiles.emplace_back(MapTileAnimated(id, ResourceManager::getTexture(id),
+                    tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
                             pos, colorsInt, colorsVarInt, true, tileHeight));
                 }
 
-                else tiles.emplace_back(MapTileAnimated(id, ResourceManager::getTexture(id),
+                else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
                         pos, colorsInt, colorsVarInt, false, tileHeight));
             }
 
             else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                    pos, colorsInt, colorsVarInt, tileHeight));
+                    pos, colorsInt, colorsVarInt, false, tileHeight));
         }
     }
 
