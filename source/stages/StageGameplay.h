@@ -9,8 +9,6 @@
 #include "../gui/hud/Hud.h"
 #include "sol.hpp"
 
-#include "../GameManager.h"
-
 class StageGameplay: public Stage {
 public:
     explicit StageGameplay(sf::RenderWindow* window, const std::string& mapSize,

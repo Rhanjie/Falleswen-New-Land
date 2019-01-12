@@ -13,7 +13,12 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
     window.setFramerateLimit(120);
 
-	stage = new StageMenu(&window);
+	menu     = new StageMenu(&window);
+	gameplay = new StageGameplay(&window, "SMALL", "ISLANDS", "LITTLE");
+
+	stage = nullptr;
+	this->switchToMenu();
+
     Logger::info("Window was created!");
 }
 
@@ -31,8 +36,17 @@ void GameManager::setStage(Stage* newStage) {
 	    stage->exit();
 
     stage = newStage;
+	stage->start();
 }
 
 Stage* GameManager::getStage() {
     return stage;
+}
+
+void GameManager::switchToMenu() {
+	this->setStage(menu);
+}
+
+void GameManager::switchToGameplay(std::string mapSize, std::string terrainType, std::string numofResources) {
+	this->setStage(gameplay);
 }

@@ -6,6 +6,9 @@
 #include "utilities/graphics/ResourceManager.h"
 #include "stages/Stage.h"
 
+#include "stages/StageMenu.h"
+#include "stages/StageGameplay.h"
+
 //TODO: How can I remove this declaration?
 class Stage;
 
@@ -18,12 +21,18 @@ public:
     void runGame();
     void setStage(Stage* newStage);
     inline Stage* getStage();
+	
+	void switchToMenu(void);
+	void switchToGameplay(std::string mapSize, std::string terrainType,
+		std::string numofResources);
 protected:
     sf::RenderWindow window;
     sf::ContextSettings settings;
 
 private:
-    Stage* stage;
+	StageMenu *menu;
+	StageGameplay *gameplay;
+	Stage *stage;
 };
 
 #endif //IZOGAME_GAMEMANAGER_H
