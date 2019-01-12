@@ -27,12 +27,13 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
         sizeX = sizeY = 35;
     }
 
-
+    /** [RESET ZONE] **/
     drawable.clear();
     chosenTiles.clear();
     chosenObject = nullptr;
-    needUpdate = true;
 
+    needUpdate = true;
+    mapInteraction.setChosenObject("");
     player->reset();
 
     this->generate();
