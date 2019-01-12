@@ -11,11 +11,6 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
 }
 
 MapWoodCamp::~MapWoodCamp() {
-    std::cout << "MapWoodCamp::~MapWoodCamp()\n";
-    //owner->removeHuman(ownerId);
-}
-
-void MapWoodCamp::deleteBuilding() {
     owner->removeHuman(ownerId);
 }
 

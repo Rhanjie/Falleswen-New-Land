@@ -16,8 +16,6 @@ public:
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
 
-    virtual void deleteBuilding(){};
-
     std::string getName();
     std::string getDesc();
 

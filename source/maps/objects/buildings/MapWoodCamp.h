@@ -16,9 +16,6 @@ public:
     void updatePlayer() override;
     void updateWork() override;
 
-    //TODO: Only debug
-    void deleteBuilding() override;
-
 protected:
     Human worker;
     int woodAmount = 0;

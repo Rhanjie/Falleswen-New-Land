@@ -40,7 +40,6 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 void PlayerData::deleteBuilding(MapBuilding *building) {
     for (int i = 0; i < buildings.size(); i++) {
         if (buildings[i] == building) {
-            (*(buildings.begin() + i))->deleteBuilding();
             buildings.erase(buildings.begin() + i);
 
             return;

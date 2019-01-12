@@ -10,7 +10,6 @@ MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, c
 }
 
 MapBuilding::~MapBuilding() {
-    std::cout << "MapBuilding::~MapBuilding()\n";
 }
 
 void MapBuilding::update() {

@@ -308,22 +308,14 @@ std::string Map::getObjectId(sf::Vector2f position) {
 
 MapObject *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
-        if (object->second == nullptr) {
-            std::cout << "----------------IUWAHGAGAGA----  " << std::endl;
+        if (object->second == nullptr)
             return nullptr;
-        }
 
-        //TODO: Crash
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
             sf::Color color = image.getPixel(
                     (unsigned int)(position.x - (object->second)->getPosition().x),
                     (unsigned int)(position.y - (object->second)->getPosition().y));
-
-            /*
-             * (unsigned int)(position.x - (object->second)->getSprite().getGlobalBounds().left),
-             * (unsigned int)(position.y - (object->second)->getSprite().getGlobalBounds().left));
-             */
 
             if (color != sf::Color(0, 0, 0, 0))
                 return object->second;
@@ -384,8 +376,9 @@ void Map::removeSelectedObject(PlayerData &owner) {
 
     }
 
-    delete objects[chosenObject->getUniqueId()];
-    objects.erase(chosenObject->getUniqueId());
+    std::string id = chosenObject->getUniqueId();
+    delete objects[id];
+    objects.erase(id);
 
     chosenObject = nullptr;
     needUpdate = true;
