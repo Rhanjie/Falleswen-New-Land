@@ -38,22 +38,10 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 }
 
 void PlayerData::deleteBuilding(MapBuilding *building) {
-    /*for(auto iterator = buildings.begin(); iterator != buildings.end(); iterator++) {
-        if(*iterator == building) {
-
-            buildings.erase(iterator);
-            delete building;
-
-            return;
-        }
-    }*/
-
     for (int i = 0; i < buildings.size(); i++) {
         if (buildings[i] == building) {
-            //delete buildings[i];
             (*(buildings.begin() + i))->deleteBuilding();
             buildings.erase(buildings.begin() + i);
-            //delete building;
 
             return;
         }

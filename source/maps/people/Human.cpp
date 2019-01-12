@@ -28,14 +28,6 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
 
 Human::~Human() {
     delete animation;
-    //delete building;
-    delete owner;
-
-    /*for (auto &task : tasks)
-        delete task;
-    tasks.clear();*/
-
-    Logger::info("Human deleted!");
 }
 
 void Human::update() {

@@ -27,7 +27,7 @@ void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
             yAdjustment = tile->getHeight();
     }
 
-    setPosition(sf::Vector2f(newX, newY + yAdjustment));
+    this->setPosition(sf::Vector2f(newX, newY + yAdjustment));
 }
 
 void MapObject::update() {
@@ -49,15 +49,6 @@ bool MapObject::getBuildBlock() {
 std::vector<MapTile*> MapObject::getTilesUnder() {
     return tilesUnder;
 }
-
-//TODO: Optimize sort method
-/*bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
-    float  firstY = (*( first->getTilesUnder().end() - 1))->getPosition().y + (*( first->getTilesUnder().end() - 1))->getHeight() * 3;
-    float secondY = (*(second->getTilesUnder().end() - 1))->getPosition().y + (*(second->getTilesUnder().end() - 1))->getHeight() * 3;
-
-    return ((firstY  < secondY) || (firstY == secondY &&
-            (first->size.x > second->size.x || first->size.y > second->size.y)));
-}*/
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);

@@ -28,11 +28,6 @@ std::string MapRenderedObject::getType() const {
     return type;
 }
 
-//TODO: Deprecated
-void MapRenderedObject::setType(const std::string &type) {
-    this->type = type;
-}
-
 sf::Vector2f MapRenderedObject::getPosition() const{
     return sprite.getPosition();
 }

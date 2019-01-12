@@ -78,6 +78,7 @@ private:
     std::string numOfResources = "LITTLE";
     int sizeX = 35, sizeY = 35;
     int objectIndex = 0;
+    bool needUpdate = false;
 
     std::map<std::string, std::string> terrainType;
     std::map<std::string, std::string> plantsType;

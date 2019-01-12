@@ -16,7 +16,6 @@ public:
     //void setSprite(const sf::Texture &texture);
 
     std::string getType() const;
-    void setType(const std::string &type);
 
     //virtual because humans' position is centered on his feet
     virtual sf::Vector2f getPosition() const;

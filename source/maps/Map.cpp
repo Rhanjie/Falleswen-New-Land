@@ -55,9 +55,9 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
-    if (clock.getElapsedTime() >= sf::seconds(0.05)) {
-        /*for (auto &drawableOne : drawable)
-            drawableOne = nullptr;*/
+    if (clock.getElapsedTime() >= sf::seconds(0.05) || needUpdate) {
+        if (needUpdate)
+            needUpdate = false;
 
         drawable.clear();
         for (auto &object : objects) {
@@ -94,7 +94,8 @@ void Map::render(sf::RenderWindow &window) {
     }
 
     for (auto &object : drawable) {
-        window.draw(*object);
+        if (object != nullptr)
+            window.draw(*object);
     }
 
     window.draw(mapInteraction.getChosenObject());
@@ -228,6 +229,7 @@ void Map::setTile(const std::string newId) {
     else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt);
 
     tile.setDefaultColor();
+    needUpdate = true;
 }
 
 void Map::setTile(const std::string newId, unsigned int index) {
@@ -285,6 +287,7 @@ void Map::setTile(const std::string newId, unsigned int index) {
     else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt);
 
     tiles[index].setDefaultColor();
+    needUpdate = true;
 }
 
 std::string Map::getObjectId(sf::Vector2f position) {
@@ -305,11 +308,22 @@ std::string Map::getObjectId(sf::Vector2f position) {
 
 MapObject *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
+        if (object->second == nullptr) {
+            std::cout << "----------------IUWAHGAGAGA----  " << std::endl;
+            return nullptr;
+        }
+
+        //TODO: Crash
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
             sf::Color color = image.getPixel(
                     (unsigned int)(position.x - (object->second)->getPosition().x),
                     (unsigned int)(position.y - (object->second)->getPosition().y));
+
+            /*
+             * (unsigned int)(position.x - (object->second)->getSprite().getGlobalBounds().left),
+             * (unsigned int)(position.y - (object->second)->getSprite().getGlobalBounds().left));
+             */
 
             if (color != sf::Color(0, 0, 0, 0))
                 return object->second;
@@ -370,9 +384,11 @@ void Map::removeSelectedObject(PlayerData &owner) {
 
     }
 
-    //delete objects[chosenObject->getUniqueId()];
+    delete objects[chosenObject->getUniqueId()];
     objects.erase(chosenObject->getUniqueId());
+
     chosenObject = nullptr;
+    needUpdate = true;
 }
 
 void Map::removeObject(const std::string &id) {
@@ -380,7 +396,10 @@ void Map::removeObject(const std::string &id) {
         for(int i = 0; i < objects[id]->getTilesUnder().size(); i++)
             objects[id]->getTilesUnder()[i]->setObjectIdOnTile("");
 
+        delete objects[id];
         objects.erase(id);
+
+        needUpdate = true;
     }
 }
 
@@ -464,7 +483,7 @@ void Map::interact(PlayerData& owner) {
                  owner.deleteBuilding(building);
 
             this->removeSelectedObject(owner);
-            delete chosenObject;
+            //delete chosenObject;
         }
     }
 
