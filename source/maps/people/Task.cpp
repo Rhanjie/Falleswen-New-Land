@@ -19,6 +19,6 @@ std::string Task::getId() {
     return id;
 }
 
-bool Task::isFinished() {
-    return finished;
+Task::Status Task::getStatus() {
+    return status;
 }

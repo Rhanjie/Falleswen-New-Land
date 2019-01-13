@@ -36,6 +36,7 @@ void MapWoodCamp::updateWork() {
             //worker.addNewTask(new TaskGive(id, &worker, "tree"));
             worker.addNewTask(new TaskGoTo(type, &worker, this->getCenterPosition()));
 
+            //TODO: Change that code
             owner->getCityHall()->addResource("wood", woodAmount);
             woodAmount = 0;
         }
@@ -48,7 +49,6 @@ void MapWoodCamp::updateWork() {
 
             //TODO: Change that code
             woodAmount += 5;
-
             timer = 0;
         }
 

@@ -32,7 +32,7 @@ Human::~Human() {
 
 void Human::update() {
     if (!tasks.empty()) {
-        if (tasks[0]->isFinished()) {
+        if (tasks[0]->getStatus() != Task::UNFINISHED) {
             tasks.erase(tasks.begin());
 
             if (!tasks.empty())
@@ -99,4 +99,8 @@ PlayerData *Human::getOwner() {
 
 bool Human::isIdle() {
     return tasks.empty();
+}
+
+std::vector<Task *> &Human::getTaskList() {
+    return tasks;
 }

@@ -13,7 +13,7 @@ void TaskGather::start() {;
     target = executor->getOwner()->getMapHandle()->getObject(executor->getPosition());
 
     if (target == nullptr || target->getType() != targetType)
-        finished = true;
+        status = BROKEN;
 
     executor->setAnimation("gather");
 }
@@ -30,6 +30,6 @@ void TaskGather::executeTask() {
         }
 
         //TODO: Add items to the worker's inventory
-        finished = true;
+        status = FINISHED;
     }
 }

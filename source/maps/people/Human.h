@@ -32,6 +32,8 @@ public:
     std::string getName();
     float getSpeed();
 
+    std::vector<Task*> &getTaskList();
+
     bool isIdle();
 
 private:

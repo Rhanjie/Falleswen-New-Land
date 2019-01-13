@@ -18,7 +18,7 @@ void TaskGoTo::start() {
     //TODO: Implement A* algorithm and find path
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
-        finished = true;
+        status = FINISHED;
 
         return;
     }
@@ -49,7 +49,7 @@ void TaskGoTo::executeTask() {
          executor->setPosition(sf::Vector2f(executor->getPosition().x, newPosition.y));
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition))
-        finished = true;
+        status = FINISHED;
 }
 
 //TODO: Improve that ugly method

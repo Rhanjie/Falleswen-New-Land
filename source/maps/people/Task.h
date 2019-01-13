@@ -13,18 +13,20 @@ class Task {
 public:
     Task(const std::string& id, Human* executor);
 
+    enum Status {UNFINISHED, BROKEN, FINISHED};
+
     virtual void start() = 0;
     virtual void executeTask() = 0;
 
     std::string getId();
-    bool isFinished();
+    Status getStatus();
 
 protected:
     std::string id;
     //sol::state script;
     Human* executor;
 
-    bool finished = false;
+    Status status = UNFINISHED;
 
 };
 

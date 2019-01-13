@@ -3,6 +3,9 @@
 void Hud::init(Map& map, sf::Vector2u windowSize) {
     this->windowSize = windowSize;
 
+    targetName.setString("");
+    targetDesc.setString("");
+
     centerPanel.setTexture(ResourceManager::getTexture("hudCenterPanel"));
     leftPanel.setTexture(ResourceManager::getTexture("hudLeftPanel"));
     rightPanel.setTexture(ResourceManager::getTexture("hudRightPanel"));
