@@ -29,6 +29,7 @@ public:
     void set(const std::string& id);
     void add(const std::string& id, int row, int columns, sf::Time frameTime);
     void addSprite(sf::Sprite* sprite);
+    void removeSprite(sf::Sprite* deleteSprite);
 
     void loadAnimationsFromLua(const std::string& id);
 

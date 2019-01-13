@@ -48,12 +48,15 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
-    for (auto &sprite : tiles) {
-        sprite.update();
+    for (auto &tile : tiles) {
+        if (isObjectVisible(tile.getPosition()))
+            tile.update();
     }
-    for (auto &sprite : details) {
-        sprite.update();
+    for (auto &detail : details) {
+        if (isObjectVisible(detail.getPosition()))
+            detail.update();
     }
+    //TODO: Optimize
     for (auto &sprite : objects) {
         (sprite.second)->update();
     }

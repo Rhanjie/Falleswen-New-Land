@@ -31,28 +31,27 @@ MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f
 }
 
 MapTile::~MapTile() {
+    if (animation != nullptr)
+        animation->removeSprite(&sprite);
 }
 
 MapTile::MapTile(const MapTile &mapTile)
     : MapRenderedObject(mapTile){
-    std::cout << "MapTile::MapTile(const MapTile &mapTile) " << mapTile.type << "\n";
-
-    type = mapTile.type;
-    sprite = mapTile.sprite;
-    synchronized = mapTile.synchronized;
-    buildBlock = mapTile.buildBlock;
-    height = mapTile.height;
+    type            = mapTile.type;
+    sprite          = mapTile.sprite;
+    synchronized    = mapTile.synchronized;
+    buildBlock      = mapTile.buildBlock;
+    height          = mapTile.height;
 
 
-    //TODO: Fix synchronized animations
     if (mapTile.animation != nullptr) {
         if ((mapTile.animation)->texture.getType() == "animation") {
-            //if (!synchronized) {
-            animation = new Animation((mapTile.animation)->texture);
-            animation->loadAnimationsFromLua(type);
-            //}
+            if (!synchronized) {
+                animation = new Animation((mapTile.animation)->texture);
+                animation->loadAnimationsFromLua(type);
+            }
 
-            //else animation = &ResourceManager::getSyncAnimation(type);
+            else animation = &ResourceManager::getSyncAnimation(type);
 
             animation->addSprite(&sprite);
         }

@@ -57,7 +57,6 @@ void Animation::addSprite(sf::Sprite* sprite) {
     sprites.back()->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
 
-//TODO: Problem with that method - Freezes application
 void Animation::loadAnimationsFromLua(const std::string &id) {
     sprites.clear();
 
@@ -101,4 +100,11 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
 
 std::string Animation::getCurrAnimName() {
     return currAnimName;
+}
+
+void Animation::removeSprite(sf::Sprite *deleteSprite) {
+    for (int i = 0; i < sprites.size(); i++) {
+        if (sprites[i] == deleteSprite)
+            sprites.erase(sprites.begin() + i);
+    }
 }
