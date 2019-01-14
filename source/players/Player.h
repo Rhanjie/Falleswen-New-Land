@@ -3,12 +3,14 @@
 
 #include "PlayerData.h"
 
-class Player: public PlayerData {
+//TODO:
+class Player final: public PlayerData, public sf::Drawable {
 public:
-    Player(sf::Color color, int money);
+    Player(sf::Color color, int money, Map* mapHandle);
+
 
 private:
-
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
 #endif //IZOGAME_PLAYER_H

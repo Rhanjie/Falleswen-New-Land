@@ -6,21 +6,19 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
-class MapPlant: public MapRenderedObject {
+class MapObject: public MapRenderedObject {
 public:
-    MapPlant(const std::string &id, const ExTexture &texture,
-             sf::Vector2f position, std::vector<MapTile*> tilesUnder);
+    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
+             sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
 
     void update() override;
-    void render(sf::RenderWindow &window) override;
 
     void setShadowAlpha(sf::Uint8 alpha);
 
+    std::string getUniqueId();
     bool getBuildBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
-
-    static bool isHigherThanFirst(MapPlant* first, MapPlant* second);
 
 protected:
     //TODO: Look at this
@@ -28,12 +26,14 @@ protected:
     sf::Vector2i size = sf::Vector2i(1, 1);
 
     std::string name = "Unnamed";
+    std::string uniqueId = "";
 
     bool buildBlock = false;
     bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;
 
+    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
 

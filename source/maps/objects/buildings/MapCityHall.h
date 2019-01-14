@@ -5,7 +5,7 @@
 
 class MapCityHall final: public MapBuilding {
 public:
-    MapCityHall(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+    MapCityHall(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                 std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;

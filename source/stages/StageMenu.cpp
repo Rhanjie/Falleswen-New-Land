@@ -7,7 +7,7 @@ StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
 }
 
 void StageMenu::start() {
-	font.loadFromFile("assets/VT323-Regular.ttf");
+	font.loadFromFile("assets/fonts/VT323-Regular.ttf");
 
 	Logger::debug("Stage changed to menu!");
 }
@@ -29,7 +29,12 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
-			gameManager.setStage(new StageGameplay(window, mapSize, terrainType, numOfResources));
+		    GameplayOptions options;
+		    options.mapSize         = mapSize;
+		    options.terrainType     = terrainType;
+		    options.numOfResources  = numOfResources;
+
+			gameManager.switchToGameplay(options);
 		}
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::W)
@@ -77,6 +82,9 @@ void StageMenu::serve(GameManager &gameManager) {
     // Reset Input
     right_pressed = false;
     left_pressed = false;
+
+    //ONLY DEBUG
+	//gameManager.switchToGameplay(mapSize, terrainType, numOfResources);
 }
 
 void StageMenu::setMapConfiguration() {

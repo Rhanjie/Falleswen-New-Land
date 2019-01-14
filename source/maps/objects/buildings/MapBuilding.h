@@ -3,13 +3,14 @@
 
 #include "cmath"
 #include <SFML/Graphics.hpp>
-#include "../MapPlant.h"
+#include "../MapObject.h"
 #include "../../../players/PlayerData.h"
 
-class MapBuilding: public MapPlant {
+class MapBuilding: public MapObject {
 public:
-    MapBuilding(const std::string &id, const ExTexture &texture, sf::Vector2f position,
+    MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                 std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+    ~MapBuilding() override;
 
     void update() override;
     virtual void updatePlayer() = 0;

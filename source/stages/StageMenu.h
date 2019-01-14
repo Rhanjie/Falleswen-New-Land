@@ -2,7 +2,6 @@
 #define IZOGAME_STAGEMENU_H
 
 #include "Stage.h"
-#include "StageGameplay.h"
 
 class StageMenu: public Stage {
 public:

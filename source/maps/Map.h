@@ -11,10 +11,9 @@
 #include "MapInteraction.h"
 
 #include "tiles/MapTile.h"
-#include "tiles/MapTileAnimated.h"
 
-#include "objects/MapPlant.h"
-#include "objects/MapPlantAnimated.h"
+#include "objects/MapObject.h"
+#include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 #include "objects/buildings/MapCityHall.h"
 #include "objects/buildings/MapHouse.h"
@@ -35,20 +34,20 @@ public:
     void render(sf::RenderWindow &window);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
-    std::string getTerrainType(const std::string& type);
     sf::Vector2i getMapSize();
 
-    //TODO: Not tested yet
-    void setTile(std::string newId);
+    unsigned int getTileIndex(sf::Vector2f position);
     MapTile* getTile(sf::Vector2f position);
-    typedef std::vector<MapTile*>::iterator TileIterator;
-    TileIterator getTileIterator(MapTile* tile);
+    MapTile* getTile(unsigned int index);
+    void setChosenTile(std::string newId);
+    void setTile(const std::string newId, unsigned int index);
 
-    MapPlant* setObject(const std::string &newId, PlayerData& owner);
-    void removeObject(PlayerData& owner);
-    MapPlant* getObject(sf::Vector2f position);
-    typedef std::vector<MapPlant*>::iterator ObjectIterator;
-    ObjectIterator getObjectIterator(MapPlant* object);
+    std::string getObjectId(sf::Vector2f position);
+    MapObject* getObject(sf::Vector2f position);
+    MapObject* getObject(const std::string& id);
+    MapObject* setObject(const std::string &newId, PlayerData& owner);
+    void removeSelectedObject();
+    void removeObject(const std::string &id);
 
     void sortObjects();
     void interact(PlayerData& owner);
@@ -58,31 +57,38 @@ public:
     Hud* getHud();
     MapTile* getLowestTile();
 
+    std::vector<MapTile*>* getChosenTiles();
+    void setChosenObject(MapObject* object);
+    MapObject* getChosenObject();
+
     //TODO: Move this variables
-    std::vector<MapTile*>chosenTiles;
-    MapPlant* chosenObject = nullptr;
+
 
 private:
-    std::vector<MapTile*>  tiles;
-    std::vector<MapPlant*> objects;
-    std::vector<MapPlant*> details;
+    std::vector<MapTile> tiles;
+    std::map<std::string, MapObject*> objects;
+    std::vector<MapRenderedObject*> drawable;
+    std::vector<MapObject> details;
 
     MapInteraction mapInteraction;
-    PlayerData* player;
-    Hud* hud;
+    PlayerData* player; //std::unique_ptr<>
+    Hud* hud; //std::unique_ptr<>
+
+    std::vector<MapTile*>chosenTiles;
+    MapObject* chosenObject = nullptr;
 
     std::string size = "SMALL";
     std::string type = "ISLANDS";
     std::string numOfResources = "LITTLE";
     int sizeX = 35, sizeY = 35;
 
-    std::map<std::string, std::string> terrainType;
-    std::map<std::string, std::string> plantsType;
-    std::map<std::string, std::string> buildingsType;
+    sf::Clock clock;
+    int objectIndex = 0;
+    bool needUpdate = false;
     sf::Vector2f viewableArea, viewableAreaSize;
 
-    void choiceGoodObjectType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
-    void choiceGoodBuildingType(std::string id, sf::Vector2f position, std::vector<MapTile*> tilesUnder, PlayerData* owner);
+    void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+    void choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 };
 
 #endif //IZOGAME_MAP_H

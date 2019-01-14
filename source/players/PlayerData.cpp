@@ -2,14 +2,21 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../maps/objects/buildings/MapCityHall.h"
 
-PlayerData::PlayerData(sf::Color color, int money) {
+PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
     this->color = color;
     this->money = money;
+
+    this->mapHandle = mapHandle;
 }
 
 void PlayerData::update() {
     for(auto building : buildings)
         building->updateWork();
+}
+
+void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    /*for(auto human : humans)
+        target.draw(*human);*/
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
@@ -19,7 +26,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
         buildings.emplace_back(building);
     }
 
-    else if (building->getId() == "cityHall") {
+    else if (building->getType() == "cityHall") {
         cityHall = dynamic_cast<MapCityHall*>(building);
 
         if (cityHall != nullptr) {
@@ -31,13 +38,22 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 }
 
 void PlayerData::deleteBuilding(MapBuilding *building) {
-    for(auto iterator = buildings.begin(); iterator != buildings.end(); iterator++) {
-        if(*iterator == building) {
-            buildings.erase(iterator);
+    for (int i = 0; i < buildings.size(); i++) {
+        if (buildings[i] == building) {
+            buildings.erase(buildings.begin() + i);
 
             return;
         }
     }
+}
+
+void PlayerData::addHuman(const std::string& id, Human* human) {
+    humans[id] = human;
+}
+
+void PlayerData::removeHuman(const std::string& id) {
+    if (humans.find(id) != humans.end())
+        humans.erase(id);
 }
 
 void PlayerData::addMoney(int money) {
@@ -70,4 +86,14 @@ int PlayerData::getMaxPeople() {
 
 MapCityHall* PlayerData::getCityHall() {
     return cityHall;
+}
+
+Map *PlayerData::getMapHandle() {
+    return mapHandle;
+}
+
+void PlayerData::reset() {
+    buildings.clear();
+
+    cityHall = nullptr;
 }

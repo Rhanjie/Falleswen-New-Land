@@ -6,10 +6,13 @@ C++17, SFML 2.5.0, Lua, Sol2
 
 ### CMAKE
 Create file **/cmake-modules/Config.cmake** and set your SFML ROOT directory inside, eg.
-```
+```cmake
 set(SFML_ROOT ../SFML-2.5.0/)
 set(LUA_ROOT ../Lua-5.1/)
 set(SOL2_ROOT ../Sol2/)
+
+#For windows
+set(LUA_LIBRARY ${LUA_ROOT}liblua5.1.a)
 ```
 After this click File -> Reload CMake Project in CLion
 

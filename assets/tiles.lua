@@ -35,7 +35,7 @@ tiles = {
         synchronizedAnim = "true",
         rows = 2,
         maxColumns = 3,
-        animations = {idle = {2, 0.8}, test = {3, 1.2}},
+        animations = {idle = {0, 2, 0.8}, test = {1, 3, 0.5}},
         buildBlock = "true";
     },
 

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.12)
 
 # Project name
 project(izoGame)
@@ -22,10 +22,12 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/maps/tiles/*"
     "${DIR_SOURCE}/maps/objects/*"
     "${DIR_SOURCE}/maps/objects/buildings/*"
+    "${DIR_SOURCE}/maps/people/*"
     "${DIR_SOURCE}/gui/*"
     "${DIR_SOURCE}/gui/hud/*"
     "${DIR_SOURCE}/players/*"
-    "${DIR_SOURCE}/players/*"
+    "${DIR_SOURCE}/people/*"
+    "${DIR_SOURCE}/people/test/*"
 )
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
@@ -33,7 +35,6 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_P
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 
 # LUA
-find_package(Lua51 REQUIRED)
 include_directories(${LUA_ROOT})
 target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
 

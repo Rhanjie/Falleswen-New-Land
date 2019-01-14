@@ -1,7 +1,6 @@
 #ifndef IZOGAME_RESOURCEMANAGER_H
 #define IZOGAME_RESOURCEMANAGER_H
 
-#include <iostream>
 #include <SFML/Graphics.hpp>
 #include "sol.hpp"
 #include "../Logger.h"

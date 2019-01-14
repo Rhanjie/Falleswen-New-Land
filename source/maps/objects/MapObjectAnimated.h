@@ -1,13 +1,13 @@
 #ifndef IZOGAME_MAPPLANTANIMATED_H
 #define IZOGAME_MAPPLANTANIMATED_H
 
-#include "MapPlant.h"
+#include "MapObject.h"
 #include "../../utilities/graphics/Animation.h"
 
-class MapPlantAnimated : public MapPlant {
+class MapObjectAnimated : public MapObject {
 public:
-    MapPlantAnimated(const std::string &id, const ExTexture &texture, sf::Vector2f position,
-            std::vector<MapTile*> tilesUnder, bool synchronized);
+    MapObjectAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+            std::vector<MapTile*> &tilesUnder, bool synchronized);
 
     void update() override;
     Animation& getAnimation();

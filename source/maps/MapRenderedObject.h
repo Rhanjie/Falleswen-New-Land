@@ -7,33 +7,39 @@
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
 
-class MapRenderedObject {
+class MapRenderedObject: public sf::Drawable {
 public:
-    MapRenderedObject(const std::string &id, const ExTexture &texture, sf::Vector2f position);
+    MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position);
+    virtual ~MapRenderedObject();
 
     sf::Sprite &getSprite();
     //void setSprite(const sf::Texture &texture);
 
-    std::string getId() const;
-    void setId(const std::string &id);
+    std::string getType() const;
 
-    sf::Vector2f getPosition() const;
-    void setPosition(sf::Vector2f pos);
+    //virtual because humans' position is centered on his feet
+    virtual sf::Vector2f getPosition() const;
+    virtual void setPosition(sf::Vector2f newPosition);
+    sf::Vector2f getCenterPosition() const;
+
+    sf::Vector2i getSize() const;
 
     virtual void update(){};
-    virtual void render(sf::RenderWindow &window);
 
     void setDefaultColor();
     void resetColor();
 
+    static bool isHigherThanFirst(MapRenderedObject* first, MapRenderedObject* second);
+
 protected:
-    std::string id = "";
-    sf::Vector2f position = sf::Vector2f(0, 0);
+    std::string type = "";
+    //sf::Vector2f position = sf::Vector2f(0, 0);
 
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;
 
     virtual void loadLuaValues(const ExTexture &texture);
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
 #endif //IZOGAME_MAPRENDEREDOBJECT_H
