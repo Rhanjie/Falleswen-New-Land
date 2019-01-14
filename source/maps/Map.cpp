@@ -206,9 +206,7 @@ void Map::setChosenTile(const std::string newId) {
     if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
         colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
         if (colors != sol::nil) {
-            for (unsigned int i = 0; i < colors.size(); i++) {
-                if (i >= 3) break;
-
+            for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
                 colorsInt[i] = colors[i];
             }
         }
@@ -217,9 +215,7 @@ void Map::setChosenTile(const std::string newId) {
     if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
         colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
         if (colorsVar != sol::nil) {
-            for (unsigned int i = 0; i < colorsVar.size(); i++) {
-                if (i >= 3) break;
-
+            for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
                 colorsVarInt[i] = colorsVar[i];
             }
         }
