@@ -103,9 +103,9 @@ void Minimap::update() {
 }
 
 void Minimap::moveMinimap(int x, int y) {
-    if (x < minimapSize.x / 2)
+    if (x < minimapSize.x / 2 || x < 0)
         x = minimapSize.x / 2;
-    if (y < minimapSize.y / 2)
+    if (y < minimapSize.y / 2 || y < 0)
         y = minimapSize.y / 2;
 
     if (x > texture.getSize().x - (minimapSize.x / 2))
