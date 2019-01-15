@@ -74,8 +74,8 @@ void Minimap::scale(float scale) {
     sprite.scale(scale, scale);
 
     //TODO: Set offset if are gaps between minimap and hud border
-    auto mWidth  = (unsigned int)(floor((double)hudSize.x / sprite.getScale().x));
-    auto mHeight = (unsigned int)(floor((double)hudSize.y / sprite.getScale().y));
+    auto mWidth  = (unsigned int)(round((double)hudSize.x / sprite.getScale().x));
+    auto mHeight = (unsigned int)(round((double)hudSize.y / sprite.getScale().y));
 
     if (mWidth > mapSize.x || mHeight > mapSize.y) {
         if (mWidth > mapSize.x)
