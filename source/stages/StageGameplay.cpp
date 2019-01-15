@@ -53,9 +53,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
                 if (event.type == sf::Event::MouseWheelMoved) {
                     if (event.mouseWheel.delta == 1)
-                        hud.getMinimap().scale(0.9f);
-                    if (event.mouseWheel.delta == -1)
                         hud.getMinimap().scale(1.1f);
+                    if (event.mouseWheel.delta == -1)
+                        hud.getMinimap().scale(0.9f);
                 }
             } else camera.handleEvent(event);
 

@@ -7,7 +7,6 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     image.create(mapSize.x, mapSize.y, sf::Color::White);
     for (unsigned int y = 0; y < mapSize.y; y++) {
         for (unsigned int x = 0; x < mapSize.x; x++) {
-            //tile = map.getTile(Camera::getIsoPosition(sf::Vector2i(x, y)));
             tile = map.getTile(y * mapSize.x + x);
 
             if (tile != nullptr) {
@@ -20,18 +19,16 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
         }
     }
 
-    unsigned mWidth = 63, mHeight = 59;
+    this->mapSize = mapSize;
 
     texture = sf::Texture();
     texture.loadFromImage(image);
 
     sprite = sf::Sprite();
     sprite.setTexture(texture, true);
-    sprite.setScale(3, 3);
-    sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
 
+    this->scale(3);
     this->setWindowSize(windowSize);
-    this->setMinimapSize(sf::Vector2u(mWidth, mHeight));
 }
 
 void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
@@ -68,9 +65,30 @@ void Minimap::setAlpha(unsigned int alpha) {
 }
 
 void Minimap::scale(float scale) {
+    if (scale < 1 && sprite.getScale().x < 2)
+        return;
+
+    if (scale > 1 && sprite.getScale().x > 10)
+        return;
+
     sprite.scale(scale, scale);
 
-    this->update();
+    //TODO: Set offset if are gaps between minimap and hud border
+    auto mWidth  = (unsigned int)(floor((double)hudSize.x / sprite.getScale().x));
+    auto mHeight = (unsigned int)(floor((double)hudSize.y / sprite.getScale().y));
+
+    if (mWidth > mapSize.x || mHeight > mapSize.y) {
+        if (mWidth > mapSize.x)
+            mWidth = mapSize.x;
+
+        if (mHeight > mapSize.y)
+            mHeight = mapSize.y;
+
+        sprite.setScale((float)hudSize.x / mWidth, (float)hudSize.y / mHeight);
+    }
+
+    sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
+    this->setMinimapSize(sf::Vector2u(mWidth, mHeight));
 }
 
 void Minimap::setWindowSize(sf::Vector2u windowSize) {
@@ -80,15 +98,15 @@ void Minimap::setWindowSize(sf::Vector2u windowSize) {
 }
 
 void Minimap::update() {
-    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) - 42,
-                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) - 17);
+    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) + offset.x,
+                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) + offset.y);
 }
 
-void Minimap::moveMinimap(unsigned int x, unsigned int y) {
-    if (x < (int)(minimapSize.x / 2))
-        x = (int)(minimapSize.x / 2);
-    if (y < (int)(minimapSize.y / 2))
-        y = (int)(minimapSize.y / 2);
+void Minimap::moveMinimap(int x, int y) {
+    if (x < minimapSize.x / 2)
+        x = minimapSize.x / 2;
+    if (y < minimapSize.y / 2)
+        y = minimapSize.y / 2;
 
     if (x > texture.getSize().x - (minimapSize.x / 2))
         x = texture.getSize().x - (minimapSize.x / 2);
