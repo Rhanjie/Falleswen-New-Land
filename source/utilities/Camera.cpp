@@ -5,9 +5,9 @@
 
 void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
-        if (event.mouseWheel.delta == 1)
+        if (event.mouseWheel.delta == 1 && view.getSize().x > 600 && view.getSize().y > 350)
             view.zoom(0.9f);
-        if (event.mouseWheel.delta == -1)
+        if (event.mouseWheel.delta == -1 && view.getSize().x < 6000 && view.getSize().y < 3500)
             view.zoom(1.1f);
     }
 }
