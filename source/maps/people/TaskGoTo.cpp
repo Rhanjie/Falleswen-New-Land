@@ -53,9 +53,9 @@ void TaskGoTo::executeTask() {
             executor->move(sf::Vector2f(-executorSpeed, 0));
 
         if (executor->getPosition().y < currentTile->getCenterPosition().y)
-            executor->move(sf::Vector2f(0, executorSpeed));
+            executor->move(sf::Vector2f(0, executorSpeed / 2));
         else if (executor->getPosition().y > currentTile->getCenterPosition().y)
-            executor->move(sf::Vector2f(0, -executorSpeed));
+            executor->move(sf::Vector2f(0, -executorSpeed / 2));
 
         if ((executor->getPosition().x < currentTile->getCenterPosition().x && executor->getPosition().x + executorSpeed > currentTile->getCenterPosition().x) ||
             (executor->getPosition().x > currentTile->getCenterPosition().x && executor->getPosition().x - executorSpeed < currentTile->getCenterPosition().x))
