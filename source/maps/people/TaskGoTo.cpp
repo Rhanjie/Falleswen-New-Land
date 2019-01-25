@@ -15,20 +15,8 @@ TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &ta
 }
 
 void TaskGoTo::start() {
-    //TODO: Implement A* algorithm and find path
-
-    if (pathfinder == nullptr) {
-        Map *map = executor->getOwner()->getMapHandle();
-
-        pathfinder = new Pathfinder(executor->getName() + std::to_string(rand() % 10000), *map);
-
-        unsigned int index = map->getTileIndex(executor->getPosition());
-        pathfinder->setStart(*map->getTile(index));
-
-        index = map->getTileIndex(newPosition);
-        pathfinder->setTarget(*map->getTile(index));
-        pathfinder->setRange(10000);
-    }
+    if (pathfinder == nullptr)
+        this->findNewPath(executor->getPosition(), newPosition);
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
         status = FINISHED;
@@ -36,30 +24,24 @@ void TaskGoTo::start() {
         return;
     }
 
-    executor->setAnimation("walk");
+    executor->setAnimation("idle");
 }
 
 void TaskGoTo::executeTask() {
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
-            path = pathfinder->getFoundPath();
+            found = true;
 
-            if (!path.empty())
+            path = pathfinder->getFoundPath();
+            if (!path.empty()) {
                 currentTile = path.back();
+                executor->setAnimation("walk");
+            }
 
             else status = BROKEN;
-
-            found = true;
-        }
-
-        if (path.empty() || currentTile == nullptr) {
-            status = FINISHED;
-
-            return;
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
-
         if (executor->getPosition().x < currentTile->getCenterPosition().x)
             executor->move(sf::Vector2f(executorSpeed, 0));
         else if (executor->getPosition().x > currentTile->getCenterPosition().x)
@@ -69,7 +51,6 @@ void TaskGoTo::executeTask() {
             executor->move(sf::Vector2f(0, executorSpeed));
         else if (executor->getPosition().y > currentTile->getCenterPosition().y)
             executor->move(sf::Vector2f(0, -executorSpeed));
-
 
         if ((executor->getPosition().x < currentTile->getCenterPosition().x && executor->getPosition().x + executorSpeed > currentTile->getCenterPosition().x) ||
             (executor->getPosition().x > currentTile->getCenterPosition().x && executor->getPosition().x - executorSpeed < currentTile->getCenterPosition().x))
@@ -82,6 +63,16 @@ void TaskGoTo::executeTask() {
         if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
             path.erase(path.end() - 1);
             currentTile = path.back();
+
+            if (path.empty() || currentTile == nullptr) {
+                status = FINISHED;
+
+                return;
+            }
+
+            if (!currentTile->getObjectIdOnTile().empty()) {
+                this->findNewPath(executor->getPosition(), newPosition);
+            }
         }
     }
 
@@ -89,6 +80,22 @@ void TaskGoTo::executeTask() {
         status = BROKEN;
 
     else pathfinder->update();
+}
+
+void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
+    delete pathfinder;
+
+    Map *map = executor->getOwner()->getMapHandle();
+    pathfinder = new Pathfinder(executor->getName() + std::to_string(rand() % 10000), *map);
+
+    unsigned int index = map->getTileIndex(start);
+    pathfinder->setStart(*map->getTile(index));
+
+    index = map->getTileIndex(target);
+    pathfinder->setTarget(*map->getTile(index));
+    pathfinder->setRange(10000);
+
+    found = false;
 }
 
 //TODO: Improve that ugly method

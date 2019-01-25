@@ -85,7 +85,6 @@ void Pathfinder::exploreNeighbors(int index) {
     tile->addNewPathfind(id);
     tile->setNodeState(id, Node::ClosedList);
 
-    //sf::Vector2i position = tile->getTiledPosition();
     sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
     std::vector<sf::Vector2i> neighborPositions {
             sf::Vector2i(position.x + 1, position.y),
@@ -100,17 +99,19 @@ void Pathfinder::exploreNeighbors(int index) {
             neighborPosition.y >= 0 && neighborPosition.y < map->getMapSize().y) {
             MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
 
-            if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
-                if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                    if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                        openList.push_back(neighbor);
-                        neighbor->addNewPathfind(id);
-                        openList.back()->setNodeState(id, Node::OpenList);
+            if (neighbor != nullptr) {
+                if (neighbor->getState() != MapTile::Collision || neighbor == start) {
+                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                            openList.push_back(neighbor);
+                            neighbor->addNewPathfind(id);
+                            openList.back()->setNodeState(id, Node::OpenList);
 
-                        openList.back()->getNode(id)->setMovementCost(cost);
-                        openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
-                        openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
-                        openList.back()->setParent(id, closedList.back());
+                            openList.back()->getNode(id)->setMovementCost(cost);
+                            openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
+                            openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
+                            openList.back()->setParent(id, closedList.back());
+                        }
                     }
                 }
             }

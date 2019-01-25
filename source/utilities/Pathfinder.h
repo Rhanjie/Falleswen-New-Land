@@ -37,7 +37,7 @@ private:
 
     Status status = Status::Working;
 
-    Map* map     = nullptr;
+    Map* map        = nullptr;
     MapTile* start  = nullptr;
     MapTile* target = nullptr;
     sf::Clock clock;

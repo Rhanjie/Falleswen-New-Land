@@ -24,6 +24,7 @@ private:
     bool found = false;
 
     sf::Vector2f findClosestObject(const std::string& id);
+    void findNewPath(sf::Vector2f start, sf::Vector2f target);
 
 };
 

@@ -86,30 +86,6 @@ std::string MapTile::getObjectIdOnTile() {
     return objectId;
 }
 
-/*void MapTile::setNodeState(Node::State newState) {
-    node.setState(newState);
-}
-
-void MapTile::setState(MapTile::State newState) {
-    state = newState;
-}
-
-MapTile::State& MapTile::getState() {
-    return state;
-}
-
-Node* MapTile::getNode() {
-    return &node;
-}
-
-void MapTile::setParent(MapTile *newParent) {
-    parent = newParent;
-}
-
-MapTile* MapTile::getParent() {
-    return parent;
-}*/
-
 void MapTile::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
