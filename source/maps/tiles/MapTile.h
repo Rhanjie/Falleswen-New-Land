@@ -27,17 +27,20 @@ public:
     void setHeight(int height);
     Animation* getAnimation();
 
-    //TODO: Pathfinding
-    //void setNodeState(Node::State newState);
-    //void setState(State newState);
-    //State& getState();
-    //Node* getNode();
-    //void setParent(MapTile* newParent);
-    //MapTile* getParent();
+
+    void addNewPathfind(const std::string &id);
+
+    void setNodeState(const std::string &id, Node::State newState);
+    void setState(State newState);
+    State getState();
+    Node* getNode(const std::string &id);
+
+    void setParent(const std::string &id, MapTile* newParent);
+    MapTile* getParent(const std::string &id);
 
 protected:
-    //Node node;
-    //MapTile* parent = nullptr;
+    std::map<std::string, Node>nodes;
+    std::map<std::string, MapTile*>parents;
 
     bool synchronized = false;
 

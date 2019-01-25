@@ -34,12 +34,8 @@ void Animation::setNextFrame() {
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();
 
-    for(auto &sprite : sprites) {
-        //std::cout << sprite->getPosition().x << " " << sprite->getPosition().y << std::endl;
-        //sprite->setColor(sf::Color::Magenta);
-
+    for(auto &sprite : sprites)
         sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
-    }
 }
 
 void Animation::add(const std::string& id, int row, int columns, sf::Time frameTime) {

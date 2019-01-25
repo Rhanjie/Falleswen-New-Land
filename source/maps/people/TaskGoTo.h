@@ -3,6 +3,7 @@
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
+#include "../../utilities/Pathfinder.h"
 
 class Human;
 class TaskGoTo: public Task {
@@ -16,6 +17,11 @@ public:
 private:
     sf::Vector2f newPosition;
     float executorSpeed;
+
+    std::vector<MapTile*> path;
+    Pathfinder *pathfinder = nullptr;
+    MapTile *currentTile = nullptr;
+    bool found = false;
 
     sf::Vector2f findClosestObject(const std::string& id);
 

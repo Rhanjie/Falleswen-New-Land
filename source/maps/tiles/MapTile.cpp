@@ -41,6 +41,7 @@ MapTile::MapTile(const MapTile &mapTile)
     sprite          = mapTile.sprite;
     synchronized    = mapTile.synchronized;
     buildBlock      = mapTile.buildBlock;
+    state           = mapTile.state;
     height          = mapTile.height;
 
 
@@ -114,8 +115,58 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
         buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
+
+    if (buildBlock)
+        state = State::Collision;
 }
 
 Animation *MapTile::getAnimation() {
     return animation;
+}
+
+void MapTile::addNewPathfind(const std::string &id) {
+    if (nodes.find(id) == nodes.end()) {
+        nodes.insert(std::make_pair(id, Node(this->getPosition())));
+
+        this->setState(state);
+    }
+}
+
+Node* MapTile::getNode(const std::string &id) {
+    auto foundNode = nodes.find(id);
+
+    if (foundNode != nodes.end())
+        return &foundNode->second;
+
+    else return nullptr;
+}
+
+void MapTile::setNodeState(const std::string &id, Node::State newState) {
+    auto foundNode = nodes.find(id);
+
+    if (foundNode != nodes.end())
+        foundNode->second.setState(newState);
+}
+
+void MapTile::setState(MapTile::State newState) {
+    state = newState;
+}
+
+MapTile::State MapTile::getState() {
+    if (!getObjectIdOnTile().empty())
+        return State::Collision;
+
+    return state;
+}
+
+void MapTile::setParent(const std::string &id, MapTile *newParent) {
+    parents[id] = newParent;
+
+}
+
+MapTile* MapTile::getParent(const std::string &id) {
+    if (nodes.find(id) != nodes.end())
+        return parents[id];
+
+    else return nullptr;
 }
