@@ -39,4 +39,10 @@ void MapBuilding::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "hp") != sol::nil)
         hp = ResourceManager::getRawAttribute(type, "hp").as<int>();
+
+    //TODO: Load entrance tile's index
+}
+
+MapTile *MapBuilding::getEntranceTile() {
+    return tilesUnder[tilesUnder.size() - 1];
 }

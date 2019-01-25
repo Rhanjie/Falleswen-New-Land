@@ -9,8 +9,10 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
     this->targetType = targetType;
 }
 
-void TaskGather::start() {;
-    target = executor->getOwner()->getMapHandle()->getObject(executor->getPosition());
+void TaskGather::start() {
+    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
+    std::string objectId = executor->getOwner()->getMapHandle()->getTile(index)->getObjectIdOnTile();
+    target = executor->getOwner()->getMapHandle()->getObject(objectId);
 
     if (target == nullptr || target->getType() != targetType)
         status = BROKEN;
@@ -21,15 +23,18 @@ void TaskGather::start() {;
 void TaskGather::executeTask() {
     timer += 1 * DeltaTime::getDt();
 
-    //if (clock.getElapsedTime() >= sf::seconds(5))
     if (timer >= 3) {
-        target = executor->getOwner()->getMapHandle()->getObject(executor->getPosition());
+        unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
+        std::string objectId = executor->getOwner()->getMapHandle()->getTile(index)->getObjectIdOnTile();
+        target = executor->getOwner()->getMapHandle()->getObject(objectId);
 
         if (target != nullptr) {
             executor->getOwner()->getMapHandle()->removeObject(target->getUniqueId());
+            //TODO: Add items to the worker's inventory
+
+            status = FINISHED;
         }
 
-        //TODO: Add items to the worker's inventory
-        status = FINISHED;
+        else status = BROKEN;
     }
 }

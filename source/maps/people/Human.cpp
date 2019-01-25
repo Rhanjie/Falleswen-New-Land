@@ -15,7 +15,7 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     this->owner = owner;
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->addNewTask(new TaskGoTo(type, this, this->building->getCenterPosition()));
+    this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
 
     //this->sprite.setColor(this->owner->getColor());
 

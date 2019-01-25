@@ -60,7 +60,6 @@ void Pathfinder::step() {
         }
 
         if (!closedList.empty() && closedList.back() == target) {
-            std::cout << "Another algorithm has finished work!\n";
             status = Pathfinder::FoundPath;
 
             return;
@@ -100,7 +99,7 @@ void Pathfinder::exploreNeighbors(int index) {
             MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
 
             if (neighbor != nullptr) {
-                if (neighbor->getState() != MapTile::Collision || neighbor == start) {
+                if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
                     if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
                         if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
                             openList.push_back(neighbor);

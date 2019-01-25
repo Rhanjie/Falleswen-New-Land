@@ -36,9 +36,14 @@ void TaskGoTo::executeTask() {
             if (!path.empty()) {
                 currentTile = path.back();
                 executor->setAnimation("walk");
+
+                if (currentTile == nullptr) {
+                    status = BROKEN; return;
+                }
+
             }
 
-            else status = BROKEN;
+            else { status = BROKEN; return; }
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
@@ -65,14 +70,11 @@ void TaskGoTo::executeTask() {
             currentTile = path.back();
 
             if (path.empty() || currentTile == nullptr) {
-                status = FINISHED;
-
-                return;
+                status = FINISHED; return;
             }
 
-            if (!currentTile->getObjectIdOnTile().empty()) {
+            if (!currentTile->getObjectIdOnTile().empty())
                 this->findNewPath(executor->getPosition(), newPosition);
-            }
         }
     }
 
@@ -84,11 +86,12 @@ void TaskGoTo::executeTask() {
 
 void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     delete pathfinder;
+    unsigned int index = 0;
 
     Map *map = executor->getOwner()->getMapHandle();
     pathfinder = new Pathfinder(executor->getName() + std::to_string(rand() % 10000), *map);
 
-    unsigned int index = map->getTileIndex(start);
+    index = map->getTileIndex(start);
     pathfinder->setStart(*map->getTile(index));
 
     index = map->getTileIndex(target);

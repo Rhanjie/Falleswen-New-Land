@@ -18,6 +18,7 @@ public:
 
     std::string getName();
     std::string getDesc();
+    MapTile* getEntranceTile();
 
     int getHp();
 
