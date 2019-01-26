@@ -7,11 +7,7 @@ Pathfinder::Pathfinder(const std::string &id, Map &map) {
 }
 
 void Pathfinder::update() {
-    //if (clock.getElapsedTime() >= sf::seconds(0.5)) {
-        this->step();
-
-        clock.restart();
-    //}
+    this->step();
 }
 
 void Pathfinder::setStart(MapTile& newStart) {
@@ -56,10 +52,11 @@ void Pathfinder::step() {
     if (!closedList.empty()) {
         if (openList.empty() || countTotalCost(closedList.back()) >= maxCost) {
             status = Pathfinder::NoPath;
+
             return;
         }
 
-        if (!closedList.empty() && closedList.back() == target) {
+        if (closedList.back() == target) {
             status = Pathfinder::FoundPath;
 
             return;
@@ -68,11 +65,8 @@ void Pathfinder::step() {
 
 
     int index = this->findLowestScoreIndex();
-    if (index != -1) {
+    if (index != -1)
         this->exploreNeighbors(index);
-
-        //...
-    }
 
     else status = Pathfinder::NoPath;
 }

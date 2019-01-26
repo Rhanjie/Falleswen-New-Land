@@ -40,7 +40,6 @@ private:
     Map* map        = nullptr;
     MapTile* start  = nullptr;
     MapTile* target = nullptr;
-    sf::Clock clock;
 
     int cost = 10;
     int maxCost = 10000;

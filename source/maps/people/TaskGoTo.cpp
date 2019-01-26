@@ -67,13 +67,17 @@ void TaskGoTo::executeTask() {
 
         if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
             path.erase(path.end() - 1);
-            currentTile = path.back();
 
-            if (path.empty() || currentTile == nullptr) {
+            if (path.empty()) {
                 status = FINISHED; return;
             }
 
-            if (!currentTile->getObjectIdOnTile().empty())
+            currentTile = path.back();
+            if (currentTile == nullptr) {
+                status = FINISHED; return;
+            }
+
+            if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
                 this->findNewPath(executor->getPosition(), newPosition);
         }
     }
@@ -111,7 +115,7 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
 
             if (tile != nullptr) {
-                MapObject *object = executor->getOwner()->getMapHandle()->getObject(tile->getObjectIdOnTile());
+                MapObject *object = tile->getObjectOnTile();
 
                 if (object != nullptr && object->getType() == id)
                     return tile->getCenterPosition();
@@ -125,7 +129,7 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
 
             if (tile != nullptr) {
-                MapObject *object = executor->getOwner()->getMapHandle()->getObject(tile->getObjectIdOnTile());
+                MapObject *object = tile->getObjectOnTile();
 
                 if (object != nullptr && object->getType() == id)
                     return tile->getCenterPosition();
@@ -139,7 +143,7 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
 
             if (tile != nullptr) {
-                MapObject *object = executor->getOwner()->getMapHandle()->getObject(tile->getObjectIdOnTile());
+                MapObject *object = tile->getObjectOnTile();
 
                 if (object != nullptr && object->getType() == id)
                     return tile->getCenterPosition();
@@ -153,7 +157,7 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
             MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
 
             if (tile != nullptr) {
-                MapObject *object = executor->getOwner()->getMapHandle()->getObject(tile->getObjectIdOnTile());
+                MapObject *object = tile->getObjectOnTile();
 
                 if (object != nullptr && object->getType() == id)
                     return tile->getCenterPosition();

@@ -350,12 +350,17 @@ MapObject *Map::getObject(sf::Vector2f position) {
  * @return MapObject*
  */
 MapObject *Map::getObject(const std::string &id) {
-    //return (objects.find(id) != objects.end()) ? &objects[id] : nullptr;
-
     auto foundObject = objects.find(id);
+
     return (foundObject != objects.end()) ? foundObject->second : nullptr;
 }
 
+/**
+ * Set the new map object
+ * @param const std::string &id
+ * @param PlayerData& owner
+ * @return MapObject*
+ */
 MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
@@ -374,15 +379,12 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         position.x -= ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffX").as<int>();
 
     for(unsigned int i = 0; i < chosenTiles.size(); i++) {
-        std::string objectId = chosenTiles[i]->getObjectIdOnTile();
+        MapObject* object = chosenTiles[i]->getObjectOnTile();
 
-        if (!objectId.empty()) {
-            if (this->getObject(objectId) != nullptr) {
-                objects.erase(objectId);
-            }
+        if (object != nullptr)
+            objects.erase(object->getUniqueId());
 
-            chosenTiles[i]->setObjectIdOnTile("");
-        }
+        chosenTiles[i]->setObjectOnTile(nullptr);
     }
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
@@ -396,13 +398,8 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
  * @return MapObject*
  */
 void Map::removeSelectedObject() {
-    for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
-        std::string objectId = chosenObject->getTilesUnder()[i]->getObjectIdOnTile();
-
-        if (!objectId.empty())
-            chosenObject->getTilesUnder()[i]->setObjectIdOnTile("");
-
-    }
+    for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++)
+        chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
 
     std::string id = chosenObject->getUniqueId();
     delete objects[id];
@@ -419,7 +416,7 @@ void Map::removeSelectedObject() {
 void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for(int i = 0; i < objects[id]->getTilesUnder().size(); i++)
-            objects[id]->getTilesUnder()[i]->setObjectIdOnTile("");
+            objects[id]->getTilesUnder()[i]->setObjectOnTile(nullptr);
 
         delete objects[id];
         objects.erase(id);

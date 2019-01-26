@@ -18,8 +18,10 @@ public:
 
     void update() override;
 
-    std::string getObjectIdOnTile();
-    void setObjectIdOnTile(const std::string &objectId);
+    //std::string getObjectIdOnTile();
+    MapObject *getObjectOnTile();
+    //void setObjectIdOnTile(const std::string &objectId);
+    void setObjectOnTile(MapObject *object);
 
     bool getBuildBlock();
 
@@ -45,6 +47,7 @@ protected:
     bool synchronized = false;
 
     std::string objectId;
+    MapObject* object = nullptr;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;

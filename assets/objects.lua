@@ -1,4 +1,4 @@
-plantsConfig = {
+objectsConfig = {
     fruitSmallBush = {
         food = 1;
     },
@@ -8,7 +8,7 @@ plantsConfig = {
     }
 }
 
-plants = {
+objects = {
     smallBush = {
         texture = "assets/plants/small_bush.png",
         centerPosition = "true";
@@ -25,7 +25,7 @@ plants = {
         textureType = "single",
         useShadow = "true",
         shadowTexture = "assets/plants/bush_shadow.png",
-        shadowX = -26;
+        shadowX = -26,
         shadowY = -15;
     },
 
@@ -34,16 +34,17 @@ plants = {
         useConfig = "true",
         useShadow = "true",
         shadowTexture = "assets/plants/bush_shadow.png",
-        shadowX = -26;
+        shadowX = -26,
         shadowY = -15;
     },
 
     tree = {
         texture = "assets/plants/tree.png",
         buildBlock = "false",
+        movingBlock = "true",
         useShadow = "true",
         shadowTexture = "assets/plants/tree_shadow.png",
-        shadowX = -57;
+        shadowX = -57,
         shadowY = -18;
     },
 

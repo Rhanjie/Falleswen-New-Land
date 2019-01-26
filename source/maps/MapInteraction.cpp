@@ -41,7 +41,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
                 map->getHud()->setStatement("Not enough resources to building this object!");
             }
 
-            MapObject* object = map->getObject(tile->getObjectIdOnTile());
+            MapObject* object = tile->getObjectOnTile();
             if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);

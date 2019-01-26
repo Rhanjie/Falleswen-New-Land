@@ -12,9 +12,9 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->tilesUnder = tilesUnder;
 
     for(auto tile : this->tilesUnder)
-        tile->setObjectIdOnTile(uniqueId);
+        tile->setObjectOnTile(this);
 
-    setCenteredPosition(sprite.getPosition(), centerPosition);
+    this->setCenteredPosition(sprite.getPosition(), centerPosition);
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
@@ -53,6 +53,9 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 void MapObject::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
+    if (ResourceManager::getRawAttribute(type, "movingBlock") != sol::nil)
+        movingBlock = (ResourceManager::getRawAttribute(type, "movingBlock").as<std::string>() == "true");
+
     if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
         buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
 
@@ -90,4 +93,8 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
         target.draw(*shadow);
 
     MapRenderedObject::draw(target, states);
+}
+
+bool MapObject::getMovingBlock() {
+    return movingBlock;
 }

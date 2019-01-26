@@ -16,7 +16,7 @@ public:
 
 private:
     sf::Vector2f newPosition;
-    float executorSpeed;
+    float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
     Pathfinder *pathfinder = nullptr;

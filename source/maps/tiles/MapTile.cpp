@@ -78,13 +78,21 @@ void MapTile::setHeight(int height) {
     this->height = height;
 }
 
-void MapTile::setObjectIdOnTile(const std::string &objectId) {
-    this->objectId = objectId;
+MapObject *MapTile::getObjectOnTile() {
+    return object;
 }
 
-std::string MapTile::getObjectIdOnTile() {
-    return objectId;
+void MapTile::setObjectOnTile(MapObject *object) {
+    this->object = object;
 }
+
+/*void MapTile::setObjectIdOnTile(const std::string &objectId) {
+    this->objectId = objectId;
+}*/
+
+/*std::string MapTile::getObjectIdOnTile() {
+    return objectId;
+}*/
 
 void MapTile::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
@@ -129,8 +137,7 @@ void MapTile::setState(MapTile::State newState) {
 }
 
 MapTile::State MapTile::getState() {
-    if (!getObjectIdOnTile().empty())
-        return State::Collision;
+    //return (this->getObjectOnTile() != nullptr && this->getObjectOnTile()->getMovingBlock()) ? State::Collision : state;
 
     return state;
 }

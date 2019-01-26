@@ -17,6 +17,7 @@ public:
 
     std::string getUniqueId();
     bool getBuildBlock();
+    bool getMovingBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
 
@@ -29,6 +30,7 @@ protected:
     std::string uniqueId = "";
 
     bool buildBlock = false;
+    bool movingBlock = false;
     bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;

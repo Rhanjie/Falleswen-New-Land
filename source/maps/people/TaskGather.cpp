@@ -11,8 +11,7 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
 
 void TaskGather::start() {
     unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-    std::string objectId = executor->getOwner()->getMapHandle()->getTile(index)->getObjectIdOnTile();
-    target = executor->getOwner()->getMapHandle()->getObject(objectId);
+    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
 
     if (target == nullptr || target->getType() != targetType)
         status = BROKEN;
@@ -25,8 +24,7 @@ void TaskGather::executeTask() {
 
     if (timer >= 3) {
         unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-        std::string objectId = executor->getOwner()->getMapHandle()->getTile(index)->getObjectIdOnTile();
-        target = executor->getOwner()->getMapHandle()->getObject(objectId);
+        target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
 
         if (target != nullptr) {
             executor->getOwner()->getMapHandle()->removeObject(target->getUniqueId());
