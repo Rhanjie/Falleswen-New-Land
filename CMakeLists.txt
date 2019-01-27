@@ -16,6 +16,7 @@ set(CMAKE_CXX_STANDARD 17)
 file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*"
     "${DIR_SOURCE}/utilities/*"
+    "${DIR_SOURCE}/utilities/imgui/*"
     "${DIR_SOURCE}/utilities/graphics/*"
     "${DIR_SOURCE}/stages/*"
     "${DIR_SOURCE}/maps/*"
@@ -48,3 +49,14 @@ if(SFML_FOUND)
     include_directories(${SFML_INCLUDE_DIR})
     target_link_libraries(${EXECUTABLE_NAME} ${SFML_LIBRARIES})
 endif()
+
+# OpenGL
+find_package(OpenGL REQUIRED)
+target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
+
+# ImGUI
+include_directories(${IMGUI_ROOT})
+file(GLOB IMGUI_LIBRARIES "${IMGUI_ROOT}/*")
+#
+target_link_libraries(${EXECUTABLE_NAME} ${IMGUI_LIBRARIES})
+
