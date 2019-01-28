@@ -57,6 +57,5 @@ target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
 # ImGUI
 include_directories(${IMGUI_ROOT})
 file(GLOB IMGUI_LIBRARIES "${IMGUI_ROOT}/*")
-#
 target_link_libraries(${EXECUTABLE_NAME} ${IMGUI_LIBRARIES})
 
