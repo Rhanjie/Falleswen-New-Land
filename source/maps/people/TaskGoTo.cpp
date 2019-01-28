@@ -23,8 +23,6 @@ void TaskGoTo::start() {
 
         return;
     }
-
-    executor->setAnimation("idle");
 }
 
 void TaskGoTo::executeTask() {
@@ -93,7 +91,10 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     unsigned int index = 0;
 
     Map *map = executor->getOwner()->getMapHandle();
-    pathfinder = new Pathfinder(executor->getName() + std::to_string(rand() % 10000), *map);
+    std::string uniqueId = executor->getName() + std::to_string(start.x) + std::to_string(start.y) +
+                           std::to_string(rand()%1000) + std::to_string(target.x) + std::to_string(target.y);
+
+    pathfinder = new Pathfinder(uniqueId, *map);
 
     index = map->getTileIndex(start);
     pathfinder->setStart(*map->getTile(index));
@@ -102,6 +103,7 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     pathfinder->setTarget(*map->getTile(index));
     pathfinder->setRange(10000);
 
+    executor->setAnimation("idle");
     found = false;
 }
 

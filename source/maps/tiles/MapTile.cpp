@@ -137,9 +137,7 @@ void MapTile::setState(MapTile::State newState) {
 }
 
 MapTile::State MapTile::getState() {
-    //return (this->getObjectOnTile() != nullptr && this->getObjectOnTile()->getMovingBlock()) ? State::Collision : state;
-
-    return state;
+    return (this->getObjectOnTile() != nullptr && this->getObjectOnTile()->getMovingBlock()) ? State::Collision : state;
 }
 
 void MapTile::setParent(const std::string &id, MapTile *newParent) {

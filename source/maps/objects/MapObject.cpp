@@ -2,7 +2,7 @@
 #include "../Map.h"
 
 MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-                   sf::Vector2f position, std::vector<MapTile*> &tilesUnder)
+                   sf::Vector2f position, std::vector<MapTile*> &tilesUnder, bool registerOnTile)
     : MapRenderedObject(type, texture, position) {
     this->loadLuaValues(texture);
 
@@ -11,8 +11,10 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->sizeH = texture.getHFrame();
     this->tilesUnder = tilesUnder;
 
-    for(auto tile : this->tilesUnder)
-        tile->setObjectOnTile(this);
+    if (registerOnTile) {
+        for (auto tile : this->tilesUnder)
+            tile->setObjectOnTile(this);
+    }
 
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
 }

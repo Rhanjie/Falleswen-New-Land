@@ -9,7 +9,7 @@
 class MapObject: public MapRenderedObject {
 public:
     MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-             sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
+             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true);
 
     void update() override;
 

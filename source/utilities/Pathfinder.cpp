@@ -114,8 +114,8 @@ void Pathfinder::exploreNeighbors(int index) {
 
 int Pathfinder::countTotalCost(MapTile* tile) {
     sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
-    difference.x = abs(difference.x) * 10;
-    difference.y = abs(difference.y) * 10;
+    difference.x = abs(difference.x) * cost;
+    difference.y = abs(difference.y) * cost;
 
     int heuristic = difference.x + difference.y;
     if (tile->getNode(id)->getParent() != nullptr)
@@ -124,8 +124,6 @@ int Pathfinder::countTotalCost(MapTile* tile) {
 
     tile->getNode(id)->setHeuristicCost(heuristic);
 
-    //std::cout << difference.x << " (::) " << difference.y << std::endl;
-    //std::cout << "Total cost: " << heuristic + tile->getNode(id)->getMovementCost() << std::endl;
     return heuristic + tile->getNode(id)->getMovementCost();
 }
 
@@ -167,7 +165,8 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
 
-            tile->getSprite().setColor(sf::Color::Red);
+            /**Debug**/
+            //tile->getSprite().setColor(sf::Color::Red);
 
             tile = tile->getParent(id);
         }

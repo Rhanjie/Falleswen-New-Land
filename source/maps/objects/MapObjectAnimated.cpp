@@ -1,8 +1,8 @@
 #include "MapObjectAnimated.h"
 
 MapObjectAnimated::MapObjectAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-        std::vector<MapTile*> &tilesUnder, bool synchronized)
-        : MapObject(type, uniqueId, texture, position, tilesUnder) {
+        std::vector<MapTile*> &tilesUnder, bool registerOnTile, bool synchronized)
+        : MapObject(type, uniqueId, texture, position, tilesUnder, registerOnTile) {
     this->loadLuaValues(texture);
 
     if (synchronized)

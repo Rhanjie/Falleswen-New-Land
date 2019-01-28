@@ -446,10 +446,10 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
-            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, true)));
+            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, true, true)));
          }
 
-        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, false)));
+        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder)));
 
     }
 
