@@ -1,6 +1,6 @@
 #include "TaskGoTo.h"
 #include "Human.h"
-#include "../../utilities/Camera.h"
+#include "../../../utilities/Camera.h"
 
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition)
         : Task(id, executor) {
@@ -63,20 +63,29 @@ void TaskGoTo::executeTask() {
             (executor->getPosition().y > currentTile->getCenterPosition().y && executor->getPosition().y - executorSpeed < currentTile->getCenterPosition().y))
             executor->setPosition(sf::Vector2f(executor->getPosition().x, currentTile->getCenterPosition().y));
 
-        if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
-            path.erase(path.end() - 1);
+        if (executor->getPosition() == currentTile->getCenterPosition()) {
+        //if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
+            //if (rand() % 100 < (int)probability) {
+                path.erase(path.end() - 1);
 
-            if (path.empty()) {
-                status = FINISHED; return;
-            }
+                probability = 0;
 
-            currentTile = path.back();
-            if (currentTile == nullptr) {
-                status = FINISHED; return;
-            }
+                if (path.empty()) {
+                    status = FINISHED;
+                    return;
+                }
 
-            if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
-                this->findNewPath(executor->getPosition(), newPosition);
+                currentTile = path.back();
+                if (currentTile == nullptr) {
+                    status = FINISHED;
+                    return;
+                }
+
+                if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
+                    this->findNewPath(executor->getPosition(), newPosition);
+            //}
+
+            //else probability += 50 * DeltaTime::getDt();
         }
     }
 

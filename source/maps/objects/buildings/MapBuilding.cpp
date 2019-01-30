@@ -2,8 +2,8 @@
 #include "MapCityHall.h"
 
 MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-        std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapObject(type, uniqueId, texture, position, tilesUnder) {
+                         Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
     this->loadLuaValues(texture);
 
     this->owner = owner;

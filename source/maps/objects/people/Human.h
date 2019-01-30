@@ -2,8 +2,8 @@
 #define IZOGAME_HUMAN_H
 
 #include <SFML/Graphics.hpp>
-#include "../../utilities/graphics/Animation.h"
-#include "../MapRenderedObject.h"
+#include "../../../utilities/graphics/Animation.h"
+#include "../../MapRenderedObject.h"
 #include "TaskGoTo.h"
 #include "TaskGather.h"
 //#include "../../utilities/Camera.h"
@@ -12,9 +12,10 @@ class MapBuilding;
 class PlayerData;
 class Camera;
 class Map;
-class Human: public MapRenderedObject {
+class Human: public MapObject {
 public:
-    Human(std::string type, MapBuilding* building, PlayerData* owner); //const std::shared_ptr<>
+    Human(const std::string &type, const std::string &uniqueId, Map* mapHandle, MapBuilding* building,
+          std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~Human();
 
     void update() override;
@@ -45,14 +46,17 @@ private:
     MapBuilding* building;
     PlayerData* owner;
 
+    sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
+
     //TODO: Scriptable test
     std::vector<Task*>tasks;
     sol::state lua;
 
     //TODO: Add names list
-    std::string name = "John";
     int health = 100;
     float speed = 50;
+
+    void setNewTileUnderFeet();
 
 };
 

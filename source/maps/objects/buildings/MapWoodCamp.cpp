@@ -2,9 +2,9 @@
 #include "../../Map.h"
 
 MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(type, uniqueId, texture, position, tilesUnder, owner)
-        , worker(Human("woodcutter", this, owner)) { //std::move
+                         Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner)
+        , worker(Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner)) {
     this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";

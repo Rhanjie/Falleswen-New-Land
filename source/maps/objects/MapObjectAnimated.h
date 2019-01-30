@@ -7,7 +7,7 @@
 class MapObjectAnimated : public MapObject {
 public:
     MapObjectAnimated(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-            std::vector<MapTile*> &tilesUnder, bool registerOnTile = true, bool synchronized = false);
+                      Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true, bool synchronized = false);
 
     void update() override;
     Animation& getAnimation();

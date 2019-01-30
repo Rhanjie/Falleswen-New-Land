@@ -1,9 +1,9 @@
 #include "MapObject.h"
 #include "../Map.h"
 
-MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-                   sf::Vector2f position, std::vector<MapTile*> &tilesUnder, bool registerOnTile)
-    : MapRenderedObject(type, texture, position) {
+MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+                     Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile)
+    : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
 
     this->uniqueId = uniqueId;
@@ -76,7 +76,7 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
             ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
             shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
                     sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()));
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()), this->getMapHandle());
         }
     }
 }
@@ -100,3 +100,13 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 bool MapObject::getMovingBlock() {
     return movingBlock;
 }
+
+//TODO: Optimize sort method
+bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
+    float firstY = first->getPosition().y + first->getSize().y * 2;
+    float secondY = second->getPosition().y + second->getSize().y * 2;
+
+    return ((firstY  < secondY) || (firstY == secondY &&
+           (first->getSize().x < second->getSize().x || first->getSize().y < second->getSize().y)));
+}
+

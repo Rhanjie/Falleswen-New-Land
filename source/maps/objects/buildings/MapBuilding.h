@@ -9,7 +9,7 @@
 class MapBuilding: public MapObject {
 public:
     MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+                Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 
     void update() override;

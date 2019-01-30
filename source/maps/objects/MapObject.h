@@ -8,8 +8,8 @@
 
 class MapObject: public MapRenderedObject {
 public:
-    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true);
+    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+              Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true);
 
     void update() override;
 
@@ -20,6 +20,8 @@ public:
     bool getMovingBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
+
+    static bool isHigherThanFirst(MapObject *first, MapObject *second);
 
 protected:
     //TODO: Look at this

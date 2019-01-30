@@ -3,12 +3,12 @@
 
 #include "MapBuilding.h"
 #include "MapCityHall.h"
-#include "../../people/Human.h"
+#include "../people/Human.h"
 
 class MapWoodCamp final: public MapBuilding {
 public:
     MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+                Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     ~MapWoodCamp() override;
 

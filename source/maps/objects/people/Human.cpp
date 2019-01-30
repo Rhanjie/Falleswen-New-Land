@@ -1,11 +1,12 @@
 #include "Human.h"
-#include "../../players/PlayerData.h"
-#include "../objects/buildings/MapBuilding.h"
-#include "../../utilities/Camera.h"
-#include "../Map.h"
+#include "../../../players/PlayerData.h"
+#include "../buildings/MapBuilding.h"
+#include "../../../utilities/Camera.h"
+#include "../../Map.h"
 
-Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
-    : MapRenderedObject(type, ResourceManager::getTexture(type), owner->getCityHall()->getPosition()) {
+Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
+             MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getPosition(), mapHandle, tilesUnder, false) {
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
@@ -14,10 +15,14 @@ Human::Human(std::string type, MapBuilding* building, PlayerData* owner)
     this->building = building;
     this->owner = owner;
 
+    this->name = "John";
+    //this->sprite.setColor(this->owner->getColor());
+
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
     this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
 
-    //this->sprite.setColor(this->owner->getColor());
+    this->setNewTileUnderFeet();
+    lastTiledPosition = Camera::getMapPosition(this->getPosition());
 
     //TODO: Test script
     /*lua.open_libraries(sol::lib::base);
@@ -31,6 +36,9 @@ Human::~Human() {
 }
 
 void Human::update() {
+    if (lastTiledPosition != Camera::getMapPosition(this->getPosition()))
+        this->setNewTileUnderFeet();
+
     if (!tasks.empty()) {
         if (tasks[0]->getStatus() != Task::UNFINISHED) {
             tasks.erase(tasks.begin());
@@ -103,4 +111,20 @@ bool Human::isIdle() {
 
 std::vector<Task *> &Human::getTaskList() {
     return tasks;
+}
+
+void Human::setNewTileUnderFeet() {
+    unsigned int index = mapHandle->getTileIndex(this->getPosition());
+    MapTile* tile = mapHandle->getTile(index);
+
+    if (tile != nullptr) {
+        this->tilesUnder.clear();
+        this->tilesUnder.emplace_back(tile);
+
+        //tile->getSprite().setColor(sf::Color::Red);
+
+        lastTiledPosition = Camera::getMapPosition(this->getPosition());
+    }
+
+    else this->setPosition(tilesUnder[0]->getPosition());
 }

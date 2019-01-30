@@ -10,7 +10,7 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position,
+    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
             int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
     ~MapTile();
 
