@@ -2,6 +2,9 @@
 
 #include "../GameManager.h"
 
+#include <imgui.h>
+#include <imgui-SFML.h>
+
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map)
@@ -31,6 +34,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
+		ImGui::SFML::ProcessEvent(event);
+
         if (event.type == sf::Event::Closed)
             window->close();
 
@@ -77,6 +82,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
+		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
+		DrawEditor();
+
         camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -97,10 +105,22 @@ void StageGameplay::serve(GameManager &gameManager) {
         window->setView(normalView);
 
         window->draw(hud);
+
+		ImGui::SFML::Render(*window);
+
         window->display();
     }
 }
 
 void StageGameplay::resetGameState() {
 
+}
+
+void StageGameplay::DrawEditor(void)
+{
+	DeltaTime &dt = DeltaTime::get();
+	ImGui::Begin("Performance");
+	ImGui::Text("FPS %i", dt.getFps());
+	ImGui::Text("DT %f", dt.getDt());
+	ImGui::End();
 }

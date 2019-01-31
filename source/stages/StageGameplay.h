@@ -36,6 +36,8 @@ private:
     sf::Vector2f fixedMousePosition;
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
+
+	void DrawEditor(void);
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H

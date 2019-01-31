@@ -3,6 +3,9 @@
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
 
+#include <imgui.h>
+#include <imgui-SFML.h>
+
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
@@ -16,9 +19,21 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 	menu     = new StageMenu(&window);
 	gameplay = new StageGameplay(&window);
 
-	this->switchToMenu();
+#ifdef _DEBUG
+	{
+		GameplayOptions options = {};
+		options.mapSize = MAP_SIZE_SMALL;
+		options.terrainType = MAP_CONTINENTS;
+		options.numOfResources = MAP_RESOURCES_MEDIUM;
 
+		this->switchToGameplay(options);
+	}
+#else
+	this->switchToMenu();
+#endif
     Logger::info("Window was created!");
+
+	ImGui::SFML::Init(window);
 }
 
 void GameManager::runGame() {
