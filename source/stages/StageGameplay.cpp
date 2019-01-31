@@ -116,8 +116,7 @@ void StageGameplay::resetGameState() {
 
 }
 
-void StageGameplay::DrawEditor(void)
-{
+void StageGameplay::DrawEditor() {
 	DeltaTime &dt = DeltaTime::get();
 	ImGui::Begin("Performance");
 	ImGui::Text("FPS %i", dt.getFps());

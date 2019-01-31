@@ -18,17 +18,14 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
     resWood.setTexture(ResourceManager::getTexture("iconResourceWood"));
     resStone.setTexture(ResourceManager::getTexture("iconResourceStone"));
 
-	resMoney.setPosition(600.0f, (float)windowSize.y - 43.0f);
-    resWood.setPosition (750.0f, (float)windowSize.y - 43.0f);
-    resStone.setPosition(900.0f, (float)windowSize.y - 43.0f);
+	resMoney.setPosition(960.0f, (float)windowSize.y - 43.0f);
+    resWood.setPosition (1000.0f, (float)windowSize.y - 43.0f);
+    resStone.setPosition(1040.0f, (float)windowSize.y - 43.0f);
 
     minimap.generateImage(map, windowSize);
 }
 
 void Hud::update(Map &map, sf::Vector2f mousePosition) {
-    debugLabel.setString("FPS: " + std::to_string(DeltaTime::getFps())
-                      + "\nDT: " + std::to_string(DeltaTime::getDt()));
-
     if (target != nullptr) {
         targetName.setString(target->getName());
         targetDesc.setString(target->getDesc());
@@ -51,7 +48,6 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(statement);
     target.draw(targetName);
     target.draw(targetDesc);
-    target.draw(debugLabel);
 
     target.draw(resMoney);
     target.draw(resWood);
@@ -103,11 +99,6 @@ void Hud::createLeftPanel() {
     targetName.setPosition(0,0);
     targetName.setFillColor(sf::Color::White);
     targetDesc = targetName;
-
-    debugLabel.setFont(font);
-    debugLabel.setCharacterSize(20);
-    debugLabel.setPosition(5, 0);
-    debugLabel.setFillColor(sf::Color::Black);
 }
 
 void Hud::createIconPanel() {

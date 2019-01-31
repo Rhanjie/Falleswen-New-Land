@@ -24,7 +24,6 @@ private:
     sf::Font font;
     sf::Text targetName;
     sf::Text targetDesc;
-    sf::Text debugLabel;
     sf::Text statement;
 
     sf::Sprite leftPanel, centerPanel, rightPanel;
