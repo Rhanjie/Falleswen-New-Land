@@ -9,12 +9,14 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map)
     , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
+
+    normalView = window->getDefaultView();
 }
 
 void StageGameplay::start() {
 	this->resetGameState();
 
-    normalView = window->getDefaultView();
+	normalView.setSize(window->getSize().x, window->getSize().y);
     camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
 
     hud.init(map, window->getSize());
@@ -47,9 +49,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         //Set Correct Aspect Ratio
         if (event.type == sf::Event::Resized) {
-            camera.getView().setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), camera.getView().getSize()));
+            normalView.setSize(event.size.width, event.size.height);
+            camera.getView().setSize(event.size.width, event.size.height);
 
-            normalView.setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), normalView.getSize()));
+            //hud.init(map, window->getSize());
         }
 
         if (isActive) {
@@ -109,6 +112,8 @@ void StageGameplay::serve(GameManager &gameManager) {
 		ImGui::SFML::Render(*window);
 
         window->display();
+
+        //window->setView(window->getDefaultView());
     }
 }
 
