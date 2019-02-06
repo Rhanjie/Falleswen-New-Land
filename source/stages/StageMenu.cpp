@@ -9,6 +9,8 @@ StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
 void StageMenu::start() {
 	font.loadFromFile("assets/fonts/VT323-Regular.ttf");
 
+    window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
+
 	Logger::debug("Stage changed to menu!");
 }
 
@@ -26,7 +28,7 @@ void StageMenu::pollEvent(GameManager &gameManager) {
 
         //Set Correct Aspect Ratio
         if (event.type == sf::Event::Resized)
-            normalView.setViewport(maintainAspectRatio((sf::Vector2f)window->getSize(), normalView.getSize()));
+            window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, event.size.width, event.size.height)));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
 		    GameplayOptions options;
@@ -67,7 +69,6 @@ void StageMenu::serve(GameManager &gameManager) {
     this->setMapConfiguration();
 
     window->clear();
-    window->setView(normalView);
 
     // Draw
     sf::RectangleShape background;
@@ -78,6 +79,8 @@ void StageMenu::serve(GameManager &gameManager) {
 
     this->drawMenu();
     window->display();
+
+    //window->setView(window->getDefaultView());
 
     // Reset Input
     right_pressed = false;

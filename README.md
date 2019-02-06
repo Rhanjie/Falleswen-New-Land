@@ -10,6 +10,7 @@ Create file **/cmake-modules/Config.cmake** and set your SFML ROOT directory ins
 set(SFML_ROOT ../SFML-2.5.0/)
 set(LUA_ROOT ../Lua-5.1/)
 set(SOL2_ROOT ../Sol2/)
+set(IMGUI_ROOT ../imgui/) 
 
 #For windows
 set(LUA_LIBRARY ${LUA_ROOT}liblua5.1.a)
