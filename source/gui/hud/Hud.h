@@ -11,6 +11,7 @@ class Hud : public sf::Drawable {
 public:
     void init(Map& map, sf::Vector2u windowSize);
     void update(Map& map, sf::Vector2f mousePosition);
+    void updateSize(sf::Vector2u windowSize);
 
     bool interact(Map& map, sf::Vector2f mousePosition);
     void unlockBuildings();
@@ -37,7 +38,7 @@ private:
 
     void createLeftPanel();
     void createRightPanel();
-    void createIconPanel();
+    void createIconPanel(bool clear);
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };

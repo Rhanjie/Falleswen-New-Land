@@ -16,9 +16,10 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
-	normalView.setSize(window->getSize().x, window->getSize().y);
-    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
+	normalView.setSize(sf::Vector2f(window->getSize()));
+    normalView.setCenter(window->getSize().x / 2, window->getSize().y / 2);
 
+    camera.getView().setSize(sf::Vector2f(window->getSize()));
     hud.init(map, window->getSize());
 
     Logger::debug("Stage changed to gameplay!");
@@ -47,12 +48,12 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (event.type == sf::Event::GainedFocus)
             isActive = true;
 
-        //Set Correct Aspect Ratio
         if (event.type == sf::Event::Resized) {
             normalView.setSize(event.size.width, event.size.height);
-            camera.getView().setSize(event.size.width, event.size.height);
+            normalView.setCenter(event.size.width / 2, event.size.height / 2);
 
-            //hud.init(map, window->getSize());
+            camera.getView().setSize(event.size.width, event.size.height);
+            hud.updateSize(sf::Vector2u(event.size.width, event.size.height));
         }
 
         if (isActive) {
