@@ -20,6 +20,20 @@
 #include "objects/buildings/MapWoodCamp.h"
 #include "Shadow.h"
 
+#define MAP_SIZE_SMALL "SMALL"
+#define MAP_SIZE_MEDIUM "MEDIUM"
+#define MAP_SIZE_BIG "BIG"
+#define MAP_SIZE_HUGE "HUGE"
+
+#define MAP_CONTINENTS "CONTINENTS"
+#define MAP_LAKES "LAKES"
+#define MAP_ISLANDS "ISLANDS"
+#define MAP_ARCHIPELAGO "ARCHIPELAGO"
+
+#define MAP_RESOURCES_LITTLE "LITTLE"
+#define MAP_RESOURCES_MEDIUM "MEDIUM"
+#define MAP_RESOURCES_HIGH "HIGH"
+
 class Hud;
 class Map {
 public:

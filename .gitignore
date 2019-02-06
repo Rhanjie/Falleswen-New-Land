@@ -349,5 +349,5 @@ ASALocalRun/
 # BeatPulse healthcheck temp database 
 healthchecksdb
 
-# Project
+# PROJECT FILES
 imgui.ini

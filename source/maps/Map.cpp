@@ -4,6 +4,7 @@
 /**
  * Loading map assets
  */
+
 Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
