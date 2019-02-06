@@ -20,6 +20,7 @@ public:
     bool getMovingBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
+    MapTile* getLowestTile();
 
     static bool isHigherThanFirst(MapObject *first, MapObject *second);
 

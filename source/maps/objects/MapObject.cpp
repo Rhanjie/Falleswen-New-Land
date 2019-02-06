@@ -101,12 +101,16 @@ bool MapObject::getMovingBlock() {
     return movingBlock;
 }
 
-//TODO: Optimize sort method
+//TODO: Improve sort method
 bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
-    float firstY = first->getPosition().y + first->getSize().y * 2;
-    float secondY = second->getPosition().y + second->getSize().y * 2;
+    float firstY = first->getLowestTile()->getPosition().y;
+    float secondY = second->getLowestTile()->getPosition().y;
 
-    return ((firstY  < secondY) || (firstY == secondY &&
-           (first->getSize().x < second->getSize().x || first->getSize().y < second->getSize().y)));
+    return ((firstY < secondY) || (firstY == secondY &&
+           (first->sizeW > second->sizeW || first->sizeH > second->sizeH)));
+}
+
+MapTile *MapObject::getLowestTile() {
+    return this->getTilesUnder().back();
 }
 
