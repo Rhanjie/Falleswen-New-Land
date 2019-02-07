@@ -13,7 +13,6 @@ plants = {
         texture = "assets/plants/small_bush.png",
         centerPosition = "true";
     },
-
     fruitSmallBush = {
         texture = "assets/plants/fruit_small_bush.png",
         centerPosition = "true",
@@ -28,7 +27,6 @@ plants = {
         shadowX = -26;
         shadowY = -15;
     },
-
     fruitBush = {
         texture = "assets/plants/fruit_bush.png",
         useConfig = "true",
@@ -38,8 +36,32 @@ plants = {
         shadowY = -15;
     },
 
-    tree = {
+    tree1 = {
         texture = "assets/plants/tree.png",
+        buildBlock = "false",
+        useShadow = "true",
+        shadowTexture = "assets/plants/tree_shadow.png",
+        shadowX = -57;
+        shadowY = -18;
+    },
+    tree2 = {
+        texture = "assets/plants/tree2.png",
+        buildBlock = "false",
+        useShadow = "true",
+        shadowTexture = "assets/plants/tree_shadow.png",
+        shadowX = -57;
+        shadowY = -18;
+    },
+    tree3 = {
+        texture = "assets/plants/tree3.png",
+        buildBlock = "false",
+        useShadow = "true",
+        shadowTexture = "assets/plants/tree_shadow.png",
+        shadowX = -57;
+        shadowY = -18;
+    },
+    tree4 = {
+        texture = "assets/plants/tree4.png",
         buildBlock = "false",
         useShadow = "true",
         shadowTexture = "assets/plants/tree_shadow.png",
@@ -50,16 +72,22 @@ plants = {
     flowers1 = {
         texture = "assets/plants/flowers1.png"
     },
-
     flowers2 = {
         texture = "assets/plants/flowers2.png"
     },
-
     flowers3 = {
         texture = "assets/plants/flowers3.png"
     },
-
     flowers4 = {
         texture = "assets/plants/flowers4.png"
+    },
+    flowers5 = {
+        texture = "assets/plants/rocks1.png"
+    },
+    flowers6 = {
+        texture = "assets/plants/rocks2.png"
+    },
+    flowers7 = {
+        texture = "assets/plants/flowers5.png"
     }
 }
