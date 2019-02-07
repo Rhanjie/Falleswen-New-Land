@@ -8,8 +8,8 @@
 
 class MapObject: public MapRenderedObject {
 public:
-    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-             sf::Vector2f position, std::vector<MapTile*> &tilesUnder);
+    MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+              Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true);
 
     void update() override;
 
@@ -17,8 +17,12 @@ public:
 
     std::string getUniqueId();
     bool getBuildBlock();
+    bool getMovingBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
+    MapTile* getLowestTile();
+
+    static bool isHigherThanFirst(MapObject *first, MapObject *second);
 
 protected:
     //TODO: Look at this
@@ -29,6 +33,7 @@ protected:
     std::string uniqueId = "";
 
     bool buildBlock = false;
+    bool movingBlock = false;
     bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;

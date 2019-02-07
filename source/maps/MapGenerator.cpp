@@ -177,15 +177,15 @@ void Map::generate() {
                 if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
                     tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                            pos, colorsInt, colorsVarInt, true, tileHeight));
+                            pos, this, colorsInt, colorsVarInt, true, tileHeight));
                 }
 
                 else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                        pos, colorsInt, colorsVarInt, false, tileHeight));
+                        pos, this, colorsInt, colorsVarInt, false, tileHeight));
             }
 
             else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                    pos, colorsInt, colorsVarInt, false, tileHeight));
+                    pos, this, colorsInt, colorsVarInt, false, tileHeight));
         }
     }
 
@@ -232,10 +232,12 @@ void Map::generatePlants() {
 
                 if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
                     ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                    details.emplace_back(MapObjectAnimated(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles, true));
+                    details.emplace_back(MapObjectAnimated(id, uniqueId, ResourceManager::getTexture(id),
+                            pos, this, selTiles, false, false));
                 }
 
-                else details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id), pos, selTiles));
+                else details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id),
+                        pos, this, selTiles, false));
             }
 
             /** Objects and plants **/

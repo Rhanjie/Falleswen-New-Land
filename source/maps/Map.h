@@ -51,7 +51,7 @@ public:
     sf::Vector2i getMapSize();
 
     unsigned int getTileIndex(sf::Vector2f position);
-    MapTile* getTile(sf::Vector2f position);
+    MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
     MapTile* getTile(unsigned int index);
     void setChosenTile(std::string newId);
     void setTile(const std::string newId, unsigned int index);
@@ -81,7 +81,7 @@ public:
 private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
-    std::vector<MapRenderedObject*> drawable;
+    std::vector<MapObject*> drawable;
     std::vector<MapObject> details;
 
     MapInteraction mapInteraction;

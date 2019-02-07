@@ -10,7 +10,7 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position,
+    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
             int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
     ~MapTile();
 
@@ -18,8 +18,10 @@ public:
 
     void update() override;
 
-    std::string getObjectIdOnTile();
-    void setObjectIdOnTile(const std::string &objectId);
+    //std::string getObjectIdOnTile();
+    MapObject *getObjectOnTile();
+    //void setObjectIdOnTile(const std::string &objectId);
+    void setObjectOnTile(MapObject *object);
 
     bool getBuildBlock();
 
@@ -27,21 +29,25 @@ public:
     void setHeight(int height);
     Animation* getAnimation();
 
-    //TODO: Pathfinding
-    //void setNodeState(Node::State newState);
-    //void setState(State newState);
-    //State& getState();
-    //Node* getNode();
-    //void setParent(MapTile* newParent);
-    //MapTile* getParent();
+
+    void addNewPathfind(const std::string &id);
+
+    void setNodeState(const std::string &id, Node::State newState);
+    void setState(State newState);
+    State getState();
+    Node* getNode(const std::string &id);
+
+    void setParent(const std::string &id, MapTile* newParent);
+    MapTile* getParent(const std::string &id);
 
 protected:
-    //Node node;
-    //MapTile* parent = nullptr;
+    std::map<std::string, Node>nodes;
+    std::map<std::string, MapTile*>parents;
 
     bool synchronized = false;
 
     std::string objectId;
+    MapObject* object = nullptr;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;

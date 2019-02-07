@@ -7,7 +7,7 @@
 class MapHouse final: public MapBuilding {
 public:
     MapHouse(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-             std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+             Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
     void update() override;
     void updatePlayer() override;

@@ -1,9 +1,9 @@
 #include "MapObject.h"
 #include "../Map.h"
 
-MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-                   sf::Vector2f position, std::vector<MapTile*> &tilesUnder)
-    : MapRenderedObject(type, texture, position) {
+MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+                     Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile)
+    : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
 
     this->uniqueId = uniqueId;
@@ -11,10 +11,12 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->sizeH = texture.getHFrame();
     this->tilesUnder = tilesUnder;
 
-    for(auto tile : this->tilesUnder)
-        tile->setObjectIdOnTile(uniqueId);
+    if (registerOnTile) {
+        for (auto tile : this->tilesUnder)
+            tile->setObjectOnTile(this);
+    }
 
-    setCenteredPosition(sprite.getPosition(), centerPosition);
+    this->setCenteredPosition(sprite.getPosition(), centerPosition);
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
@@ -53,6 +55,9 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 void MapObject::loadLuaValues(const ExTexture &texture) {
     //MapRenderedObject::loadLuaValues(texture);
 
+    if (ResourceManager::getRawAttribute(type, "movingBlock") != sol::nil)
+        movingBlock = (ResourceManager::getRawAttribute(type, "movingBlock").as<std::string>() == "true");
+
     if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
         buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
 
@@ -71,7 +76,7 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
             ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
             shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
                     sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()));
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()), this->getMapHandle());
         }
     }
 }
@@ -91,3 +96,21 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
     MapRenderedObject::draw(target, states);
 }
+
+bool MapObject::getMovingBlock() {
+    return movingBlock;
+}
+
+//TODO: Improve sort method
+bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
+    float firstY = first->getLowestTile()->getPosition().y;
+    float secondY = second->getLowestTile()->getPosition().y;
+
+    return ((firstY < secondY) || (firstY == secondY &&
+           (first->sizeW > second->sizeW || first->sizeH > second->sizeH)));
+}
+
+MapTile *MapObject::getLowestTile() {
+    return this->getTilesUnder().back();
+}
+

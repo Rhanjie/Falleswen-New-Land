@@ -1,29 +1,31 @@
 #include "Pathfinder.h"
+#include "../maps/Map.h"
 
-/*Pathfinder::Pathfinder(Map &map) {
+Pathfinder::Pathfinder(const std::string &id, Map &map) {
+    this->id = id;
     this->map = &map;
 }
 
-void Pathfinder::update(sf::RenderWindow &window) {
-    sf::Vector2i mapSize = map->getMapSize();
-
-
-    //if (clock.getElapsedTime() >= sf::microseconds(5)) {
-        this->step();
-
-        clock.restart();
-    //}
-
+void Pathfinder::update() {
+    this->step();
 }
 
 void Pathfinder::setStart(MapTile& newStart) {
     start = &newStart;
-    start->setNodeState(Node::Start);
+
+    if (start != nullptr) {
+        start->addNewPathfind(id);
+        start->setNodeState(id, Node::Start);
+    }
 }
 
 void Pathfinder::setTarget(MapTile& newTarget) {
     target = &newTarget;
-    target->setNodeState(Node::Target);
+
+    if (target != nullptr) {
+        target->addNewPathfind(id);
+        target->setNodeState(id, Node::Target);
+    }
 }
 
 void Pathfinder::setRange(unsigned int range) {
@@ -50,52 +52,33 @@ void Pathfinder::step() {
     if (!closedList.empty()) {
         if (openList.empty() || countTotalCost(closedList.back()) >= maxCost) {
             status = Pathfinder::NoPath;
+
             return;
         }
 
-        if (!closedList.empty() && closedList.back() == target) {
-            //FOUND TARGET
-
-            start->setNodeState(Node::Start);
-            target->setNodeState(Node::Target);
-
-            this->clearStart();
-            this->clearTarget();
-
-            //Draw Path
-            MapTile* tile = closedList.back();
-            Node* neighbor = tile->getNode()->getParent();
-
-            while(tile->getNode()->getParent() != nullptr) {
-
-                if (tile->getNode()->getState() != Node::Start &&
-                    tile->getNode()->getState() != Node::Target)
-                    tile->setNodeState(Node::GoodPath);
-
-                tile = tile->getParent();
-            }
-
+        if (closedList.back() == target) {
             status = Pathfinder::FoundPath;
+
             return;
         }
     }
 
 
     int index = this->findLowestScoreIndex();
-    if (index != -1) {
+    if (index != -1)
         this->exploreNeighbors(index);
 
-        //...
-    }
+    else status = Pathfinder::NoPath;
 }
 
 void Pathfinder::exploreNeighbors(int index) {
     MapTile* tile = *(openList.begin() + index);
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
-    tile->setNodeState(Node::ClosedList);
+    tile->addNewPathfind(id);
+    tile->setNodeState(id, Node::ClosedList);
 
-    sf::Vector2i position = Camera::getMapPosition(tile->getPosition()); //tile->getTiledPosition()
+    sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
     std::vector<sf::Vector2i> neighborPositions {
             sf::Vector2i(position.x + 1, position.y),
             sf::Vector2i(position.x - 1, position.y),
@@ -109,16 +92,19 @@ void Pathfinder::exploreNeighbors(int index) {
             neighborPosition.y >= 0 && neighborPosition.y < map->getMapSize().y) {
             MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
 
-            if (neighbor->getState() != MapTile::Collision) {
-                if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                    if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                        openList.push_back(neighbor);
-                        openList.back()->setNodeState(Node::OpenList);
+            if (neighbor != nullptr) {
+                if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
+                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                            openList.push_back(neighbor);
+                            neighbor->addNewPathfind(id);
+                            openList.back()->setNodeState(id, Node::OpenList);
 
-                        openList.back()->getNode()->setMovementCost(cost);
-                        openList.back()->getNode()->setHeuristicCost(this->countHeuristic(openList.back()));
-                        openList.back()->getNode()->setParent(closedList.back()->getNode());
-                        openList.back()->setParent(closedList.back());
+                            openList.back()->getNode(id)->setMovementCost(cost);
+                            openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
+                            openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
+                            openList.back()->setParent(id, closedList.back());
+                        }
                     }
                 }
             }
@@ -127,24 +113,22 @@ void Pathfinder::exploreNeighbors(int index) {
 }
 
 int Pathfinder::countTotalCost(MapTile* tile) {
-    sf::Vector2i difference = Camera::getMapPosition(target->getPosition()) - Camera::getMapPosition(tile->getPosition());
-    difference.x = abs(difference.x) * 10;
-    difference.y = abs(difference.y) * 10;
+    sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
+    difference.x = abs(difference.x) * cost;
+    difference.y = abs(difference.y) * cost;
 
     int heuristic = difference.x + difference.y;
-    if (tile->getNode()->getParent() != nullptr)
-        tile->getNode()->setMovementCost(tile->getNode()->getParent()->getMovementCost() + cost);
-    else tile->getNode()->setMovementCost(cost);
+    if (tile->getNode(id)->getParent() != nullptr)
+        tile->getNode(id)->setMovementCost(tile->getNode(id)->getParent()->getMovementCost() + cost);
+    else tile->getNode(id)->setMovementCost(cost);
 
-    tile->getNode()->setHeuristicCost(heuristic);
+    tile->getNode(id)->setHeuristicCost(heuristic);
 
-    std::cout << difference.x << " (::) " << difference.y << std::endl;
-    std::cout << "Total cost: " << heuristic + tile->getNode()->getMovementCost() << std::endl;
-    return heuristic + tile->getNode()->getMovementCost();
+    return heuristic + tile->getNode(id)->getMovementCost();
 }
 
 int Pathfinder::findLowestScoreIndex() {
-    int lowestF = 999999;
+    int lowestF = maxCost;
     int index = -1;
 
     for (int i = 0; i < openList.size(); i++) {
@@ -165,9 +149,44 @@ Pathfinder::Status Pathfinder::getStatus() {
 }
 
 int Pathfinder::countHeuristic(MapTile *tile) {
-    sf::Vector2i difference = Camera::getMapPosition(target->getPosition()) - Camera::getMapPosition(tile->getPosition());
-    difference.x = abs(difference.x) * 10;
-    difference.y = abs(difference.y) * 10;
+    sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
+    difference.x = abs(difference.x) * cost;
+    difference.y = abs(difference.y) * cost;
 
     return difference.x + difference.y;
-}*/
+}
+
+std::vector<MapTile*> &Pathfinder::getFoundPath() {
+    path.clear();
+
+    if (status == Pathfinder::FoundPath) {
+        MapTile *tile = closedList.back();
+
+        while (tile->getNode(id)->getParent() != nullptr) {
+            path.emplace_back(tile);
+
+            /**Debug**/
+            //tile->getSprite().setColor(sf::Color::Red);
+
+            tile = tile->getParent(id);
+        }
+
+        this->clearAll();
+    }
+
+    return path;
+}
+
+void Pathfinder::clearAll() {
+    this->clearStart();
+    this->clearTarget();
+
+    openList.clear();
+    closedList.clear();
+
+    status = Status::Working;
+}
+
+std::string Pathfinder::getId() {
+    return id;
+}
