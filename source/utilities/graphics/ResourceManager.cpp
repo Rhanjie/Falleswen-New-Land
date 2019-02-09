@@ -14,12 +14,8 @@ void ResourceManager::loadAll() {
     textures["delete"] = auxiliaryTexture;
     Logger::debug("Texture [delete] loaded!");
 
-    //attributes["default"] = std::map<std::string, std::string> ("default", "");
-
-    Logger::debug("Texture [default] loaded!");
-
     script.open_libraries(sol::lib::base);
-    std::string files[] = {"tiles", "plants", "buildings", "characters", "gui"};
+    std::string files[] = {"tiles", "objects", "buildings", "characters", "gui"};
 
     for (const auto &file : files) {
         script.script_file("assets/" + file + ".lua");

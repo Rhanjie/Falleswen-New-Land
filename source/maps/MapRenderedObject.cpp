@@ -1,6 +1,7 @@
 #include "MapRenderedObject.h"
+#include "Map.h"
 
-MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position)
+MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle)
     : type(type) {
     if(texture.getType() == "multi")
         sprite = ResourceManager::getMultiSprite(type).getRandomSprite();
@@ -9,6 +10,8 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
 
     sprite.setPosition(position);
     this->loadLuaValues(texture);
+
+    this->mapHandle = mapHandle;
 }
 
 MapRenderedObject::~MapRenderedObject() {
@@ -65,11 +68,6 @@ sf::Vector2i MapRenderedObject::getSize() const {
             (int)sprite.getGlobalBounds().height / 2);
 }
 
-//TODO: Optimize sort method
-bool MapRenderedObject::isHigherThanFirst(MapRenderedObject *first, MapRenderedObject *second) {
-    float firstY = first->getPosition().y + first->getSize().y * 2;
-    float secondY = second->getPosition().y + second->getSize().y * 2;
-
-    return ((firstY  < secondY) || (firstY == secondY &&
-    (first->getSize().x < second->getSize().x || first->getSize().y < second->getSize().y)));
+Map *MapRenderedObject::getMapHandle() {
+    return mapHandle;
 }

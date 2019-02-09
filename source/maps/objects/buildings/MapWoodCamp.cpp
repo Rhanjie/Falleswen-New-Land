@@ -2,9 +2,9 @@
 #include "../../Map.h"
 
 MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                         std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(type, uniqueId, texture, position, tilesUnder, owner)
-        , worker(Human("woodcutter", this, owner)) { //std::move
+                         Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner)
+        , worker(Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner)) {
     this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
@@ -32,9 +32,9 @@ void MapWoodCamp::updateWork() {
     //TODO: Lua support
     if (worker.isIdle()) {
         if (woodAmount >= 10) {
-            worker.addNewTask(new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition()));
             //worker.addNewTask(new TaskGive(id, &worker, "tree"));
-            worker.addNewTask(new TaskGoTo(type, &worker, this->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
 
             //TODO: Change that code
             owner->getCityHall()->addResource("wood", woodAmount);
@@ -44,7 +44,7 @@ void MapWoodCamp::updateWork() {
         else if (timer >= 3){
             worker.addNewTask(new TaskGoTo(type, &worker, "tree"));
             worker.addNewTask(new TaskGather(type, &worker, "tree"));
-            worker.addNewTask(new TaskGoTo(type, &worker, this->getCenterPosition()));
+            worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
             //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
 
             //TODO: Change that code

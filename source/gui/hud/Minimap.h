@@ -13,7 +13,7 @@ public:
     void setAlpha(unsigned int alpha);
 
     void scale(float scale);
-    void moveMinimap(unsigned int x, unsigned int y);
+    void moveMinimap(int x, int y);
 
     void setWindowSize(sf::Vector2u windowSize);
     void setMinimapSize(sf::Vector2u minimapSize);
@@ -25,10 +25,15 @@ private:
     sf::Image image;
     sf::Texture texture;
     sf::Sprite sprite;
+    sf::RectangleShape shape;
 
     sf::Vector2u windowSize;
     sf::Vector2u minimapSize;
     sf::Uint8 alpha = 200;
+
+    sf::Vector2u mapSize = sf::Vector2u(35, 35);
+    sf::Vector2u hudSize = sf::Vector2u(189, 177);
+    sf::Vector2i offset  = sf::Vector2i(-42, -17);
 
     void update();
 };

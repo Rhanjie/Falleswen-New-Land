@@ -4,6 +4,7 @@
 /**
  * Loading map assets
  */
+
 Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
@@ -140,7 +141,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
-MapTile* Map::getTile(sf::Vector2f position) {
+MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
     unsigned int index = this->getTileIndex(position);
 
     if (index >= tiles.size())
@@ -150,13 +151,17 @@ MapTile* Map::getTile(sf::Vector2f position) {
 
     sf::Vector2f fixedPos = position;
     if (tile.getSprite().getGlobalBounds().contains(position)) {
-        fixedPos.x -= tile.getSprite().getPosition().x;
-        fixedPos.y -= tile.getSprite().getPosition().y;
+        if (inaccurate) {
+            fixedPos.x -= tile.getSprite().getPosition().x;
+            fixedPos.y -= tile.getSprite().getPosition().y;
 
-        if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-            fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-            return &tile;
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                return &tile;
+            }
         }
+
+        else return &tile;
     }
 
     return nullptr;
@@ -225,12 +230,12 @@ void Map::setChosenTile(const std::string newId) {
         ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
+            tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
 
-        else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+        else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
     }
 
-    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
 
     tile.setDefaultColor();
     needUpdate = true;
@@ -288,12 +293,12 @@ void Map::setTile(const std::string newId, unsigned int index) {
         ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, true);
+            tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
 
-        else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+        else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
     }
 
-    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, colorsInt, colorsVarInt, false);
+    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
 
     tiles[index].setDefaultColor();
     needUpdate = true;
@@ -350,12 +355,17 @@ MapObject *Map::getObject(sf::Vector2f position) {
  * @return MapObject*
  */
 MapObject *Map::getObject(const std::string &id) {
-    //return (objects.find(id) != objects.end()) ? &objects[id] : nullptr;
-
     auto foundObject = objects.find(id);
+
     return (foundObject != objects.end()) ? foundObject->second : nullptr;
 }
 
+/**
+ * Set the new map object
+ * @param const std::string &id
+ * @param PlayerData& owner
+ * @return MapObject*
+ */
 MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
@@ -374,15 +384,12 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         position.x -= ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffX").as<int>();
 
     for(unsigned int i = 0; i < chosenTiles.size(); i++) {
-        std::string objectId = chosenTiles[i]->getObjectIdOnTile();
+        MapObject* object = chosenTiles[i]->getObjectOnTile();
 
-        if (!objectId.empty()) {
-            if (this->getObject(objectId) != nullptr) {
-                objects.erase(objectId);
-            }
+        if (object != nullptr)
+            objects.erase(object->getUniqueId());
 
-            chosenTiles[i]->setObjectIdOnTile("");
-        }
+        chosenTiles[i]->setObjectOnTile(nullptr);
     }
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
@@ -396,13 +403,8 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
  * @return MapObject*
  */
 void Map::removeSelectedObject() {
-    for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++) {
-        std::string objectId = chosenObject->getTilesUnder()[i]->getObjectIdOnTile();
-
-        if (!objectId.empty())
-            chosenObject->getTilesUnder()[i]->setObjectIdOnTile("");
-
-    }
+    for(unsigned int i = 0; i < chosenObject->getTilesUnder().size(); i++)
+        chosenObject->getTilesUnder()[i]->setObjectOnTile(nullptr);
 
     std::string id = chosenObject->getUniqueId();
     delete objects[id];
@@ -419,7 +421,7 @@ void Map::removeSelectedObject() {
 void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for(int i = 0; i < objects[id]->getTilesUnder().size(); i++)
-            objects[id]->getTilesUnder()[i]->setObjectIdOnTile("");
+            objects[id]->getTilesUnder()[i]->setObjectOnTile(nullptr);
 
         delete objects[id];
         objects.erase(id);
@@ -449,14 +451,17 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
         if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
             ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
-            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, true)));
+            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, true, true)));
          }
 
-        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, false)));
+        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
+                ResourceManager::getTexture(typeId), position, this, tilesUnder)));
 
     }
 
-    else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder)));
+    else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
+            ResourceManager::getTexture(typeId), position, this, tilesUnder)));
 }
 
 /**
@@ -470,13 +475,16 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
     if (owner != nullptr) {
         if (typeId == "cityHall")
-            objects.insert(std::make_pair(uniqueId, new MapCityHall(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, owner)));
+            objects.insert(std::make_pair(uniqueId, new MapCityHall(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
 
         else if (typeId == "house")
-            objects.insert(std::make_pair(uniqueId, new MapHouse(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, owner)));
+            objects.insert(std::make_pair(uniqueId, new MapHouse(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
 
         else if (typeId == "woodCamp")
-            objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId, ResourceManager::getTexture(typeId), position, tilesUnder, owner)));
+            objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
     }
 }
 
@@ -484,7 +492,7 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
  * Sort all visible objects on the map (only visible)
  */
 void Map::sortObjects() {
-    std::sort(drawable.begin(), drawable.end(), MapRenderedObject::isHigherThanFirst);
+    std::sort(drawable.begin(), drawable.end(), MapObject::isHigherThanFirst);
 }
 
 /**

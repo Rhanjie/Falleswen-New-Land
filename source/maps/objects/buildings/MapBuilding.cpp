@@ -2,8 +2,8 @@
 #include "MapCityHall.h"
 
 MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-        std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapObject(type, uniqueId, texture, position, tilesUnder) {
+                         Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
     this->loadLuaValues(texture);
 
     this->owner = owner;
@@ -39,4 +39,10 @@ void MapBuilding::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "hp") != sol::nil)
         hp = ResourceManager::getRawAttribute(type, "hp").as<int>();
+
+    //TODO: Load entrance tile's index
+}
+
+MapTile *MapBuilding::getEntranceTile() {
+    return tilesUnder[tilesUnder.size() - 1];
 }

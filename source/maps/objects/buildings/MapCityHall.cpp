@@ -1,8 +1,8 @@
 #include "MapCityHall.h"
 
 MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-        std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(type, uniqueId, texture, position, tilesUnder, owner) {
+                         Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+        : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner) {
     this->loadLuaValues(texture);
 
     this->setInitialResources();
@@ -16,8 +16,8 @@ void MapCityHall::setInitialResources() {
     money = 1000;
 
     //Building resources
-    resources["wood"] = 100;
-    resources["stone"] = 100;
+    resources["wood"] = 1000;
+    resources["stone"] = 1000;
 
     //Other resources
     resources["wheat"] = 0;

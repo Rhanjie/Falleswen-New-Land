@@ -7,9 +7,10 @@
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
 
+class Map;
 class MapRenderedObject: public sf::Drawable {
 public:
-    MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position);
+    MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle);
     virtual ~MapRenderedObject();
 
     sf::Sprite &getSprite();
@@ -29,11 +30,11 @@ public:
     void setDefaultColor();
     void resetColor();
 
-    static bool isHigherThanFirst(MapRenderedObject* first, MapRenderedObject* second);
+    Map* getMapHandle();
 
 protected:
     std::string type = "";
-    //sf::Vector2f position = sf::Vector2f(0, 0);
+    Map* mapHandle = nullptr;
 
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;

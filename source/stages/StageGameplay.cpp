@@ -2,18 +2,24 @@
 
 #include "../GameManager.h"
 
+#include <imgui.h>
+#include <imgui-SFML.h>
+
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map)
     , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
+
+    normalView = window->getDefaultView();
 }
 
 void StageGameplay::start() {
 	this->resetGameState();
 
-    normalView = window->getDefaultView();
-    camera.getView().setSize((float)window->getSize().x, (float)window->getSize().y);
+	normalView.setSize(sf::Vector2f(window->getSize()));
+    normalView.setCenter(window->getSize().x / 2, window->getSize().y / 2);
 
+    camera.getView().setSize(sf::Vector2f(window->getSize()));
     hud.init(map, window->getSize());
 
     Logger::debug("Stage changed to gameplay!");
@@ -31,6 +37,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
+		ImGui::SFML::ProcessEvent(event);
+
         if (event.type == sf::Event::Closed)
             window->close();
 
@@ -40,11 +48,12 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (event.type == sf::Event::GainedFocus)
             isActive = true;
 
-        //Set Correct Aspect Ratio
         if (event.type == sf::Event::Resized) {
-            camera.getView().setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), camera.getView().getSize()));
+            normalView.setSize(event.size.width, event.size.height);
+            normalView.setCenter(event.size.width / 2, event.size.height / 2);
 
-            normalView.setViewport(maintainAspectRatio(sf::Vector2f(event.size.width, event.size.height), normalView.getSize()));
+            camera.getView().setSize(event.size.width, event.size.height);
+            hud.updateSize(sf::Vector2u(event.size.width, event.size.height));
         }
 
         if (isActive) {
@@ -53,9 +62,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
                 if (event.type == sf::Event::MouseWheelMoved) {
                     if (event.mouseWheel.delta == 1)
-                        hud.getMinimap().scale(0.9f);
-                    if (event.mouseWheel.delta == -1)
                         hud.getMinimap().scale(1.1f);
+                    if (event.mouseWheel.delta == -1)
+                        hud.getMinimap().scale(0.9f);
                 }
             } else camera.handleEvent(event);
 
@@ -77,6 +86,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
+		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
+		DrawEditor();
+
         camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -97,10 +109,23 @@ void StageGameplay::serve(GameManager &gameManager) {
         window->setView(normalView);
 
         window->draw(hud);
+
+		ImGui::SFML::Render(*window);
+
         window->display();
+
+        //window->setView(window->getDefaultView());
     }
 }
 
 void StageGameplay::resetGameState() {
 
+}
+
+void StageGameplay::DrawEditor() {
+	DeltaTime &dt = DeltaTime::get();
+	ImGui::Begin("Performance");
+	ImGui::Text("FPS %i", dt.getFps());
+	ImGui::Text("DT %f", dt.getDt());
+	ImGui::End();
 }

@@ -97,6 +97,9 @@ StyleCopReport.xml
 # Chutzpah Test files
 _Chutzpah*
 
+*.sln
+*.vcxproj
+*.vcxproj.filters
 # Visual C++ cache files
 ipch/
 *.aps
@@ -345,3 +348,6 @@ ASALocalRun/
 
 # BeatPulse healthcheck temp database 
 healthchecksdb
+
+# PROJECT FILES
+imgui.ini

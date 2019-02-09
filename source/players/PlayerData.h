@@ -2,7 +2,7 @@
 #define IZOGAME_PLAYERDATA_H
 
 #include <SFML/Graphics.hpp>
-#include "../maps/people/Human.h"
+#include "../maps/objects/people/Human.h"
 
 class MapBuilding;
 class MapCityHall;

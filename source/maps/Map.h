@@ -20,6 +20,20 @@
 #include "objects/buildings/MapWoodCamp.h"
 #include "Shadow.h"
 
+#define MAP_SIZE_SMALL "SMALL"
+#define MAP_SIZE_MEDIUM "MEDIUM"
+#define MAP_SIZE_BIG "BIG"
+#define MAP_SIZE_HUGE "HUGE"
+
+#define MAP_CONTINENTS "CONTINENTS"
+#define MAP_LAKES "LAKES"
+#define MAP_ISLANDS "ISLANDS"
+#define MAP_ARCHIPELAGO "ARCHIPELAGO"
+
+#define MAP_RESOURCES_LITTLE "LITTLE"
+#define MAP_RESOURCES_MEDIUM "MEDIUM"
+#define MAP_RESOURCES_HIGH "HIGH"
+
 class Hud;
 class Map {
 public:
@@ -37,7 +51,7 @@ public:
     sf::Vector2i getMapSize();
 
     unsigned int getTileIndex(sf::Vector2f position);
-    MapTile* getTile(sf::Vector2f position);
+    MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
     MapTile* getTile(unsigned int index);
     void setChosenTile(std::string newId);
     void setTile(const std::string newId, unsigned int index);
@@ -67,7 +81,7 @@ public:
 private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
-    std::vector<MapRenderedObject*> drawable;
+    std::vector<MapObject*> drawable;
     std::vector<MapObject> details;
 
     MapInteraction mapInteraction;

@@ -2,7 +2,7 @@
 #define IZOGAME_TASKGATHER_H
 
 #include "Task.h"
-#include "../objects/MapObject.h"
+#include "../MapObject.h"
 
 class Human;
 class TaskGather: public Task {

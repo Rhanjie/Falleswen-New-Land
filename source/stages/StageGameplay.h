@@ -29,14 +29,17 @@ public:
 
 private:
     Hud hud;
-    Map map;
-
     Camera camera;
     Player player;
+    Map map;
+
+    sf::View normalView;
 
     sf::Vector2f fixedMousePosition;
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
+
+	void DrawEditor();
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
