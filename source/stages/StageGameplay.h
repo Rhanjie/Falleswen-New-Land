@@ -29,7 +29,7 @@ public:
 
 private:
     Hud hud;
-    Camera camera;
+	Camera camera;
     Player player;
     Map map;
 
@@ -40,6 +40,15 @@ private:
     sf::Vector2i centerTilePosition;
 
 	void DrawEditor();
+	void DrawCameraRegion(void);
+	void UpdateCamera(void);
+
+	struct
+	{
+		bool enableDebugCamera = false;
+		bool culling = true;
+		Camera camera;
+	} debug;
 };
 
 #endif //IZOGAME_STAGEGAMEPLAY_H
