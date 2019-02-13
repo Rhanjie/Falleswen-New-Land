@@ -74,10 +74,28 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
         ResourceManager::getRawAttribute(type, "useShadow").as<std::string>() == "true") {
         if (ResourceManager::getRawAttribute(type, "shadowX") != sol::nil &&
             ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
-            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
+            float shadowScale = 0;
+            if (ResourceManager::getRawAttribute(type, "shadowScale") != sol::nil) {
+                shadowScale = ResourceManager::getRawAttribute(type, "shadowScale").as<float>();
+            }
+            shadow = new Shadow(
+                ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
                     sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()), this->getMapHandle());
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()
+                ),
+                this->getMapHandle(),
+                shadowScale
+            );
         }
+    }
+
+    if (ResourceManager::getRawAttribute(type, "colorVariation") != sol::nil) {
+        auto colorVariation = ResourceManager::getRawAttribute(type, "colorVariation").as<sol::table>();
+        sf::Color color(220,220,220);
+        color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
+        color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
+        color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));
+        sprite.setColor(color);
     }
 }
 

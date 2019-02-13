@@ -225,7 +225,7 @@ void Map::generatePlants() {
             /** Flowers and details **/
             id = "";
             los = (unsigned short)randInt(100);
-            if (los <= 5) id = "flowers" + std::to_string(randInt(1,7));
+            if (los <= 5) id = "flowers" + std::to_string(randInt(1,6));
 
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);

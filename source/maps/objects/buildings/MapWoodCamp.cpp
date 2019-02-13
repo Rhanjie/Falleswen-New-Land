@@ -42,8 +42,9 @@ void MapWoodCamp::updateWork() {
         }
 
         else if (timer >= 3){
-            worker.addNewTask(new TaskGoTo(type, &worker, "tree"));
-            worker.addNewTask(new TaskGather(type, &worker, "tree"));
+            std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
+            worker.addNewTask(new TaskGoTo(type, &worker, targetId));
+            worker.addNewTask(new TaskGather(type, &worker, targetId));
             worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
             //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
 
