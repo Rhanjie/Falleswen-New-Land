@@ -45,15 +45,20 @@ void TaskGoTo::executeTask() {
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
+        sf::Vector2f moveOffset = sf::Vector2f(0, 0);
+
         if (executor->getPosition().x < currentTile->getCenterPosition().x)
-            executor->move(sf::Vector2f(executorSpeed, 0));
+            moveOffset.x = executorSpeed;
         else if (executor->getPosition().x > currentTile->getCenterPosition().x)
-            executor->move(sf::Vector2f(-executorSpeed, 0));
+            moveOffset.x = -executorSpeed;
 
         if (executor->getPosition().y < currentTile->getCenterPosition().y)
-            executor->move(sf::Vector2f(0, executorSpeed / 2));
+            moveOffset.y = executorSpeed / 2;
         else if (executor->getPosition().y > currentTile->getCenterPosition().y)
-            executor->move(sf::Vector2f(0, -executorSpeed / 2));
+            moveOffset.y = -executorSpeed / 2;
+
+        if (moveOffset != sf::Vector2f(0, 0))
+            executor->move(moveOffset);
 
         if ((executor->getPosition().x < currentTile->getCenterPosition().x && executor->getPosition().x + executorSpeed > currentTile->getCenterPosition().x) ||
             (executor->getPosition().x > currentTile->getCenterPosition().x && executor->getPosition().x - executorSpeed < currentTile->getCenterPosition().x))
@@ -63,6 +68,7 @@ void TaskGoTo::executeTask() {
             (executor->getPosition().y > currentTile->getCenterPosition().y && executor->getPosition().y - executorSpeed < currentTile->getCenterPosition().y))
             executor->setPosition(sf::Vector2f(executor->getPosition().x, currentTile->getCenterPosition().y));
 
+        //TODO: Slightly randomize workers' path
         if (executor->getPosition() == currentTile->getCenterPosition()) {
         //if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
             //if (rand() % 100 < (int)probability) {

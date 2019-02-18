@@ -77,13 +77,13 @@ void Human::setAnimation(const std::string &id) {
 }*/
 
 void Human::move(sf::Vector2f offset) {
-    // TODO fix that - it doesnt work as I expected... :)
-    if (offset.x < 0) spriteScaleX = -1.f;
-    else if (offset.x > 0) spriteScaleX = 1.f;
+    if ((offset.x < 0.0f && sprite.getScale().x == 1.0f) ||
+        (offset.x > 0.0f && sprite.getScale().x == -1.0f))
+        sprite.scale(-1.0f, 1.0f);
 
     sprite.setOrigin(12.f, 14.f);
-    sprite.scale(spriteScaleX, 1.f);
     sprite.move(offset);
+
     positionOnTile = Camera::getMapPosition(sprite.getPosition());
 }
 
