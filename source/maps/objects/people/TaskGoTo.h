@@ -24,8 +24,10 @@ private:
     float probability = 0;
     bool found = false;
 
-    sf::Vector2f findClosestObject(const std::string& id);
+    sf::Vector2f findClosestObject(const std::string& id, int steps);
     void findNewPath(sf::Vector2f start, sf::Vector2f target);
+
+    MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
 
 };
 
