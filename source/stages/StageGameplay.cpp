@@ -1,4 +1,4 @@
-#include "StageGameplay.h"
+	#include "StageGameplay.h"
 
 #include "../GameManager.h"
 
@@ -19,8 +19,10 @@ void StageGameplay::start() {
 	normalView.setSize(sf::Vector2f(window->getSize()));
     normalView.setCenter(window->getSize().x / 2, window->getSize().y / 2);
 
-    camera.getView().setSize(sf::Vector2f(window->getSize()));
-    hud.init(map, window->getSize());
+	camera.getView().setSize(sf::Vector2f(window->getSize()));
+	debug.camera = camera;
+
+	hud.init(map, window->getSize());
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -66,55 +68,56 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                     if (event.mouseWheel.delta == -1)
                         hud.getMinimap().scale(0.9f);
                 }
-            } else camera.handleEvent(event);
+			}
+
+			else (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                 if (hud.interact(map, windowMousePosition) == false)
                     map.interact(player);
             }
 
-            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right) {
+            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right)
                 map.getInteraction().setChosenObject("");
-            }
 
-			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape) {
+
+			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
 				gameManager.switchToMenu();
-			}
         }
     }
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
+		/* IMGUI */
 		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
-		DrawEditor();
 
-        camera.handleInput(fixedMousePosition);
-
-        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+		/* UPDATE GAME*/
 
         hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
 
+		updateCamera();
         map.update(fixedMousePosition, camera.getView());
         hud.update(map, windowMousePosition);
         player.update();
 
-        window->clear(sf::Color(0, 150, 255));
+		/* RENDER GAME */
+		window->clear(sf::Color(0, 150, 255));
 
-        window->setView(camera.getView());
         map.render(*window);
         window->draw(player);
 
-        window->setView(normalView);
+		this->drawCameraRegion();
 
+		/* HUD */
+        window->setView(normalView);
         window->draw(hud);
+        this->drawEditor();
 
 		ImGui::SFML::Render(*window);
 
+		/* SWAP BUFFERS*/
         window->display();
-
-        //window->setView(window->getDefaultView());
     }
 }
 
@@ -122,10 +125,61 @@ void StageGameplay::resetGameState() {
 
 }
 
-void StageGameplay::DrawEditor() {
+void StageGameplay::updateCamera(void) {
+    if (debug.enableDebugCamera) {
+        window->setView(debug.camera.getView());
+
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
+            camera.handleInput(fixedMousePosition);
+
+        else debug.camera.handleInput(fixedMousePosition);
+
+        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getView().getCenter()));
+    }
+
+    else {
+        window->setView(camera.getView());
+        camera.handleInput(fixedMousePosition);
+
+        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+    }
+}
+
+void StageGameplay::drawCameraRegion(void) {
+    if (debug.enableDebugCamera) {
+        sf::View view = camera.getView();
+
+        sf::RectangleShape shape;
+        shape.setFillColor(sf::Color(255, 0, 255, 100));
+        shape.setSize(view.getSize());
+        shape.setPosition(view.getCenter() - shape.getSize() / 2.0f);
+
+        window->draw(shape);
+    }
+}
+
+void StageGameplay::drawEditor() {
 	DeltaTime &dt = DeltaTime::get();
-	ImGui::Begin("Performance");
+	ImGui::Begin("Debug");
+	ImGui::Text("Performance:", "");
 	ImGui::Text("FPS %i", dt.getFps());
 	ImGui::Text("DT %f", dt.getDt());
+
+	ImGui::Spacing();
+	ImGui::Separator();
+	ImGui::Spacing();
+
+	ImGui::Text("Camera");
+	if (ImGui::Checkbox("enableDebugCamera (F1)", &debug.enableDebugCamera)) {
+		if (debug.enableDebugCamera)
+			debug.camera = camera;
+	}
+
+	if (ImGui::Checkbox("Culling", &debug.culling)) {
+		// ???
+	}
+
 	ImGui::End();
 }
