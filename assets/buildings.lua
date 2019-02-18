@@ -36,9 +36,6 @@ buildings = {
         tileWidth = 2,
         tileHeight = 1,
         useShadow = "true",
-        shadowTexture = "assets/buildings/city_hall_shadow.png",
-        shadowX = -105,
-        shadowY = -81,
 
         name = "City Hall",
         description = "A heart of the entire city.",
@@ -57,9 +54,6 @@ buildings = {
         tileWidth = 1,
         tileHeight = 1,
         useShadow = "true",
-        shadowTexture = "assets/buildings/house_shadow.png",
-        shadowX = -55,
-        shadowY = -37,
 
         name = "House",
         description = "House for your people.\nCan accommodate five men.",
@@ -79,9 +73,6 @@ buildings = {
         tileWidth = 2,
         tileHeight = 1,
         useShadow = "true",
-        shadowTexture = "assets/buildings/wood_camp_shadow.png",
-        shadowX = -70,
-        shadowY = -52,
 
         name = "Wood Camp",
         description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
