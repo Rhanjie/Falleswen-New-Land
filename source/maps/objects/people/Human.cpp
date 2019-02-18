@@ -139,13 +139,3 @@ void Human::setNewTileUnderFeet() {
 
     else this->setPosition(tilesUnder[0]->getPosition());
 }
-
-void Human::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    MapObject::draw(target, states);
-
-    sf::RectangleShape shape;
-    shape.setSize(sf::Vector2f(5, 5));
-    shape.setFillColor(sf::Color::Red);
-    shape.setPosition(getPosition());
-    target.draw(shape);
-}

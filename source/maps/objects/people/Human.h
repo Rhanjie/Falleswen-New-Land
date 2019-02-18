@@ -59,7 +59,6 @@ private:
     float speed = 50;
 
     void setNewTileUnderFeet();
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 
 };
 
