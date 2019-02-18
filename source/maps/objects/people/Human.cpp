@@ -6,16 +6,22 @@
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getPosition(), mapHandle, tilesUnder, false) {
+    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
     this->animation->addSprite(&sprite);
 
+    sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height / 2);
+
     this->building = building;
     this->owner = owner;
 
-    this->name = "John";
+    //TODO: Better names generator
+    std::string names[] = {"John", "James", "Rob", "Garen", "Jack"};
+    std::string surnames[] = {"Baker", "Stone", "Wood", "Silver"};
+
+    this->name = names[randInt(4)] + " " + surnames[randInt(3)];
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
@@ -77,7 +83,12 @@ void Human::setAnimation(const std::string &id) {
 }*/
 
 void Human::move(sf::Vector2f offset) {
+    if ((offset.x < 0.0f && sprite.getScale().x == 1.0f) ||
+        (offset.x > 0.0f && sprite.getScale().x == -1.0f))
+        sprite.scale(-1.0f, 1.0f);
+
     sprite.move(offset);
+
     positionOnTile = Camera::getMapPosition(sprite.getPosition());
 }
 
@@ -86,11 +97,11 @@ sf::Vector2i Human::getTiledPosition() {
 }
 
 sf::Vector2f Human::getPosition() const {
-    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
+    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2 - sprite.getOrigin().x, sprite.getPosition().y + sprite.getGlobalBounds().height - sprite.getOrigin().y);
 }
 
 void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2, newPosition.y - sprite.getGlobalBounds().height);
+    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x, newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y);
 }
 
 std::string Human::getName() {

@@ -341,7 +341,7 @@ MapObject *Map::getObject(sf::Vector2f position) {
                     (unsigned int)(position.x - (object->second)->getPosition().x),
                     (unsigned int)(position.y - (object->second)->getPosition().y));
 
-            if (color != sf::Color(0, 0, 0, 0))
+            if (color != sf::Color(255, 255, 255, 0))
                 return object->second;
         }
     }

@@ -48,6 +48,8 @@ private:
 
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
+    float spriteScaleX = 1.f;
+
     //TODO: Scriptable test
     std::vector<Task*>tasks;
     sol::state lua;

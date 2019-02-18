@@ -8,6 +8,7 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
     this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -28,6 +29,7 @@ void MapWoodCamp::updatePlayer() {
 
 void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
 
     //TODO: Lua support
     if (worker.isIdle()) {
@@ -42,8 +44,9 @@ void MapWoodCamp::updateWork() {
         }
 
         else if (timer >= 3){
-            worker.addNewTask(new TaskGoTo(type, &worker, "tree"));
-            worker.addNewTask(new TaskGather(type, &worker, "tree"));
+            std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
+            worker.addNewTask(new TaskGoTo(type, &worker, targetId));
+            worker.addNewTask(new TaskGather(type, &worker, targetId));
             worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
             //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
 
