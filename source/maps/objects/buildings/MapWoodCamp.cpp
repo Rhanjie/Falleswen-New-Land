@@ -8,6 +8,7 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
     this->loadLuaValues(texture);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -28,6 +29,7 @@ void MapWoodCamp::updatePlayer() {
 
 void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
 
     //TODO: Lua support
     if (worker.isIdle()) {
