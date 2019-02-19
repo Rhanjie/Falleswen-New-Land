@@ -121,6 +121,9 @@ bool MapObject::getMovingBlock() {
 
 //TODO: Improve sort method
 bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
+    if (first->getLowestTile() == nullptr || second->getLowestTile() == nullptr)
+        return false;
+
     float firstY = first->getLowestTile()->getPosition().y;
     float secondY = second->getLowestTile()->getPosition().y;
 

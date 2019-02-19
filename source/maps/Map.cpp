@@ -80,7 +80,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         //TODO: Add getHumans() method
         for (auto &human : player->humans) {
             if (this->isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) {
-                drawable.emplace_back(&*human.second);
+                drawable.emplace_back(human.second);
             }
         }
 
