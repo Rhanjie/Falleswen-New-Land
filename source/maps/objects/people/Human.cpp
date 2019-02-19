@@ -77,11 +77,6 @@ void Human::setAnimation(const std::string &id) {
     animation->set(id);
 }
 
-/*void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition);
-    positionOnTile = Camera::getMapPosition(newPosition);
-}*/
-
 void Human::move(sf::Vector2f offset) {
     if ((offset.x < 0.0f && sprite.getScale().x == 1.0f) ||
         (offset.x > 0.0f && sprite.getScale().x == -1.0f))
@@ -102,6 +97,7 @@ sf::Vector2f Human::getPosition() const {
 
 void Human::setPosition(sf::Vector2f newPosition) {
     sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x, newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y);
+    positionOnTile = Camera::getMapPosition(newPosition);
 }
 
 std::string Human::getName() {

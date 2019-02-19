@@ -21,6 +21,7 @@ private:
     std::vector<MapTile*> path;
     Pathfinder *pathfinder = nullptr;
     MapTile *currentTile = nullptr;
+
     float probability = 0;
     bool found = false;
 

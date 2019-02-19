@@ -21,7 +21,6 @@ public:
     void update() override;
 
     void addNewTask(Task* newTask);
-
     void setAnimation(const std::string& id);
 
     void move(sf::Vector2f offset);
@@ -41,6 +40,7 @@ private:
     Animation* animation;
     sf::Vector2i positionOnTile;
 
+    //TODO: Change it later
     //std::shared_ptr<MapBuilding> building;
     //std::shared_ptr<PlayerData> owner;
     MapBuilding* building;
