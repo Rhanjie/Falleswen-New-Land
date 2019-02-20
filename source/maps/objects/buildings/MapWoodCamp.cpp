@@ -31,6 +31,14 @@ void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
     furtherDesc += "\nWorker: " + worker.getName();
 
+    if (worker.isIdle()) {
+        std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
+
+        worker.addNewTask(new TaskGoTo(type, &worker, targetId));
+        worker.addNewTask(new TaskGather(type, &worker, targetId));
+        worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
+    }
+
     //TODO: Lua support
     if (worker.isIdle()) {
         if (woodAmount >= 10) {
@@ -43,7 +51,7 @@ void MapWoodCamp::updateWork() {
             woodAmount = 0;
         }
 
-        else if (timer >= 3){
+        else /*if (timer >= 3)*/{
             std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
             worker.addNewTask(new TaskGoTo(type, &worker, targetId));
             worker.addNewTask(new TaskGather(type, &worker, targetId));
@@ -55,7 +63,7 @@ void MapWoodCamp::updateWork() {
             timer = 0;
         }
 
-        else timer += 1 * DeltaTime::getDt();
+        //else timer += 1 * DeltaTime::getDt();
     }
 }
 

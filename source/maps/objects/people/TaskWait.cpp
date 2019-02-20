@@ -1,0 +1,24 @@
+#include "TaskWait.h"
+
+#include "TaskGather.h"
+#include "Human.h"
+#include "../../../players/PlayerData.h"
+#include "../../Map.h"
+
+TaskWait::TaskWait(const std::string& id, Human* executor, float seconds)
+        : Task(id, executor) {
+
+    this->timeToEnd = seconds;
+}
+
+void TaskWait::start() {
+    executor->setAnimation("walkWithStuff");
+}
+
+void TaskWait::executeTask() {
+    timer += 1 * DeltaTime::getDt();
+
+    if (timer >= timeToEnd) {
+        status = FINISHED;
+    }
+}

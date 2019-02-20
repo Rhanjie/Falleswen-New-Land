@@ -46,16 +46,8 @@ void Human::update() {
         this->setNewTileUnderFeet();
 
     if (!tasks.empty()) {
-        if (tasks[0]->getStatus() != Task::UNFINISHED) {
-            tasks.erase(tasks.begin());
-
-            if (!tasks.empty())
-                 tasks[0]->start();
-
-            else this->animation->set("idle");
-        }
-
-        else tasks[0]->executeTask();
+        if (tasks[0]->getStatus() == Task::UNFINISHED)
+            tasks[0]->executeTask();
     }
 
     else this->animation->set("idle");
@@ -134,4 +126,16 @@ void Human::setNewTileUnderFeet() {
     }
 
     else this->setPosition(tilesUnder[0]->getPosition());
+}
+
+void Human::clearTaskIfFinished() {
+    if (!tasks.empty()) {
+        if (tasks[0]->getStatus() == Task::UNFINISHED)
+            tasks.erase(tasks.begin());
+
+        if (!tasks.empty())
+            tasks[0]->start();
+
+        else this->animation->set("idle");
+    }
 }

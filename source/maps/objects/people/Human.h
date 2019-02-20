@@ -6,6 +6,7 @@
 #include "../../MapRenderedObject.h"
 #include "TaskGoTo.h"
 #include "TaskGather.h"
+#include "TaskWait.h"
 //#include "../../utilities/Camera.h"
 
 class MapBuilding;
@@ -22,6 +23,7 @@ public:
 
     void addNewTask(Task* newTask);
     void setAnimation(const std::string& id);
+    void clearTaskIfFinished();
 
     void move(sf::Vector2f offset);
     sf::Vector2i getTiledPosition();
