@@ -13,6 +13,7 @@ public:
 
     void start() override;
     void executeTask() override;
+    void reset() override;
 
 private:
     sf::Vector2f newPosition;

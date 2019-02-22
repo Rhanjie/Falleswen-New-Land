@@ -16,6 +16,8 @@ void TaskWait::start() {
 }
 
 void TaskWait::executeTask() {
+    Task::executeTask();
+
     timer += 1 * DeltaTime::getDt();
 
     if (timer >= timeToEnd) {

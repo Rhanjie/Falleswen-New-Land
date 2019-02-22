@@ -26,6 +26,8 @@ void TaskGoTo::start() {
 }
 
 void TaskGoTo::executeTask() {
+    Task::executeTask();
+
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
@@ -173,4 +175,18 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     }
 
     return nullptr;
+}
+
+void TaskGoTo::reset() {
+    path.clear();
+
+    pathfinder = nullptr;
+    currentTile = nullptr;
+
+    executorSpeed = 0.0f;
+    probability = 0;
+    found = false;
+
+
+    Task::reset();
 }

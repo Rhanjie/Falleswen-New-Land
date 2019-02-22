@@ -9,6 +9,23 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
     furtherDesc += "\nWorker: " + worker.getName();
+
+
+    Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    backToWork->setBehaviourIfSuccess([this]() -> void {
+        Logger::debug("Success! " + this->getUniqueId());
+
+        //worker.changeTask("findTree");
+    });
+
+    backToWork->setBehaviourIfFail([this]() -> void {
+        Logger::debug("Fail! :(");
+
+        worker.resetCurrentTask();
+    });
+
+    worker.defineTask("backToWork", backToWork);
+    worker.changeTask("backToWork");
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -32,6 +49,14 @@ void MapWoodCamp::updateWork() {
     furtherDesc += "\nWorker: " + worker.getName();
 
     if (worker.isIdle()) {
+        //worker.changeTask("backToWork");
+    }
+
+    /*if (worker.getCurrentTask()->getStatus() != Task::UNFINISHED) {
+        worker->
+    }*/
+
+    /*if (worker.isIdle()) {
         std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
 
         worker.addNewTask(new TaskGoTo(type, &worker, targetId));
@@ -51,7 +76,7 @@ void MapWoodCamp::updateWork() {
             woodAmount = 0;
         }
 
-        else /*if (timer >= 3)*/{
+        else if (timer >= 3){
             std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
             worker.addNewTask(new TaskGoTo(type, &worker, targetId));
             worker.addNewTask(new TaskGather(type, &worker, targetId));
@@ -64,7 +89,7 @@ void MapWoodCamp::updateWork() {
         }
 
         //else timer += 1 * DeltaTime::getDt();
-    }
+    }*/
 }
 
 void MapWoodCamp::loadLuaValues(const ExTexture &texture) {

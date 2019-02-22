@@ -21,7 +21,11 @@ public:
 
     void update() override;
 
-    void addNewTask(Task* newTask);
+    void defineTask(const std::string &id, Task* task);
+    void changeTask(const std::string &id);
+    void resetCurrentTask();
+    void finishCurrentTask();
+
     void setAnimation(const std::string& id);
     void clearTaskIfFinished();
 
@@ -34,7 +38,7 @@ public:
     std::string getName();
     float getSpeed();
 
-    std::vector<Task*> &getTaskList();
+    Task* getCurrentTask();
 
     bool isIdle();
 
@@ -42,18 +46,15 @@ private:
     Animation* animation;
     sf::Vector2i positionOnTile;
 
-    //TODO: Change it later
-    //std::shared_ptr<MapBuilding> building;
-    //std::shared_ptr<PlayerData> owner;
     MapBuilding* building;
     PlayerData* owner;
 
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
-    float spriteScaleX = 1.f;
-
     //TODO: Scriptable test
-    std::vector<Task*>tasks;
+    std::map<std::string, Task*>definedTasks;
+    Task* currentTask = nullptr;
+    //std::vector<Task*>tasks;
     sol::state lua;
 
     //TODO: Add names list

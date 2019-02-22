@@ -20,6 +20,8 @@ void TaskGather::start() {
 }
 
 void TaskGather::executeTask() {
+    Task::executeTask();
+
     timer += 1 * DeltaTime::getDt();
 
     if (timer >= 3) {

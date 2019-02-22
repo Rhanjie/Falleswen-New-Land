@@ -25,7 +25,7 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
+    //this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
 
     this->setNewTileUnderFeet();
     lastTiledPosition = Camera::getMapPosition(this->getPosition());
@@ -45,10 +45,8 @@ void Human::update() {
     if (lastTiledPosition != Camera::getMapPosition(this->getPosition()))
         this->setNewTileUnderFeet();
 
-    if (!tasks.empty()) {
-        if (tasks[0]->getStatus() == Task::UNFINISHED)
-            tasks[0]->executeTask();
-    }
+    if (currentTask != nullptr)
+        currentTask->executeTask();
 
     else this->animation->set("idle");
 
@@ -56,13 +54,6 @@ void Human::update() {
 
     //lua["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
     //this->setPosition(sf::Vector2f(lua.get<float>("X"), lua.get<float>("Y")));
-}
-
-void Human::addNewTask(Task *newTask) {
-    tasks.emplace_back(newTask);
-
-    if (tasks.size() == 1)
-        tasks[0]->start();
 }
 
 void Human::setAnimation(const std::string &id) {
@@ -105,11 +96,11 @@ PlayerData *Human::getOwner() {
 }
 
 bool Human::isIdle() {
-    return tasks.empty();
+    return currentTask == nullptr;
 }
 
-std::vector<Task *> &Human::getTaskList() {
-    return tasks;
+Task* Human::getCurrentTask() {
+    return currentTask;
 }
 
 void Human::setNewTileUnderFeet() {
@@ -129,13 +120,38 @@ void Human::setNewTileUnderFeet() {
 }
 
 void Human::clearTaskIfFinished() {
-    if (!tasks.empty()) {
-        if (tasks[0]->getStatus() == Task::UNFINISHED)
-            tasks.erase(tasks.begin());
-
-        if (!tasks.empty())
-            tasks[0]->start();
-
-        else this->animation->set("idle");
+    if (currentTask != nullptr) {
+        if (currentTask->getStatus() != Task::UNFINISHED)
+            currentTask = nullptr;
     }
+
+    else this->animation->set("idle");
+}
+
+void Human::defineTask(const std::string &id, Task *task) {
+    if (definedTasks.find(id) != definedTasks.end())
+        Logger::debug("Found another task used id '" + id + "! Replaced...");
+
+    definedTasks[id] = task;
+}
+
+void Human::changeTask(const std::string &id) {
+    if (definedTasks.find(id) == definedTasks.end()) {
+        Logger::warning("Task with id '" + id + " not found!");
+
+        currentTask = nullptr;
+    }
+
+    else { currentTask = definedTasks[id];
+
+    currentTask->start();}
+}
+
+void Human::resetCurrentTask() {
+    if (currentTask != nullptr)
+        currentTask->reset();
+}
+
+void Human::finishCurrentTask() {
+    currentTask = nullptr;
 }
