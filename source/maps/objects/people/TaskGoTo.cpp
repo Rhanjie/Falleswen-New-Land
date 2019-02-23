@@ -5,16 +5,25 @@
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition)
         : Task(id, executor) {
 
+    this->targetId = "";
     this->newPosition = newPosition;
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &targetId)
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::string targetId)
         : Task(id, executor) {
 
-    this->newPosition = this->findClosestObject(targetId, 5);
+    this->targetId = targetId;
 }
 
 void TaskGoTo::start() {
+    Task::start();
+
+    if (!targetId.empty())
+        this->newPosition = this->findClosestObject(targetId, 5);
+
+    if (status != UNFINISHED)
+        return;
+
     if (pathfinder == nullptr)
         this->findNewPath(executor->getPosition(), newPosition);
 
@@ -28,6 +37,9 @@ void TaskGoTo::start() {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
+    if (status != UNFINISHED)
+        return;
+
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
@@ -40,7 +52,6 @@ void TaskGoTo::executeTask() {
                 if (currentTile == nullptr) {
                     status = BROKEN; return;
                 }
-
             }
 
             else { status = BROKEN; return; }
@@ -186,7 +197,6 @@ void TaskGoTo::reset() {
     executorSpeed = 0.0f;
     probability = 0;
     found = false;
-
 
     Task::reset();
 }

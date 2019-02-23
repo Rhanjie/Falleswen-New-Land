@@ -18,6 +18,7 @@ private:
 
     float timeToEnd = 0;
 
+    void reset() override;
 };
 
 #endif //IZOGAME_TASKWAIT_H

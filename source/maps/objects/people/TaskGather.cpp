@@ -10,6 +10,8 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
 }
 
 void TaskGather::start() {
+    Task::start();
+
     unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
     target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
 
@@ -21,6 +23,9 @@ void TaskGather::start() {
 
 void TaskGather::executeTask() {
     Task::executeTask();
+
+    if (status != UNFINISHED)
+        return;
 
     timer += 1 * DeltaTime::getDt();
 
@@ -37,4 +42,12 @@ void TaskGather::executeTask() {
 
         else status = BROKEN;
     }
+}
+
+void TaskGather::reset() {
+    timer = 0;
+    target = nullptr;
+    clock.restart();
+
+    Task::reset();
 }

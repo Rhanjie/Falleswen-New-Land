@@ -9,13 +9,13 @@ class Human;
 class TaskGoTo: public Task {
 public:
     TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition);
-    TaskGoTo(const std::string& id, Human* executor, const std::string& targetId);
+    TaskGoTo(const std::string& id, Human* executor, std::string targetId);
 
     void start() override;
     void executeTask() override;
-    void reset() override;
 
 private:
+    std::string targetId = "";
     sf::Vector2f newPosition;
     float executorSpeed = 0.0f;
 
@@ -31,6 +31,7 @@ private:
 
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
 
+    void reset() override;
 };
 
 #endif //IZOGAME_TASKGOTO_H

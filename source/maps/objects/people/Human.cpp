@@ -119,15 +119,6 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::clearTaskIfFinished() {
-    if (currentTask != nullptr) {
-        if (currentTask->getStatus() != Task::UNFINISHED)
-            currentTask = nullptr;
-    }
-
-    else this->animation->set("idle");
-}
-
 void Human::defineTask(const std::string &id, Task *task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "! Replaced...");
@@ -142,14 +133,16 @@ void Human::changeTask(const std::string &id) {
         currentTask = nullptr;
     }
 
-    else { currentTask = definedTasks[id];
-
-    currentTask->start();}
+    else {
+        currentTask = definedTasks[id];
+        currentTask->start();
+    }
 }
 
 void Human::resetCurrentTask() {
-    if (currentTask != nullptr)
-        currentTask->reset();
+    if (currentTask != nullptr) {
+        currentTask->start();
+    }
 }
 
 void Human::finishCurrentTask() {

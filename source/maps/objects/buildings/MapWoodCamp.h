@@ -20,12 +20,12 @@ protected:
     Human worker;
     int woodAmount = 0;
 
-    float timer = 0;
     std::string ownerId = "";
 
     void loadLuaValues(const ExTexture &texture) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+    void registerTasks();
 };
 
 #endif //IZOGAME_MAPWOODCAMP_H

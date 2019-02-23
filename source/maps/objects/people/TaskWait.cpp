@@ -24,3 +24,9 @@ void TaskWait::executeTask() {
         status = FINISHED;
     }
 }
+
+void TaskWait::reset() {
+    timer = 0;
+
+    Task::reset();
+}

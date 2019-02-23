@@ -27,7 +27,6 @@ public:
     void finishCurrentTask();
 
     void setAnimation(const std::string& id);
-    void clearTaskIfFinished();
 
     void move(sf::Vector2f offset);
     sf::Vector2i getTiledPosition();

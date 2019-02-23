@@ -10,22 +10,7 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
     furtherDesc += "\nWorker: " + worker.getName();
 
-
-    Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
-    backToWork->setBehaviourIfSuccess([this]() -> void {
-        Logger::debug("Success! " + this->getUniqueId());
-
-        //worker.changeTask("findTree");
-    });
-
-    backToWork->setBehaviourIfFail([this]() -> void {
-        Logger::debug("Fail! :(");
-
-        worker.resetCurrentTask();
-    });
-
-    worker.defineTask("backToWork", backToWork);
-    worker.changeTask("backToWork");
+    this->registerTasks();
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -49,7 +34,7 @@ void MapWoodCamp::updateWork() {
     furtherDesc += "\nWorker: " + worker.getName();
 
     if (worker.isIdle()) {
-        //worker.changeTask("backToWork");
+        worker.changeTask("backToWork");
     }
 
     /*if (worker.getCurrentTask()->getStatus() != Task::UNFINISHED) {
@@ -98,4 +83,48 @@ void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
 
 void MapWoodCamp::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapObject::draw(target, states);
+}
+
+void MapWoodCamp::registerTasks() {
+    Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    backToWork->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("findTree");
+    });
+
+    backToWork->setBehaviourIfFail([this]() -> void {
+        //wait 2 sec
+
+        worker.resetCurrentTask();
+    });
+
+    //TODO: Find all trees
+    Task* findTree = new TaskGoTo(type, &worker, "tree1");
+    findTree->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("cutTree");
+    });
+
+    findTree->setBehaviourIfFail([this]() -> void {
+        //wait 2 sec
+
+        worker.resetCurrentTask();
+    });
+
+    Task* cutTree = new TaskGather(type, &worker, "tree1");
+    cutTree->setBehaviourIfSuccess([this]() -> void {
+        //worker.getOwner()->getCityHall()->addResource("wood", 12345);
+
+        worker.finishCurrentTask();
+        //worker.changeTask("backToWork");
+    });
+
+    cutTree->setBehaviourIfFail([this]() -> void {
+        //wait 2 sec
+
+        worker.finishCurrentTask();
+        //worker.changeTask("backToWork");
+    });
+
+    worker.defineTask("backToWork", backToWork);
+    worker.defineTask("findTree", findTree);
+    worker.defineTask("cutTree", cutTree);
 }

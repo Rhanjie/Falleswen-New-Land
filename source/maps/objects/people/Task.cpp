@@ -15,6 +15,20 @@ Task::Task(const std::string& id, Human* executor) {
     //this->setPosition(sf::Vector2f(script.get<float>("X"), script.get<float>("Y")));
 }*/
 
+void Task::start() {
+    this->reset();
+}
+
+void Task::executeTask() {
+    if (finishTask())
+        return;
+}
+
+void Task::reset() {
+    status = UNFINISHED;
+    executedFinishCode = false;
+}
+
 std::string Task::getId() {
     return id;
 }
@@ -31,22 +45,18 @@ void Task::setBehaviourIfFail(std::function<void()> ifFail) {
     this->ifFail = ifFail;
 }
 
-void Task::reset() {
-    status = UNFINISHED;
-    this->start();
-}
-
 bool Task::finishTask() {
-    if (status != UNFINISHED) {
-        executor->finishCurrentTask();
+    if (!executedFinishCode && status != UNFINISHED) {
+        executedFinishCode = true;
 
         switch (status) {
             case FINISHED:
-                ifSuccess();
+                this->ifSuccess();
                 return true;
 
             case BROKEN:
-                ifFail();
+                this->ifFail();
+                executor->setAnimation("idle");
                 return true;
 
             default:
@@ -55,9 +65,4 @@ bool Task::finishTask() {
     }
 
     else return false;
-}
-
-void Task::executeTask() {
-    if (finishTask())
-        return;
 }

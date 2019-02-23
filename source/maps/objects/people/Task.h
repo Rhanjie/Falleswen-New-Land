@@ -15,9 +15,8 @@ public:
 
     enum Status {UNFINISHED, BROKEN, FINISHED};
 
-    virtual void start(){}
+    virtual void start();
     virtual void executeTask();
-    virtual void reset();
 
     std::string getId();
     Status getStatus();
@@ -32,11 +31,13 @@ protected:
     Human* executor;
     //sol::state script;
 
-    //[]()->void test;
-    std::function<void()> ifSuccess = [&]() {}; //Task*
+    std::function<void()> ifSuccess = [&]() {};
     std::function<void()> ifFail    = [&]() {};
 
+    bool executedFinishCode = false;
     Status status = UNFINISHED;
+
+    virtual void reset();
 };
 
 #endif //IZOGAME_TASK_H

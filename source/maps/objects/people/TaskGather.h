@@ -20,6 +20,7 @@ private:
     std::string targetType = "";
     MapObject* target = nullptr;
 
+    void reset() override;
 };
 
 #endif //IZOGAME_TASKGATHER_H
