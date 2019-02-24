@@ -45,10 +45,23 @@ void Human::update() {
     if (lastTiledPosition != Camera::getMapPosition(this->getPosition()))
         this->setNewTileUnderFeet();
 
-    if (currentTask != nullptr)
-        currentTask->executeTask();
+    if (timeToWait == 0) {
+        if (currentTask != nullptr)
+            currentTask->executeTask();
 
-    else this->animation->set("idle");
+        else this->animation->set("idle");
+    }
+
+    else {
+        timer += 1 * DeltaTime::getDt();
+
+        if (timer >= timeToWait) {
+            timer = 0;
+            timeToWait = 0;
+        }
+
+        else this->animation->set("idle");
+    }
 
     animation->play();
 
@@ -121,14 +134,14 @@ void Human::setNewTileUnderFeet() {
 
 void Human::defineTask(const std::string &id, Task *task) {
     if (definedTasks.find(id) != definedTasks.end())
-        Logger::debug("Found another task used id '" + id + "! Replaced...");
+        Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
     definedTasks[id] = task;
 }
 
 void Human::changeTask(const std::string &id) {
     if (definedTasks.find(id) == definedTasks.end()) {
-        Logger::warning("Task with id '" + id + " not found!");
+        Logger::warning("Task with id '" + id + "' not found!");
 
         currentTask = nullptr;
     }
@@ -140,11 +153,14 @@ void Human::changeTask(const std::string &id) {
 }
 
 void Human::resetCurrentTask() {
-    if (currentTask != nullptr) {
+    if (currentTask != nullptr)
         currentTask->start();
-    }
 }
 
 void Human::finishCurrentTask() {
     currentTask = nullptr;
+}
+
+void Human::wait(float seconds) {
+    timeToWait = seconds;
 }

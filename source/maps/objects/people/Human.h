@@ -37,6 +37,8 @@ public:
     std::string getName();
     float getSpeed();
 
+    void wait(float seconds);
+
     Task* getCurrentTask();
 
     bool isIdle();
@@ -53,8 +55,9 @@ private:
     //TODO: Scriptable test
     std::map<std::string, Task*>definedTasks;
     Task* currentTask = nullptr;
-    //std::vector<Task*>tasks;
-    sol::state lua;
+    //sol::state lua;
+    float timer = 0;
+    float timeToWait = 0;
 
     //TODO: Add names list
     int health = 100;
