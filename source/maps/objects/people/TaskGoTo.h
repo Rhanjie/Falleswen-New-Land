@@ -8,8 +8,8 @@
 class Human;
 class TaskGoTo: public Task {
 public:
-    TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition);
-    TaskGoTo(const std::string& id, Human* executor, std::string targetId);
+    TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, std::string targetId, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;

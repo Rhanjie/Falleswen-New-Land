@@ -8,7 +8,7 @@
 class Human;
 class TaskWait: public Task {
 public:
-    TaskWait(const std::string& id, Human* executor, float seconds);
+    TaskWait(const std::string& id, Human* executor, float seconds, const std::string& animationId = "idle");
 
     void start() override;
     void executeTask() override;

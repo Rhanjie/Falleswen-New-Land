@@ -5,14 +5,13 @@
 #include "../../../players/PlayerData.h"
 #include "../../Map.h"
 
-TaskWait::TaskWait(const std::string& id, Human* executor, float seconds)
-        : Task(id, executor) {
+TaskWait::TaskWait(const std::string& id, Human* executor, float seconds, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
     this->timeToEnd = seconds;
 }
 
 void TaskWait::start() {
-    executor->setAnimation("walkWithStuff");
 }
 
 void TaskWait::executeTask() {

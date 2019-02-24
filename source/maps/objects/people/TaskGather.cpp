@@ -3,8 +3,8 @@
 #include "../../../players/PlayerData.h"
 #include "../../Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType)
-        : Task(id, executor) {
+TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
     this->targetType = targetType;
 }
@@ -18,7 +18,7 @@ void TaskGather::start() {
     if (target == nullptr || target->getType() != targetType)
         status = BROKEN;
 
-    executor->setAnimation("gather");
+    //else executor->setAnimation(animationId);
 }
 
 void TaskGather::executeTask() {

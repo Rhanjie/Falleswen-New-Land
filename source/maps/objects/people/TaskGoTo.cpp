@@ -2,15 +2,15 @@
 #include "Human.h"
 #include "../../../utilities/Camera.h"
 
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition)
-        : Task(id, executor) {
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
     this->targetId = "";
     this->newPosition = newPosition;
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::string targetId)
-        : Task(id, executor) {
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::string targetId, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
     this->targetId = targetId;
 }
@@ -47,7 +47,6 @@ void TaskGoTo::executeTask() {
             path = pathfinder->getFoundPath();
             if (!path.empty()) {
                 currentTile = path.back();
-                executor->setAnimation("walk");
 
                 if (currentTile == nullptr) {
                     status = BROKEN; return;

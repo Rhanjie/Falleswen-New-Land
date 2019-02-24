@@ -1,8 +1,9 @@
 #include "Task.h"
 #include "Human.h"
 
-Task::Task(const std::string& id, Human* executor) {
+Task::Task(const std::string& id, Human* executor, const std::string& animationId) {
     this->executor = executor;
+    this->animationId = animationId;
 
     //script.open_libraries(sol::lib::base);
     //script.script_file("assets/scripts/goToPosition.lua");
@@ -22,6 +23,8 @@ void Task::start() {
 void Task::executeTask() {
     if (finishTask())
         return;
+
+    executor->setAnimation(animationId);
 }
 
 void Task::reset() {

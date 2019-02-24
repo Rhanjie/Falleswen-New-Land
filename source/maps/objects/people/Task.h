@@ -11,7 +11,7 @@
 class Human;
 class Task {
 public:
-    Task(const std::string& id, Human* executor);
+    Task(const std::string& id, Human* executor, const std::string& animationId);
 
     enum Status {UNFINISHED, BROKEN, FINISHED};
 
@@ -29,6 +29,7 @@ public:
 protected:
     std::string id;
     Human* executor;
+    std::string animationId = "";
     //sol::state script;
 
     std::function<void()> ifSuccess = [&]() {};
