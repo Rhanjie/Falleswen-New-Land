@@ -113,18 +113,42 @@ void MapWoodCamp::registerTasks() {
     cutTree->setBehaviourIfSuccess([this]() -> void {
         //worker.getOwner()->getCityHall()->addResource("wood", 12345);
 
-        worker.finishCurrentTask();
+        worker.changeTask("bringWood");
         //worker.changeTask("backToWork");
     });
 
     cutTree->setBehaviourIfFail([this]() -> void {
         //wait 2 sec
 
-        worker.finishCurrentTask();
+        worker.changeTask("backToWork");
         //worker.changeTask("backToWork");
+    });
+
+    Task* bringWood = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    bringWood->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("bringPlanks");
+    });
+
+    bringWood->setBehaviourIfFail([this]() -> void {
+        //wait 2 sec
+
+        worker.resetCurrentTask();
+    });
+
+    Task* bringPlanks = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    bringPlanks->setBehaviourIfSuccess([this]() -> void {
+        worker.finishCurrentTask();
+    });
+
+    bringPlanks->setBehaviourIfFail([this]() -> void {
+        //wait 2 sec
+
+        worker.resetCurrentTask();
     });
 
     worker.defineTask("backToWork", backToWork);
     worker.defineTask("findTree", findTree);
     worker.defineTask("cutTree", cutTree);
+    worker.defineTask("bringWood", bringWood);
+    worker.defineTask("bringPlanks", bringPlanks);
 }
