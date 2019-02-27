@@ -485,6 +485,10 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
         else if (typeId == "woodCamp")
             objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+
+        else if (typeId == "farm")
+            objects.insert(std::make_pair(uniqueId, new MapFarm(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
     }
 }
 

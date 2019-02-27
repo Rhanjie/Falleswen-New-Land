@@ -6,11 +6,6 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
         : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner)
         , worker(Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner)) {
     this->loadLuaValues(texture);
-
-    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
-    furtherDesc += "\nWorker: " + worker.getName();
-
-    this->registerTasks();
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -23,10 +18,14 @@ void MapWoodCamp::update() {
     worker.update();
 }
 
-
 void MapWoodCamp::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, &worker);
+
+    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
+
+    this->registerTasks();
 }
 
 void MapWoodCamp::updateWork() {

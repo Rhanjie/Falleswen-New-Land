@@ -153,12 +153,12 @@ void Hud::unlockBuildings() {
     statement.setString("");
 
     //TODO: Better icon loader
-    std::string idArray[] = {"house", "woodCamp", "delete"};
+    std::string idArray[] = {"house", "woodCamp", "farm", "delete"};
 
     float posX = centerPanel.getGlobalBounds().left + 10;
 
     iconsPanel.clear();
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         iconsPanel.push_back(new Icon(idArray[i], ResourceManager::getTexture("icon" + std::to_string(i + 2)),
                                       sf::Vector2f(posX + (i * 40), (float)windowSize.y - 50), sf::Vector2f(35, 31)));
     }
