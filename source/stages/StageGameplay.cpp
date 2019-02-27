@@ -11,6 +11,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
 
     normalView = window->getDefaultView();
+
+	assert(UILoadFont("assets/fonts/Inconsolata-Regular.ttf"));
+	UISetProjection(1366, 768);
 }
 
 void StageGameplay::start() {
@@ -40,6 +43,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
     while (window->pollEvent(event)) {
 		ImGui::SFML::ProcessEvent(event);
+		UIProcessEvent(event);
+		hud.processEvent(event);
 
         if (event.type == sf::Event::Closed)
             window->close();
@@ -138,9 +143,11 @@ void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
 		/* IMGUI */
 		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
-		DrawEditor();
+		//DrawEditor();
 
 		/* UPDATE GAME*/
+		UIUpdate(*window);
+
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
 
@@ -162,6 +169,8 @@ void StageGameplay::serve(GameManager &gameManager) {
 		/* HUD */
         window->setView(normalView);
         window->draw(hud);
+
+		UIDraw(*window);
 
 		ImGui::SFML::Render(*window);
 

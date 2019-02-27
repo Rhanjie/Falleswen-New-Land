@@ -6,12 +6,15 @@
 #include "Icon.h"
 #include "../../maps/objects/buildings/MapBuilding.h"
 
+#include "../gui.h"
+
 class Map;
 class Hud : public sf::Drawable {
 public:
     void init(Map& map, sf::Vector2u windowSize);
     void update(Map& map, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
+	void processEvent(const sf::Event &event);
 
     bool interact(Map& map, sf::Vector2f mousePosition);
     void unlockBuildings();
@@ -22,23 +25,24 @@ public:
     Minimap &getMinimap();
 
 private:
-    sf::Font font;
-    sf::Text targetName;
-    sf::Text targetDesc;
-    sf::Text statement;
-
-    sf::Sprite leftPanel, centerPanel, rightPanel;
-    std::vector<Icon*> iconsPanel;
-    sf::Sprite resMoney, resWood, resStone;
-
     sf::Vector2u windowSize;
 
     Minimap minimap;
     MapBuilding* target = nullptr;
 
-    void createLeftPanel();
-    void createRightPanel();
-    void createIconPanel(bool clear);
+	std::string name, desc;
+
+	struct Windows
+	{
+		UIWindow *screen, *toolbar, *map, *weather, *selection, *build;
+	} windows;
+
+	struct ResourcesInfo
+	{
+		uint32_t wood, stone, money, people;
+	};
+
+	ResourcesInfo resourcesInfo;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };

@@ -1,0 +1,112 @@
+#pragma once
+#include <vector>
+#include <string>
+#include <SFML/Graphics.hpp>
+
+struct UIBatch
+{
+	sf::VertexArray vertices;
+	const sf::Texture *texture;
+};
+
+struct UIDrawList
+{
+	std::vector<UIBatch>batches;
+};
+
+/*Input*/
+struct UIInputMouse
+{
+	sf::Vector2f position;
+	bool pressed[3], released[3];
+	bool down[3];
+};
+
+struct UIInput
+{
+	UIInputMouse mouse;
+};
+
+struct UIWindow
+{
+	sf::FloatRect rect;
+	sf::Color color;
+	std::string name;
+	UIDrawList draw_list;
+	bool show;
+};
+
+enum UIThemeColors
+{
+	UIColor_Button,
+	UIColor_ButtonHovered,
+	UIColor_ButtonPressed,
+
+	UIColor_Text,
+
+	UIColor_Window,
+
+	UIColor_Count
+};
+
+struct UITheme
+{
+	sf::Color colors[UIColor_Count];
+};
+
+struct UIState
+{
+	UIInput input;
+	UITheme theme;
+
+	sf::Font font;
+	std::vector<UIWindow*>windows;
+
+	sf::Vector2f viewport;
+};
+
+enum UILayoutType
+{
+	UILayout_Horizontal,
+	UILayout_Vertical,
+	UILayout_Grid
+};
+
+struct UILayout
+{
+	UILayoutType type;
+
+	sf::Vector2f at;
+	float spacing;
+};
+
+UIState *UIGetState(void);
+
+void UISetProjection(int width, int height);
+void UIProcessEvent(const sf::Event &event);
+void UIFree(void);
+bool UILoadFont(const std::string &path);
+
+void UISetTheme(const UITheme &theme);
+UITheme UICreateDefaultTheme(void);
+
+void UIDraw(sf::RenderTarget &render_target);
+void UIUpdate(const sf::Window &window);
+
+/*Layout*/
+UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
+void UIAdvance(UILayout *layout, const sf::Vector2f &size);
+
+/*Widgets*/
+
+void UIToggleWindow(UIWindow *window);
+UIWindow *UICreateWindow
+(float x, float y, float width, float height,
+	const std::string &name, bool transparent = false, bool show = true);
+
+bool UIButton(UIWindow *window,
+	const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
+void UILabel(UIWindow *window,
+	UILayout *layout, const std::string &format, ...);
+void UIImage(UIWindow *window,
+	UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);

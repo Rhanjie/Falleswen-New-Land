@@ -1,169 +1,192 @@
 #include "Hud.h"
 
 void Hud::init(Map& map, sf::Vector2u windowSize) {
-    this->windowSize = windowSize;
-    target = nullptr;
+	uint32_t width = 1366, height = 768;
 
-    centerPanel.setTexture(ResourceManager::getTexture("hudCenterPanel"));
-    leftPanel.setTexture(ResourceManager::getTexture("hudLeftPanel"));
-    rightPanel.setTexture(ResourceManager::getTexture("hudRightPanel"));
+	/*Setup Theme*/
+	UITheme theme = UICreateDefaultTheme();
 
-    this->createLeftPanel();
-    this->createIconPanel(true);
-    this->createRightPanel();
+	theme.colors[UIColor_Button] = sf::Color::White;
+	theme.colors[UIColor_ButtonHovered] = sf::Color::Blue;
+	theme.colors[UIColor_ButtonPressed] = sf::Color::Red;
 
-    resMoney.setTexture(ResourceManager::getTexture("iconResourceMoney"));
-    resWood. setTexture(ResourceManager::getTexture("iconResourceWood"));
-    resStone.setTexture(ResourceManager::getTexture("iconResourceStone"));
+	theme.colors[UIColor_Text] = sf::Color::Black;
 
-    float resPosition = centerPanel.getGlobalBounds().left + centerPanel.getGlobalBounds().width;
+	theme.colors[UIColor_Window] = sf::Color::Magenta;
 
-    resMoney.setPosition(resPosition - 140, (float)windowSize.y - 43.0f);
-    resWood.setPosition (resPosition - 100, (float)windowSize.y - 43.0f);
-    resStone.setPosition(resPosition - 60, (float)windowSize.y - 43.0f);
+	UISetTheme(theme);
+	
+	windows.screen = UICreateWindow(0.0f, 0.0f, (float)width, (float)height, "Screen", true);
+	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
+	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]");
+	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
+	windows.selection = UICreateWindow(396.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
+	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
 
-    minimap.generateImage(map, windowSize);
+	minimap.generateImage(map, windowSize);
+
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
-    this->windowSize = windowSize;
-    target = nullptr;
+}
 
-    //this->createLeftPanel();
-    this->createIconPanel(false);
-    this->createRightPanel();
-
-    float resPosition = centerPanel.getGlobalBounds().left + centerPanel.getGlobalBounds().width;
-
-    resMoney.setPosition(resPosition - 140, (float)windowSize.y - 43.0f);
-    resWood.setPosition (resPosition - 100, (float)windowSize.y - 43.0f);
-    resStone.setPosition(resPosition - 60, (float)windowSize.y - 43.0f);
-
-    minimap.setWindowSize(windowSize);
+void Hud::processEvent(const sf::Event &event)
+{
+	if (event.type == sf::Event::KeyPressed)
+	{
+		if (event.key.code == sf::Keyboard::B)
+			UIToggleWindow(windows.build);
+		if (event.key.code == sf::Keyboard::M)
+			UIToggleWindow(windows.map);
+	}
 }
 
 void Hud::update(Map &map, sf::Vector2f mousePosition) {
-    if (target != nullptr) {
-        targetName.setString(target->getName());
-        targetDesc.setString(target->getDesc());
-    }
+	{
+		std::string lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing\nelit. Nullam eu mi rutrum, pulvinar lectus ut, interdum\n nibh. Suspendisse in congue justo.";
 
-    for(auto icon : iconsPanel)
-        icon->getGlobalBounds().contains(mousePosition) ? icon->setAlpha(255) : icon->setAlpha(150);
+		/*Toolbar*/
+		{
+			UIWindow *toolbar = windows.toolbar;
+			{
+				sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
+				UILayout layout = UIInitLayout(sf::Vector2f(15.0f, 3.0f), UILayout_Horizontal);
+				layout.spacing = 13.0f;
+
+				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceMoney"));
+				UILabel(toolbar, &layout, "0");
+				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
+				UILabel(toolbar, &layout, "0");
+				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
+				UILabel(toolbar, &layout, "0");
+				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("woodcutter"));
+				UILabel(toolbar, &layout, "0/10");
+			}
+
+			{
+				sf::Vector2f button_size = sf::Vector2f(80.0f, 19.0f);
+				UILayout layout = UIInitLayout(sf::Vector2f(1000.0f, 3.0f), UILayout_Horizontal);
+				if (UIButton(windows.toolbar, button_size, &layout, "Map [M]"))
+				{
+					UIToggleWindow(windows.map);
+				}
+				if (UIButton(windows.toolbar, button_size, &layout, "Research"))
+				{
+
+				}
+				if (UIButton(windows.toolbar, button_size, &layout, "Menu"))
+				{
+					
+				}
+				if (UIButton(windows.toolbar, button_size, &layout, "Log"))
+				{
+
+				}
+			}
+		}
+
+		/*Selection*/
+		{
+			if (UIButton(windows.selection, sf::Vector2f(24.0f, 24.0f),
+				&UIInitLayout(sf::Vector2f(515.0f, 5.0f)), "X"))
+			{
+				UIToggleWindow(windows.selection);
+			}
+
+			{
+				if (target)
+				{
+					windows.selection->show = true;
+
+					sf::Vector2f at = sf::Vector2f(21.0f, 28.0f);
+					sf::Vector2f size = sf::Vector2f(120.0f, 120.0f);
+
+					const sf::Texture *texture = target->getSprite().getTexture();
+
+					UIImage(windows.selection,
+						&UIInitLayout(at), size, *texture);
+					UILabel(windows.selection,
+						&UIInitLayout(sf::Vector2f(150.0f, 45.0f)), name);
+					UILabel(windows.selection,
+						&UIInitLayout(sf::Vector2f(154.0f, 60.0f)), desc);
+				}
+				else
+				{
+					windows.selection->show = false;
+				}
+			}
+		}
+
+		/*Build*/
+		{
+			UILabel(windows.build,
+				&UIInitLayout(sf::Vector2(9.0f, 10.0f)), "BUILD");
+			
+			std::string buildings[] = { "cityHall", "house", "woodCamp", "delete" };
+
+			if (UIButton(windows.screen, sf::Vector2f(252.0f, 37.0f),
+				&UIInitLayout(sf::Vector2f(1106.0f, 713.0f)), "Build [B]"))
+			{
+				UIToggleWindow(windows.build);
+			}
+
+			int icon_number = 1;
+
+			UILayout layout = UIInitLayout(sf::Vector2f(8.0f, 40.0f));
+			//layout.type = UILayout_Grid;
+
+			for (const std::string &building : buildings)
+			{
+				const sf::Texture &texture = ResourceManager::getTexture("icon" + std::to_string(icon_number++));
+
+				if (UIButton(windows.build, sf::Vector2f(40.0f, 40.0f),
+					&layout, building, &texture)) {
+					map.getInteraction().setChosenObject(building);
+				}
+			}
+		}
+
+		/*Weather*/
+		{
+			UILayout layout = UIInitLayout(sf::Vector2f(30.0f, 5.0f));
+			UILabel(windows.weather, &layout, "0 AD JANUARY, 8:53 AM");
+		}
+		
+		/*Map*/
+		{
+			const sf::Texture *texture = minimap.getImage().getTexture();
+			UIImage(windows.map,
+				&UIInitLayout(sf::Vector2f(9.0f, 11.0f)),
+				sf::Vector2f(210.0f, 210.0f), *texture);
+		}
+	}
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    target.draw(centerPanel);
-    target.draw(leftPanel);
-    target.draw(rightPanel);
-
-    for(auto icon : iconsPanel)
-        target.draw(*icon);
-
-    target.draw(minimap.getConstImage());
-
-    target.draw(statement);
-    target.draw(targetName);
-    target.draw(targetDesc);
-
-    target.draw(resMoney);
-    target.draw(resWood);
-    target.draw(resStone);
+	
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
-    target = building;
 
-    targetName.setString(name);
-    targetName.setPosition((float)leftPanel.getTexture()->getSize().x / 2 - targetName.getGlobalBounds().width / 2 + 35,
-                           (float)windowSize.y - leftPanel.getTexture()->getSize().y + 6);
+	target = building;
 
-    targetDesc.setString(desc);
-    targetDesc.setPosition(45, (float)windowSize.y - (float)leftPanel.getTexture()->getSize().y + 30);
+	this->name = name;
+	this->desc = desc;
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
-    for(auto icon : iconsPanel) {
-        if (icon->getGlobalBounds().contains(mousePosition)) {
-            map.getInteraction().setChosenObject(icon->getBuildingId());
-
-            icon->setAlpha(255);
-            return true;
-        }
-
-        else icon->setAlpha(150);
-    }
-
-    return centerPanel.getGlobalBounds().contains(mousePosition);
+	bool input_captured = false;
+	return input_captured;
 }
 
 Minimap &Hud::getMinimap() {
     return minimap;
 }
 
-void Hud::createRightPanel() {
-    rightPanel.setPosition((float)windowSize.x - 35 - (float)rightPanel.getTexture()->getSize().x,
-		                   (float)windowSize.y - 10 - (float)rightPanel.getTexture()->getSize().y);
-    //rightPanel.setRotation(45);
-}
-
-void Hud::createLeftPanel() {
-    leftPanel.setPosition(35, (float)windowSize.y - 10 - (float)leftPanel.getTexture()->getSize().y);
-
-    targetName.setString("");
-    targetDesc.setString("");
-
-    font.loadFromFile("assets/fonts/Romanica.ttf");
-    targetName.setFont(font);
-    targetName.setCharacterSize(15);
-    targetName.setFillColor(sf::Color::White);
-    targetName.setPosition((float)leftPanel.getTexture()->getSize().x / 2 - targetName.getGlobalBounds().width / 2 + 35,
-                           (float)windowSize.y - leftPanel.getTexture()->getSize().y + 3);
-
-    targetDesc = targetName;
-    targetDesc.setPosition(45, (float)windowSize.y - (float)leftPanel.getTexture()->getSize().y + 30);
-}
-
-void Hud::createIconPanel(bool clear) {
-    statement.setFont(font);
-    statement.setFillColor(sf::Color::Black);
-    statement.setCharacterSize(20);
-    statement.setString("Choose a good place for your city hall");
-    statement.setPosition((float)windowSize.x / 2 - (float)centerPanel.getTexture()->getSize().x / 2 + 20,
-                          (float)windowSize.y - (float)centerPanel.getTexture()->getSize().y - 40);
-
-
-    float difference = (float)windowSize.x - ((float)leftPanel.getTexture()->getSize().x + (float)rightPanel.getTexture()->getSize().x + 100);
-
-    centerPanel.setScale(difference / centerPanel.getLocalBounds().width, 1);
-    centerPanel.setPosition((float)leftPanel.getTexture()->getSize().x + 50,
-                            (float)windowSize.y - (float)centerPanel.getTexture()->getSize().y - 10);
-
-
-    if (clear) {
-        iconsPanel.clear();
-
-        float posX = centerPanel.getGlobalBounds().left + 10;
-        iconsPanel.push_back(new Icon("cityHall", ResourceManager::getTexture("icon1"),
-                                      sf::Vector2f(posX, (float) windowSize.y - 50), sf::Vector2f(35, 31)));
-    }
-}
-
 void Hud::unlockBuildings() {
-    statement.setString("");
 
-    //TODO: Better icon loader
-    std::string idArray[] = {"house", "woodCamp", "delete"};
-
-    float posX = centerPanel.getGlobalBounds().left + 10;
-
-    iconsPanel.clear();
-    for (int i = 0; i < 3; i++) {
-        iconsPanel.push_back(new Icon(idArray[i], ResourceManager::getTexture("icon" + std::to_string(i + 2)),
-                                      sf::Vector2f(posX + (i * 40), (float)windowSize.y - 50), sf::Vector2f(35, 31)));
-    }
 }
 
 void Hud::setStatement(const std::string &message) {
-    statement.setString(message);
+
 }
