@@ -53,7 +53,9 @@ buildings = {
 
     house = {
         texture = "assets/buildings/house.png",
-        textureType = "single",
+        textureType = "multi",
+        rows = 1,
+        maxColumns = 2,
         objectType = "building",
         positionDiffY = 14,
         buildBlock = "true",

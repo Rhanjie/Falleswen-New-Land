@@ -17,23 +17,29 @@ ManySprites::ManySprites(const ExTexture &texture) {
     }
 }
 
-sf::Sprite &ManySprites::getRandomSprite() {
+sf::Sprite *ManySprites::getRandomSprite() {
     int y = rand() % sprites.size();
     int x = rand() % sprites[0].size();
 
-    return sprites[y][x];
+    return &sprites[y][x];
 }
 
-sf::Sprite &ManySprites::getSprite(unsigned int x, unsigned int y) {
+sf::Sprite *ManySprites::getSprite(unsigned int x, unsigned int y) {
     if (y <= sprites.size() - 1) {
         if (x <= sprites[y].size() - 1) {
-            return sprites[y][x];
+            return &sprites[y][x];
         }
 
-        else return sprites[y][sprites[y].size() - 1];
+        else return &sprites[y][sprites[y].size() - 1];
     }
 
-    else return sprites[sprites.size() - 1][0];
+    else return nullptr;
 }
 
+unsigned int ManySprites::getRows() {
+    return (unsigned int)sprites.size();
+}
 
+unsigned int ManySprites::getColumns() {
+    return (unsigned int)sprites[0].size();
+}
