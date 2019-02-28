@@ -76,6 +76,10 @@ int MapBuilding::getCurrentLevel() {
 void MapBuilding::updateLevel() {
     auto position = getPosition();
 
-    this->sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
-    this->sprite.setPosition(position);
+    if (maxLevel > 1) {
+        this->sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
+        this->sprite.setPosition(position);
+    }
+
+    else this->sprite.setTexture(ResourceManager::getTexture(type));
 }
