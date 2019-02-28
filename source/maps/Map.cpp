@@ -446,18 +446,22 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         this->choiceGoodBuildingType(typeId, uniqueId, position, tilesUnder, owner);
     }
 
-    else
-    if (ResourceManager::getRawAttribute(typeId, "textureType") != sol::nil &&
-        ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
-            ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
-            objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, true, true)));
-         }
+    else if (ResourceManager::getRawAttribute(typeId, "textureType") != sol::nil) {
+        if (ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
+            if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
+                ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
+                objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
+                        ResourceManager::getTexture(typeId), position, this, tilesUnder, true, true)));
+            }
 
-        else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
-                ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+            else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+        }
 
+        else if (ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "multi") {
+            objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, 10)));
+        }
     }
 
     else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,

@@ -1,0 +1,21 @@
+#ifndef IZOGAME_MAPGROWABLEPLANT_H
+#define IZOGAME_MAPGROWABLEPLANT_H
+
+#include "MapObject.h"
+#include "../../utilities/DeltaTime.h"
+
+class MapGrowablePlant : public MapObject {
+public:
+    MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
+                Map* mapHandle, std::vector<MapTile*> &tilesUnder, float seconds);
+    ~MapGrowablePlant() override;
+
+    void update() override;
+
+
+protected:
+    float timer = 0;
+    float timeToGrow = 0;
+};
+
+#endif //IZOGAME_MAPGROWABLEPLANT_H

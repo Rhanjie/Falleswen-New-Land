@@ -13,6 +13,7 @@
 #include "tiles/MapTile.h"
 
 #include "objects/MapObject.h"
+#include "objects/MapGrowablePlant.h"
 #include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 #include "objects/buildings/MapCityHall.h"

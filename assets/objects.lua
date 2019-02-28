@@ -76,6 +76,17 @@ objects = {
         shadowScale = 1.5;
     },
 
+    farmland = {
+        texture = "assets/plants/farmland.png",
+        textureType = "multi",
+        rows = 1,
+        maxColumns = 4,
+        positionDiffY = 14,
+        colorVariation = {35, 35, 35},
+        buildBlock = "false",
+        useShadow = "false",
+    },
+
     flowers1 = {
         texture = "assets/plants/flowers1.png"
     },
