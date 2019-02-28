@@ -24,7 +24,6 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
 
 	minimap.generateImage(map, windowSize);
-
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -48,22 +47,14 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		/*Toolbar*/
 		{
 			UIWindow *toolbar = windows.toolbar;
-			{
-				sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
-				UILayout layout = UIInitLayout(sf::Vector2f(15.0f, 3.0f), UILayout_Horizontal);
-				layout.spacing = 13.0f;
-
-				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceMoney"));
-				UILabel(toolbar, &layout, "0");
-				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
-				UILabel(toolbar, &layout, "0");
-				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
-				UILabel(toolbar, &layout, "0");
-				UIImage(toolbar, &layout, image_size, ResourceManager::getTexture("woodcutter"));
-				UILabel(toolbar, &layout, "0/10");
-			}
 
 			{
+				{
+					UILayout layout = UIInitLayout(sf::Vector2f(5.0f, 2.0f));
+						UIImage(toolbar, &layout, sf::Vector2f(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
+					UILabel(toolbar, &layout, "0/10");
+				}
+
 				sf::Vector2f button_size = sf::Vector2f(80.0f, 19.0f);
 				UILayout layout = UIInitLayout(sf::Vector2f(1000.0f, 3.0f), UILayout_Horizontal);
 				if (UIButton(windows.toolbar, button_size, &layout, "Map [M]"))
@@ -87,8 +78,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 
 		/*Selection*/
 		{
-			if (UIButton(windows.selection, sf::Vector2f(24.0f, 24.0f),
-				&UIInitLayout(sf::Vector2f(515.0f, 5.0f)), "X"))
+			if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X"))
 			{
 				UIToggleWindow(windows.selection);
 			}
@@ -103,12 +93,9 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 
 					const sf::Texture *texture = target->getSprite().getTexture();
 
-					UIImage(windows.selection,
-						&UIInitLayout(at), size, *texture);
-					UILabel(windows.selection,
-						&UIInitLayout(sf::Vector2f(150.0f, 45.0f)), name);
-					UILabel(windows.selection,
-						&UIInitLayout(sf::Vector2f(154.0f, 60.0f)), desc);
+					UIImage(windows.selection, sf::FloatRect(at, size), *texture);
+					UILabel(windows.selection, sf::Vector2f(150.0f, 45.0f), name);
+					UILabel(windows.selection, sf::Vector2f(154.0f, 60.0f), desc);
 				}
 				else
 				{
@@ -119,13 +106,26 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 
 		/*Build*/
 		{
-			UILabel(windows.build,
-				&UIInitLayout(sf::Vector2(9.0f, 10.0f)), "BUILD");
+			UIWindow *build = windows.build;
+			{
+				sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
+				UILayout layout = UIInitLayout(sf::Vector2f(50.0f, 10.0f), UILayout_Horizontal);
+				layout.spacing = 13.0f;
+
+				UIImage(build, &layout, image_size, ResourceManager::getTexture("iconResourceMoney"));
+				UILabel(build, &layout, "0");
+				UIImage(build, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
+				UILabel(build, &layout, "0");
+				UIImage(build, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
+				UILabel(build, &layout, "0");
+			}
+
+			UILabel(windows.build, sf::Vector2f(9.0f, 10.0f), "BUILD");
 			
 			std::string buildings[] = { "cityHall", "house", "woodCamp", "delete" };
 
-			if (UIButton(windows.screen, sf::Vector2f(252.0f, 37.0f),
-				&UIInitLayout(sf::Vector2f(1106.0f, 713.0f)), "Build [B]"))
+			if (UIButton(windows.screen,
+				sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]"))
 			{
 				UIToggleWindow(windows.build);
 			}
@@ -154,10 +154,11 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		
 		/*Map*/
 		{
+			sf::Vector2f minimap_size = sf::Vector2f(210.0f, 210.0f);
+			minimap.setMinimapSize((sf::Vector2u)minimap_size);
+
 			const sf::Texture *texture = minimap.getImage().getTexture();
-			UIImage(windows.map,
-				&UIInitLayout(sf::Vector2f(9.0f, 11.0f)),
-				sf::Vector2f(210.0f, 210.0f), *texture);
+			UIImage(windows.map, sf::FloatRect(sf::Vector2f(9.0f, 11.0f), minimap_size), *texture);
 		}
 	}
 }

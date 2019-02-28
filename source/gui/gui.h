@@ -104,9 +104,14 @@ UIWindow *UICreateWindow
 (float x, float y, float width, float height,
 	const std::string &name, bool transparent = false, bool show = true);
 
+bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture = 0);
 bool UIButton(UIWindow *window,
 	const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
-void UILabel(UIWindow *window,
+
+sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...);
+sf::FloatRect UILabel(UIWindow *window,
 	UILayout *layout, const std::string &format, ...);
+
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture);
 void UIImage(UIWindow *window,
 	UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);
