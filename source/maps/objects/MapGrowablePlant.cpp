@@ -5,7 +5,7 @@ MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &u
                   sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder, float seconds)
         : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
 
-    this->timeToGrow = randInt(seconds, seconds * 2);
+    this->timeToGrow = (float)randInt((int)seconds * 10, (int)seconds * 20) / 10;
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;

@@ -296,7 +296,7 @@ void Map::generatePlants() {
             los = (unsigned short)randInt(100);
 
             if (los <= probability[0])
-                id = "tree" + std::to_string(randInt(1,4));
+                id = (randInt(100) <= 70) ? "tree" + std::to_string(randInt(1,4)) : "farmland";
 
             else if (los <= probability[0]+probability[1])
                 id = (randInt(100) <= 50) ? "bush" : "fruitBush";

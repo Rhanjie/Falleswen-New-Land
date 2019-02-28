@@ -1,4 +1,5 @@
 #include "MapFarm.h"
+#include "../../Map.h"
 
 MapFarm::MapFarm(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                    Map* mapHandle, std::vector<MapTile *> &tilesUnder, PlayerData* owner)
@@ -23,6 +24,10 @@ void MapFarm::updatePlayer() {
 
     furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
     furtherDesc += "\nWorker: " + worker.getName();
+
+    Map* mapHandle = worker.getOwner()->getMapHandle();
+    //mapHandle->setObject("farmstead", *owner);
+    //mapHandle->getTile()
 
     this->registerTasks();
 }
