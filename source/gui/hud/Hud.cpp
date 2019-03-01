@@ -3,6 +3,8 @@
 #define NOT_IMPLEMENTED assert(0)
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
+    UIFree();
+
 	uint32_t width = 1366, height = 768;
 
 	/*Setup Theme*/
@@ -31,7 +33,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     {
         sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
         sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
-        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_Hide);
+        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_Hide | UIWindow_CloseButton);
         windows.pause_menu->show = false;
     }
 
@@ -310,13 +312,12 @@ void Hud::Minimap(void)
     sf::Vector2f minimap_size = sf::Vector2f(210.0f, 210.0f);
     sf::Vector2f at = window_size / 2.0f - minimap_size / 2.0f;
 
-    minimap.setMinimapSize((sf::Vector2u)minimap_size);
-    minimap.getImage().setPosition(windows.map->rect.left + at.x, windows.map->rect.top + at.y);
-
     const sf::Texture *texture = minimap.getImage().getTexture();
-    const sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture->getSize());
+    sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture->getSize());
 
-    UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect);
+    texture_rect = minimap.getTextureRect();
+
+    UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect/* &texture_rect*/);
 }
 
 void Hud::PauseMenu(void)
