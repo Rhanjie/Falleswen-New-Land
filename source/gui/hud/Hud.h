@@ -6,7 +6,7 @@
 #include "Icon.h"
 #include "../../maps/objects/buildings/MapBuilding.h"
 
-#include "../gui.h"
+#include "../Gui.h"
 
 class Map;
 class Hud : public sf::Drawable {
@@ -26,32 +26,29 @@ public:
 
 private:
     sf::Vector2u windowSize;
-
-    PlayerData *playerData = nullptr;
+    std::string name, desc;
 
     Minimap minimap;
+    PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
 
-	std::string name, desc;
-
-	struct Windows
-	{
+	struct Windows {
         UIWindow *toolbar, *map, *weather, *selection, *build, *pause_menu, *research, *log;
 	} windows;
 
     sf::Vector2f resourceBarPosition = sf::Vector2f(58.0f, 35.0f);
     sf::Vector2f buildingGridPosition = sf::Vector2f(0.0f, 60.0f);
 
-    void draw(sf::RenderTarget& target, sf::RenderStates states) const;
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    void Toolbar(void);
-    void Selection(void);
-    void BuildMenu(Map &map);
-    void WeatherInfo(void);
-    void Minimap(void);
-    void PauseMenu(void);
-    void ResearchMenu(void);
-    void MessageLog(void);
+    void toolbar();
+    void selection();
+    void buildMenu(Map &map);
+    void weatherInfo();
+    void minimapPanel();
+    void pauseMenu();
+    void researchMenu();
+    void messageLog();
 };
 
 #endif //IZOGAME_HUD_H
