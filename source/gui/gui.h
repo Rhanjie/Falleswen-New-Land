@@ -113,7 +113,7 @@ struct UILayout
 };
 
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
-void UIAdvance(UILayout *layout, const sf::Vector2f &size);
+void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size);
 
 bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
 sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...);
