@@ -28,10 +28,10 @@ public:
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
 private:
-    Hud hud;
 	Camera camera;
     Player player;
     Map map;
+    Hud hud;
 
     sf::View normalView;
 

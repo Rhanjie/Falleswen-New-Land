@@ -108,6 +108,8 @@ struct UILayout
 
     sf::Vector2f at;
     float spacing;
+
+    float width;
 };
 
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);

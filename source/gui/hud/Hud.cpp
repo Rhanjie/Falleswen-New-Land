@@ -16,7 +16,12 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 
 	UISetTheme(theme);
 
+    
+    UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
+    UIGetState()->theme.colors[UIColor_Window] = sf::Color(45, 45, 45);
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
+    UIGetState()->theme = prev_theme; //UIPopTheme()?
+
 	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", false, false);
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
 	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);

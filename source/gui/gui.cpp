@@ -413,6 +413,7 @@ UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
     layout.type = UILayout_Horizontal;
     layout.at = at;
     layout.spacing = 5.0f;
+    layout.width = -layout.spacing;
 
     return layout;
 }
@@ -421,11 +422,13 @@ void UIAdvance(UILayout *layout, const sf::Vector2f &size)
 {
     switch (layout->type)
     {
-    case UILayout_Horizontal:
-    {
-        layout->at.x += size.x + layout->spacing;
-    } break;
+        case UILayout_Horizontal:
+        {
+            layout->at.x += size.x + layout->spacing;
+        } break;
     }
+
+    layout->width += size.x + layout->spacing;
 }
 
 bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture)
@@ -435,7 +438,7 @@ bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, cons
         label, texture);
 
     UIAdvance(layout, size);
-
+    
     return result;
 }
 

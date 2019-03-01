@@ -11,7 +11,7 @@
 class Map;
 class Hud : public sf::Drawable {
 public:
-    void init(Map& map, sf::Vector2u windowSize);
+    void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
     void update(Map& map, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
@@ -27,6 +27,8 @@ public:
 private:
     sf::Vector2u windowSize;
 
+    PlayerData *playerData = nullptr;
+
     Minimap minimap;
     MapBuilding* target = nullptr;
 
@@ -37,12 +39,8 @@ private:
 		UIWindow *toolbar, *map, *weather, *selection, *build;
 	} windows;
 
-	struct ResourcesInfo
-	{
-		uint32_t wood, stone, money, people;
-	};
-
-	ResourcesInfo resourcesInfo;
+    sf::Vector2f resourceBarPosition = sf::Vector2f(58.0f, 35.0f);
+    sf::Vector2f buildingGridPosition = sf::Vector2f(0.0f, 60.0f);
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 
