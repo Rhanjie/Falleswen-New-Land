@@ -167,20 +167,15 @@ static void UIPushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use
 			vertices[3].texCoords = sf::Vector2f(bounds.left, bounds.top + bounds.height);
 		}
 
-		{
-			for (sf::Vertex &vertex : vertices)
-			{
-				vertex.color = color;
-				vertex.position = sf::Vector2f(floorf(vertex.position.x), floorf(vertex.position.y));
-			}
-		}
+        {
+            for (sf::Vertex &vertex : vertices)
+            {
+                vertex.color = color;
+                vertex.position = sf::Vector2f(floorf(vertex.position.x), floorf(vertex.position.y));
 
-		{
-			vertex_array->append(vertices[0]);
-			vertex_array->append(vertices[1]);
-			vertex_array->append(vertices[2]);
-			vertex_array->append(vertices[3]);
-		}
+                vertex_array->append(vertex);
+            }
+        }
 
 		float advance = glyph.advance + font.getKerning(*ch, *prev, character_size);
 		position.x += advance;
@@ -277,33 +272,7 @@ void UIUpdate(const sf::Window &window)
 	state->capture_input_next_frame = false;
 }
 
-UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
-{
-	UILayout layout = {};
-	layout.type = UILayout_Horizontal;
-	layout.at = at;
-	layout.spacing = 5.0f;
-
-	return layout;
-}
-
-void UIAdvance(UILayout *layout, const sf::Vector2f &size)
-{
-	switch (layout->type)
-	{
-		case UILayout_Horizontal:
-		{
-			layout->at.x += size.x + layout->spacing;
-		} break;
-	}
-}
-
 /*Widgets*/
-
-void UIToggleWindow(UIWindow *window)
-{
-	window->show = !window->show;
-}
 
 UIWindow *UICreateWindow
 (float x, float y, float width, float height,
@@ -390,18 +359,6 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	return result;
 }
 
-bool UIButton(UIWindow *window,
-	const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture)
-{
-	bool result = UIButton(window,
-		sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
-		label, texture);
-
-	UIAdvance(layout, size);
-
-	return result;
-}
-
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...)
 {
 	UIState *state = UIGetState();
@@ -425,15 +382,6 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	return text.getLocalBounds();
 }
 
-sf::FloatRect UILabel(UIWindow *window,
-	UILayout *layout, const std::string &format, ...)
-{
-	sf::FloatRect bounds = UILabel(window, layout->at, format);
-	UIAdvance(layout, sf::Vector2f(bounds.width, bounds.height));
-
-	return bounds;
-}
-
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect)
 {
 	UIState *state = UIGetState();
@@ -447,12 +395,55 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 		sf::Vector2f(window->rect.left + rect.left, window->rect.top + rect.top),
 		sf::Vector2f(rect.width, rect.height));
 
-	UIPushRect(&window->draw_list, image_rect, sf::Color::White, &texture, texture_rect);
+    sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
+	UIPushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
 }
 
-void UIImage(UIWindow *window,
-	UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture)
+/*Layout*/
+
+UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
 {
-	UIImage(window, sf::FloatRect(layout->at, size), texture);
-	UIAdvance(layout, size);
+    UILayout layout = {};
+    layout.type = UILayout_Horizontal;
+    layout.at = at;
+    layout.spacing = 5.0f;
+
+    return layout;
+}
+
+void UIAdvance(UILayout *layout, const sf::Vector2f &size)
+{
+    switch (layout->type)
+    {
+    case UILayout_Horizontal:
+    {
+        layout->at.x += size.x + layout->spacing;
+    } break;
+    }
+}
+
+bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture)
+{
+    bool result = UIButton(window,
+        sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+        label, texture);
+
+    UIAdvance(layout, size);
+
+    return result;
+}
+
+sf::FloatRect UILabel(UIWindow *window,
+    UILayout *layout, const std::string &format, ...)
+{
+    sf::FloatRect bounds = UILabel(window, layout->at, format);
+    UIAdvance(layout, sf::Vector2f(bounds.width, bounds.height));
+
+    return bounds;
+}
+
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture)
+{
+    UIImage(window, sf::FloatRect(layout->at, size), texture);
+    UIAdvance(layout, size);
 }

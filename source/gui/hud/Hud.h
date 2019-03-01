@@ -45,6 +45,12 @@ private:
 	ResourcesInfo resourcesInfo;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
+
+    void Toolbar(void);
+    void Selection(void);
+    void BuildMenu(Map &map);
+    void WeatherInfo(void);
+    void Minimap(void);
 };
 
 #endif //IZOGAME_HUD_H

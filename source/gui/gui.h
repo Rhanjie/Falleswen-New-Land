@@ -70,21 +70,6 @@ struct UIState
 	bool capture_input_next_frame;
 };
 
-enum UILayoutType
-{
-	UILayout_Horizontal,
-	UILayout_Vertical,
-	UILayout_Grid
-};
-
-struct UILayout
-{
-	UILayoutType type;
-
-	sf::Vector2f at;
-	float spacing;
-};
-
 UIState *UIGetState(void);
 UIInputOutput *UIGetIO(void);
 
@@ -99,25 +84,35 @@ UITheme UICreateDefaultTheme(void);
 void UIDraw(sf::RenderTarget &render_target);
 void UIUpdate(const sf::Window &window);
 
-/*Layout*/
-UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
-void UIAdvance(UILayout *layout, const sf::Vector2f &size);
-
 /*Widgets*/
 
-void UIToggleWindow(UIWindow *window);
 UIWindow *UICreateWindow
 (float x, float y, float width, float height,
 	const std::string &name, bool transparent = false, bool show = true);
 
 bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture = 0);
-bool UIButton(UIWindow *window,
-	const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
-
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...);
-sf::FloatRect UILabel(UIWindow *window,
-	UILayout *layout, const std::string &format, ...);
-
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = 0);
-void UIImage(UIWindow *window,
-	UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);
+
+/*Layout*/
+enum UILayoutType
+{
+    UILayout_Horizontal,
+    UILayout_Vertical,
+    UILayout_Grid
+};
+
+struct UILayout
+{
+    UILayoutType type;
+
+    sf::Vector2f at;
+    float spacing;
+};
+
+UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
+void UIAdvance(UILayout *layout, const sf::Vector2f &size);
+
+bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
+sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...);
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);
