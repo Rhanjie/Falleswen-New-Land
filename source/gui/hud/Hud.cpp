@@ -58,10 +58,8 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 void Hud::updateSize(sf::Vector2u windowSize) {
 }
 
-void Hud::processEvent(const sf::Event &event)
-{
-	if (event.type == sf::Event::KeyPressed)
-	{
+void Hud::processEvent(const sf::Event &event) {
+	if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::B)
             windows.build->show = !windows.build->show;
         if (event.key.code == sf::Keyboard::M)
@@ -72,14 +70,14 @@ void Hud::processEvent(const sf::Event &event)
 }
 
 void Hud::update(Map &map, sf::Vector2f mousePosition) {
-    Toolbar();
-    Selection();
-    BuildMenu(map);
-    WeatherInfo();
-    MinimapPanel();
-    PauseMenu();
-    ResearchMenu();
-    MessageLog();
+    this->toolbar();
+    this->selection();
+    this->buildMenu(map);
+    this->weatherInfo();
+    this->minimapPanel();
+    this->pauseMenu();
+    this->researchMenu();
+    this->messageLog();
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -87,7 +85,6 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
-
 	target = building;
     windows.selection->show = target != nullptr;
 
@@ -111,8 +108,7 @@ void Hud::setStatement(const std::string &message) {
 
 }
 
-void Hud::Toolbar(void)
-{
+void Hud::toolbar() {
     UIWindow *window = windows.toolbar;
 
     {
@@ -150,8 +146,7 @@ void Hud::Toolbar(void)
     }
 }
 
-void Hud::Selection(void)
-{
+void Hud::selection() {
     UIWindow *window = windows.selection;
 
     ///*Close Button*/
@@ -169,20 +164,17 @@ void Hud::Selection(void)
     }
 }
 
-void Hud::BuildMenu(Map &map)
-{
+void Hud::buildMenu(Map &map) {
     UIWindow *window = windows.build;
 
-    if (UIButton(NULL, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]"))
-    {
+    if (UIButton(NULL, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
         window->show = !window->show;
     }
 
     /*Title*/
     UILabel(window, sf::Vector2f(109.0f, 10.0f), "BUILD");
 
-    /*Resources*/
-    {
+    /*Resources*/ {
         sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
         sf::Vector2f at = resourceBarPosition;
 
@@ -191,8 +183,7 @@ void Hud::BuildMenu(Map &map)
         
         char money[64] = { "0" }, wood[64] = { "0" }, stone[64] = { "0" };
         MapCityHall *cityHall = playerData->getCityHall();
-        if (cityHall)
-        {
+        if (cityHall) {
             sprintf(money, "%i", cityHall->getMoney());
             sprintf(wood, "%i", cityHall->getResource("wood"));
             sprintf(stone, "%i", cityHall->getResource("stone"));
@@ -210,8 +201,7 @@ void Hud::BuildMenu(Map &map)
         resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
-    /*Available Buildings*/
-    {
+    /*Available Buildings*/ {
         int max_row_count = 4;
         float spacing = 5.0f;
 
@@ -238,34 +228,27 @@ void Hud::BuildMenu(Map &map)
                     continue;
                 }
             }
-            else {
-                if (building != "cityHall") {
-                    continue;
-                }
+            else if (building != "cityHall") {
+                continue;
             }
 
             std::string textureId;
 
             int icon_number = 4;
             //
-            if (building == "cityHall")
-            {
+            if (building == "cityHall") {
                 icon_number = 1;
             }
-            if (building == "delete")
-            {
+            if (building == "delete") {
                 icon_number = 5;
             }
-            if (building == "woodCamp")
-            {
+            if (building == "woodCamp") {
                 icon_number = 3;
             }
-            if (building == "farm")
-            {
+            if (building == "farm") {
                 icon_number = 4;
             }
-            if (building == "house")
-            {
+            if (building == "house") {
                 icon_number = 2;
             }
 
@@ -281,8 +264,7 @@ void Hud::BuildMenu(Map &map)
             }
 
             count++;
-            if (count >= max_row_count)
-            {
+            if (count >= max_row_count) {
                 count = 0;
                 layout.at.x = at.x;
                 layout.at.y += button_size.y + layout.spacing;
@@ -293,8 +275,7 @@ void Hud::BuildMenu(Map &map)
     }
 }
 
-void Hud::WeatherInfo(void)
-{
+void Hud::weatherInfo() {
     UIWindow *window = windows.weather;
 
     const std::string text = "0 AD JANUARY, 8:53 AM";
@@ -303,8 +284,7 @@ void Hud::WeatherInfo(void)
     UILabel(window, sf::Vector2f(40.5f, 5.0f), text);
 }
 
-void Hud::MinimapPanel(void)
-{
+void Hud::minimapPanel() {
     UIWindow *window = windows.map;
 
     sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
@@ -320,8 +300,7 @@ void Hud::MinimapPanel(void)
     UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect);
 }
 
-void Hud::PauseMenu(void)
-{
+void Hud::pauseMenu() {
     UIWindow *window = windows.pause_menu;
 
     sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
@@ -329,31 +308,26 @@ void Hud::PauseMenu(void)
 
     UILayout layout = UIInitLayout(sf::Vector2f(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
 
-    if (UIButton(window, button_size, &layout, "Save"))
-    {
+    if (UIButton(window, button_size, &layout, "Save")) {
         NOT_IMPLEMENTED;
     }
 
-    if (UIButton(window, button_size, &layout, "Load"))
-    {
+    if (UIButton(window, button_size, &layout, "Load")) {
         NOT_IMPLEMENTED;
     }
 
-    if (UIButton(window, button_size, &layout, "Main Menu"))
-    {
+    if (UIButton(window, button_size, &layout, "Main Menu")) {
         NOT_IMPLEMENTED;
         //gameManager.switchToMenu();
     }
 
-    if (UIButton(window, button_size, &layout, "Exit"))
-    {
+    if (UIButton(window, button_size, &layout, "Exit")) {
         NOT_IMPLEMENTED;
         //window->close();
     }
 }
 
-void Hud::ResearchMenu(void)
-{
+void Hud::researchMenu() {
     UIWindow *window = windows.research;
 
     UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
@@ -364,7 +338,6 @@ void Hud::ResearchMenu(void)
     UIGetState()->theme = prev_theme; //UIPopTheme()?
 }
 
-void Hud::MessageLog(void)
-{
+void Hud::messageLog() {
     UIWindow *window = windows.log;
 }

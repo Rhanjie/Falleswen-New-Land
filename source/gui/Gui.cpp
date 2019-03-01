@@ -1,4 +1,4 @@
-#include "gui.h"
+#include "Gui.h"
 
 #include <SFML/OpenGL.hpp>
 #include <cmath>
@@ -6,18 +6,15 @@
 
 static UIState _internal;
 
-UIState *UIGetState(void)
-{
+UIState *UIGetState() {
 	return &_internal;
 }
 
-UIInputOutput *UIGetIO(void)
-{
+UIInputOutput *UIGetIO() {
 	return &UIGetState()->input;
 }
 
-void UISetProjection(int width, int height)
-{
+void UISetProjection(int width, int height) {
 	UIState *state = UIGetState();
 	state->viewport = sf::Vector2f((float)width, (float)height);
 
@@ -27,51 +24,45 @@ void UISetProjection(int width, int height)
     state->overlay = state->default_window;
 }
 
-void UIProcessEvent(const sf::Event &event)
-{
+void UIProcessEvent(const sf::Event &event) {
 	UIState *state = UIGetState();
 
 	UIInputOutput *input = &state->input;
 	UIInputMouse *mouse = &input->mouse;
 
-	switch (event.type)
-	{
-		case sf::Event::MouseButtonPressed:
-		{
+	switch (event.type) {
+		case sf::Event::MouseButtonPressed: {
 			mouse->pressed[event.mouseButton.button] = true;
 		} break;
 
-		case sf::Event::MouseButtonReleased:
-		{
+		case sf::Event::MouseButtonReleased: {
 			mouse->released[event.mouseButton.button] = true;
 		} break;
+
+        default:
+            break;
 	}
 }
 
-void UIFree(void)
-{
+void UIFree() {
 	UIState *state = UIGetState();
 
-	for (UIWindow *window : state->windows)
-	{
+	for (UIWindow *window : state->windows) {
 		delete window;
 	}
 
 	state->windows.clear();
 }
 
-bool UILoadFont(const std::string &path)
-{
+bool UILoadFont(const std::string &path) {
 	return UIGetState()->font.loadFromFile(path);
 }
 
-void UISetTheme(const UITheme &theme)
-{
+void UISetTheme(const UITheme &theme) {
 	UIGetState()->theme = theme;
 }
 
-UITheme UICreateDefaultTheme(void)
-{
+UITheme UICreateDefaultTheme() {
 	UITheme theme = {};
 	
 	theme.colors[UIColor_Button] = sf::Color::White;
@@ -87,32 +78,27 @@ UITheme UICreateDefaultTheme(void)
 	return theme;
 }
 
-static void CaptureInput(void)
-{
+static void CaptureInput() {
 	UIGetState()->capture_input_next_frame = true;
 }
 
 /*Draw*/
 
-static void PushRect(UIDrawList *draw_list,
-	const sf::FloatRect &rect, const sf::Color &color, const sf::Texture *texture = 0, const sf::FloatRect *texture_rect = 0)
-{
+static void PushRect(UIDrawList *draw_list, const sf::FloatRect &rect, const sf::Color &color,
+                     const sf::Texture *texture = nullptr, const sf::FloatRect *texture_rect = nullptr) {
 	sf::VertexArray vertex_array;
 	vertex_array.setPrimitiveType(sf::Quads);
 	
-	sf::Vertex vertices[4] =
-	{
+	sf::Vertex vertices[4] = {
 		sf::Vertex(sf::Vector2f(rect.left, rect.top), color),
 		sf::Vertex(sf::Vector2f(rect.left + rect.width, rect.top), color),
 		sf::Vertex(sf::Vector2f(rect.left + rect.width, rect.top + rect.height), color),
 		sf::Vertex(sf::Vector2f(rect.left, rect.top + rect.height), color),
 	};
 
-	if (texture)
-	{
+	if (texture) {
 		sf::FloatRect bounds = sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
-        if (texture_rect)
-        {
+        if (texture_rect) {
             bounds = *texture_rect;
         }
 
@@ -134,12 +120,11 @@ static void PushRect(UIDrawList *draw_list,
 	draw_list->batches.push_back(batch);
 }
 
-static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_cache = false)
-{
+static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_cache = false) {
 	const sf::Font &font = UIGetState()->font;
 
 	sf::Color color = text.getFillColor();
-    int character_size = UIGetState()->theme.character_size;
+    unsigned int character_size = (unsigned int)UIGetState()->theme.character_size;
 
 	sf::Vector2f position = text.getPosition();
 	position.y += character_size;
@@ -149,8 +134,7 @@ static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_c
 	vertex_array->setPrimitiveType(sf::Quads);
 
 	const sf::Uint32 *ch = text.getString().getData(), *prev = ch;
-	while (*ch)
-	{
+	while (*ch) {
 		sf::Glyph glyph = font.getGlyph(*ch, character_size, false);
 
 		sf::Vertex vertices[4] = {};
@@ -172,8 +156,7 @@ static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_c
 		}
 
         {
-            for (sf::Vertex &vertex : vertices)
-            {
+            for (sf::Vertex &vertex : vertices) {
                 vertex.color = color;
                 vertex.position = sf::Vector2f(floorf(vertex.position.x), floorf(vertex.position.y));
 
@@ -184,8 +167,7 @@ static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_c
 		float advance = glyph.advance + font.getKerning(*ch, *prev, character_size);
 		position.x += advance;
 
-		if (*ch == '\n')
-		{
+		if (*ch == '\n') {
 			position.x = text.getPosition().x;
 			position.y += font.getLineSpacing(character_size);
 		}
@@ -199,9 +181,7 @@ static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_c
 	draw_list->batches.push_back(batch);
 }
 
-static void DrawRectIm(sf::RenderTarget &render_target,
-	const sf::FloatRect &rect, const sf::Color &color)
-{
+static void DrawRectIm(sf::RenderTarget &render_target, const sf::FloatRect &rect, const sf::Color &color) {
 	sf::RectangleShape shape;
 	shape.setPosition(rect.left, rect.top);
 	shape.setSize(sf::Vector2f(rect.width, rect.height));
@@ -210,36 +190,29 @@ static void DrawRectIm(sf::RenderTarget &render_target,
 	render_target.draw(shape);
 }
 
-static void DrawDrawList(sf::RenderTarget &render_target, UIDrawList *draw_list)
-{
-	for (const UIBatch &batch : draw_list->batches)
-	{
+static void DrawDrawList(sf::RenderTarget &render_target, UIDrawList *draw_list) {
+	for (const UIBatch &batch : draw_list->batches) {
 		render_target.draw(batch.vertices, batch.texture);
 	}
 
 	draw_list->batches.clear();
 }
 
-static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window)
-{
-	if (!window->show)
-	{
+static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
+	if (!window->show) {
 		return;
 	}
 
-    if (!(window->style & UIWindow_NoBackground))
-    {
+    if (!(window->style & UIWindow_NoBackground)) {
         DrawRectIm(render_target, window->rect, window->color);
     }
 
-    if (window->style & UIWindow_CloseButton)
-    {
+    if (window->style & UIWindow_CloseButton) {
         float close_button_size = 25.0f;
         float offset = 7.0f;
     
         sf::Vector2f position;
-        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", 0))
-        {
+        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr)) {
             window->show = false;
         }
     }
@@ -247,17 +220,14 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window)
 	DrawDrawList(render_target, &window->draw_list);
 }
 
-static void UpdateWindow(UIWindow *window)
-{
+static void UpdateWindow(UIWindow *window) {
     UIInputOutput *io = UIGetIO();
-    if (window->show && window->rect.contains(io->mouse.position))
-    {
+    if (window->show && window->rect.contains(io->mouse.position)) {
         CaptureInput();
     }
 }
 
-void UIDraw(sf::RenderTarget &render_target)
-{
+void UIDraw(sf::RenderTarget &render_target) {
 	UIState *state = UIGetState();
 	sf::Vector2f viewport = state->viewport;
 
@@ -265,8 +235,7 @@ void UIDraw(sf::RenderTarget &render_target)
 	
 	DrawDrawList(render_target, &state->default_window.draw_list);
 
-	for (UIWindow *window : state->windows)
-	{
+	for (UIWindow *window : state->windows) {
 		glEnable(GL_SCISSOR_TEST);
 		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
 		DrawWindow(render_target, window);
@@ -278,8 +247,7 @@ void UIDraw(sf::RenderTarget &render_target)
 	memset(&state->input, 0, sizeof(UIInputOutput));
 }
 
-void UIUpdate(const sf::Window &window)
-{
+void UIUpdate(const sf::Window &window) {
 	UIState *state = UIGetState();
 	UIInputOutput *io = &state->input;
 
@@ -289,9 +257,8 @@ void UIUpdate(const sf::Window &window)
 	mouse->down[1] = sf::Mouse::isButtonPressed(sf::Mouse::Right);
 	mouse->down[2] = sf::Mouse::isButtonPressed(sf::Mouse::Middle);
 
-	for (UIWindow *window : state->windows)
-	{
-        UpdateWindow(window);
+	for (UIWindow *currentWindow : state->windows) {
+        UpdateWindow(currentWindow);
 	}
 
 	if (state->capture_input_next_frame)
@@ -301,16 +268,12 @@ void UIUpdate(const sf::Window &window)
 }
 
 /*Widgets*/
-
-UIWindow *UICreateWindow
-(float x, float y, float width, float height,
-	const std::string &name, uint32_t style)
-{
+UIWindow *UICreateWindow(float x, float y, float width, float height, const std::string &name, uint32_t style) {
 	UIState *state = UIGetState();
 	UITheme *theme = &state->theme;
 
 	UIWindow *window = new UIWindow();
-	memset(window, 0, sizeof(UIWindow));
+	*window = {};
 
 	window->rect = sf::FloatRect(x, y, width, height);
     window->color = theme->colors[UIColor_Window];
@@ -318,8 +281,7 @@ UIWindow *UICreateWindow
     window->show = true;
     window->style = style;
     
-    if (window->style & UIWindow_Hide)
-    {
+    if (window->style & UIWindow_Hide) {
         window->show = false;
     }
 
@@ -328,25 +290,21 @@ UIWindow *UICreateWindow
 	return window;
 }
 
-bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip)
-{
+bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
 	UIState *state = UIGetState();
 
-	if (!window)
-	{
+	if (!window) {
 		window = &state->default_window;
 	}
 
-	if (!window->show)
-	{
+	if (!window->show) {
 		return false;
 	}
 
 	UITheme *theme = &state->theme;
 
 	sf::Color color = sf::Color::White;
-	if (!texture)
-	{
+	if (!texture) {
 		color = theme->colors[UIColor_Button];
 	}
 
@@ -356,23 +314,19 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	bool result = false;
 
 	UIInputOutput *input = &state->input;
-	if (button_rect.contains(input->mouse.position))
-    {
+	if (button_rect.contains(input->mouse.position)) {
 		CaptureInput();
 
-        if (tooltip)
-        {
+        if (tooltip) {
             UILabel(&state->overlay, input->mouse.position + sf::Vector2f(13.0f, 13.0f), *tooltip);
         }
 
 		color = theme->colors[UIColor_ButtonHovered];
-		if (input->mouse.down[0])
-		{
+		if (input->mouse.down[0]) {
 			color = theme->colors[UIColor_ButtonPressed];
 		}
 
-		if (input->mouse.pressed[0])
-		{
+		if (input->mouse.pressed[0]) {
 			result = true;
 		}
 	}
@@ -381,7 +335,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	PushRect(draw_list, button_rect, color, texture);
 
 	{
-		int character_size = 13;
+		unsigned int character_size = 13;
 
 		sf::Text text;
 		text.setFont(state->font);
@@ -398,12 +352,10 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	return result;
 }
 
-sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...)
-{
+sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...) {
 	UIState *state = UIGetState();
 
-	if (!window)
-	{
+	if (!window) {
 		window = &state->default_window;
 	}
 
@@ -421,27 +373,24 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	return text.getLocalBounds();
 }
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect)
-{
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect) {
 	UIState *state = UIGetState();
 
-	if (!window)
-	{
+	if (!window) {
 		window = &state->default_window;
 	}
 
 	sf::FloatRect image_rect(
 		sf::Vector2f(window->rect.left + rect.left, window->rect.top + rect.top),
-		sf::Vector2f(rect.width, rect.height));
+		sf::Vector2f(rect.width, rect.height)
+	);
 
     sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
 	PushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
 }
 
-/*Layout*/
-
-UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
-{
+/**Layout**/
+UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type) {
     UILayout layout = {};
     layout.type = type;
     layout.at = at;
@@ -451,46 +400,40 @@ UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
     return layout;
 }
 
-void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size)
-{
-    switch (layout->type)
-    {
-        case UILayout_Horizontal:
-        {
+void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
+    switch (layout->type) {
+        case UILayout_Horizontal: {
             layout->at.x += size.x + layout->spacing;        
         } break;
 
-        case UILayout_Vertical:
-        {
+        case UILayout_Vertical: {
             layout->at.y += size.y + layout->spacing;
         } break;
+
+        default:
+            break;
     }
 
     layout->width += size.x + layout->spacing;
 }
 
-bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture, const std::string *tooltip)
-{
-    bool result = UIButton(window,
-        sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
-        label, texture, tooltip);
+bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
+              const sf::Texture *texture, const std::string *tooltip) {
+    bool result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+                           label, texture, tooltip);
 
     UIAdvanceLayout(layout, size);
-    
     return result;
 }
 
-sf::FloatRect UILabel(UIWindow *window,
-    UILayout *layout, const std::string &format, ...)
-{
+sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...) {
     sf::FloatRect bounds = UILabel(window, layout->at, format);
     UIAdvanceLayout(layout, sf::Vector2f(bounds.width, bounds.height));
 
     return bounds;
 }
 
-void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture)
-{
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture) {
     UIImage(window, sf::FloatRect(layout->at, size), texture);
     UIAdvanceLayout(layout, size);
 }
