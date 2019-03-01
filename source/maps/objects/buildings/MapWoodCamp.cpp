@@ -6,9 +6,6 @@ MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, c
         : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner)
         , worker(Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner)) {
     this->loadLuaValues(texture);
-
-    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
-    furtherDesc += "\nWorker: " + worker.getName();
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -21,15 +18,35 @@ void MapWoodCamp::update() {
     worker.update();
 }
 
-
 void MapWoodCamp::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, &worker);
+
+    furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
+    furtherDesc += "\nWorker: " + worker.getName();
+
+    this->registerTasks();
 }
 
 void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
     furtherDesc += "\nWorker: " + worker.getName();
+
+    if (worker.isIdle()) {
+        worker.changeTask("backToWork");
+    }
+
+    /*if (worker.getCurrentTask()->getStatus() != Task::UNFINISHED) {
+        worker->
+    }*/
+
+    /*if (worker.isIdle()) {
+        std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
+
+        worker.addNewTask(new TaskGoTo(type, &worker, targetId));
+        worker.addNewTask(new TaskGather(type, &worker, targetId));
+        worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
+    }
 
     //TODO: Lua support
     if (worker.isIdle()) {
@@ -55,8 +72,8 @@ void MapWoodCamp::updateWork() {
             timer = 0;
         }
 
-        else timer += 1 * DeltaTime::getDt();
-    }
+        //else timer += 1 * DeltaTime::getDt();
+    }*/
 }
 
 void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
@@ -65,4 +82,70 @@ void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
 
 void MapWoodCamp::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapObject::draw(target, states);
+}
+
+void MapWoodCamp::registerTasks() {
+    Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    backToWork->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("findTree");
+    });
+
+    backToWork->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    //TODO: Find all trees
+    Task* findTree = new TaskGoTo(type, &worker, "tree1");
+    findTree->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("cutTree");
+    });
+
+    findTree->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    Task* cutTree = new TaskGather(type, &worker, "tree1");
+    cutTree->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("bringWood");
+    });
+
+    cutTree->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.changeTask("backToWork");
+    });
+
+    Task* bringWood = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    bringWood->setBehaviourIfSuccess([this]() -> void {
+        worker.changeTask("bringPlanks");
+    });
+
+    bringWood->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    Task* bringPlanks = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    bringPlanks->setBehaviourIfSuccess([this]() -> void {
+        worker.getOwner()->getCityHall()->addResource("wood", 10);
+        worker.getOwner()->getCityHall()->addResource("stone", 5); //DEBUG
+        worker.finishCurrentTask();
+    });
+
+    bringPlanks->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    worker.defineTask("backToWork", backToWork);
+    worker.defineTask("findTree", findTree);
+    worker.defineTask("cutTree", cutTree);
+    worker.defineTask("bringWood", bringWood);
+    worker.defineTask("bringPlanks", bringPlanks);
 }

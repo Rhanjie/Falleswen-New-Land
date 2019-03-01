@@ -16,7 +16,12 @@ void MapHouse::updatePlayer() {
 }
 
 void MapHouse::updateWork() {
+    //DEBUG
+    /*timer += 1 * DeltaTime::getDt();
 
+    if (timer >= 5) {
+        this->levelUp();
+    }*/
 }
 
 void MapHouse::loadLuaValues(const ExTexture &texture) {

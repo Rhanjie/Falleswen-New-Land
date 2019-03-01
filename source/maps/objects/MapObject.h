@@ -26,8 +26,8 @@ public:
 
 protected:
     //TODO: Look at this
-    int sizeW = 0, sizeH = 0;
-    sf::Vector2i size = sf::Vector2i(1, 1);
+    sf::Vector2i textureSize = sf::Vector2i(0, 0);
+    sf::Vector2i tiledSize = sf::Vector2i(1, 1);
 
     std::string name = "Unnamed";
     std::string uniqueId = "";

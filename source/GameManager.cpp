@@ -24,7 +24,7 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 		GameplayOptions options = {};
 		options.mapSize = MAP_SIZE_SMALL;
 		options.terrainType = MAP_CONTINENTS;
-		options.numOfResources = MAP_RESOURCES_MEDIUM;
+		options.numOfResources = MAP_RESOURCES_LITTLE;
 
 		this->switchToGameplay(options);
 	}
@@ -38,6 +38,7 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
 void GameManager::runGame() {
     while(window.isOpen()) {
+		UIUpdate(window);
 		if (stage) {
 			stage->pollEvent(*this);
 			stage->serve(*this);

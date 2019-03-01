@@ -1,0 +1,444 @@
+#include "Gui.h"
+
+#include <SFML/OpenGL.hpp>
+#include <cmath>
+#include <string.h>
+
+static UIState _internal;
+
+UIState *UIGetState() {
+	return &_internal;
+}
+
+UIInputOutput *UIGetIO() {
+	return &UIGetState()->input;
+}
+
+void UISetProjection(int width, int height) {
+	UIState *state = UIGetState();
+	state->viewport = sf::Vector2f((float)width, (float)height);
+
+	state->default_window.rect = sf::FloatRect(0.0f, 0.0f, (float)width, (float)height);
+	state->default_window.show = true;
+
+    state->overlay = state->default_window;
+}
+
+void UIProcessEvent(const sf::Event &event) {
+	UIState *state = UIGetState();
+
+	UIInputOutput *input = &state->input;
+	UIInputMouse *mouse = &input->mouse;
+
+	switch (event.type) {
+		case sf::Event::MouseButtonPressed: {
+			mouse->pressed[event.mouseButton.button] = true;
+		} break;
+
+		case sf::Event::MouseButtonReleased: {
+			mouse->released[event.mouseButton.button] = true;
+		} break;
+
+        case sf::Event::MouseWheelMoved: {
+            mouse->wheel_moved = true;
+            mouse->wheel_delta = event.mouseWheel.delta;
+        } break;
+
+        default:
+            break;
+	}
+}
+
+void UIFree() {
+	UIState *state = UIGetState();
+
+	for (UIWindow *window : state->windows) {
+		delete window;
+	}
+
+	state->windows.clear();
+}
+
+bool UILoadFont(const std::string &path) {
+	return UIGetState()->font.loadFromFile(path);
+}
+
+void UISetTheme(const UITheme &theme) {
+	UIGetState()->theme = theme;
+}
+
+UITheme UICreateDefaultTheme() {
+	UITheme theme = {};
+	
+	theme.colors[UIColor_Button] = sf::Color::White;
+	theme.colors[UIColor_ButtonHovered] = sf::Color::Blue;
+	theme.colors[UIColor_ButtonPressed] = sf::Color::Red;
+
+	theme.colors[UIColor_Text] = sf::Color::Black;
+
+	theme.colors[UIColor_Window] = sf::Color::Magenta;
+
+    theme.character_size = 13;
+
+	return theme;
+}
+
+static void CaptureInput() {
+	UIGetState()->capture_input_next_frame = true;
+}
+
+/*Draw*/
+
+static void PushRect(UIDrawList *draw_list, const sf::FloatRect &rect, const sf::Color &color,
+                     const sf::Texture *texture = nullptr, const sf::FloatRect *texture_rect = nullptr) {
+	sf::VertexArray vertex_array;
+	vertex_array.setPrimitiveType(sf::Quads);
+	
+	sf::Vertex vertices[4] = {
+		sf::Vertex(sf::Vector2f(rect.left, rect.top), color),
+		sf::Vertex(sf::Vector2f(rect.left + rect.width, rect.top), color),
+		sf::Vertex(sf::Vector2f(rect.left + rect.width, rect.top + rect.height), color),
+		sf::Vertex(sf::Vector2f(rect.left, rect.top + rect.height), color),
+	};
+
+	if (texture) {
+		sf::FloatRect bounds = sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
+        if (texture_rect) {
+            bounds = *texture_rect;
+        }
+
+		vertices[0].texCoords = sf::Vector2f(bounds.left, bounds.top);
+		vertices[1].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top);
+		vertices[2].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top + bounds.height);
+		vertices[3].texCoords = sf::Vector2f(bounds.left, bounds.top + bounds.height);
+	}
+
+	vertex_array.append(vertices[0]);
+	vertex_array.append(vertices[1]);
+	vertex_array.append(vertices[2]);
+	vertex_array.append(vertices[3]);
+
+	UIBatch batch = {};
+	batch.vertices = vertex_array;
+	batch.texture = texture;
+
+	draw_list->batches.push_back(batch);
+}
+
+static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_cache = false) {
+	const sf::Font &font = UIGetState()->font;
+
+	sf::Color color = text.getFillColor();
+    unsigned int character_size = (unsigned int)UIGetState()->theme.character_size;
+
+	sf::Vector2f position = text.getPosition();
+	position.y += character_size;
+
+	UIBatch batch = {};
+	sf::VertexArray *vertex_array = &batch.vertices;
+	vertex_array->setPrimitiveType(sf::Quads);
+
+	const sf::Uint32 *ch = text.getString().getData(), *prev = ch;
+	while (*ch) {
+		sf::Glyph glyph = font.getGlyph(*ch, character_size, false);
+
+		sf::Vertex vertices[4] = {};
+
+		{
+			sf::FloatRect bounds = glyph.bounds;
+			vertices[0].position = position + sf::Vector2f(bounds.left, bounds.top);
+			vertices[1].position = position + sf::Vector2f(bounds.left + bounds.width, bounds.top);
+			vertices[2].position = position + sf::Vector2f(bounds.left + bounds.width, bounds.top + bounds.height);
+			vertices[3].position = position + sf::Vector2f(bounds.left, bounds.top + bounds.height);
+		}
+
+		{
+			sf::FloatRect bounds = (sf::FloatRect)glyph.textureRect;
+			vertices[0].texCoords = sf::Vector2f(bounds.left, bounds.top);
+			vertices[1].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top);
+			vertices[2].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top + bounds.height);
+			vertices[3].texCoords = sf::Vector2f(bounds.left, bounds.top + bounds.height);
+		}
+
+        {
+            for (sf::Vertex &vertex : vertices) {
+                vertex.color = color;
+                vertex.position = sf::Vector2f(floorf(vertex.position.x), floorf(vertex.position.y));
+
+                vertex_array->append(vertex);
+            }
+        }
+
+		float advance = glyph.advance + font.getKerning(*ch, *prev, character_size);
+		position.x += advance;
+
+		if (*ch == '\n') {
+			position.x = text.getPosition().x;
+			position.y += font.getLineSpacing(character_size);
+		}
+
+		prev = ch;
+		ch++;
+	}
+
+	batch.texture = &font.getTexture(character_size);
+
+	draw_list->batches.push_back(batch);
+}
+
+static void DrawRectIm(sf::RenderTarget &render_target, const sf::FloatRect &rect, const sf::Color &color) {
+	sf::RectangleShape shape;
+	shape.setPosition(rect.left, rect.top);
+	shape.setSize(sf::Vector2f(rect.width, rect.height));
+	shape.setFillColor(color);
+
+	render_target.draw(shape);
+}
+
+static void DrawDrawList(sf::RenderTarget &render_target, UIDrawList *draw_list) {
+	for (const UIBatch &batch : draw_list->batches) {
+		render_target.draw(batch.vertices, batch.texture);
+	}
+
+	draw_list->batches.clear();
+}
+
+static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
+	if (!window->show) {
+		return;
+	}
+
+    if (!(window->style & UIWindow_NoBackground)) {
+        DrawRectIm(render_target, window->rect, window->color);
+    }
+
+    if (window->style & UIWindow_CloseButton) {
+        float close_button_size = 25.0f;
+        float offset = 7.0f;
+    
+        sf::Vector2f position;
+        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr)) {
+            window->show = false;
+        }
+    }
+
+	DrawDrawList(render_target, &window->draw_list);
+}
+
+static void UpdateWindow(UIWindow *window) {
+    UIInputOutput *io = UIGetIO();
+    if (window->show && window->rect.contains(io->mouse.position)) {
+        CaptureInput();
+    }
+}
+
+void UIDraw(sf::RenderTarget &render_target) {
+	UIState *state = UIGetState();
+	sf::Vector2f viewport = state->viewport;
+
+	UIInputOutput *input = &state->input;
+	
+	DrawDrawList(render_target, &state->default_window.draw_list);
+
+	for (UIWindow *window : state->windows) {
+		glEnable(GL_SCISSOR_TEST);
+		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
+		DrawWindow(render_target, window);
+		glDisable(GL_SCISSOR_TEST);
+	}
+
+    DrawDrawList(render_target, &state->overlay.draw_list);
+
+	memset(&state->input, 0, sizeof(UIInputOutput));
+}
+
+void UIUpdate(const sf::Window &window) {
+	UIState *state = UIGetState();
+	UIInputOutput *io = &state->input;
+
+	UIInputMouse *mouse = &io->mouse;
+	mouse->position = (sf::Vector2f)sf::Mouse::getPosition(window);
+	mouse->down[0] = sf::Mouse::isButtonPressed(sf::Mouse::Left);
+	mouse->down[1] = sf::Mouse::isButtonPressed(sf::Mouse::Right);
+	mouse->down[2] = sf::Mouse::isButtonPressed(sf::Mouse::Middle);
+
+	for (UIWindow *currentWindow : state->windows) {
+        UpdateWindow(currentWindow);
+	}
+
+	if (state->capture_input_next_frame)
+		io->captured = true;
+
+	state->capture_input_next_frame = false;
+}
+
+/*Widgets*/
+UIWindow *UICreateWindow(float x, float y, float width, float height, const std::string &name, uint32_t style) {
+	UIState *state = UIGetState();
+	UITheme *theme = &state->theme;
+
+	UIWindow *window = new UIWindow();
+	*window = {};
+
+	window->rect = sf::FloatRect(x, y, width, height);
+    window->color = theme->colors[UIColor_Window];
+	window->name = name;
+    window->show = true;
+    window->style = style;
+    
+    if (window->style & UIWindow_Hide) {
+        window->show = false;
+    }
+
+	state->windows.push_back(window);
+
+	return window;
+}
+
+bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
+	UIState *state = UIGetState();
+
+	if (!window) {
+		window = &state->default_window;
+	}
+
+	if (!window->show) {
+		return false;
+	}
+
+	UITheme *theme = &state->theme;
+
+	sf::Color color = sf::Color::White;
+	if (!texture) {
+		color = theme->colors[UIColor_Button];
+	}
+
+	sf::FloatRect button_rect = position;
+	button_rect.left += window->rect.left; button_rect.top += window->rect.top;
+
+	bool result = false;
+
+	UIInputOutput *input = &state->input;
+	if (button_rect.contains(input->mouse.position)) {
+		CaptureInput();
+
+        if (tooltip) {
+            UILabel(&state->overlay, input->mouse.position + sf::Vector2f(13.0f, 13.0f), *tooltip);
+        }
+
+		color = theme->colors[UIColor_ButtonHovered];
+		if (input->mouse.down[0]) {
+			color = theme->colors[UIColor_ButtonPressed];
+		}
+
+		if (input->mouse.pressed[0]) {
+			result = true;
+		}
+	}
+
+	UIDrawList *draw_list = &window->draw_list;
+	PushRect(draw_list, button_rect, color, texture);
+
+	{
+		unsigned int character_size = 13;
+
+		sf::Text text;
+		text.setFont(state->font);
+		text.setString(label);
+		text.setCharacterSize(character_size);
+		text.setFillColor(theme->colors[UIColor_Text]);
+		text.setPosition(
+			(button_rect.left + button_rect.width / 2.0f) - text.getLocalBounds().width / 2.0f,
+			(button_rect.top + button_rect.height / 2.0f) - text.getLocalBounds().height);
+
+		PushTextSlow(draw_list, text);
+	}
+
+	return result;
+}
+
+sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...) {
+	UIState *state = UIGetState();
+
+	if (!window) {
+		window = &state->default_window;
+	}
+
+	UITheme *theme = &state->theme;
+
+	sf::Text text;
+	text.setFillColor(theme->colors[UIColor_Text]);
+	text.setFont(state->font);
+	text.setString(format);
+	text.setCharacterSize(13);
+	text.setPosition(window->rect.left + position.x, window->rect.top + position.y);
+
+	PushTextSlow(&window->draw_list, text);
+	
+	return text.getLocalBounds();
+}
+
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect) {
+	UIState *state = UIGetState();
+
+	if (!window) {
+		window = &state->default_window;
+	}
+
+	sf::FloatRect image_rect(
+		sf::Vector2f(window->rect.left + rect.left, window->rect.top + rect.top),
+		sf::Vector2f(rect.width, rect.height)
+	);
+
+    sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
+	PushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
+}
+
+/**Layout**/
+UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type) {
+    UILayout layout = {};
+    layout.type = type;
+    layout.at = at;
+    layout.spacing = 5.0f;
+    layout.width = -layout.spacing;
+
+    return layout;
+}
+
+void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
+    switch (layout->type) {
+        case UILayout_Horizontal: {
+            layout->at.x += size.x + layout->spacing;        
+        } break;
+
+        case UILayout_Vertical: {
+            layout->at.y += size.y + layout->spacing;
+        } break;
+
+        default:
+            break;
+    }
+
+    layout->width += size.x + layout->spacing;
+}
+
+bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
+              const sf::Texture *texture, const std::string *tooltip) {
+    bool result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+                           label, texture, tooltip);
+
+    UIAdvanceLayout(layout, size);
+    return result;
+}
+
+sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...) {
+    sf::FloatRect bounds = UILabel(window, layout->at, format);
+    UIAdvanceLayout(layout, sf::Vector2f(bounds.width, bounds.height));
+
+    return bounds;
+}
+
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture) {
+    UIImage(window, sf::FloatRect(layout->at, size), texture);
+    UIAdvanceLayout(layout, size);
+}

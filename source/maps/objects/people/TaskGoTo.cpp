@@ -2,19 +2,28 @@
 #include "Human.h"
 #include "../../../utilities/Camera.h"
 
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition)
-        : Task(id, executor) {
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
+    this->targetId = "";
     this->newPosition = newPosition;
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string &targetId)
-        : Task(id, executor) {
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::string targetId, const std::string& animationId)
+        : Task(id, executor, animationId) {
 
-    this->newPosition = this->findClosestObject(targetId);
+    this->targetId = targetId;
 }
 
 void TaskGoTo::start() {
+    Task::start();
+
+    if (!targetId.empty())
+        this->newPosition = this->findClosestObject(targetId, 5);
+
+    if (status != UNFINISHED)
+        return;
+
     if (pathfinder == nullptr)
         this->findNewPath(executor->getPosition(), newPosition);
 
@@ -26,6 +35,11 @@ void TaskGoTo::start() {
 }
 
 void TaskGoTo::executeTask() {
+    Task::executeTask();
+
+    if (status != UNFINISHED)
+        return;
+
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
@@ -33,12 +47,10 @@ void TaskGoTo::executeTask() {
             path = pathfinder->getFoundPath();
             if (!path.empty()) {
                 currentTile = path.back();
-                executor->setAnimation("walk");
 
                 if (currentTile == nullptr) {
                     status = BROKEN; return;
                 }
-
             }
 
             else { status = BROKEN; return; }
@@ -122,65 +134,68 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     found = false;
 }
 
-//TODO: Improve that ugly method
-sf::Vector2f TaskGoTo::findClosestObject(const std::string &id) {
+sf::Vector2f TaskGoTo::findClosestObject(const std::string &id, int steps) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(executor->getPosition());
 
-    for (int y = tiledPosition.y; y < tiledPosition.y + 5; y++) {
-        for (int x = tiledPosition.x - 2; x < tiledPosition.x + 2; x++) {
-            sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
-            MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
+    for (int step = 1; step < steps + 1; step++) {
+        for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
+            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x - step, y), id);
 
-            if (tile != nullptr) {
-                MapObject *object = tile->getObjectOnTile();
+            if (tile != nullptr)
+                return tile->getCenterPosition();
+        }
 
-                if (object != nullptr && object->getType() == id)
-                    return tile->getCenterPosition();
-            }
+        for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
+            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x + step, y), id);
+
+            if (tile != nullptr)
+                return tile->getCenterPosition();
+        }
+
+        for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
+            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y - step), id);
+
+            if (tile != nullptr)
+                return tile->getCenterPosition();
+        }
+
+        for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
+            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y + step), id);
+
+            if (tile != nullptr)
+                return tile->getCenterPosition();
         }
     }
 
-    for (int y = tiledPosition.y; y > tiledPosition.y - 5; y--) {
-        for (int x = tiledPosition.x - 2; x < tiledPosition.x + 2; x++) {
-            sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
-            MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-
-            if (tile != nullptr) {
-                MapObject *object = tile->getObjectOnTile();
-
-                if (object != nullptr && object->getType() == id)
-                    return tile->getCenterPosition();
-            }
-        }
-    }
-
-    for (int x = tiledPosition.x; x < tiledPosition.x + 5; x++) {
-        for (int y = tiledPosition.y - 2; y < tiledPosition.y + 2; y++) {
-            sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
-            MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-
-            if (tile != nullptr) {
-                MapObject *object = tile->getObjectOnTile();
-
-                if (object != nullptr && object->getType() == id)
-                    return tile->getCenterPosition();
-            }
-        }
-    }
-
-    for (int x = tiledPosition.x; x > tiledPosition.x - 5; x--) {
-        for (int y = tiledPosition.y - 2; y < tiledPosition.y + 2; y++) {
-            sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(x, y));
-            MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
-
-            if (tile != nullptr) {
-                MapObject *object = tile->getObjectOnTile();
-
-                if (object != nullptr && object->getType() == id)
-                    return tile->getCenterPosition();
-            }
-        }
-    }
-
+    status = BROKEN;
     return executor->getPosition();
+}
+
+MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id) {
+    sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(tiledPosition.x, tiledPosition.y));
+    MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
+
+    if (tile != nullptr) {
+        MapObject *object = tile->getObjectOnTile();
+
+        //tile->getSprite().setColor(sf::Color::Yellow);
+
+        if (object != nullptr && object->getType() == id)
+            return tile;
+    }
+
+    return nullptr;
+}
+
+void TaskGoTo::reset() {
+    path.clear();
+
+    pathfinder = nullptr;
+    currentTile = nullptr;
+
+    executorSpeed = 0.0f;
+    probability = 0;
+    found = false;
+
+    Task::reset();
 }

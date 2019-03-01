@@ -87,6 +87,9 @@ void Minimap::scale(float scale) {
     }
 
     sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
+    
+    textureRect = (sf::FloatRect)sf::IntRect(0, 0, mWidth, mHeight);
+
     this->setMinimapSize(sf::Vector2u(mWidth, mHeight));
 }
 
@@ -97,8 +100,6 @@ void Minimap::setWindowSize(sf::Vector2u windowSize) {
 }
 
 void Minimap::update() {
-    sprite.setPosition(this->windowSize.x - (sprite.getTextureRect().width  * sprite.getScale().x) + offset.x,
-                       this->windowSize.y - (sprite.getTextureRect().height * sprite.getScale().y) + offset.y);
 }
 
 void Minimap::moveMinimap(int x, int y) {
@@ -113,13 +114,14 @@ void Minimap::moveMinimap(int x, int y) {
         y = texture.getSize().y - (minimapSize.y / 2);
 
     sprite.setTextureRect(sf::IntRect(x - (minimapSize.x / 2), y - (minimapSize.y / 2), minimapSize.x, minimapSize.y));
+    textureRect = (sf::FloatRect)sf::IntRect(x - (minimapSize.x / 2), y - (minimapSize.y / 2), minimapSize.x, minimapSize.y);
 }
 
-sf::Sprite &Minimap::getImage() {
+sf::Sprite &Minimap::getSprite() {
     return sprite;
 }
 
-sf::Sprite Minimap::getConstImage() const {
+sf::Sprite Minimap::getSpriteCopy() {
     return sprite;
 }
 
@@ -127,4 +129,8 @@ void Minimap::setMinimapSize(sf::Vector2u minimapSize) {
     this->minimapSize = minimapSize;
 
     this->update();
+}
+
+sf::FloatRect Minimap::getTextureRect() {
+    return textureRect;
 }

@@ -18,5 +18,4 @@ protected:
 
 };
 
-
 #endif //IZOGAME_MAPHOUSE_H

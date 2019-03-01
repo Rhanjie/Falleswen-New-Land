@@ -3,8 +3,8 @@
 
 MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle)
     : type(type) {
-    if(texture.getType() == "multi")
-        sprite = ResourceManager::getMultiSprite(type).getRandomSprite();
+    if (texture.getType() == "multi")
+        sprite = *ResourceManager::getMultiSprite(type).getRandomSprite();
 
     else sprite.setTexture(texture);
 

@@ -28,10 +28,10 @@ public:
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
 private:
-    Hud hud;
 	Camera camera;
     Player player;
     Map map;
+    Hud hud;
 
     sf::View normalView;
 
@@ -40,8 +40,9 @@ private:
     sf::Vector2i centerTilePosition;
 
 	void drawEditor();
-	void drawCameraRegion(void);
-	void updateCamera(void);
+	void drawCameraRegion();
+	void updateCamera();
+    void updatePauseMenu(GameManager &gameManager);
 
 	struct {
         Camera camera;

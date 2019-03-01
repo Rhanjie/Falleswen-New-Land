@@ -80,7 +80,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         //TODO: Add getHumans() method
         for (auto &human : player->humans) {
             if (this->isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) {
-                drawable.emplace_back(&*human.second);
+                drawable.emplace_back(human.second);
             }
         }
 
@@ -484,6 +484,10 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
 
         else if (typeId == "woodCamp")
             objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+
+        else if (typeId == "farm")
+            objects.insert(std::make_pair(uniqueId, new MapFarm(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
     }
 }

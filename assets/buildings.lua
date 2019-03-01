@@ -17,7 +17,15 @@ buildingsConfig = {
 
     woodCamp = {
         name = "Wood Camp",
-        description = "A woodcutter's camp where\nhe collects wood andsends to stockpile.",
+        description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
+    },
+
+    farm = {
+        name = "Farm",
+        description = "A wheat farm.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -29,12 +37,11 @@ buildings = {
         texture = "assets/buildings/city_hall.png",
         textureType = "single",
         objectType = "building",
-        positionDiffX = -14,
-        positionDiffY = 8,
+        positionDiffY = 5,
         buildBlock = "true",
         movingBlock = "true",
         tileWidth = 2,
-        tileHeight = 1,
+        tileHeight = 2,
         useShadow = "true",
 
         name = "City Hall",
@@ -46,7 +53,9 @@ buildings = {
 
     house = {
         texture = "assets/buildings/house.png",
-        textureType = "single",
+        textureType = "multi",
+        rows = 1,
+        maxColumns = 2,
         objectType = "building",
         positionDiffY = 14,
         buildBlock = "true",
@@ -79,5 +88,23 @@ buildings = {
         moneyCost = 0,
         woodCost = 3,
         stoneCost = 0
+    },
+
+    farm = {
+        texture = "assets/buildings/farm.png",
+        textureType = "single",
+        objectType = "building",
+        positionDiffY = 14,
+        buildBlock = "true",
+        movingBlock = "true",
+        tileWidth = 1,
+        tileHeight = 1,
+        useShadow = "true",
+
+        name = "Farm",
+        description = "A wheat farm.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
     }
 }

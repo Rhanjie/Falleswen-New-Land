@@ -14,8 +14,7 @@ MapObjectAnimated::MapObjectAnimated(const std::string &type, const std::string 
         animation->addSprite(&sprite);
     }
 
-    sizeW = texture.getWFrame();
-    sizeH = texture.getHFrame();
+    this->textureSize = sf::Vector2i(texture.getWFrame(), texture.getHFrame());
 }
 
 void MapObjectAnimated::update() {

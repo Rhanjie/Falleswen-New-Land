@@ -12,8 +12,11 @@ public:
 
     std::vector<std::vector<sf::Sprite>> sprites;
 
-    sf::Sprite &getRandomSprite();
-    sf::Sprite &getSprite(unsigned int x, unsigned int y);
+    sf::Sprite *getRandomSprite();
+    sf::Sprite *getSprite(unsigned int x, unsigned int y);
+
+    unsigned int getRows();
+    unsigned int getColumns();
 };
 
 #endif //IZOGAME_MANYSPRITES_H

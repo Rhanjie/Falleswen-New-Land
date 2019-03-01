@@ -39,11 +39,10 @@ tiles = {
         buildBlock = "true";
     },
 
-    farm = {
-        texture = "assets/map/farm.png",
-        textureType = "animation",
-        rows = 2,
-        maxColumns = 3,
-        animSpeed = 0.5;
+    farmland = {
+        texture = "assets/map/farmland.png",
+        textureType = "multi",
+        rows = 3,
+        maxColumns = 1,
     };
 }
