@@ -48,7 +48,7 @@ private:
     void Selection(void);
     void BuildMenu(Map &map);
     void WeatherInfo(void);
-    void Minimap(void);
+    void MinimapPanel(void);
     void PauseMenu(void);
     void ResearchMenu(void);
     void MessageLog(void);

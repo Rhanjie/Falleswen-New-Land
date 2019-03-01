@@ -4,6 +4,7 @@
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	uint32_t width = 1366, height = 768;
+    UIFree();
 
 	/*Setup Theme*/
 	UITheme theme = UICreateDefaultTheme();
@@ -75,7 +76,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
     Selection();
     BuildMenu(map);
     WeatherInfo();
-    Minimap();
+    MinimapPanel();
     PauseMenu();
     ResearchMenu();
     MessageLog();
@@ -302,7 +303,7 @@ void Hud::WeatherInfo(void)
     UILabel(window, sf::Vector2f(40.5f, 5.0f), text);
 }
 
-void Hud::Minimap(void)
+void Hud::MinimapPanel(void)
 {
     UIWindow *window = windows.map;
 
@@ -341,11 +342,13 @@ void Hud::PauseMenu(void)
     if (UIButton(window, button_size, &layout, "Main Menu"))
     {
         NOT_IMPLEMENTED;
+        //gameManager.switchToMenu();
     }
 
     if (UIButton(window, button_size, &layout, "Exit"))
     {
         NOT_IMPLEMENTED;
+        //window->close();
     }
 }
 
