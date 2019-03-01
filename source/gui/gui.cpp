@@ -80,6 +80,8 @@ UITheme UICreateDefaultTheme(void)
 
 	theme.colors[UIColor_Window] = sf::Color::Magenta;
 
+    theme.character_size = 13;
+
 	return theme;
 }
 
@@ -135,7 +137,7 @@ static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_c
 	const sf::Font &font = UIGetState()->font;
 
 	sf::Color color = text.getFillColor();
-	int character_size = text.getCharacterSize();
+    int character_size = UIGetState()->theme.character_size;
 
 	sf::Vector2f position = text.getPosition();
 	position.y += character_size;
@@ -223,7 +225,23 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window)
 		return;
 	}
 
-	DrawRectIm(render_target, window->rect, window->color);
+    if (!(window->style & UIWindow_NoBackground))
+    {
+        DrawRectIm(render_target, window->rect, window->color);
+    }
+
+    if (window->style & UIWindow_CloseButton)
+    {
+        float close_button_size = 25.0f;
+        float offset = 7.0f;
+    
+        sf::Vector2f position;
+        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", 0))
+        {
+            window->show = false;
+        }
+    }
+
 	DrawDrawList(render_target, &window->draw_list);
 }
 
@@ -282,7 +300,7 @@ void UIUpdate(const sf::Window &window)
 
 UIWindow *UICreateWindow
 (float x, float y, float width, float height,
-	const std::string &name, bool transparent, bool show)
+	const std::string &name, uint32_t style)
 {
 	UIState *state = UIGetState();
 	UITheme *theme = &state->theme;
@@ -291,9 +309,15 @@ UIWindow *UICreateWindow
 	memset(window, 0, sizeof(UIWindow));
 
 	window->rect = sf::FloatRect(x, y, width, height);
-	window->color = transparent ? sf::Color::Transparent : theme->colors[UIColor_Window];
+    window->color = theme->colors[UIColor_Window];
 	window->name = name;
-	window->show = show;
+    window->show = true;
+    window->style = style;
+    
+    if (window->style & UIWindow_Hide)
+    {
+        window->show = false;
+    }
 
 	state->windows.push_back(window);
 

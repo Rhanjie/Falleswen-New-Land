@@ -28,8 +28,18 @@ struct UIInputOutput
 	bool captured;
 };
 
+enum UIWindowStyle
+{
+    UIWindow_CloseButton = 1 << 0,
+    UIWindow_NoBackground = 1 << 1,
+    UIWindow_Title = 1 << 2,
+    UIWindow_Hide = 1 << 3
+};
+
 struct UIWindow
 {
+    uint32_t style;
+
 	sf::FloatRect rect;
 	sf::Color color;
 	std::string name;
@@ -53,6 +63,7 @@ enum UIThemeColors
 struct UITheme
 {
 	sf::Color colors[UIColor_Count];
+    int character_size;
 };
 
 struct UIState
@@ -88,7 +99,7 @@ void UIUpdate(const sf::Window &window);
 
 UIWindow *UICreateWindow
 (float x, float y, float width, float height,
-	const std::string &name, bool transparent = false, bool show = true);
+	const std::string &name, uint32_t style = 0);
 
 bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture = 0);
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...);
@@ -113,7 +124,7 @@ struct UILayout
 };
 
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
-void UIAdvance(UILayout *layout, const sf::Vector2f &size);
+void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size);
 
 bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture = 0);
 sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...);

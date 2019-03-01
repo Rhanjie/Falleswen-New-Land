@@ -23,20 +23,34 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
     UIGetState()->theme = prev_theme; //UIPopTheme()?
 
-	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", false, false);
+	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", UIWindow_Hide);
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
-	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
-	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
+	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_Hide | UIWindow_CloseButton);
+	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
 
     {
         sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
         sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
-        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", false, false);
+        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_Hide);
         windows.pause_menu->show = false;
     }
 
-	minimap.generateImage(map, windowSize);
+    windows.log = UICreateWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", UIWindow_Hide);
 
+    {
+        UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
+        UIGetState()->theme.colors[UIColor_Window] = sf::Color(45, 45, 45);
+
+        sf::Vector2f size = sf::Vector2f((float)width * 0.75f, (float)height * 0.75f);
+        sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+        windows.research = UICreateWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_Hide | UIWindow_CloseButton);
+        windows.research->show = false;
+
+        UIGetState()->theme = prev_theme; //UIPopTheme()?
+    }
+
+	minimap.generateImage(map, windowSize);
+    
     this->playerData = &playerData;
 }
 
@@ -61,6 +75,8 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
     WeatherInfo();
     Minimap();
     PauseMenu();
+    ResearchMenu();
+    MessageLog();
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -70,8 +86,7 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
 
 	target = building;
-
-	//windows.selection->show = target != nullptr;
+    windows.selection->show = target != nullptr;
 
 	this->name = name;
 	this->desc = desc;
@@ -111,12 +126,16 @@ void Hud::Toolbar(void)
             windows.map->show = !windows.map->show;
         }
         if (UIButton(window, button_size, &layout, "Research")) {
-            NOT_IMPLEMENTED;
+            windows.pause_menu->show = false;
+
+            windows.research->show = !windows.research->show;
         }
         if (UIButton(window, button_size, &layout, "Log")) {
-            NOT_IMPLEMENTED;
+            windows.log->show = !windows.log->show;
         }
         if (UIButton(window, button_size, &layout, "Menu")) {
+            windows.research->show = false;
+
             windows.pause_menu->show = !windows.pause_menu->show;
         }
     }
@@ -126,23 +145,18 @@ void Hud::Selection(void)
 {
     UIWindow *window = windows.selection;
 
-    /*Close Button*/
-    if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X")) {
-        target = nullptr;
-    }
+    ///*Close Button*/
+    //if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X")) {
+    //    target = nullptr;
+    //}
 
     if (target) {
-        window->show = true;
-
         const sf::Texture &texture = *target->getSprite().getTexture();
         sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture.getSize());
         UIImage(window, sf::FloatRect(sf::Vector2f(21.0f, 28.0f), sf::Vector2f(120.0f, 120.0f)), texture, &texture_rect);
 
         UILabel(window, sf::Vector2f(150.0f, 45.0f), name);
         UILabel(window, sf::Vector2f(154.0f, 60.0f), desc);
-    }
-    else {
-        window->show = false;
     }
 }
 
@@ -324,4 +338,21 @@ void Hud::PauseMenu(void)
     {
         NOT_IMPLEMENTED;
     }
+}
+
+void Hud::ResearchMenu(void)
+{
+    UIWindow *window = windows.research;
+
+    UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
+    UIGetState()->theme.character_size = 15;
+
+    UILabel(window, sf::Vector2f(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
+
+    UIGetState()->theme = prev_theme; //UIPopTheme()?
+}
+
+void Hud::MessageLog(void)
+{
+    UIWindow *window = windows.log;
 }
