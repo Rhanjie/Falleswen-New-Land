@@ -23,6 +23,8 @@ void UISetProjection(int width, int height)
 
 	state->default_window.rect = sf::FloatRect(0.0f, 0.0f, (float)width, (float)height);
 	state->default_window.show = true;
+
+    state->overlay = state->default_window;
 }
 
 void UIProcessEvent(const sf::Event &event)
@@ -271,6 +273,8 @@ void UIDraw(sf::RenderTarget &render_target)
 		glDisable(GL_SCISSOR_TEST);
 	}
 
+    DrawDrawList(render_target, &state->overlay.draw_list);
+
 	memset(&state->input, 0, sizeof(UIInputOutput));
 }
 
@@ -324,7 +328,7 @@ UIWindow *UICreateWindow
 	return window;
 }
 
-bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture)
+bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip)
 {
 	UIState *state = UIGetState();
 
@@ -353,8 +357,13 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 
 	UIInputOutput *input = &state->input;
 	if (button_rect.contains(input->mouse.position))
-	{
+    {
 		CaptureInput();
+
+        if (tooltip)
+        {
+            UILabel(&state->overlay, input->mouse.position + sf::Vector2f(13.0f, 13.0f), *tooltip);
+        }
 
 		color = theme->colors[UIColor_ButtonHovered];
 		if (input->mouse.down[0])
@@ -460,11 +469,11 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size)
     layout->width += size.x + layout->spacing;
 }
 
-bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture)
+bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label, const sf::Texture *texture, const std::string *tooltip)
 {
     bool result = UIButton(window,
         sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
-        label, texture);
+        label, texture, tooltip);
 
     UIAdvanceLayout(layout, size);
     

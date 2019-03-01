@@ -272,8 +272,9 @@ void Hud::BuildMenu(Map &map)
 
             //
             const sf::Texture &texture = ResourceManager::getTexture(textureId);
+            std::string tooltip = building;
 
-            if (UIButton(windows.build, button_size, &layout, "", &texture)) {
+            if (UIButton(windows.build, button_size, &layout, "", &texture, &tooltip)) {
                 if(building != "empty")
                     map.getInteraction().setChosenObject(building);
             }
