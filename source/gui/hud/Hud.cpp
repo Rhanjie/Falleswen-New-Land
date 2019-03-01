@@ -19,7 +19,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
 	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]");
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
-	windows.selection = UICreateWindow(396.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
+	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
 	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
 
 	minimap.generateImage(map, windowSize);
@@ -121,7 +121,10 @@ void Hud::Selection(void)
     if (target) {
         window->show = true;
 
-        UIImage(window, sf::FloatRect(sf::Vector2f(21.0f, 28.0f), sf::Vector2f(120.0f, 120.0f)), *target->getSprite().getTexture());
+        const sf::Texture &texture = *target->getSprite().getTexture();
+        sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture.getSize());
+        UIImage(window, sf::FloatRect(sf::Vector2f(21.0f, 28.0f), sf::Vector2f(120.0f, 120.0f)), texture, &texture_rect);
+
         UILabel(window, sf::Vector2f(150.0f, 45.0f), name);
         UILabel(window, sf::Vector2f(154.0f, 60.0f), desc);
     }

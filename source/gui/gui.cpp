@@ -90,7 +90,7 @@ static void CaptureInput(void)
 
 /*Draw*/
 
-static void UIPushRect(UIDrawList *draw_list,
+static void PushRect(UIDrawList *draw_list,
 	const sf::FloatRect &rect, const sf::Color &color, const sf::Texture *texture = 0, const sf::FloatRect *texture_rect = 0)
 {
 	sf::VertexArray vertex_array;
@@ -130,7 +130,7 @@ static void UIPushRect(UIDrawList *draw_list,
 	draw_list->batches.push_back(batch);
 }
 
-static void UIPushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_cache = false)
+static void PushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use_cache = false)
 {
 	const sf::Font &font = UIGetState()->font;
 
@@ -195,7 +195,7 @@ static void UIPushTextSlow(UIDrawList *draw_list, const sf::Text &text, bool use
 	draw_list->batches.push_back(batch);
 }
 
-static void UIDrawRectIm(sf::RenderTarget &render_target,
+static void DrawRectIm(sf::RenderTarget &render_target,
 	const sf::FloatRect &rect, const sf::Color &color)
 {
 	sf::RectangleShape shape;
@@ -206,7 +206,7 @@ static void UIDrawRectIm(sf::RenderTarget &render_target,
 	render_target.draw(shape);
 }
 
-static void UIDraw(sf::RenderTarget &render_target, UIDrawList *draw_list)
+static void DrawDrawList(sf::RenderTarget &render_target, UIDrawList *draw_list)
 {
 	for (const UIBatch &batch : draw_list->batches)
 	{
@@ -216,15 +216,24 @@ static void UIDraw(sf::RenderTarget &render_target, UIDrawList *draw_list)
 	draw_list->batches.clear();
 }
 
-static void UIDraw(sf::RenderTarget &render_target, UIWindow *window)
+static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window)
 {
 	if (!window->show)
 	{
 		return;
 	}
 
-	UIDrawRectIm(render_target, window->rect, window->color);
-	UIDraw(render_target, &window->draw_list);
+	DrawRectIm(render_target, window->rect, window->color);
+	DrawDrawList(render_target, &window->draw_list);
+}
+
+static void UpdateWindow(UIWindow *window)
+{
+    UIInputOutput *io = UIGetIO();
+    if (window->show && window->rect.contains(io->mouse.position))
+    {
+        CaptureInput();
+    }
 }
 
 void UIDraw(sf::RenderTarget &render_target)
@@ -234,13 +243,13 @@ void UIDraw(sf::RenderTarget &render_target)
 
 	UIInputOutput *input = &state->input;
 	
-	UIDraw(render_target, &state->default_window.draw_list);
+	DrawDrawList(render_target, &state->default_window.draw_list);
 
 	for (UIWindow *window : state->windows)
 	{
 		glEnable(GL_SCISSOR_TEST);
 		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
-		UIDraw(render_target, window);
+		DrawWindow(render_target, window);
 		glDisable(GL_SCISSOR_TEST);
 	}
 
@@ -258,12 +267,9 @@ void UIUpdate(const sf::Window &window)
 	mouse->down[1] = sf::Mouse::isButtonPressed(sf::Mouse::Right);
 	mouse->down[2] = sf::Mouse::isButtonPressed(sf::Mouse::Middle);
 
-	for (const UIWindow *window : state->windows)
+	for (UIWindow *window : state->windows)
 	{
-		if (window->show && window->rect.contains(mouse->position))
-		{
-			io->captured = true;
-		}
+        UpdateWindow(window);
 	}
 
 	if (state->capture_input_next_frame)
@@ -339,7 +345,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
 	UIDrawList *draw_list = &window->draw_list;
-	UIPushRect(draw_list, button_rect, color, texture);
+	PushRect(draw_list, button_rect, color, texture);
 
 	{
 		int character_size = 13;
@@ -353,7 +359,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 			(button_rect.left + button_rect.width / 2.0f) - text.getLocalBounds().width / 2.0f,
 			(button_rect.top + button_rect.height / 2.0f) - text.getLocalBounds().height);
 
-		UIPushTextSlow(draw_list, text);
+		PushTextSlow(draw_list, text);
 	}
 
 	return result;
@@ -377,7 +383,7 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	text.setCharacterSize(13);
 	text.setPosition(window->rect.left + position.x, window->rect.top + position.y);
 
-	UIPushTextSlow(&window->draw_list, text);
+	PushTextSlow(&window->draw_list, text);
 	
 	return text.getLocalBounds();
 }
@@ -396,7 +402,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 		sf::Vector2f(rect.width, rect.height));
 
     sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
-	UIPushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
+	PushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
 }
 
 /*Layout*/
