@@ -115,9 +115,12 @@ void Hud::Toolbar(void)
     UIWindow *window = windows.toolbar;
 
     {
+        char people[64] = { "0/10" };
+        sprintf(people, "%i/10", playerData->getPeople());
+
         UILayout layout = UIInitLayout(sf::Vector2f(5.0f, 2.0f));
         UIImage(window, &layout, sf::Vector2f(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
-        UILabel(window, &layout, "0/10");
+        UILabel(window, &layout, people);
     }
     
     {
