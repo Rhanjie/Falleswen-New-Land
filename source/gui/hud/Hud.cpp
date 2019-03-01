@@ -52,6 +52,8 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
         UIGetState()->theme = prev_theme; //UIPopTheme()?
     }
 
+    sf::Vector2u minimap_size = sf::Vector2u(210, 210);
+    minimap.setMinimapSize(minimap_size);
 	minimap.generateImage(map, windowSize);
     
     this->playerData = &playerData;
@@ -295,25 +297,22 @@ void Hud::minimapPanel() {
 
     sf::Vector2f window_position = sf::Vector2f(window->rect.left, window->rect.top);
     sf::Vector2f minimap_position_in_screen_space = window_position + at;
-    minimap.getImage().setPosition(minimap_position_in_screen_space);
+    minimap.getSprite().setPosition(minimap_position_in_screen_space);
+
+    const sf::Texture *texture = minimap.getSprite().getTexture();
+    sf::FloatRect texture_rect = minimap.getTextureRect();
+    UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect);
 
     UIInputOutput *io = UIGetIO();
-    if (io->mouse.wheel_moved)
-    {
+    if (io->mouse.wheel_moved) {
         if (sf::FloatRect(minimap_position_in_screen_space, minimap_size).contains(io->mouse.position)) {
             if (io->mouse.wheel_delta == 1)
-               minimap.scale(1.1f);
-            if (io->mouse.wheel_delta == -1)
+                minimap.scale(1.1f);
+
+            else if (io->mouse.wheel_delta == -1)
                 minimap.scale(0.9f);
         }
     }
-
-    const sf::Texture *texture = minimap.getImage().getTexture();
-    sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture->getSize());
-
-    texture_rect = minimap.getTextureRect();
-
-    UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect/* &texture_rect*/);
 }
 
 void Hud::pauseMenu() {

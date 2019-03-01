@@ -18,10 +18,10 @@ public:
     void setWindowSize(sf::Vector2u windowSize);
     void setMinimapSize(sf::Vector2u minimapSize);
 
-    sf::Sprite& getImage();
-    sf::Sprite getConstImage() const;
+    sf::Sprite& getSprite();
+    sf::Sprite getSpriteCopy();
 
-    sf::FloatRect getTextureRect(void);
+    sf::FloatRect getTextureRect();
 private:
     sf::Image image;
     sf::Texture texture;
