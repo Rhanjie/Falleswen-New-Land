@@ -34,7 +34,7 @@ private:
 
 	struct Windows
 	{
-		UIWindow *screen, *toolbar, *map, *weather, *selection, *build;
+		UIWindow *toolbar, *map, *weather, *selection, *build;
 	} windows;
 
 	struct ResourcesInfo

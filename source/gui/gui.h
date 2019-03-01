@@ -22,9 +22,10 @@ struct UIInputMouse
 	bool down[3];
 };
 
-struct UIInput
+struct UIInputOutput
 {
 	UIInputMouse mouse;
+	bool captured;
 };
 
 struct UIWindow
@@ -56,13 +57,17 @@ struct UITheme
 
 struct UIState
 {
-	UIInput input;
+	UIInputOutput input;
 	UITheme theme;
 
 	sf::Font font;
+
+	UIWindow default_window;
 	std::vector<UIWindow*>windows;
 
 	sf::Vector2f viewport;
+
+	bool capture_input_next_frame;
 };
 
 enum UILayoutType
@@ -81,6 +86,7 @@ struct UILayout
 };
 
 UIState *UIGetState(void);
+UIInputOutput *UIGetIO(void);
 
 void UISetProjection(int width, int height);
 void UIProcessEvent(const sf::Event &event);

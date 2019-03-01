@@ -146,7 +146,6 @@ void StageGameplay::serve(GameManager &gameManager) {
 		//DrawEditor();
 
 		/* UPDATE GAME*/
-		UIUpdate(*window);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));

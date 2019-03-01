@@ -9,16 +9,25 @@ UIState *UIGetState(void)
 	return &_internal;
 }
 
+UIInputOutput *UIGetIO(void)
+{
+	return &UIGetState()->input;
+}
+
 void UISetProjection(int width, int height)
 {
-	UIGetState()->viewport = sf::Vector2f((float)width, (float)height);
+	UIState *state = UIGetState();
+	state->viewport = sf::Vector2f((float)width, (float)height);
+
+	state->default_window.rect = sf::FloatRect(0.0f, 0.0f, (float)width, (float)height);
+	state->default_window.show = true;
 }
 
 void UIProcessEvent(const sf::Event &event)
 {
 	UIState *state = UIGetState();
 
-	UIInput *input = &state->input;
+	UIInputOutput *input = &state->input;
 	UIInputMouse *mouse = &input->mouse;
 
 	switch (event.type)
@@ -70,6 +79,11 @@ UITheme UICreateDefaultTheme(void)
 	theme.colors[UIColor_Window] = sf::Color::Magenta;
 
 	return theme;
+}
+
+static void CaptureInput(void)
+{
+	UIGetState()->capture_input_next_frame = true;
 }
 
 /*Draw*/
@@ -191,7 +205,7 @@ static void UIDrawRectIm(sf::RenderTarget &render_target,
 }
 
 static void UIDraw(sf::RenderTarget &render_target, UIDrawList *draw_list)
-{	
+{
 	for (const UIBatch &batch : draw_list->batches)
 	{
 		render_target.draw(batch.vertices, batch.texture);
@@ -216,38 +230,44 @@ void UIDraw(sf::RenderTarget &render_target)
 	UIState *state = UIGetState();
 	sf::Vector2f viewport = state->viewport;
 
-	UIInput *input = &state->input;
+	UIInputOutput *input = &state->input;
+	
+	UIDraw(render_target, &state->default_window.draw_list);
 
 	for (UIWindow *window : state->windows)
 	{
-		UIState *state = UIGetState();
-
-		UIInput *input = &state->input;
-
 		glEnable(GL_SCISSOR_TEST);
 		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
 		UIDraw(render_target, window);
 		glDisable(GL_SCISSOR_TEST);
 	}
 
-	memset(&state->input, 0, sizeof(UIInput));
+	memset(&state->input, 0, sizeof(UIInputOutput));
 }
 
 void UIUpdate(const sf::Window &window)
 {
 	UIState *state = UIGetState();
-	UIInput *input = &state->input;
+	UIInputOutput *io = &state->input;
 
-	UIInputMouse *mouse = &input->mouse;
+	UIInputMouse *mouse = &io->mouse;
 	mouse->position = (sf::Vector2f)sf::Mouse::getPosition(window);
 	mouse->down[0] = sf::Mouse::isButtonPressed(sf::Mouse::Left);
 	mouse->down[1] = sf::Mouse::isButtonPressed(sf::Mouse::Right);
 	mouse->down[2] = sf::Mouse::isButtonPressed(sf::Mouse::Middle);
-}
 
-UIInput *UIGetInput(void)
-{
-	return &UIGetState()->input;
+	for (const UIWindow *window : state->windows)
+	{
+		if (window->show && window->rect.contains(mouse->position))
+		{
+			io->captured = true;
+		}
+	}
+
+	if (state->capture_input_next_frame)
+		io->captured = true;
+
+	state->capture_input_next_frame = false;
 }
 
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
@@ -300,12 +320,18 @@ UIWindow *UICreateWindow
 
 bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture)
 {
+	UIState *state = UIGetState();
+
+	if (!window)
+	{
+		window = &state->default_window;
+	}
+
 	if (!window->show)
 	{
 		return false;
 	}
 
-	UIState *state = UIGetState();
 	UITheme *theme = &state->theme;
 
 	sf::Color color = sf::Color::White;
@@ -319,9 +345,11 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 
 	bool result = false;
 
-	UIInput *input = &state->input;
+	UIInputOutput *input = &state->input;
 	if (button_rect.contains(input->mouse.position))
 	{
+		CaptureInput();
+
 		color = theme->colors[UIColor_ButtonHovered];
 		if (input->mouse.down[0])
 		{
@@ -370,6 +398,12 @@ bool UIButton(UIWindow *window,
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...)
 {
 	UIState *state = UIGetState();
+
+	if (!window)
+	{
+		window = &state->default_window;
+	}
+
 	UITheme *theme = &state->theme;
 
 	sf::Text text;
@@ -395,6 +429,13 @@ sf::FloatRect UILabel(UIWindow *window,
 
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture)
 {
+	UIState *state = UIGetState();
+
+	if (!window)
+	{
+		window = &state->default_window;
+	}
+
 	sf::FloatRect image_rect(
 		sf::Vector2f(window->rect.left + rect.left, window->rect.top + rect.top),
 		sf::Vector2f(rect.width, rect.height));

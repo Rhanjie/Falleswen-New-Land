@@ -15,8 +15,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 	theme.colors[UIColor_Window] = sf::Color::Magenta;
 
 	UISetTheme(theme);
-	
-	windows.screen = UICreateWindow(0.0f, 0.0f, (float)width, (float)height, "Screen", true);
+
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
 	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]");
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
@@ -80,7 +79,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		{
 			if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X"))
 			{
-				UIToggleWindow(windows.selection);
+				target = false;
 			}
 
 			{
@@ -124,8 +123,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 			
 			std::string buildings[] = { "cityHall", "house", "woodCamp", "delete" };
 
-			if (UIButton(windows.screen,
-				sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]"))
+			if (UIButton(NULL, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]"))
 			{
 				UIToggleWindow(windows.build);
 			}
@@ -171,13 +169,14 @@ void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBui
 
 	target = building;
 
+	//windows.selection->show = target != nullptr;
+
 	this->name = name;
 	this->desc = desc;
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
-	bool input_captured = false;
-	return input_captured;
+	return UIGetIO()->captured;
 }
 
 Minimap &Hud::getMinimap() {
