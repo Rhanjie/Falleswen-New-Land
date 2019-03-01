@@ -116,7 +116,7 @@ void Hud::Toolbar(void)
 
     {
         char people[64] = { "0/10" };
-        sprintf(people, "%i/10", playerData->getPeople());
+        sprintf(people, "%i/%i", playerData->getPeople(), playerData->getMaxPeople());
 
         UILayout layout = UIInitLayout(sf::Vector2f(5.0f, 2.0f));
         UIImage(window, &layout, sf::Vector2f(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
