@@ -65,6 +65,8 @@ void Hud::processEvent(const sf::Event &event)
             windows.build->show = !windows.build->show;
         if (event.key.code == sf::Keyboard::M)
             windows.map->show = !windows.map->show;
+        if (event.key.code == sf::Keyboard::Tab)
+            windows.log->show = !windows.log->show;
 	}
 }
 
@@ -120,18 +122,21 @@ void Hud::Toolbar(void)
     
     {
         sf::Vector2f button_size = sf::Vector2f(80.0f, 19.0f);
-        UILayout layout = UIInitLayout(sf::Vector2f(1000.0f, 3.0f), UILayout_Horizontal);
+        UILayout layout = UIInitLayout(sf::Vector2f(1017.0f, 3.0f), UILayout_Horizontal);
 
         if (UIButton(window, button_size, &layout, "Map [M]")) {
             windows.map->show = !windows.map->show;
         }
+        if (UIButton(window, button_size, &layout, "Log [TAB]")) {
+            windows.log->show = !windows.log->show;
+        }
+
+        layout.at.x += 10.0f;
+
         if (UIButton(window, button_size, &layout, "Research")) {
             windows.pause_menu->show = false;
 
             windows.research->show = !windows.research->show;
-        }
-        if (UIButton(window, button_size, &layout, "Log")) {
-            windows.log->show = !windows.log->show;
         }
         if (UIButton(window, button_size, &layout, "Menu")) {
             windows.research->show = false;
