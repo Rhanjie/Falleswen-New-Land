@@ -1,7 +1,5 @@
 #include "Hud.h"
 
-#define NOT_IMPLEMENTED assert(0)
-
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	uint32_t width = 1366, height = 768;
 
@@ -17,6 +15,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
 
 	UISetTheme(theme);
+
     
     UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
     UIGetState()->theme.colors[UIColor_Window] = sf::Color(45, 45, 45);
@@ -27,13 +26,6 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
 	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
 	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
-
-    {
-        sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
-        sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
-        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", false, false);
-        windows.pause_menu->show = false;
-    }
 
 	minimap.generateImage(map, windowSize);
 
@@ -60,7 +52,6 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
     BuildMenu(map);
     WeatherInfo();
     Minimap();
-    PauseMenu();
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -111,13 +102,16 @@ void Hud::Toolbar(void)
             windows.map->show = !windows.map->show;
         }
         if (UIButton(window, button_size, &layout, "Research")) {
-            NOT_IMPLEMENTED;
+            /*NOT IMPLEMENTED*/
+            assert(0);
         }
         if (UIButton(window, button_size, &layout, "Log")) {
-            NOT_IMPLEMENTED;
+            /*NOT IMPLEMENTED*/
+            assert(0);
         }
         if (UIButton(window, button_size, &layout, "Menu")) {
-            windows.pause_menu->show = !windows.pause_menu->show;
+            /*NOT IMPLEMENTED*/
+            assert(0);
         }
     }
 }
@@ -294,34 +288,4 @@ void Hud::Minimap(void)
     const sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture->getSize());
 
     UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect);
-}
-
-void Hud::PauseMenu(void)
-{
-    UIWindow *window = windows.pause_menu;
-
-    sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
-    sf::Vector2f button_size = sf::Vector2f(window->rect.width * 0.70f, 25.0f);
-
-    UILayout layout = UIInitLayout(sf::Vector2f(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
-
-    if (UIButton(window, button_size, &layout, "Save"))
-    {
-        NOT_IMPLEMENTED;
-    }
-
-    if (UIButton(window, button_size, &layout, "Load"))
-    {
-        NOT_IMPLEMENTED;
-    }
-
-    if (UIButton(window, button_size, &layout, "Main Menu"))
-    {
-        NOT_IMPLEMENTED;
-    }
-
-    if (UIButton(window, button_size, &layout, "Exit"))
-    {
-        NOT_IMPLEMENTED;
-    }
 }
