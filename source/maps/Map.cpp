@@ -80,7 +80,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         //TODO: Add getHumans() method
         for (auto &human : player->humans) {
             if (this->isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) {
-                drawable.emplace_back(&*human.second);
+                drawable.emplace_back(human.second);
             }
         }
 
@@ -118,10 +118,10 @@ void Map::render(sf::RenderWindow &window) {
  * @return true|false
  */
 bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 300 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 300 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 300 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 300);
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
 }
 
 /**
@@ -341,7 +341,7 @@ MapObject *Map::getObject(sf::Vector2f position) {
                     (unsigned int)(position.x - (object->second)->getPosition().x),
                     (unsigned int)(position.y - (object->second)->getPosition().y));
 
-            if (color != sf::Color(0, 0, 0, 0))
+            if (color != sf::Color(255, 255, 255, 0))
                 return object->second;
         }
     }
@@ -484,6 +484,10 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
 
         else if (typeId == "woodCamp")
             objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+
+        else if (typeId == "farm")
+            objects.insert(std::make_pair(uniqueId, new MapFarm(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
     }
 }

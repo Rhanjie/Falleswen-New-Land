@@ -11,23 +11,34 @@
 class Human;
 class Task {
 public:
-    Task(const std::string& id, Human* executor);
+    Task(const std::string& id, Human* executor, const std::string& animationId);
 
     enum Status {UNFINISHED, BROKEN, FINISHED};
 
-    virtual void start() = 0;
-    virtual void executeTask() = 0;
+    virtual void start();
+    virtual void executeTask();
 
     std::string getId();
     Status getStatus();
 
+    void setBehaviourIfSuccess(std::function<void()> ifSuccess);
+    void setBehaviourIfFail(std::function<void()> ifFail);
+
+    bool finishTask();
+
 protected:
     std::string id;
-    //sol::state script;
     Human* executor;
+    std::string animationId = "";
+    //sol::state script;
 
+    std::function<void()> ifSuccess = [&]() {};
+    std::function<void()> ifFail    = [&]() {};
+
+    bool executedFinishCode = false;
     Status status = UNFINISHED;
 
+    virtual void reset();
 };
 
 #endif //IZOGAME_TASK_H

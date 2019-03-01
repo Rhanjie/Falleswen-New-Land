@@ -18,6 +18,7 @@
 #include "objects/buildings/MapCityHall.h"
 #include "objects/buildings/MapHouse.h"
 #include "objects/buildings/MapWoodCamp.h"
+#include "objects/buildings/MapFarm.h"
 #include "Shadow.h"
 
 #define MAP_SIZE_SMALL "SMALL"

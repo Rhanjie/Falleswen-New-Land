@@ -17,7 +17,15 @@ buildingsConfig = {
 
     woodCamp = {
         name = "Wood Camp",
-        description = "A woodcutter's camp where\nhe collects wood andsends to stockpile.",
+        description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
+    },
+
+    farm = {
+        name = "Farm",
+        description = "A wheat farm.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -35,9 +43,6 @@ buildings = {
         tileWidth = 2,
         tileHeight = 2,
         useShadow = "true",
-        shadowTexture = "assets/buildings/city_hall_shadow.png",
-        shadowX = -105,
-        shadowY = -81,
 
         name = "City Hall",
         description = "A heart of the entire city.",
@@ -48,17 +53,16 @@ buildings = {
 
     house = {
         texture = "assets/buildings/house.png",
-        textureType = "single",
+        textureType = "multi",
+        rows = 1,
+        maxColumns = 2,
         objectType = "building",
-        positionDiffY = 16,
+        positionDiffY = 14,
         buildBlock = "true",
         movingBlock = "true",
         tileWidth = 1,
         tileHeight = 1,
         useShadow = "true",
-        shadowTexture = "assets/buildings/house_shadow.png",
-        shadowX = -55,
-        shadowY = -37,
 
         name = "House",
         description = "House for your people.\nCan accommodate five men.",
@@ -71,21 +75,36 @@ buildings = {
         texture = "assets/buildings/wood_camp.png",
         textureType = "single",
         objectType = "building",
-        positionDiffX = -19,
-        positionDiffY = 14,
+        positionDiffX = -32,
+        positionDiffY = 0,
         buildBlock = "true",
         movingBlock = "true",
         tileWidth = 2,
         tileHeight = 1,
         useShadow = "true",
-        shadowTexture = "assets/buildings/wood_camp_shadow.png",
-        shadowX = -70,
-        shadowY = -52,
 
         name = "Wood Camp",
         description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
         moneyCost = 0,
         woodCost = 3,
         stoneCost = 0
+    },
+
+    farm = {
+        texture = "assets/buildings/farm.png",
+        textureType = "single",
+        objectType = "building",
+        positionDiffY = 14,
+        buildBlock = "true",
+        movingBlock = "true",
+        tileWidth = 1,
+        tileHeight = 1,
+        useShadow = "true",
+
+        name = "Farm",
+        description = "A wheat farm.",
+        cost = 0,
+        buildTime = 0,
+        hp = 1000
     }
 }

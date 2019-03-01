@@ -99,8 +99,16 @@ void MapInteraction::setChosenObject(const std::string& id) {
 
     this->loadNeededResources();
 
-    if (!chosenId.empty())
-        chosenObject.setTexture(ResourceManager::getTexture(chosenId));
+    if (!chosenId.empty()) {
+        std::string type = "single";
+        if (ResourceManager::getRawAttribute(chosenId, "textureType") != sol::nil)
+            type = ResourceManager::getRawAttribute(chosenId, "textureType").as<std::string>();
+
+        if (type == "multi" || type == "animation")
+            chosenObject = *ResourceManager::getMultiSprite(chosenId).getSprite(0, 0);
+
+        else chosenObject.setTexture(ResourceManager::getTexture(chosenId));
+    }
 }
 
 std::string MapInteraction::getChosenID() {

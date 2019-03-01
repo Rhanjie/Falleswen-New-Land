@@ -19,6 +19,11 @@ gui = {
         textureType = "single"
     },
 
+    icon5 = {
+        texture = "assets/gui/icon5.png",
+        textureType = "single"
+    },
+
     hudCenterPanel = {
         texture = "assets/gui/bottom.png",
         textureType = "single"

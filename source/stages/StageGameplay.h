@@ -39,15 +39,15 @@ private:
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
 
-	void DrawEditor();
-	void DrawCameraRegion(void);
-	void UpdateCamera(void);
+	void drawEditor();
+	void drawCameraRegion(void);
+	void updateCamera(void);
 
-	struct
-	{
+	struct {
+        Camera camera;
+
 		bool enableDebugCamera = false;
 		bool culling = true;
-		Camera camera;
 	} debug;
 };
 

@@ -7,8 +7,7 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->loadLuaValues(texture);
 
     this->uniqueId = uniqueId;
-    this->sizeW = texture.getWFrame();
-    this->sizeH = texture.getHFrame();
+    this->textureSize = sf::Vector2i(texture.getWFrame(), texture.getHFrame());
     this->tilesUnder = tilesUnder;
 
     if (registerOnTile) {
@@ -20,8 +19,8 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
-    float newX = sprite.getPosition().x - sizeW / 2;
-    float newY = sprite.getPosition().y - sizeH;
+    float newX = sprite.getPosition().x - textureSize.x / 2;
+    float newY = sprite.getPosition().y - textureSize.y;
     int yAdjustment = 0;
 
     for(auto tile : this->tilesUnder) {
@@ -41,7 +40,7 @@ std::string MapObject::getUniqueId() {
 }
 
 sf::Vector2i MapObject::getTiledSize() {
-    return size;
+    return tiledSize;
 }
 
 bool MapObject::getBuildBlock() {
@@ -62,10 +61,10 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
         buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
 
     if (ResourceManager::getRawAttribute(type, "tileWidth") != sol::nil)
-        size.x = ResourceManager::getRawAttribute(type, "tileWidth").as<int>();
+        tiledSize.x = ResourceManager::getRawAttribute(type, "tileWidth").as<int>();
 
     if (ResourceManager::getRawAttribute(type, "tileHeight") != sol::nil)
-        size.y = ResourceManager::getRawAttribute(type, "tileHeight").as<int>();
+        tiledSize.y = ResourceManager::getRawAttribute(type, "tileHeight").as<int>();
 
     if (ResourceManager::getRawAttribute(type, "centerPos") != sol::nil)
         centerPosition = (ResourceManager::getRawAttribute(type, "centerPos").as<std::string>() == "true");
@@ -74,10 +73,28 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
         ResourceManager::getRawAttribute(type, "useShadow").as<std::string>() == "true") {
         if (ResourceManager::getRawAttribute(type, "shadowX") != sol::nil &&
             ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
-            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
+            float shadowScale = 0;
+            if (ResourceManager::getRawAttribute(type, "shadowScale") != sol::nil) {
+                shadowScale = ResourceManager::getRawAttribute(type, "shadowScale").as<float>();
+            }
+            shadow = new Shadow(
+                ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
                     sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()), this->getMapHandle());
+                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()
+                ),
+                this->getMapHandle(),
+                shadowScale
+            );
         }
+    }
+
+    if (ResourceManager::getRawAttribute(type, "colorVariation") != sol::nil) {
+        auto colorVariation = ResourceManager::getRawAttribute(type, "colorVariation").as<sol::table>();
+        sf::Color color(220,220,220);
+        color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
+        color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
+        color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));
+        sprite.setColor(color);
     }
 }
 
@@ -103,14 +120,17 @@ bool MapObject::getMovingBlock() {
 
 //TODO: Improve sort method
 bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
+    if (first->getLowestTile() == nullptr || second->getLowestTile() == nullptr)
+        return false;
+
     float firstY = first->getLowestTile()->getPosition().y;
     float secondY = second->getLowestTile()->getPosition().y;
 
     return ((firstY < secondY) || (firstY == secondY &&
-           (first->sizeW > second->sizeW || first->sizeH > second->sizeH)));
+           (first->tiledSize.x > second->tiledSize.x || first->tiledSize.y > second->tiledSize.y)));
 }
 
 MapTile *MapObject::getLowestTile() {
-    return this->getTilesUnder().back();
+    return (!this->getTilesUnder().empty() ? this->getTilesUnder().back() : nullptr);
 }
 

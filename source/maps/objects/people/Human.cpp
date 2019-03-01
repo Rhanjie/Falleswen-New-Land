@@ -6,20 +6,26 @@
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getPosition(), mapHandle, tilesUnder, false) {
+    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
     this->animation->addSprite(&sprite);
 
+    sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height / 2);
+
     this->building = building;
     this->owner = owner;
 
-    this->name = "John";
+    //TODO: Better names generator
+    std::string names[] = {"John", "James", "Rob", "Garen", "Jack"};
+    std::string surnames[] = {"Baker", "Stone", "Wood", "Silver"};
+
+    this->name = names[randInt(4)] + " " + surnames[randInt(3)];
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
+    //this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
 
     this->setNewTileUnderFeet();
     lastTiledPosition = Camera::getMapPosition(this->getPosition());
@@ -39,20 +45,23 @@ void Human::update() {
     if (lastTiledPosition != Camera::getMapPosition(this->getPosition()))
         this->setNewTileUnderFeet();
 
-    if (!tasks.empty()) {
-        if (tasks[0]->getStatus() != Task::UNFINISHED) {
-            tasks.erase(tasks.begin());
+    if (timeToWait == 0) {
+        if (currentTask != nullptr)
+            currentTask->executeTask();
 
-            if (!tasks.empty())
-                 tasks[0]->start();
-
-            else this->animation->set("idle");
-        }
-
-        else tasks[0]->executeTask();
+        else this->animation->set("idle");
     }
 
-    else this->animation->set("idle");
+    else {
+        timer += 1 * DeltaTime::getDt();
+
+        if (timer >= timeToWait) {
+            timer = 0;
+            timeToWait = 0;
+        }
+
+        else this->animation->set("idle");
+    }
 
     animation->play();
 
@@ -60,24 +69,17 @@ void Human::update() {
     //this->setPosition(sf::Vector2f(lua.get<float>("X"), lua.get<float>("Y")));
 }
 
-void Human::addNewTask(Task *newTask) {
-    tasks.emplace_back(newTask);
-
-    if (tasks.size() == 1)
-        tasks[0]->start();
-}
-
 void Human::setAnimation(const std::string &id) {
     animation->set(id);
 }
 
-/*void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition);
-    positionOnTile = Camera::getMapPosition(newPosition);
-}*/
-
 void Human::move(sf::Vector2f offset) {
+    if ((offset.x < 0.0f && sprite.getScale().x == 1.0f) ||
+        (offset.x > 0.0f && sprite.getScale().x == -1.0f))
+        sprite.scale(-1.0f, 1.0f);
+
     sprite.move(offset);
+
     positionOnTile = Camera::getMapPosition(sprite.getPosition());
 }
 
@@ -86,11 +88,12 @@ sf::Vector2i Human::getTiledPosition() {
 }
 
 sf::Vector2f Human::getPosition() const {
-    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height);
+    return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2 - sprite.getOrigin().x, sprite.getPosition().y + sprite.getGlobalBounds().height - sprite.getOrigin().y);
 }
 
 void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2, newPosition.y - sprite.getGlobalBounds().height);
+    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x, newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y);
+    positionOnTile = Camera::getMapPosition(newPosition);
 }
 
 std::string Human::getName() {
@@ -106,11 +109,11 @@ PlayerData *Human::getOwner() {
 }
 
 bool Human::isIdle() {
-    return tasks.empty();
+    return currentTask == nullptr;
 }
 
-std::vector<Task *> &Human::getTaskList() {
-    return tasks;
+Task* Human::getCurrentTask() {
+    return currentTask;
 }
 
 void Human::setNewTileUnderFeet() {
@@ -127,4 +130,37 @@ void Human::setNewTileUnderFeet() {
     }
 
     else this->setPosition(tilesUnder[0]->getPosition());
+}
+
+void Human::defineTask(const std::string &id, Task *task) {
+    if (definedTasks.find(id) != definedTasks.end())
+        Logger::debug("Found another task used id '" + id + "'! Replaced...");
+
+    definedTasks[id] = task;
+}
+
+void Human::changeTask(const std::string &id) {
+    if (definedTasks.find(id) == definedTasks.end()) {
+        Logger::warning("Task with id '" + id + "' not found!");
+
+        currentTask = nullptr;
+    }
+
+    else {
+        currentTask = definedTasks[id];
+        currentTask->start();
+    }
+}
+
+void Human::resetCurrentTask() {
+    if (currentTask != nullptr)
+        currentTask->start();
+}
+
+void Human::finishCurrentTask() {
+    currentTask = nullptr;
+}
+
+void Human::wait(float seconds) {
+    timeToWait = seconds;
 }

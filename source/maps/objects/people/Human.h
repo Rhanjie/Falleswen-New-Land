@@ -6,6 +6,7 @@
 #include "../../MapRenderedObject.h"
 #include "TaskGoTo.h"
 #include "TaskGather.h"
+#include "TaskWait.h"
 //#include "../../utilities/Camera.h"
 
 class MapBuilding;
@@ -20,7 +21,10 @@ public:
 
     void update() override;
 
-    void addNewTask(Task* newTask);
+    void defineTask(const std::string &id, Task* task);
+    void changeTask(const std::string &id);
+    void resetCurrentTask();
+    void finishCurrentTask();
 
     void setAnimation(const std::string& id);
 
@@ -33,7 +37,9 @@ public:
     std::string getName();
     float getSpeed();
 
-    std::vector<Task*> &getTaskList();
+    void wait(float seconds);
+
+    Task* getCurrentTask();
 
     bool isIdle();
 
@@ -41,16 +47,17 @@ private:
     Animation* animation;
     sf::Vector2i positionOnTile;
 
-    //std::shared_ptr<MapBuilding> building;
-    //std::shared_ptr<PlayerData> owner;
     MapBuilding* building;
     PlayerData* owner;
 
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
     //TODO: Scriptable test
-    std::vector<Task*>tasks;
-    sol::state lua;
+    std::map<std::string, Task*>definedTasks;
+    Task* currentTask = nullptr;
+    //sol::state lua;
+    float timer = 0;
+    float timeToWait = 0;
 
     //TODO: Add names list
     int health = 100;

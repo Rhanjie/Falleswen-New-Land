@@ -1,6 +1,6 @@
 #include "Hud.h"
 
-void Hud::init(Map& map, sf::Vector2u windowSize) {
+void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	uint32_t width = 1366, height = 768;
 
 	/*Setup Theme*/
@@ -17,12 +17,14 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 	UISetTheme(theme);
 
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
-	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]");
+	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", false, false);
 	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
 	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", false, false);
 	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", false, false);
 
 	minimap.generateImage(map, windowSize);
+
+    this->playerData = &playerData;
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -148,20 +150,35 @@ void Hud::BuildMenu(Map &map)
     /*Resources*/
     {
         sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
-        UILayout layout = UIInitLayout(sf::Vector2f(58.0f, 35.0f), UILayout_Horizontal);
+        sf::Vector2f at = resourceBarPosition;
+
+        UILayout layout = UIInitLayout(at, UILayout_Horizontal);
         layout.spacing = 13.0f;
+        
+        char money[64] = { "0" }, wood[64] = { "0" }, stone[64] = { "0" };
+        MapCityHall *cityHall = playerData->getCityHall();
+        if (cityHall)
+        {
+            sprintf(money, "%i", cityHall->getMoney());
+            sprintf(wood, "%i", cityHall->getResource("wood"));
+            sprintf(stone, "%i", cityHall->getResource("stone"));
+        }
 
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceMoney"));
-        UILabel(window, &layout, "0");
+        UILabel(window, &layout, money);
+
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
-        UILabel(window, &layout, "0");
+        UILabel(window, &layout, wood);
+
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
-        UILabel(window, &layout, "0");
+        UILabel(window, &layout, stone);
+
+        resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
     /*Available Buildings*/
     {
-        int max_row_count = 5;
+        int max_row_count = 4;
         float spacing = 5.0f;
 
         sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
@@ -169,19 +186,63 @@ void Hud::BuildMenu(Map &map)
 
         float row_width = (button_size.x * (float)max_row_count) + (spacing * (max_row_count - 1));
         sf::Vector2f at = sf::Vector2f(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
+        at = buildingGridPosition;
 
-        UILayout layout = UIInitLayout(at, UILayout_Horizontal); //UIGridLayout(;
+        UILayout layout = UIInitLayout(at, UILayout_Horizontal);
         layout.spacing = spacing;
+        
+        std::string buildings[] = { "delete", "cityHall", "woodCamp", "farm", "house"};
 
-        std::string buildings[] = { "cityHall", "house", "woodCamp", "delete",
-            "???", "???", "???", "???", "???", "???", "???", "???", "???", "???", "???" };
+        /*FOR DEBUG PURPOSES*/
+        MapCityHall *cityHall = playerData->getCityHall();
+        bool cityHallBuilt = cityHall != nullptr;
+
         int count = 0;
-        int icon_number = 1;
         for (const std::string &building : buildings) {
-            const sf::Texture &texture = ResourceManager::getTexture("icon" + std::to_string(icon_number++));
+            if (cityHallBuilt) {
+                if (building == "cityHall") {
+                    continue;
+                }
+            }
+            else {
+                if (building != "cityHall") {
+                    continue;
+                }
+            }
+
+            std::string textureId;
+
+            int icon_number = 4;
+            //
+            if (building == "cityHall")
+            {
+                icon_number = 1;
+            }
+            if (building == "delete")
+            {
+                icon_number = 5;
+            }
+            if (building == "woodCamp")
+            {
+                icon_number = 3;
+            }
+            if (building == "farm")
+            {
+                icon_number = 4;
+            }
+            if (building == "house")
+            {
+                icon_number = 2;
+            }
+
+            textureId = "icon" + std::to_string(icon_number);
+
+            //
+            const sf::Texture &texture = ResourceManager::getTexture(textureId);
 
             if (UIButton(windows.build, button_size, &layout, "", &texture)) {
-                map.getInteraction().setChosenObject(building);
+                if(building != "empty")
+                    map.getInteraction().setChosenObject(building);
             }
 
             count++;
@@ -192,6 +253,8 @@ void Hud::BuildMenu(Map &map)
                 layout.at.y += button_size.y + layout.spacing;
             }
         }
+
+        buildingGridPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 }
 
