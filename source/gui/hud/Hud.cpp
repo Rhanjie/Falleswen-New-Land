@@ -79,7 +79,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		{
 			if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X"))
 			{
-				target = 0;
+				target = nullptr;
 			}
 
 			{

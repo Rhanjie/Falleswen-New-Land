@@ -66,7 +66,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
+            /*if (hud.getMinimap().getImage().getGlobalBounds().contains(windowMousePosition)) {
                 if (event.type == sf::Event::MouseWheelMoved) {
                     if (event.mouseWheel.delta == 1)
                         hud.getMinimap().scale(1.1f);
@@ -74,7 +74,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         hud.getMinimap().scale(0.9f);
                 }
 			}
-			else {
+			else */if (hud.interact(map, windowMousePosition) == false) {
 				/* CAMERA */
 				if (debug.enableDebugCamera)
 				{
