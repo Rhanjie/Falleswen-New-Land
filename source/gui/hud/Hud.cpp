@@ -27,9 +27,9 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     UIGetState()->theme = prev_theme; //UIPopTheme()?
 
 	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", UIWindow_Hide);
-	windows.weather = UICreateWindow(37.0f, 720.0f, 227.0f, 28.0f, "Weather");
+	windows.weather = UICreateWindow(37.0f, 713.0f, 227.0f, 37.0f, "Weather");
 	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_Hide | UIWindow_CloseButton);
-	windows.build = UICreateWindow(1105.0f, 429.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
+	windows.build = UICreateWindow(1080.0f, 429.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
 
     {
         sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
@@ -160,7 +160,7 @@ void Hud::selection() {
 
     if (target) {
         const sf::Texture &texture = *target->getSprite().getTexture();
-        sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture.getSize());
+        sf::FloatRect texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
         UIImage(window, sf::FloatRect(sf::Vector2f(21.0f, 28.0f), sf::Vector2f(120.0f, 120.0f)), texture, &texture_rect);
 
         UILabel(window, sf::Vector2f(150.0f, 45.0f), name);
@@ -171,7 +171,7 @@ void Hud::selection() {
 void Hud::buildMenu(Map &map) {
     UIWindow *window = windows.build;
 
-    if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
+    if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1080.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
         window->show = !window->show;
     }
 
@@ -284,7 +284,7 @@ void Hud::weatherInfo() {
     const std::string text = "0 AD JANUARY, 8:53 AM";
     //float text_width = UIGetTextMetrics(text).width;
 
-    UILabel(window, sf::Vector2f(40.5f, 5.0f), text);
+    UILabel(window, sf::Vector2f(40.5f, 10.0f), text);
 }
 
 void Hud::minimapPanel() {

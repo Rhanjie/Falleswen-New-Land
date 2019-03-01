@@ -40,8 +40,9 @@ private:
     sf::Vector2i centerTilePosition;
 
 	void drawEditor();
-	void drawCameraRegion(void);
-	void updateCamera(void);
+	void drawCameraRegion();
+	void updateCamera();
+    void updatePauseMenu(GameManager &gameManager);
 
 	struct {
         Camera camera;

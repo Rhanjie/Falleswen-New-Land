@@ -86,23 +86,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        //TODO: Move this switch
-        switch (hud.getMenuButtonStatus()) {
-            case Hud::SAVE:
-                //gameManager.save("save name")
-                break;
-            case Hud::LOAD:
-                //gameManager.load("save name")
-                break;
-            case Hud::MAIN_MENU:
-                gameManager.switchToMenu();
-                break;
-            case Hud::EXIT:
-                window->close();
-                break;
-            default:
-                break;
-        }
+        this->updatePauseMenu(gameManager);
 
 		/* IMGUI */
 		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
@@ -190,14 +174,33 @@ void StageGameplay::drawEditor() {
 	ImGui::Spacing();
 
 	ImGui::Text("Camera");
-	if (ImGui::Checkbox("enableDebugCamera (F1)", &debug.enableDebugCamera)) {
+	if (ImGui::Checkbox("Enable Debug Camera", &debug.enableDebugCamera)) {
 		if (debug.enableDebugCamera)
 			debug.camera = camera;
 	}
 
 	if (ImGui::Checkbox("Culling", &debug.culling)) {
-		// ???
+		//TODO: Finish it
 	}
 
 	ImGui::End();
+}
+
+void StageGameplay::updatePauseMenu(GameManager &gameManager) {
+    switch (hud.getMenuButtonStatus()) {
+        case Hud::SAVE:
+            //gameManager.save("name")
+            break;
+        case Hud::LOAD:
+            //gameManager.load("name")
+            break;
+        case Hud::MAIN_MENU:
+            gameManager.switchToMenu();
+            break;
+        case Hud::EXIT:
+            window->close();
+            break;
+        default:
+            break;
+    }
 }
