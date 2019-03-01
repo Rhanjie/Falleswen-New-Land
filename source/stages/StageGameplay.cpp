@@ -77,9 +77,6 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right)
                 map.getInteraction().setChosenObject("");
-
-			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
-				hud.showOrHidePauseMenu();
         }
     }
 }

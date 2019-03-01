@@ -11,7 +11,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	/*Setup Theme*/
 	UITheme theme = UICreateDefaultTheme();
 
-	theme.colors[UIColor_Button] = sf::Color(62, 62, 64);
+	theme.colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
 	theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
 	theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
 
@@ -26,10 +26,10 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
     UIGetState()->theme = prev_theme; //UIPopTheme()?
 
-	windows.map = UICreateWindow(37.0f, 490.0f, 227.0f, 227.0f, "Map [M]", UIWindow_Hide);
+	windows.map = UICreateWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map [M]", UIWindow_Hide);
 	windows.weather = UICreateWindow(37.0f, 713.0f, 227.0f, 37.0f, "Weather");
 	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_Hide | UIWindow_CloseButton);
-	windows.build = UICreateWindow(1080.0f, 429.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
+	windows.build = UICreateWindow(1080.0f, 438.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
 
     {
         sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
@@ -66,10 +66,15 @@ void Hud::processEvent(const sf::Event &event) {
 	if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::B)
             windows.build->show = !windows.build->show;
+
         if (event.key.code == sf::Keyboard::M)
             windows.map->show = !windows.map->show;
         if (event.key.code == sf::Keyboard::Tab)
             windows.log->show = !windows.log->show;
+        if (event.key.code == sf::Keyboard::R)
+            windows.research->show = !windows.research->show;
+        if (event.key.code == sf::Keyboard::Escape)
+            windows.pause_menu->show = !windows.pause_menu->show;
 	}
 }
 
@@ -125,8 +130,8 @@ void Hud::toolbar() {
     }
     
     {
-        sf::Vector2f button_size = sf::Vector2f(80.0f, 19.0f);
-        UILayout layout = UIInitLayout(sf::Vector2f(1017.0f, 3.0f), UILayout_Horizontal);
+        sf::Vector2f button_size = sf::Vector2f(90.0f, 19.0f);
+        UILayout layout = UIInitLayout(sf::Vector2f(985.0f, 3.0f), UILayout_Horizontal);
 
         if (UIButton(window, button_size, &layout, "Map [M]")) {
             windows.map->show = !windows.map->show;
@@ -135,14 +140,12 @@ void Hud::toolbar() {
             windows.log->show = !windows.log->show;
         }
 
-        layout.at.x += 10.0f;
-
-        if (UIButton(window, button_size, &layout, "Research")) {
+        if (UIButton(window, button_size, &layout, "Research [R]")) {
             windows.pause_menu->show = false;
 
             windows.research->show = !windows.research->show;
         }
-        if (UIButton(window, button_size, &layout, "Menu")) {
+        if (UIButton(window, button_size, &layout, "Menu [ESC]")) {
             windows.research->show = false;
 
             windows.pause_menu->show = !windows.pause_menu->show;
@@ -357,8 +360,4 @@ void Hud::messageLog() {
 
 Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
     return menuButtonStatus;
-}
-
-void Hud::showOrHidePauseMenu() {
-    windows.pause_menu->show = !windows.pause_menu->show;
 }

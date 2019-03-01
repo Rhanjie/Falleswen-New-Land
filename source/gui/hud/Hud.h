@@ -25,8 +25,6 @@ public:
     void setStatement(const std::string &message);
     MenuButtonStatus getMenuButtonStatus();
 
-    void showOrHidePauseMenu();
-
     Minimap &getMinimap();
 
 private:
