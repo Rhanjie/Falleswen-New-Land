@@ -11,6 +11,8 @@
 class Map;
 class Hud : public sf::Drawable {
 public:
+    enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
+
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
     void update(Map& map, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
@@ -21,6 +23,9 @@ public:
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
+    MenuButtonStatus getMenuButtonStatus();
+
+    void showOrHidePauseMenu();
 
     Minimap &getMinimap();
 
@@ -35,6 +40,8 @@ private:
 	struct Windows {
         UIWindow *toolbar, *map, *weather, *selection, *build, *pause_menu, *research, *log;
 	} windows;
+
+    MenuButtonStatus menuButtonStatus = NONE;
 
     sf::Vector2f resourceBarPosition = sf::Vector2f(58.0f, 35.0f);
     sf::Vector2f buildingGridPosition = sf::Vector2f(0.0f, 60.0f);

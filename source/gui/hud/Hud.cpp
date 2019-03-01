@@ -171,7 +171,7 @@ void Hud::selection() {
 void Hud::buildMenu(Map &map) {
     UIWindow *window = windows.build;
 
-    if (UIButton(NULL, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
+    if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1106.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
         window->show = !window->show;
     }
 
@@ -199,13 +199,13 @@ void Hud::buildMenu(Map &map) {
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
         UILabel(window, &layout, wood);
 
-UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
-UILabel(window, &layout, stone);
+        UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
+        UILabel(window, &layout, stone);
 
-resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
+        resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
-    /*Available Buildings*/ {
+    /*Available Buildings*/
     int max_row_count = 4;
     float spacing = 5.0f;
 
@@ -276,7 +276,6 @@ resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
     buildingGridPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
-    }
 }
 
 void Hud::weatherInfo() {
@@ -323,22 +322,21 @@ void Hud::pauseMenu() {
 
     UILayout layout = UIInitLayout(sf::Vector2f(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
 
+    menuButtonStatus = NONE;
     if (UIButton(window, button_size, &layout, "Save")) {
-        NOT_IMPLEMENTED;
+        menuButtonStatus = SAVE;
     }
 
     if (UIButton(window, button_size, &layout, "Load")) {
-        NOT_IMPLEMENTED;
+        menuButtonStatus = LOAD;
     }
 
     if (UIButton(window, button_size, &layout, "Main Menu")) {
-        NOT_IMPLEMENTED;
-        //gameManager.switchToMenu();
+        menuButtonStatus = MAIN_MENU;
     }
 
-    if (UIButton(window, button_size, &layout, "Exit")) {
-        NOT_IMPLEMENTED;
-        //window->close();
+    if (UIButton(window, button_size, &layout, "Exit game")) {
+        menuButtonStatus = EXIT;
     }
 }
 
@@ -355,4 +353,12 @@ void Hud::researchMenu() {
 
 void Hud::messageLog() {
     UIWindow *window = windows.log;
+}
+
+Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
+    return menuButtonStatus;
+}
+
+void Hud::showOrHidePauseMenu() {
+    windows.pause_menu->show = !windows.pause_menu->show;
 }

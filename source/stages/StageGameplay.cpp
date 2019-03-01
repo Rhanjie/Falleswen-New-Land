@@ -78,15 +78,32 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right)
                 map.getInteraction().setChosenObject("");
 
-
 			if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
-				gameManager.switchToMenu();
+				hud.showOrHidePauseMenu();
         }
     }
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
+        //TODO: Move this switch
+        switch (hud.getMenuButtonStatus()) {
+            case Hud::SAVE:
+                //gameManager.save("save name")
+                break;
+            case Hud::LOAD:
+                //gameManager.load("save name")
+                break;
+            case Hud::MAIN_MENU:
+                gameManager.switchToMenu();
+                break;
+            case Hud::EXIT:
+                window->close();
+                break;
+            default:
+                break;
+        }
+
 		/* IMGUI */
 		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
 
@@ -112,7 +129,7 @@ void StageGameplay::serve(GameManager &gameManager) {
 		/* HUD */
         window->setView(normalView);
         window->draw(hud);
-        //drawEditor();
+        drawEditor();
 
 		UIDraw(*window);
 
