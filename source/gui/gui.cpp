@@ -1,6 +1,8 @@
 #include "gui.h"
 
 #include <SFML/OpenGL.hpp>
+#include <cmath>
+#include <string.h>
 
 static UIState _internal;
 
