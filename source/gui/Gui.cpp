@@ -39,6 +39,11 @@ void UIProcessEvent(const sf::Event &event) {
 			mouse->released[event.mouseButton.button] = true;
 		} break;
 
+        case sf::Event::MouseWheelMoved: {
+            mouse->wheel_moved = true;
+            mouse->wheel_delta = event.mouseWheel.delta;
+        } break;
+
         default:
             break;
 	}

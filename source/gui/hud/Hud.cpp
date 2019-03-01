@@ -197,83 +197,83 @@ void Hud::buildMenu(Map &map) {
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceWood"));
         UILabel(window, &layout, wood);
 
-        UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
-        UILabel(window, &layout, stone);
+UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
+UILabel(window, &layout, stone);
 
-        resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
+resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
     /*Available Buildings*/ {
-        int max_row_count = 4;
-        float spacing = 5.0f;
+    int max_row_count = 4;
+    float spacing = 5.0f;
 
-        sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
-        sf::Vector2f button_size = sf::Vector2f(40.0f, 40.0f);
+    sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
+    sf::Vector2f button_size = sf::Vector2f(40.0f, 40.0f);
 
-        float row_width = (button_size.x * (float)max_row_count) + (spacing * (max_row_count - 1));
-        sf::Vector2f at = sf::Vector2f(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
-        at = buildingGridPosition;
+    float row_width = (button_size.x * (float)max_row_count) + (spacing * (max_row_count - 1));
+    sf::Vector2f at = sf::Vector2f(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
+    at = buildingGridPosition;
 
-        UILayout layout = UIInitLayout(at, UILayout_Horizontal);
-        layout.spacing = spacing;
-        
-        std::string buildings[] = { "delete", "cityHall", "woodCamp", "farm", "house"};
+    UILayout layout = UIInitLayout(at, UILayout_Horizontal);
+    layout.spacing = spacing;
 
-        /*FOR DEBUG PURPOSES*/
-        MapCityHall *cityHall = playerData->getCityHall();
-        bool cityHallBuilt = cityHall != nullptr;
+    std::string buildings[] = { "delete", "cityHall", "woodCamp", "farm", "house" };
 
-        int count = 0;
-        for (const std::string &building : buildings) {
-            if (cityHallBuilt) {
-                if (building == "cityHall") {
-                    continue;
-                }
-            }
-            else if (building != "cityHall") {
+    /*FOR DEBUG PURPOSES*/
+    MapCityHall *cityHall = playerData->getCityHall();
+    bool cityHallBuilt = cityHall != nullptr;
+
+    int count = 0;
+    for (const std::string &building : buildings) {
+        if (cityHallBuilt) {
+            if (building == "cityHall") {
                 continue;
             }
-
-            std::string textureId;
-
-            int icon_number = 4;
-            //
-            if (building == "cityHall") {
-                icon_number = 1;
-            }
-            if (building == "delete") {
-                icon_number = 5;
-            }
-            if (building == "woodCamp") {
-                icon_number = 3;
-            }
-            if (building == "farm") {
-                icon_number = 4;
-            }
-            if (building == "house") {
-                icon_number = 2;
-            }
-
-            textureId = "icon" + std::to_string(icon_number);
-
-            //
-            const sf::Texture &texture = ResourceManager::getTexture(textureId);
-            std::string tooltip = building;
-
-            if (UIButton(windows.build, button_size, &layout, "", &texture, &tooltip)) {
-                if(building != "empty")
-                    map.getInteraction().setChosenObject(building);
-            }
-
-            count++;
-            if (count >= max_row_count) {
-                count = 0;
-                layout.at.x = at.x;
-                layout.at.y += button_size.y + layout.spacing;
-            }
+        }
+        else if (building != "cityHall") {
+            continue;
         }
 
-        buildingGridPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
+        std::string textureId;
+
+        int icon_number = 4;
+        //
+        if (building == "cityHall") {
+            icon_number = 1;
+        }
+        if (building == "delete") {
+            icon_number = 5;
+        }
+        if (building == "woodCamp") {
+            icon_number = 3;
+        }
+        if (building == "farm") {
+            icon_number = 4;
+        }
+        if (building == "house") {
+            icon_number = 2;
+        }
+
+        textureId = "icon" + std::to_string(icon_number);
+
+        //
+        const sf::Texture &texture = ResourceManager::getTexture(textureId);
+        std::string tooltip = building;
+
+        if (UIButton(windows.build, button_size, &layout, "", &texture, &tooltip)) {
+            if (building != "empty")
+                map.getInteraction().setChosenObject(building);
+        }
+
+        count++;
+        if (count >= max_row_count) {
+            count = 0;
+            layout.at.x = at.x;
+            layout.at.y += button_size.y + layout.spacing;
+        }
+    }
+
+    buildingGridPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 }
 
@@ -292,6 +292,21 @@ void Hud::minimapPanel() {
     sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
     sf::Vector2f minimap_size = sf::Vector2f(210.0f, 210.0f);
     sf::Vector2f at = window_size / 2.0f - minimap_size / 2.0f;
+
+    sf::Vector2f window_position = sf::Vector2f(window->rect.left, window->rect.top);
+    sf::Vector2f minimap_position_in_screen_space = window_position + at;
+    minimap.getImage().setPosition(minimap_position_in_screen_space);
+
+    UIInputOutput *io = UIGetIO();
+    if (io->mouse.wheel_moved)
+    {
+        if (sf::FloatRect(minimap_position_in_screen_space, minimap_size).contains(io->mouse.position)) {
+            if (io->mouse.wheel_delta == 1)
+               minimap.scale(1.1f);
+            if (io->mouse.wheel_delta == -1)
+                minimap.scale(0.9f);
+        }
+    }
 
     const sf::Texture *texture = minimap.getImage().getTexture();
     sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f), (sf::Vector2f)texture->getSize());

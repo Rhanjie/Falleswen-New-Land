@@ -17,6 +17,9 @@ struct UIInputMouse {
 	sf::Vector2f position;
 	bool pressed[3], released[3];
 	bool down[3];
+
+    bool wheel_moved;
+    float wheel_delta;
 };
 
 struct UIInputOutput {
