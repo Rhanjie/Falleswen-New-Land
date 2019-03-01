@@ -91,7 +91,7 @@ static void CaptureInput(void)
 /*Draw*/
 
 static void UIPushRect(UIDrawList *draw_list,
-	const sf::FloatRect &rect, const sf::Color &color, const sf::Texture *texture = 0)
+	const sf::FloatRect &rect, const sf::Color &color, const sf::Texture *texture = 0, const sf::FloatRect *texture_rect = 0)
 {
 	sf::VertexArray vertex_array;
 	vertex_array.setPrimitiveType(sf::Quads);
@@ -107,6 +107,11 @@ static void UIPushRect(UIDrawList *draw_list,
 	if (texture)
 	{
 		sf::FloatRect bounds = sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
+        if (texture_rect)
+        {
+            bounds = *texture_rect;
+        }
+
 		vertices[0].texCoords = sf::Vector2f(bounds.left, bounds.top);
 		vertices[1].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top);
 		vertices[2].texCoords = sf::Vector2f(bounds.left + bounds.width, bounds.top + bounds.height);
@@ -429,7 +434,7 @@ sf::FloatRect UILabel(UIWindow *window,
 	return bounds;
 }
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture)
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect)
 {
 	UIState *state = UIGetState();
 
@@ -442,7 +447,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 		sf::Vector2f(window->rect.left + rect.left, window->rect.top + rect.top),
 		sf::Vector2f(rect.width, rect.height));
 
-	UIPushRect(&window->draw_list, image_rect, sf::Color::White, &texture);
+	UIPushRect(&window->draw_list, image_rect, sf::Color::White, &texture, texture_rect);
 }
 
 void UIImage(UIWindow *window,

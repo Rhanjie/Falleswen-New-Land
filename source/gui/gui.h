@@ -118,6 +118,6 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 sf::FloatRect UILabel(UIWindow *window,
 	UILayout *layout, const std::string &format, ...);
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture);
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = 0);
 void UIImage(UIWindow *window,
 	UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);

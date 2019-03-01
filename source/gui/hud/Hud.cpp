@@ -136,9 +136,8 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 			for (const std::string &building : buildings)
 			{
 				const sf::Texture &texture = ResourceManager::getTexture("icon" + std::to_string(icon_number++));
-
-				if (UIButton(windows.build, sf::Vector2f(40.0f, 40.0f),
-					&layout, building, &texture)) {
+                if (UIButton(windows.build, sf::Vector2f(40.0f, 40.0f),
+                    &layout, /*building*/std::string() , &texture)) {
 					map.getInteraction().setChosenObject(building);
 				}
 			}
@@ -151,12 +150,16 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		}
 		
 		/*Map*/
-		{
+		{   //
 			sf::Vector2f minimap_size = sf::Vector2f(210.0f, 210.0f);
 			minimap.setMinimapSize((sf::Vector2u)minimap_size);
+            minimap.getImage().setPosition(windows.map->rect.left + 9.0f, windows.map->rect.top + 11.0f);
 
 			const sf::Texture *texture = minimap.getImage().getTexture();
-			UIImage(windows.map, sf::FloatRect(sf::Vector2f(9.0f, 11.0f), minimap_size), *texture);
+            const sf::FloatRect texture_rect = sf::FloatRect(sf::Vector2f(0.0f, 0.0f),
+                (sf::Vector2f)minimap.getImage().getTexture()->getSize());
+
+			UIImage(windows.map, sf::FloatRect(sf::Vector2f(9.0f, 11.0f), minimap_size), *texture, &texture_rect);
 		}
 	}
 }
