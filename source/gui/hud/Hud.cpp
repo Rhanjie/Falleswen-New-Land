@@ -6,13 +6,13 @@ void Hud::init(Map& map, sf::Vector2u windowSize) {
 	/*Setup Theme*/
 	UITheme theme = UICreateDefaultTheme();
 
-	theme.colors[UIColor_Button] = sf::Color::White;
-	theme.colors[UIColor_ButtonHovered] = sf::Color::Blue;
-	theme.colors[UIColor_ButtonPressed] = sf::Color::Red;
+	theme.colors[UIColor_Button] = sf::Color(62, 62, 64);
+	theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
+	theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
 
-	theme.colors[UIColor_Text] = sf::Color::Black;
+	theme.colors[UIColor_Text] = sf::Color::White;
 
-	theme.colors[UIColor_Window] = sf::Color::Magenta;
+	theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
 
 	UISetTheme(theme);
 
@@ -79,7 +79,7 @@ void Hud::update(Map &map, sf::Vector2f mousePosition) {
 		{
 			if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X"))
 			{
-				target = false;
+				target = 0;
 			}
 
 			{
