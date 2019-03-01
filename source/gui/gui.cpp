@@ -410,7 +410,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
 {
     UILayout layout = {};
-    layout.type = UILayout_Horizontal;
+    layout.type = type;
     layout.at = at;
     layout.spacing = 5.0f;
     layout.width = -layout.spacing;
@@ -418,13 +418,18 @@ UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type)
     return layout;
 }
 
-void UIAdvance(UILayout *layout, const sf::Vector2f &size)
+void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size)
 {
     switch (layout->type)
     {
         case UILayout_Horizontal:
         {
-            layout->at.x += size.x + layout->spacing;
+            layout->at.x += size.x + layout->spacing;        
+        } break;
+
+        case UILayout_Vertical:
+        {
+            layout->at.y += size.y + layout->spacing;
         } break;
     }
 
@@ -437,7 +442,7 @@ bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, cons
         sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
         label, texture);
 
-    UIAdvance(layout, size);
+    UIAdvanceLayout(layout, size);
     
     return result;
 }
@@ -446,7 +451,7 @@ sf::FloatRect UILabel(UIWindow *window,
     UILayout *layout, const std::string &format, ...)
 {
     sf::FloatRect bounds = UILabel(window, layout->at, format);
-    UIAdvance(layout, sf::Vector2f(bounds.width, bounds.height));
+    UIAdvanceLayout(layout, sf::Vector2f(bounds.width, bounds.height));
 
     return bounds;
 }
@@ -454,5 +459,5 @@ sf::FloatRect UILabel(UIWindow *window,
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture)
 {
     UIImage(window, sf::FloatRect(layout->at, size), texture);
-    UIAdvance(layout, size);
+    UIAdvanceLayout(layout, size);
 }

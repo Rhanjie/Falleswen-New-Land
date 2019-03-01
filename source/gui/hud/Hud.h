@@ -36,7 +36,7 @@ private:
 
 	struct Windows
 	{
-		UIWindow *toolbar, *map, *weather, *selection, *build;
+        UIWindow *toolbar, *map, *weather, *selection, *build, *pause_menu;
 	} windows;
 
     sf::Vector2f resourceBarPosition = sf::Vector2f(58.0f, 35.0f);
@@ -49,6 +49,7 @@ private:
     void BuildMenu(Map &map);
     void WeatherInfo(void);
     void Minimap(void);
+    void PauseMenu(void);
 };
 
 #endif //IZOGAME_HUD_H
