@@ -19,6 +19,8 @@ protected:
     Human worker;
     int wheatAmount = 0;
 
+    std::vector<MapObject*>wheatFields;
+
     std::string ownerId = "";
 
     void loadLuaValues(const ExTexture &texture) override;

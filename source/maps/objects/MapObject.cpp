@@ -171,3 +171,11 @@ void MapObject::updateLevel() {
     else this->sprite.setTexture(ResourceManager::getTexture(type));
 }
 
+int MapObject::getMaxLevel() {
+    return maxLevel;
+}
+
+bool MapObject::isMaxLevel() {
+    return currentLevel >= maxLevel;
+}
+

@@ -16,6 +16,8 @@ public:
     void levelUp();
     void setLevel(unsigned int newLevel);
     int getCurrentLevel();
+    int getMaxLevel();
+    bool isMaxLevel();
 
     void setShadowAlpha(sf::Uint8 alpha);
 

@@ -58,8 +58,7 @@ void MapFarm::registerTasks() {
     backToWork->setBehaviourIfFail([this]() -> void {
         worker.wait(2);
 
-        //worker.resetCurrentTask();
-        worker.finishCurrentTask();
+        worker.resetCurrentTask();
     });
 
     worker.defineTask("backToWork", backToWork);
@@ -68,19 +67,20 @@ void MapFarm::registerTasks() {
 void MapFarm::sowFields() {
     Map* mapHandle = worker.getOwner()->getMapHandle();
     sf::Vector2i tiledPos = Camera::getMapPosition(this->tilesUnder[0]->getPosition());
-    //TODO: Fix getMapPos();
-    tiledPos.x += 1;
+    tiledPos.x += 1; //TODO: Fix that
 
-    std::vector<sf::Vector2i>neighboringTiles = {sf::Vector2i(0, 1), sf::Vector2i(1, 0), sf::Vector2i(1, 1),
-                                                 sf::Vector2i(0, -1), sf::Vector2i(-1, 0), sf::Vector2i(-1, -1),
-                                                 sf::Vector2i(0, 1), sf::Vector2i(1, -1), sf::Vector2i(-1, 1)};
+    std::vector<sf::Vector2i>neighboringTilePositions;
+    neighboringTilePositions = {sf::Vector2i(0, 1), sf::Vector2i(1, 0), sf::Vector2i(1, 1),
+                        sf::Vector2i(0, -1), sf::Vector2i(-1, 0), sf::Vector2i(-1, -1),
+                        sf::Vector2i(0, 1), sf::Vector2i(1, -1), sf::Vector2i(-1, 1)};
 
-    for (int i = 0 ; i < neighboringTiles.size(); i++) {
-        MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + neighboringTiles[i]));
+    for (auto &tilePositionOffset : neighboringTilePositions) {
+        MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + tilePositionOffset));
 
         if (tile != nullptr && !tile->getBuildBlock() &&
-            (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
-            mapHandle->setObjectOnPosition("farmland", *owner, Camera::getIsoPosition(tiledPos + neighboringTiles[i]));
+           (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
+            wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
+                    Camera::getIsoPosition(tiledPos + tilePositionOffset)));
         }
     }
 }

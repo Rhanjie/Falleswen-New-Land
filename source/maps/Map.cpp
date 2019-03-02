@@ -403,14 +403,14 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     if (tile == nullptr)
         return nullptr;
 
-    //position.x += Map::TILE_WIDTH / 2.0f;
-    //position.y += Map::TILE_HEIGHT / 2.0f;
-
     if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffY") != sol::nil)
         position.y -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffY").as<int>();
 
     if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffX") != sol::nil)
         position.x -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffX").as<int>();
+
+    //TODO: Change getHeight() method
+    position.y -= tile->getHeight() * 3;
 
     MapObject* object = tile->getObjectOnTile();
     if (object != nullptr) {
