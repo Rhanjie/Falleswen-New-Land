@@ -11,7 +11,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 	/*Setup Theme*/
 	UITheme theme = UICreateDefaultTheme();
 
-	theme.colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
+	theme.colors[UIColor_Button] = sf::Color(60, 60, 60, 255);
 	theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
 	theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
 
@@ -156,11 +156,6 @@ void Hud::toolbar() {
 void Hud::selection() {
     UIWindow *window = windows.selection;
 
-    ///*Close Button*/
-    //if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X")) {
-    //    target = nullptr;
-    //}
-
     if (target) {
         const sf::Texture &texture = *target->getSprite().getTexture();
         sf::FloatRect texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
@@ -174,8 +169,16 @@ void Hud::selection() {
 void Hud::buildMenu(Map &map) {
     UIWindow *window = windows.build;
 
-    if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1080.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
-        window->show = !window->show;
+    /*Toggle Menu*/
+    {
+        UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
+        UIGetState()->theme.colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
+        
+        if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1080.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
+            window->show = !window->show;
+        }
+
+        UIGetState()->theme = prev_theme; //UIPopTheme()?
     }
 
     /*Title*/
