@@ -18,9 +18,10 @@ public:
     void setWindowSize(sf::Vector2u windowSize);
     void setMinimapSize(sf::Vector2u minimapSize);
 
-    sf::Sprite& getImage();
-    sf::Sprite getConstImage() const;
+    sf::Sprite& getSprite();
+    sf::Sprite getSpriteCopy();
 
+    sf::FloatRect getTextureRect();
 private:
     sf::Image image;
     sf::Texture texture;
@@ -34,6 +35,8 @@ private:
     sf::Vector2u mapSize = sf::Vector2u(35, 35);
     sf::Vector2u hudSize = sf::Vector2u(189, 177);
     sf::Vector2i offset  = sf::Vector2i(-42, -17);
+
+    sf::FloatRect textureRect;
 
     void update();
 };
