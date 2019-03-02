@@ -25,6 +25,7 @@ protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
     void registerTasks();
+    void sowFields();
 };
 
 #endif //IZOGAME_MAPFARM_H

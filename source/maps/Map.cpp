@@ -373,7 +373,6 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     }
 
     sf::Vector2f position = sf::Vector2f(this->getLowestTile()->getPosition());
-
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
@@ -394,6 +393,37 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, chosenTiles, &owner);
+
+    return objects.find(uniqueId)->second;
+}
+
+MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner, sf::Vector2f position) {
+    MapTile* tile = this->getTile(position);
+
+    if (tile == nullptr)
+        return nullptr;
+
+    //position.x += Map::TILE_WIDTH / 2.0f;
+    //position.y += Map::TILE_HEIGHT / 2.0f;
+
+    if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffY") != sol::nil)
+        position.y -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffY").as<int>();
+
+    if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffX") != sol::nil)
+        position.x -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffX").as<int>();
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        objects.erase(object->getUniqueId());
+
+        tile->setObjectOnTile(nullptr);
+    }
+
+    std::vector<MapTile*>tiles;
+    tiles.emplace_back(tile);
+
+    std::string uniqueId = newId + std::to_string(objectIndex++);
+    this->choiceGoodObjectType(newId, uniqueId, position, tiles, &owner);
 
     return objects.find(uniqueId)->second;
 }

@@ -25,10 +25,7 @@ void MapFarm::updatePlayer() {
     furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
     furtherDesc += "\nWorker: " + worker.getName();
 
-    Map* mapHandle = worker.getOwner()->getMapHandle();
-    //mapHandle->setObject("farmstead", *owner);
-    //mapHandle->getTile()
-
+    this->sowFields();
     this->registerTasks();
 }
 
@@ -66,4 +63,24 @@ void MapFarm::registerTasks() {
     });
 
     worker.defineTask("backToWork", backToWork);
+}
+
+void MapFarm::sowFields() {
+    Map* mapHandle = worker.getOwner()->getMapHandle();
+    sf::Vector2i tiledPos = Camera::getMapPosition(this->tilesUnder[0]->getPosition());
+    //TODO: Fix getMapPos();
+    tiledPos.x += 1;
+
+    std::vector<sf::Vector2i>neighboringTiles = {sf::Vector2i(0, 1), sf::Vector2i(1, 0), sf::Vector2i(1, 1),
+                                                 sf::Vector2i(0, -1), sf::Vector2i(-1, 0), sf::Vector2i(-1, -1),
+                                                 sf::Vector2i(0, 1), sf::Vector2i(1, -1), sf::Vector2i(-1, 1)};
+
+    for (int i = 0 ; i < neighboringTiles.size(); i++) {
+        MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + neighboringTiles[i]));
+
+        if (tile != nullptr && !tile->getBuildBlock() &&
+            (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
+            mapHandle->setObjectOnPosition("farmland", *owner, Camera::getIsoPosition(tiledPos + neighboringTiles[i]));
+        }
+    }
 }
