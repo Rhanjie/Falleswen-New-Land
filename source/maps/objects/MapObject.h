@@ -13,6 +13,12 @@ public:
 
     void update() override;
 
+    void levelUp();
+    void setLevel(unsigned int newLevel);
+    int getCurrentLevel();
+    int getMaxLevel();
+    bool isMaxLevel();
+
     void setShadowAlpha(sf::Uint8 alpha);
 
     std::string getUniqueId();
@@ -31,6 +37,8 @@ protected:
 
     std::string name = "Unnamed";
     std::string uniqueId = "";
+    unsigned int currentLevel = 1;
+    unsigned int maxLevel = 1;
 
     bool buildBlock = false;
     bool movingBlock = false;
@@ -38,9 +46,10 @@ protected:
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;
 
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
+    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
+    void updateLevel();
 
 };
 

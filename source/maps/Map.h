@@ -13,6 +13,7 @@
 #include "tiles/MapTile.h"
 
 #include "objects/MapObject.h"
+#include "objects/MapGrowablePlant.h"
 #include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
 #include "objects/buildings/MapCityHall.h"
@@ -59,8 +60,10 @@ public:
 
     std::string getObjectId(sf::Vector2f position);
     MapObject* getObject(sf::Vector2f position);
+    MapObject* getVisibleObject(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
     MapObject* setObject(const std::string &newId, PlayerData& owner);
+    MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
     void removeSelectedObject();
     void removeObject(const std::string &id);
 

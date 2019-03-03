@@ -16,6 +16,12 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     }
 
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
+
+    if (texture.getType() == "multi")
+        maxLevel = ResourceManager::getMultiSprite(type).getColumns();
+    else maxLevel = 1;
+
+    this->setLevel(1);
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
@@ -132,5 +138,44 @@ bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
 
 MapTile *MapObject::getLowestTile() {
     return (!this->getTilesUnder().empty() ? this->getTilesUnder().back() : nullptr);
+}
+
+void MapObject::levelUp() {
+    if (currentLevel < maxLevel) {
+        currentLevel++;
+
+        this->updateLevel();
+    }
+}
+
+void MapObject::setLevel(unsigned int newLevel) {
+    if (newLevel <= maxLevel) {
+        currentLevel = newLevel;
+
+        this->updateLevel();
+    }
+}
+
+int MapObject::getCurrentLevel() {
+    return currentLevel;
+}
+
+void MapObject::updateLevel() {
+    auto position = getPosition();
+
+    if (maxLevel > 1) {
+        this->sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
+        this->sprite.setPosition(position);
+    }
+
+    else this->sprite.setTexture(ResourceManager::getTexture(type));
+}
+
+int MapObject::getMaxLevel() {
+    return maxLevel;
+}
+
+bool MapObject::isMaxLevel() {
+    return currentLevel >= maxLevel;
 }
 

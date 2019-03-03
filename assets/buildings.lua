@@ -84,7 +84,7 @@ buildings = {
         useShadow = "true",
 
         name = "Wood Camp",
-        description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
+        description = "A woodcutter's camp.\n",
         moneyCost = 0,
         woodCost = 3,
         stoneCost = 0
@@ -94,11 +94,11 @@ buildings = {
         texture = "assets/buildings/farm.png",
         textureType = "single",
         objectType = "building",
-        positionDiffY = 14,
+        positionDiffX = 32,
         buildBlock = "true",
         movingBlock = "true",
         tileWidth = 1,
-        tileHeight = 1,
+        tileHeight = 2,
         useShadow = "true",
 
         name = "Farm",

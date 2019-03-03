@@ -16,6 +16,7 @@ public:
 protected:
     void loadLuaValues(const ExTexture &texture) override;
 
+    //float timer = 0;
 };
 
 #endif //IZOGAME_MAPHOUSE_H

@@ -7,15 +7,16 @@
 class Human;
 class TaskGather: public Task {
 public:
-    TaskGather(const std::string& id, Human* executor, const std::string& targetType, const std::string& animationId = "gather");
+    TaskGather(const std::string& id, Human* executor, const std::string& targetType, unsigned int seconds, bool remove, const std::string& animationId = "gather");
 
     void start() override;
     void executeTask() override;
 
 private:
     //TODO: Fix clock
-    sf::Clock clock;
     double timer = 0;
+    double howLong = 0;
+    bool remove = false;
 
     std::string targetType = "";
     MapObject* target = nullptr;
