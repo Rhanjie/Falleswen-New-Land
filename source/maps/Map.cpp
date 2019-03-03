@@ -579,7 +579,7 @@ void Map::interact(PlayerData& owner) {
         if (chosenObject != nullptr) {
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
             if ( building != nullptr) {
-                 hud->setTargetInfo(building->getName(), building->getDesc(), building);
+                 hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
             }
 
             else hud->setTargetInfo(chosenObject->getType(), "");

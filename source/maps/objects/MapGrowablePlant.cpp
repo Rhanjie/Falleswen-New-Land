@@ -17,7 +17,7 @@ void MapGrowablePlant::update() {
         timer += 1 * DeltaTime::getDt();
 
         if (timer >= timeToGrow) {
-            levelUp();
+            this->levelUp();
 
             timer = 0;
         }

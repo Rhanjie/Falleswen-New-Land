@@ -22,7 +22,7 @@ void MapFarm::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, &worker);
 
-    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
+    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/" + std::to_string(maxWheatAmount);
     furtherDesc += "\nWorker: " + worker.getName();
 
     this->sowFields();
@@ -30,7 +30,7 @@ void MapFarm::updatePlayer() {
 }
 
 void MapFarm::updateWork() {
-    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
+    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/" + std::to_string(maxWheatAmount);
     furtherDesc += "\nWorker: " + worker.getName();
 
     if (worker.isIdle()) {

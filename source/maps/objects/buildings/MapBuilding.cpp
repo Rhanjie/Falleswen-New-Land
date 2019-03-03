@@ -26,6 +26,10 @@ std::string MapBuilding::getName() {
 }
 
 std::string MapBuilding::getDesc() {
+    return desc;
+}
+
+std::string MapBuilding::getFullDesc() {
     return desc + furtherDesc;
 }
 
