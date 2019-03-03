@@ -333,7 +333,7 @@ std::string Map::getObjectId(sf::Vector2f position) {
 MapObject *Map::getObject(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if (object->second == nullptr)
-            return nullptr;
+            continue;
 
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
@@ -343,6 +343,28 @@ MapObject *Map::getObject(sf::Vector2f position) {
 
             if (color != sf::Color(255, 255, 255, 0))
                 return object->second;
+        }
+    }
+
+    return nullptr;
+}
+
+MapObject *Map::getVisibleObject(sf::Vector2f position) {
+    if (needUpdate == true)
+        return nullptr;
+
+    for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
+        if (*object == nullptr || dynamic_cast<Human*>(*object) != nullptr)
+            continue;
+
+        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel(
+                    (unsigned int)(position.x - (*object)->getPosition().x),
+                    (unsigned int)(position.y - (*object)->getPosition().y));
+
+            if (color.a != 0)
+                return *object;
         }
     }
 
@@ -385,8 +407,10 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(unsigned int i = 0; i < chosenTiles.size(); i++) {
         MapObject* object = chosenTiles[i]->getObjectOnTile();
 
-        if (object != nullptr)
+        if (object != nullptr) {
             objects.erase(object->getUniqueId());
+            needUpdate = true;
+        }
 
         chosenTiles[i]->setObjectOnTile(nullptr);
     }
@@ -417,6 +441,7 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
         objects.erase(object->getUniqueId());
 
         tile->setObjectOnTile(nullptr);
+        needUpdate = true;
     }
 
     std::vector<MapTile*>tiles;

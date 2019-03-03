@@ -20,7 +20,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     this->setNeighboringTiles(position);
-    map->setChosenObject(map->getObject(position));
+    map->setChosenObject(map->getVisibleObject(position));
 
     if (map->getChosenObject() != nullptr) {
         map->getChosenObject()->setDefaultColor();
