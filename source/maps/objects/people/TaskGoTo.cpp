@@ -5,21 +5,21 @@
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->targetId = "";
-    this->newPosition = newPosition;
+    this->setPosition(newPosition);
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::string targetId, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->targetId = targetId;
+    this->setTargetId(targetId);
+    this->setRange(range);
 }
 
 void TaskGoTo::start() {
     Task::start();
 
     if (!targetId.empty())
-        this->newPosition = this->findClosestObject(targetId, 5);
+        this->newPosition = this->findClosestObject(targetId, range);
 
     if (status != UNFINISHED)
         return;
@@ -198,4 +198,17 @@ void TaskGoTo::reset() {
     found = false;
 
     Task::reset();
+}
+
+void TaskGoTo::setPosition(sf::Vector2f newPosition) {
+    this->targetId = "";
+    this->newPosition = newPosition;
+}
+
+void TaskGoTo::setTargetId(const std::string &targetId) {
+    this->targetId = targetId;
+}
+
+void TaskGoTo::setRange(unsigned int range) {
+    this->range = range;
 }

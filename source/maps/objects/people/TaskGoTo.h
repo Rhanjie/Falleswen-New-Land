@@ -9,10 +9,14 @@ class Human;
 class TaskGoTo: public Task {
 public:
     TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId = "walk");
-    TaskGoTo(const std::string& id, Human* executor, std::string targetId, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;
+
+    void setPosition(sf::Vector2f newPosition);
+    void setTargetId(const std::string& targetId);
+    void setRange(unsigned int range);
 
 private:
     std::string targetId = "";
@@ -25,6 +29,7 @@ private:
 
     float probability = 0;
     bool found = false;
+    int range = 1;
 
     sf::Vector2f findClosestObject(const std::string& id, int steps);
     void findNewPath(sf::Vector2f start, sf::Vector2f target);

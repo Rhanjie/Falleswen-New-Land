@@ -25,6 +25,7 @@ public:
     void changeTask(const std::string &id);
     void resetCurrentTask();
     void finishCurrentTask();
+    Task* getTask(const std::string &id);
 
     void setAnimation(const std::string& id);
 
@@ -64,7 +65,7 @@ private:
     float speed = 50;
 
     void setNewTileUnderFeet();
-
+    void loadLuaValues(const ExTexture &texture) override;
 };
 
 #endif //IZOGAME_HUMAN_H

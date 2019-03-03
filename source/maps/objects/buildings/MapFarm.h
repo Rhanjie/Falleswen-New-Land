@@ -18,10 +18,12 @@ public:
 protected:
     Human worker;
     int wheatAmount = 0;
+    int maxWheatAmount = 14;
 
     std::vector<MapObject*>wheatFields;
 
     std::string ownerId = "";
+    int removedFieldIndex = -1;
 
     void loadLuaValues(const ExTexture &texture) override;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

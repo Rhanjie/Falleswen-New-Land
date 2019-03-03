@@ -34,7 +34,11 @@ void MapFarm::updateWork() {
     furtherDesc += "\nWorker: " + worker.getName();
 
     if (worker.isIdle()) {
-        worker.changeTask("backToWork");
+        if (wheatAmount >= maxWheatAmount) {
+            worker.changeTask("backToStockpile");
+            wheatAmount = 0;
+        }
+        else worker.changeTask("backToWork");
     }
 }
 
@@ -49,7 +53,19 @@ void MapFarm::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void MapFarm::registerTasks() {
     Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
     backToWork->setBehaviourIfSuccess([this]() -> void {
-        //worker.changeTask("findTree");
+        TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
+
+        for (int i = 0; i < wheatFields.size(); i++) {
+            if (wheatFields[i]->isMaxLevel()) {
+                nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
+                removedFieldIndex = i;
+
+                worker.changeTask("goToWheat");
+                return;
+            }
+        }
+
+        nextTask->setPosition(this->getEntranceTile()->getCenterPosition());
 
         worker.wait(2);
         worker.finishCurrentTask();
@@ -57,11 +73,70 @@ void MapFarm::registerTasks() {
 
     backToWork->setBehaviourIfFail([this]() -> void {
         worker.wait(2);
+        worker.resetCurrentTask();
+    });
+
+    Task* goToWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    goToWheat->setBehaviourIfSuccess([this]() -> void {
+        wheatFields.erase(wheatFields.begin() + removedFieldIndex);
+        worker.changeTask("gatherWheat");
+    });
+
+    goToWheat->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+        worker.resetCurrentTask();
+    });
+
+    Task* gatherWheat = new TaskGather(type, &worker, "farmland", 2);
+    gatherWheat->setBehaviourIfSuccess([this]() -> void {
+        MapTile *tile = mapHandle->getTile(worker.getPosition());
+
+        if (tile != nullptr && !tile->getBuildBlock() &&
+            (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
+            wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner, worker.getPosition()));
+        }
+
+        worker.changeTask("bringWheat");
+    });
+
+    gatherWheat->setBehaviourIfFail([this]() -> void {
+        std::cout << "FAIL!\n";
+        worker.wait(2);
+
+        worker.changeTask("backToWork");
+    });
+
+    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    bringWheat->setBehaviourIfSuccess([this]() -> void {
+        this->wheatAmount += 2;
+
+        worker.finishCurrentTask();
+    });
+
+    bringWheat->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition());
+    backToStockpile->setBehaviourIfSuccess([this]() -> void {
+        worker.getOwner()->getCityHall()->addResource("food", maxWheatAmount);
+
+        worker.finishCurrentTask();
+    });
+
+    backToStockpile->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
 
         worker.resetCurrentTask();
     });
 
     worker.defineTask("backToWork", backToWork);
+    worker.defineTask("goToWheat", goToWheat);
+    worker.defineTask("gatherWheat", gatherWheat);
+    worker.defineTask("bringWheat", bringWheat);
+    worker.defineTask("backToStockpile", backToStockpile);
 }
 
 void MapFarm::sowFields() {

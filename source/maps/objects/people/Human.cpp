@@ -7,6 +7,7 @@
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
     : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
+    this->loadLuaValues(ResourceManager::getTexture(type));
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
@@ -18,10 +19,10 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->owner = owner;
 
     //TODO: Better names generator
-    std::string names[] = {"John", "James", "Rob", "Garen", "Jack"};
-    std::string surnames[] = {"Baker", "Stone", "Wood", "Silver"};
+    std::string names[] = {"John", "James", "Rob", "Thomas", "Jack", "Steve", "Harry", "Jacob", "Charlie", "William", "Richard"};
+    std::string surnames[] = {"Baker", "Huxley", "Wood", "Silver", "Brown", "O'Brien", "Evans", "Clayton", "Fawcett", "Eastoft", "Crawford"};
 
-    this->name = names[randInt(4)] + " " + surnames[randInt(3)];
+    this->name = names[randInt(10)] + " " + surnames[randInt(10)];
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
@@ -124,8 +125,6 @@ void Human::setNewTileUnderFeet() {
         this->tilesUnder.clear();
         this->tilesUnder.emplace_back(tile);
 
-        //tile->getSprite().setColor(sf::Color::Red);
-
         lastTiledPosition = Camera::getMapPosition(this->getPosition());
     }
 
@@ -140,16 +139,14 @@ void Human::defineTask(const std::string &id, Task *task) {
 }
 
 void Human::changeTask(const std::string &id) {
-    if (definedTasks.find(id) == definedTasks.end()) {
-        Logger::warning("Task with id '" + id + "' not found!");
+    Task* task = this->getTask(id);
 
-        currentTask = nullptr;
-    }
-
-    else {
-        currentTask = definedTasks[id];
+    if (task != nullptr) {
+        currentTask = task;
         currentTask->start();
     }
+
+    else currentTask = nullptr;
 }
 
 void Human::resetCurrentTask() {
@@ -161,6 +158,24 @@ void Human::finishCurrentTask() {
     currentTask = nullptr;
 }
 
+Task *Human::getTask(const std::string &id) {
+    if (definedTasks.find(id) == definedTasks.end()) {
+        Logger::warning("Task with id '" + id + "' not found!");
+
+        return nullptr;
+    }
+
+    return definedTasks[id];
+}
+
 void Human::wait(float seconds) {
     timeToWait = seconds;
+}
+
+void Human::loadLuaValues(const ExTexture &texture) {
+    if (ResourceManager::getRawAttribute(type, "health") != sol::nil)
+        health = ResourceManager::getRawAttribute(type, "health").as<int>();
+
+    if (ResourceManager::getRawAttribute(type, "speed") != sol::nil)
+        speed = ResourceManager::getRawAttribute(type, "speed").as<int>();
 }
