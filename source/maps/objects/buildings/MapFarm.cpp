@@ -55,6 +55,7 @@ void MapFarm::registerTasks() {
     backToWork->setBehaviourIfSuccess([this]() -> void {
         TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
 
+        std::cout << "WheatFields: " << wheatFields.size() << std::endl;
         for (int i = 0; i < wheatFields.size(); i++) {
             if (wheatFields[i]->isMaxLevel()) {
                 nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
@@ -78,7 +79,7 @@ void MapFarm::registerTasks() {
 
     Task* goToWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
     goToWheat->setBehaviourIfSuccess([this]() -> void {
-        wheatFields.erase(wheatFields.begin() + removedFieldIndex);
+        //(*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
         worker.changeTask("gatherWheat");
     });
 
@@ -87,20 +88,14 @@ void MapFarm::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* gatherWheat = new TaskGather(type, &worker, "farmland", 2);
+    Task* gatherWheat = new TaskGather(type, &worker, "farmland", 2, false);
     gatherWheat->setBehaviourIfSuccess([this]() -> void {
-        MapTile *tile = mapHandle->getTile(worker.getPosition());
-
-        if (tile != nullptr && !tile->getBuildBlock() &&
-            (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
-            wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner, worker.getPosition()));
-        }
+        (*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
 
         worker.changeTask("bringWheat");
     });
 
     gatherWheat->setBehaviourIfFail([this]() -> void {
-        std::cout << "FAIL!\n";
         worker.wait(2);
 
         worker.changeTask("backToWork");
@@ -145,16 +140,19 @@ void MapFarm::sowFields() {
     tiledPos.x += 1; //TODO: Fix that
 
     std::vector<sf::Vector2i>neighboringTilePositions;
-    neighboringTilePositions = {sf::Vector2i(0, 1), sf::Vector2i(1, 0), sf::Vector2i(1, 1),
-                        sf::Vector2i(0, -1), sf::Vector2i(-1, 0), sf::Vector2i(-1, -1),
-                        sf::Vector2i(0, 1), sf::Vector2i(1, -1), sf::Vector2i(-1, 1)};
+    neighboringTilePositions = {sf::Vector2i(-1, 1), sf::Vector2i(1, 1),
+                                sf::Vector2i(-1, 0), sf::Vector2i(1, 0),
+                                sf::Vector2i(-1, -1), sf::Vector2i(0, -1), sf::Vector2i(1, -1)};
 
     for (auto &tilePositionOffset : neighboringTilePositions) {
         MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + tilePositionOffset));
 
         if (tile != nullptr && !tile->getBuildBlock() &&
            (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
-            wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
+            if (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getType() == "farmland")
+                wheatFields.emplace_back(tile->getObjectOnTile());
+
+            else wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
                     Camera::getIsoPosition(tiledPos + tilePositionOffset)));
         }
     }

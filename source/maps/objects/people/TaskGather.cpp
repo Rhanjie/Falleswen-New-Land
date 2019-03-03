@@ -3,11 +3,12 @@
 #include "../../../players/PlayerData.h"
 #include "../../Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, unsigned int seconds, const std::string& animationId)
+TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, unsigned int seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {
 
     this->targetType = targetType;
     this->howLong = seconds;
+    this->remove = remove;
 }
 
 void TaskGather::start() {
@@ -35,8 +36,8 @@ void TaskGather::executeTask() {
         target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
 
         if (target != nullptr) {
-            executor->getOwner()->getMapHandle()->removeObject(target->getUniqueId());
-            //TODO: Add items to the worker's inventory
+            if (remove)
+                executor->getOwner()->getMapHandle()->removeObject(target->getUniqueId());
 
             status = FINISHED;
         }

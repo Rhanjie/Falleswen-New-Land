@@ -108,7 +108,7 @@ void MapWoodCamp::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* cutTree = new TaskGather(type, &worker, "tree1", 3);
+    Task* cutTree = new TaskGather(type, &worker, "tree1", 3, true);
     cutTree->setBehaviourIfSuccess([this]() -> void {
         worker.changeTask("bringWood");
     });
