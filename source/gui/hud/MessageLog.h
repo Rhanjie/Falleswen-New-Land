@@ -1,6 +1,6 @@
 #pragma once
 #include "../../shared.h"
-#include "../gui.h"
+#include "../Gui.h"
 
 class MessageLog {
 public:
