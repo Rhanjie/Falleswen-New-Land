@@ -7,6 +7,9 @@
 #include "../../maps/objects/buildings/MapBuilding.h"
 
 #include "../Gui.h"
+#include "../gui_layout.h"
+
+#include "MessageLog.h"
 
 class Map;
 class Hud : public sf::Drawable {
@@ -14,7 +17,7 @@ public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void update(Map& map, sf::Vector2f mousePosition);
+    void update(Map& map, sf::Vector2f mousePosition, float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 
@@ -27,6 +30,7 @@ public:
 
     Minimap &getMinimap();
 
+    UIWindow *GetMessageLogWindow(void);
 private:
     sf::Vector2u windowSize;
     std::string name, desc;
@@ -35,25 +39,40 @@ private:
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
 
-	struct Windows {
-        UIWindow *toolbar, *map, *weather, *selection, *build, *pause_menu, *research, *log;
-	} windows;
+    bool debugMode;
 
     MenuButtonStatus menuButtonStatus = NONE;
 
-    sf::Vector2f resourceBarPosition = sf::Vector2f(58.0f, 35.0f);
-    sf::Vector2f buildingGridPosition = sf::Vector2f(0.0f, 60.0f);
+    float resource_bar_width = 0.0f;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    void toolbar();
-    void selection();
-    void buildMenu(Map &map);
-    void weatherInfo();
-    void minimapPanel();
-    void pauseMenu();
-    void researchMenu();
-    void messageLog();
+    struct BuildMenuItem {
+        std::string name;
+        const sf::Texture &texture;
+    };
+
+    std::vector<BuildMenuItem>unlocked_items;
+
+    void PushBuildMenuItem(const std::string &name, const std::string &texture_name);
+
+    struct Windows {
+        UIWindow *toolbar, *map, *weather, *selection, *pause_menu, *research, *log, *debug, *build;
+    } windows;
+
+    void SetupLayout(float width, float height);
+
+    void DrawToolbarWndow();
+    void DrawSelectionWindow();
+    void DrawTimeWindow();
+    void DrawMinimapWindow();
+    void DrawPauseWindow();
+    void DrawResearchWindow();
+    void DrawDebugWindow();
+    void DrawBuildWindow(Map &map);
+
+    UIWindow *testWindow;
+    void TestUI();
 };
 
 #endif //IZOGAME_HUD_H

@@ -132,9 +132,18 @@ void MapWoodCamp::registerTasks() {
 
     Task* bringPlanks = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     bringPlanks->setBehaviourIfSuccess([this]() -> void {
-        worker.getOwner()->getCityHall()->addResource("wood", 10);
-        worker.getOwner()->getCityHall()->addResource("stone", 5); //DEBUG
+        int woodCount = 10, stoneCount = 5;
+
+        worker.getOwner()->getCityHall()->addResource("wood", woodCount);
+        worker.getOwner()->getCityHall()->addResource("stone", stoneCount); //DEBUG
         worker.finishCurrentTask();
+
+        
+        PlayerData *playerData = worker.getOwner();
+        if (playerData) {
+            MessageLog &messageLog = playerData->GetMessageLog();
+            messageLog.PushMessage("%s gathered %i wood and %i stone!", worker.getName().c_str(), woodCount, stoneCount);
+        }
     });
 
     bringPlanks->setBehaviourIfFail([this]() -> void {

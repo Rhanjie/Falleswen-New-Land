@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "../maps/objects/people/Human.h"
+#include "../gui/hud/MessageLog.h"
 
 class MapBuilding;
 class MapCityHall;
@@ -34,7 +35,9 @@ public:
     //std::vector<Human*>humans;
     std::map<std::string, Human*>humans;
 
+    MessageLog &GetMessageLog(void);
 protected:
+    MessageLog messageLog;
     //std::vector<Human*>humans;
     std::vector<MapBuilding*>buildings;
     sf::Color color = sf::Color::White;
