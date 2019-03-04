@@ -17,7 +17,7 @@ public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void update(Map& map, sf::Vector2f mousePosition, float DeltaTime);
+    void update(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 
@@ -33,19 +33,20 @@ public:
     UIWindow *GetMessageLogWindow(void);
 private:
     sf::Vector2u windowSize;
-    std::string name, desc;
 
     Minimap minimap;
+
+    Map *map = nullptr;
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
 
     bool debugMode;
 
-    MenuButtonStatus menuButtonStatus = NONE;
-
-    float resource_bar_width = 0.0f;
+    MenuButtonStatus menuButtonStatus = NONE;   
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+    void SetupDefaultTheme(void);
 
     struct BuildMenuItem {
         std::string name;
@@ -56,9 +57,12 @@ private:
 
     void PushBuildMenuItem(const std::string &name, const std::string &texture_name);
 
-    struct Windows {
-        UIWindow *toolbar, *map, *weather, *selection, *pause_menu, *research, *log, *debug, *build;
-    } windows;
+    struct WindowLayout {
+        UIWindow *toolbar, *map, *time, *selection, *pause, *research, *log, *debug, *build;
+        float resource_bar_width = 0.0f;
+    };
+
+    WindowLayout win_layout;
 
     void SetupLayout(float width, float height);
 
@@ -69,7 +73,8 @@ private:
     void DrawPauseWindow();
     void DrawResearchWindow();
     void DrawDebugWindow();
-    void DrawBuildWindow(Map &map);
+    void DrawBuildWindow();
+    void DrawOverlay();
 
     UIWindow *testWindow;
     void TestUI();

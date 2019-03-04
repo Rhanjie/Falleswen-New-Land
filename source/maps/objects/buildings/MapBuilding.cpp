@@ -27,7 +27,7 @@ std::string MapBuilding::getName() {
 }
 
 std::string MapBuilding::getDesc() {
-    return desc + furtherDesc;
+    return desc;
 }
 
 int MapBuilding::getHp() {

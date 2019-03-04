@@ -7,21 +7,9 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
 
 	uint32_t width = 1366, height = 768;
 
-    {
-        UITheme theme = UICreateDefaultTheme();
+    this->SetupDefaultTheme();
 
-        theme.colors[UIColor_Button] = sf::Color(60, 60, 60, 255);
-        theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
-        theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
-
-        theme.colors[UIColor_Text] = sf::Color::White;
-
-        theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
-
-        UISetTheme(theme);
-    }
-
-    memset(&windows, 0, sizeof(windows));
+    memset(&win_layout, 0, sizeof(win_layout));
     this->SetupLayout((float)width, (float)height);
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
@@ -29,6 +17,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     minimap.generateImage(map, windowSize);
 
     this->playerData = &playerData;
+    this->map = &map;
 
     PushBuildMenuItem("cityHall", "icon1");
 
@@ -47,40 +36,33 @@ void Hud::updateSize(sf::Vector2u windowSize) {
 void Hud::processEvent(const sf::Event &event) {
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::B)
-            windows.build->show = !windows.build->show;
-
+            UIToggleWindow(win_layout.build);
         if (event.key.code == sf::Keyboard::M)
-            UIToggleWindow(windows.map);
+            UIToggleWindow(win_layout.map);
         if (event.key.code == sf::Keyboard::Tab)
-            UIToggleWindow(windows.log);
+            UIToggleWindow(win_layout.log);
         if (event.key.code == sf::Keyboard::R)
-            UIToggleWindow(windows.research);
+            UIToggleWindow(win_layout.research);
         if (event.key.code == sf::Keyboard::Escape)
-            UIToggleWindow(windows.pause_menu);
+            UIToggleWindow(win_layout.pause);
         if (event.key.code == sf::Keyboard::Tilde)
-            UIToggleWindow(windows.debug);
+            UIToggleWindow(win_layout.debug);
     }
 }
 
-void Hud::update(Map &map, sf::Vector2f mousePosition, float deltaTime) {
+void Hud::update(float deltaTime) {
     this->DrawToolbarWndow();
     this->DrawSelectionWindow();
     this->DrawTimeWindow();
     this->DrawMinimapWindow();
     this->DrawPauseWindow();
     this->DrawResearchWindow();
-    this->DrawBuildWindow(map);
+    this->DrawBuildWindow();
+    this->DrawDebugWindow();
 
-    if (debugMode) {
-        this->DrawDebugWindow();
-    }
+    playerData->GetMessageLog().Update(deltaTime, win_layout.log);
 
-    MapObject *object = map.getChosenObject();
-    if (object) {
-        sf::Vector2f offset(10.0f, 10.0f);
-
-        UILabel(&UIGetState()->overlay, UIGetIO()->mouse.position + offset, object->getType());
-    }
+    this->DrawOverlay();
 
     //this->TestAutoLayout();
 }
@@ -89,16 +71,34 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 }
 
+void Hud::SetupDefaultTheme(void) {
+    UITheme theme = UICreateDefaultTheme();
+
+    theme.colors[UIColor_Button] = sf::Color(60, 60, 60, 255);
+    theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
+    theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
+
+    theme.colors[UIColor_Text] = sf::Color::White;
+
+    theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
+
+    UISetTheme(theme);
+}
+
 void Hud::PushBuildMenuItem(const std::string &name, const std::string &texture_name) {
     unlocked_items.push_back({ name, ResourceManager::getInstance().getTexture(texture_name) });
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
     target = building;
-    windows.selection->show = target != nullptr;
-
-    this->name = name;
-    this->desc = desc;
+    
+    UIWindow *window = win_layout.selection;
+    if (target) {
+        UIWindowShow(window);
+    }
+    else {
+        UIWindowHide(window);
+    }
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -127,36 +127,36 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::InitWindow(0.0f, 0.0f, width, 25.0f, "Toolbar", 0, &windows.toolbar);
+        UI::GetWindow(0.0f, 0.0f, width, 25.0f, "Toolbar", 0, &win_layout.toolbar);
 
         UIPopTheme();
     }
 
-    UI::InitWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &windows.map);
-    UIWindowHide(windows.map);
+    UI::GetWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
+    UIWindowHide(win_layout.map);
 
-    UI::InitWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &windows.weather);
+    UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
-    UI::InitWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &windows.selection);
-    UIWindowHide(windows.selection);
+    UI::GetWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
+    UIWindowHide(win_layout.selection);
 
     {
         sf::Vector2f window_size = V2(256.0f, 275.0f), offset = V2(34.0f, 37.0f);
         
-        UI::InitWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &windows.build);
-        UIWindowHide(windows.build);
+        UI::GetWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
+        UIWindowHide(win_layout.build);
     }
 
     {
         sf::Vector2f size = V2(250.0f, 138.0f);
         sf::Vector2f position = V2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
 
-        UI::InitWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &windows.pause_menu);
-        UIWindowHide(windows.pause_menu);
+        UI::GetWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
+        UIWindowHide(win_layout.pause);
     }
 
-    UI::InitWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", 0, &windows.log);
-    UIWindowHide(windows.log);
+    UI::GetWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", 0, &win_layout.log);
+    UIWindowHide(win_layout.log);
 
     {
         UITheme *theme = UIPushTheme();
@@ -165,8 +165,8 @@ void Hud::SetupLayout(float width, float height) {
         sf::Vector2f size = V2((float)width * 0.75f, (float)height * 0.75f);
         sf::Vector2f position = V2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
 
-        UI::InitWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &windows.research);
-        UIWindowHide(windows.research);
+        UI::GetWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &win_layout.research);
+        UIWindowHide(win_layout.research);
 
         UIPopTheme();
     }
@@ -176,15 +176,15 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::InitWindow(50.0f, 50.0f, 250.0f, 500.0f, "Debug Menu", 0, &windows.debug);
-        windows.debug->show = false;
+        UI::GetWindow(50.0f, 50.0f, 250.0f, 500.0f, "Debug Menu", 0, &win_layout.debug);
+        win_layout.debug->show = false;
 
         UIPopTheme();
     }
 }
 
 void Hud::DrawToolbarWndow() {
-    UIWindow *window = windows.toolbar;
+    UIWindow *window = win_layout.toolbar;
 
     {
         char people[64] = { "0/10" };
@@ -197,7 +197,15 @@ void Hud::DrawToolbarWndow() {
     
     if(debugMode)
     {
-        UILabel(window, V2(0.0f, 4.0f), "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU", UIAlign_Center);
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Button] = theme->colors[UIColor_Window];
+        theme->colors[UIColor_Button].a = 255;
+
+        if (UIButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU")) {
+            UIToggleWindow(win_layout.debug);
+        }
+
+        UIPopTheme();
     }
 
     {
@@ -205,40 +213,49 @@ void Hud::DrawToolbarWndow() {
         UILayout layout = UIInitLayout(V2(985.0f, 3.0f), UILayout_Horizontal);
 
         if (UIButton(window, button_size, &layout, "Map [M]")) {
-            windows.map->show = !windows.map->show;
+            UIToggleWindow(win_layout.map);
         }
         if (UIButton(window, button_size, &layout, "Log [TAB]")) {
-            windows.log->show = !windows.log->show;
+            UIToggleWindow(win_layout.log);
         }
-
         if (UIButton(window, button_size, &layout, "Research [R]")) {
-            windows.pause_menu->show = false;
-
-            windows.research->show = !windows.research->show;
+            UIWindowHide(win_layout.pause);
+            UIToggleWindow(win_layout.research);
         }
         if (UIButton(window, button_size, &layout, "Menu [ESC]")) {
-            windows.research->show = false;
-
-            windows.pause_menu->show = !windows.pause_menu->show;
+            UIWindowHide(win_layout.research);
+            UIToggleWindow(win_layout.pause);
         }
     }
 }
 
 void Hud::DrawSelectionWindow() {
-    UIWindow *window = windows.selection;
+    UIWindow *window = win_layout.selection;
 
     if (target) {
         const sf::Texture &texture = *target->getSprite().getTexture();
         sf::FloatRect texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
-        UIImage(window, Rect(V2(21.0f, 28.0f), V2(120.0f, 120.0f)), texture, &texture_rect);
 
-        UILabel(window, V2(150.0f, 45.0f), name);
-        UILabel(window, V2(154.0f, 60.0f), desc);
+        //UIImage(window, UIWindowGetCenter(window, sf::Vector2f(100.0f, 100.0f), 55.0f), texture, &texture_rect);
+        //UIImage(window, Rect(V2(21.0f, 28.0f), V2(120.0f, 120.0f)), texture, &texture_rect);
+
+        UILayout layout = UIInitLayout(V2(0.0f, 55.0f), UILayout_Vertical);
+        target->DrawUI(window, &layout);
+
+        UITheme *theme = UIPushTheme();
+        
+        theme->character_size = 15;
+        UILabel(window, V2(0.0f, 8.0f), target->getName(), UIAlign_Center);
+
+        theme->character_size = 13;
+        UILabel(window, V2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
+
+        UIPopTheme();
     }
 }
 
-void Hud::DrawBuildWindow(Map &map) {
-    UIWindow *window = windows.build;
+void Hud::DrawBuildWindow() {
+    UIWindow *window = win_layout.build;
     sf::Vector2f window_pos = RectPos(window->rect), window_size = RectSize(window->rect);
 
     /*TOGGLE BUTTON*/
@@ -257,7 +274,7 @@ void Hud::DrawBuildWindow(Map &map) {
  
     /*RESOURCES*/
     {     
-        UILayout layout = UIInitLayout(V2(resource_bar_width, 35.0f), UILayout_Horizontal);
+        UILayout layout = UIInitLayout(V2(win_layout.resource_bar_width, 35.0f), UILayout_Horizontal);
         layout.spacing = 13.0f;
         
         sf::Vector2f image_size = V2(20.0f, 19.0f);
@@ -279,7 +296,7 @@ void Hud::DrawBuildWindow(Map &map) {
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
         UILabel(window, &layout, stone);
 
-        resource_bar_width = window->rect.width / 2.0f - layout.width / 2.0f;
+        win_layout.resource_bar_width = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
     /*BUILD GRID, FOR DEBUG PURPOSES*/
@@ -301,8 +318,8 @@ void Hud::DrawBuildWindow(Map &map) {
         for (const BuildMenuItem &item : unlocked_items) {
             std::string tooltip = item.name;
 
-            if (UIButton(windows.build, button_size, &layout, std::string(), &item.texture, &tooltip)) {
-                map.getInteraction().setChosenObject(item.name);
+            if (UIButton(window, button_size, &layout, std::string(), &item.texture, &tooltip)) {
+                map->getInteraction().setChosenObject(item.name);
             }
 
             count++;
@@ -316,13 +333,13 @@ void Hud::DrawBuildWindow(Map &map) {
 }
 
 void Hud::DrawTimeWindow() {
-    UIWindow *window = windows.weather;
+    UIWindow *window = win_layout.time;
 
     UILabel(window, V2(0.0f, 10.0f), "0 AD JANUARY, 8:53 AM", UIAlign_Center);
 }
 
 void Hud::DrawMinimapWindow() {
-    UIWindow *window = windows.map;
+    UIWindow *window = win_layout.map;
 
     sf::Vector2f window_size = V2(window->rect.width, window->rect.height);
     sf::Vector2f minimap_size = V2(210.0f, 210.0f);
@@ -334,7 +351,7 @@ void Hud::DrawMinimapWindow() {
 
     const sf::Texture *texture = minimap.getSprite().getTexture();
     sf::FloatRect texture_rect = minimap.getTextureRect();
-    UIImage(windows.map, Rect(at, minimap_size), *texture, &texture_rect);
+    UIImage(win_layout.map, Rect(at, minimap_size), *texture, &texture_rect);
 
     UIInputOutput *io = UIGetIO();
     if (io->mouse.wheel_moved) {
@@ -349,7 +366,7 @@ void Hud::DrawMinimapWindow() {
 }
 
 void Hud::DrawPauseWindow() {
-    UIWindow *window = windows.pause_menu;
+    UIWindow *window = win_layout.pause;
 
     sf::Vector2f window_size = V2(window->rect.width, window->rect.height);
     sf::Vector2f button_size = V2(window->rect.width * 0.70f, 25.0f);
@@ -375,7 +392,7 @@ void Hud::DrawPauseWindow() {
 }
 
 void Hud::DrawResearchWindow() {
-    UIWindow *window = windows.research;
+    UIWindow *window = win_layout.research;
 
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
@@ -389,14 +406,10 @@ Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
     return menuButtonStatus;
 }
 
-void Hud::TestUI(void) {
-
-}
-
 void Hud::DrawDebugWindow() {
-    UIWindow *window = windows.debug;
-    if (!window->show) {
-        
+    UIWindow *window = win_layout.debug;
+    if (!window->show || !debugMode) {
+        return;
     }
 
     UILayout layout = UIInitLayout(V2(0.0f, 8.0f), UILayout_Vertical);
@@ -449,6 +462,19 @@ void Hud::DrawDebugWindow() {
     UILabel(window, &layout, "MAP EDITOR", UIAlign_Center);
 }
 
-UIWindow *Hud::GetMessageLogWindow() {
-    return windows.log;
+void Hud::DrawOverlay(void) {
+    UIWindow *window = UI::GetOverlay();
+
+    if (!UIGetIO()->captured) {
+        MapObject *object = map->getChosenObject();
+        if (object) {
+            sf::Vector2f offset(10.0f, 10.0f);
+
+            UILabel(&UIGetState()->overlay, UIGetIO()->mouse.position + offset, object->getType());
+        }
+    }
+}
+
+void Hud::TestUI(void) {
+
 }

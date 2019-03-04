@@ -74,3 +74,16 @@ int MapCityHall::getMoney() {
 void MapCityHall::loadLuaValues(const ExTexture &texture) {
     //MapBuilding::loadLuaValues(texture);
 }
+
+
+void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
+    sf::Vector2f button_size = V2(150.0f, 25.0f);
+    layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
+
+    if (UIButton(window, button_size, layout, "Add Money")) {
+        this->addMoney(100);
+    }
+
+    UIButton(window, button_size, layout, "Button2");
+    UIButton(window, button_size, layout, "Button3");
+}

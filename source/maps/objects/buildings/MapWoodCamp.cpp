@@ -158,3 +158,16 @@ void MapWoodCamp::registerTasks() {
     worker.defineTask("bringWood", bringWood);
     worker.defineTask("bringPlanks", bringPlanks);
 }
+
+void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {
+    sf::Vector2f button_size = V2(150.0f, 25.0f);
+    layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
+
+    if (UIButton(window, button_size, layout, "Dismiss Worker")) {
+        owner->removeHuman(ownerId);
+    }
+
+    if (UIButton(window, button_size, layout, "Assign Worker")) {
+        updatePlayer();
+    }
+}

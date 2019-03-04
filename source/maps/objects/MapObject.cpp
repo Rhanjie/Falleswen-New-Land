@@ -134,3 +134,6 @@ MapTile *MapObject::getLowestTile() {
     return (!this->getTilesUnder().empty() ? this->getTilesUnder().back() : nullptr);
 }
 
+void MapObject::DrawUI(UIWindow *window, UILayout *layout) {
+
+}

@@ -69,7 +69,7 @@ void MessageLog::DrawHud(UIWindow *window) {
             sf::Color::Cyan
         };
 
-        UITheme theme = UIGetState()->theme;    
+        UITheme *theme = UIPushTheme();
 
         UILayout layout = UIInitLayout(sf::Vector2f(0.0f, 30.0f), UILayout_Vertical);
         layout.spacing = 10.0f;
@@ -84,6 +84,6 @@ void MessageLog::DrawHud(UIWindow *window) {
             UILabel(window, &layout, message->message, UIAlign_Center);
         }
 
-        UIGetState()->theme = theme;
+        UIPopTheme();
     }
 }

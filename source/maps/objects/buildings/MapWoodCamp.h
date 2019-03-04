@@ -16,6 +16,7 @@ public:
     void updatePlayer() override;
     void updateWork() override;
 
+    virtual void DrawUI(UIWindow *window, UILayout *layout);
 protected:
     Human worker;
     int woodAmount = 0;

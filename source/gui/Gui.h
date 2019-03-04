@@ -105,7 +105,9 @@ void UIUpdate(const sf::Window &window);
 
 /*Widgets*/
 namespace UI {
-    void InitWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
+    void GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
+
+    UIWindow *GetOverlay(void);
 }
 
 void UIToggleWindow(UIWindow *window);
@@ -114,6 +116,8 @@ void UIWindowShow(UIWindow *window);
 void UIWindowHide(UIWindow *window);
 
 bool UIWindowIsVisible(UIWindow *window);
+
+sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, float y);
 
 bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);

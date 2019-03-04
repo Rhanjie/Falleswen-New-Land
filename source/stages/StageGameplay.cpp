@@ -99,16 +99,13 @@ void StageGameplay::serve(GameManager &gameManager) {
 
 		/* UPDATE GAME */
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
-
-        static int messageCount = 0;
-        player.GetMessageLog().Update(deltaTime, hud.GetMessageLogWindow());
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));        
 
         hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
 
 		this->updateCamera();
         map.update(fixedMousePosition, camera.getView());
-        hud.update(map, windowMousePosition, deltaTime);
+        hud.update(deltaTime);
         player.update();
 
 		/* RENDER GAME */
