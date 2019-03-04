@@ -75,7 +75,7 @@ void MessageLog::DrawHud(UIWindow *window) {
         layout.spacing = 10.0f;
 
         for (size_t messageIndex = 0; messageIndex < messageQueue.size(); messageIndex++) {
-            Message *message = messageQueue.begin()._Ptr + messageIndex;
+            Message *message = &messageQueue[messageIndex];
 
             float text_metrics = UIGetTextMetrics(message->message);
             layout.at.x = window->rect.width / 2.0f - text_metrics / 2.0f; //TODO(): UILabelCentered()
