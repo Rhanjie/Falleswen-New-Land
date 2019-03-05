@@ -72,7 +72,7 @@ void MessageLog::DrawHud(UIWindow *window) {
         float scroll_offset = (content_size - view_rect.height)  * scroll_value;
 
         float y = view_rect.top;
-        float view_rect_y = window->rect.height - y;
+        float view_rect_height = window->rect.height - y;
 
         size_t start_index = (size_t)(scroll_offset / (item_height));
         for (size_t messageIndex = start_index; messageIndex < start_index + maxMessagCount && messageIndex < messageQueue.size(); messageIndex++) {
@@ -82,7 +82,7 @@ void MessageLog::DrawHud(UIWindow *window) {
             y += item_height;
         }
 
-        UISlider(window, sf::FloatRect(V2(0.0f, 0.0f), V2(window->rect.width, view_rect_y)), &scroll_value, content_size);    
+        UISlider(window, &scroll_value, view_rect_height, content_size);
     }
 
     UILabel(window, sf::Vector2f(5.0f, 24.0f), "scroll_value = " + std::to_string(scroll_value) + "f " + "message_count = " + std::to_string(messageQueue.size()));

@@ -401,7 +401,7 @@ void Hud::DrawResearchWindow() {
     UILabel(window, V2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
     static float value = 0.0f;
-    UISlider(window, sf::FloatRect(0.0f, 0.0f, 100.0f, 100.0f), &value, 200.0f);
+    UISlider(window, &value, 100.0f, 200.0f);
 
     UIPopTheme();
 }

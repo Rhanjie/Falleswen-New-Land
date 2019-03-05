@@ -131,7 +131,7 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr);
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
 
-void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float contet_size);
+void UISlider(UIWindow *window, float *value, float view_size, float contet_size);
 void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer); //TODO(Arc)
 
 /*Layout*/

@@ -548,7 +548,7 @@ static bool UIIsDraggin(UIWindow *window) {
     return window->is_dragging;
 }
 
-void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float content_size) {
+ void UISlider(UIWindow *window, float *value, float view_size, float contet_size) {
     float y_margin = 6.0f;
     float x_margin = 6.0f;
 
@@ -561,11 +561,11 @@ void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float c
 
     float thumb_height = 30.0f;
 
-    if (content_size < rect.height) {
+    if (contet_size < view_size) {
         thumb_height = bar_height;
     }
     else {
-        thumb_height = bar_height * (rect.height / content_size);
+        thumb_height = bar_height * (view_size / contet_size);
     }
 
     float thumb_y = (bar_height - thumb_height -y_margin) * *value;
@@ -578,7 +578,7 @@ void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float c
     if (bar_rect.contains(mouse_pos)) {
         CaptureInput();
 
-        if (io->mouse.pressed[0] && content_size > rect.height)
+        if (io->mouse.pressed[0] && contet_size > view_size)
         {        
             if (mouse_pos.y < thumb_y) {
                 *value -= 0.2f;
@@ -592,7 +592,7 @@ void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float c
         }
     }
 
-    if (content_size < rect.height) {
+    if (contet_size < view_size) {
         *value = 0.0f;
     }
 
