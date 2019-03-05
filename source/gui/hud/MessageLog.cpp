@@ -8,11 +8,11 @@ void MessageLog::Update(float deltaTime, UIWindow *window) {
     time += deltaTime;
 
     std::vector<Message>::iterator message = messageQueue.begin();
-    if (message != messageQueue.end()) {
-        if (time - message->timestamp > messageLifetime) {
-            messageQueue.erase(message);
-        }
-    }
+    //if (message != messageQueue.end()) {
+    //    if (time - message->timestamp > messageLifetime) {
+    //        messageQueue.erase(message);
+    //    }
+    //}
 
     DrawHud(window);
 }
@@ -33,16 +33,15 @@ void MessageLog::PushMessage(const char *format, ...) {
     static int messageType = 0;
     message.type = messageType++ % 6;
 
-    if (messageQueue.size() > maxMessagCount) {
+    if (messageQueue.size() >= 50) {
         messageQueue.erase(messageQueue.begin());
     }
 
-    messageQueue.push_back(message);
-    int a = 0; a = 2;
-    if (a)
-    {
-        message.message = "";
+    if (messageQueue.size() > maxMessagCount) {
+        scroll_value = 1.0f;
     }
+
+    messageQueue.push_back(message);
 }
 
 void MessageLog::DrawHud(UIWindow *window) {
@@ -59,31 +58,32 @@ void MessageLog::DrawHud(UIWindow *window) {
         UIGetState()->theme = theme;
     }
 
+    sf::FloatRect view_rect = Rect(0.0f, 41.0f, 336.0f, 92.0f);
+    //UIRect(window, view_rect, sf::Color::Green);
+
     {
-        sf::Color colorTable[6] = {
-            sf::Color::White,
-            sf::Color::Green,
-            sf::Color::Magenta,
-            sf::Color::Blue,
-            sf::Color::Red,
-            sf::Color::Cyan
-        };
+ 
+        float text_height = 10.0f;
+        float spacing = text_height;
 
-        UITheme *theme = UIPushTheme();
+        float item_height = text_height + spacing;
 
-        UILayout layout = UIInitLayout(sf::Vector2f(0.0f, 30.0f), UILayout_Vertical);
-        layout.spacing = 10.0f;
+        float content_size = (item_height) * messageQueue.size();
+        float scroll_offset = (content_size - view_rect.height)  * scroll_value;
 
-        for (size_t messageIndex = 0; messageIndex < messageQueue.size(); messageIndex++) {
-            Message *message = &messageQueue[messageIndex];
+        float y = view_rect.top;
+        float view_rect_y = window->rect.height - y;
 
-            float text_metrics = UIGetTextMetrics(message->message);
-            layout.at.x = window->rect.width / 2.0f - text_metrics / 2.0f; //TODO(): UILabelCentered()
+        size_t start_index = (size_t)(scroll_offset / (item_height));
+        for (size_t messageIndex = start_index; messageIndex < start_index + maxMessagCount && messageIndex < messageQueue.size(); messageIndex++) {
+            Message *message = &messageQueue[messageIndex];     
 
-            UIGetState()->theme.colors[UIColor_Text] = colorTable[message->type];
-            UILabel(window, &layout, message->message, UIAlign_Center);
+            UILabel(window, V2(0.0f, y), message->message, UIAlign_Center);
+            y += item_height;
         }
 
-        UIPopTheme();
+        UISlider(window, sf::FloatRect(V2(0.0f, 0.0f), V2(window->rect.width, view_rect_y)), &scroll_value, content_size);    
     }
+
+    UILabel(window, sf::Vector2f(5.0f, 24.0f), "scroll_value = " + std::to_string(scroll_value) + "f " + "message_count = " + std::to_string(messageQueue.size()));
 }

@@ -20,6 +20,8 @@ struct UIInputMouse {
 	bool pressed[3], released[3];
 	bool down[3];
 
+    bool moved;
+
     bool wheel_moved;
     float wheel_delta;
 };
@@ -43,6 +45,8 @@ struct UIWindow {
 	std::string name;
 	UIDrawList draw_list;
 	bool show;
+
+    bool is_dragging;
 };
 
 enum UIThemeColors {
@@ -70,7 +74,7 @@ struct UIState {
 
 	sf::Font font;
 
-    UIWindow default_window, overlay;
+    UIWindow desktop, overlay;
 	std::vector<UIWindow*>windows;
 
 	sf::Vector2f viewport;
@@ -83,6 +87,8 @@ enum UIAlign
     UIAlign_Left,
     UIAlign_Center
 };
+
+UIState *UICreateState(void);
 
 UIState *UIGetState();
 UIInputOutput *UIGetIO();
@@ -124,6 +130,9 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr);
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
+
+void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float contet_size);
+void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer); //TODO(Arc)
 
 /*Layout*/
 enum UILayoutType {

@@ -35,3 +35,5 @@ inline sf::FloatRect Rect(float x, float y, float w, float h) {
 inline sf::FloatRect Rect(const sf::Vector2f &position, const sf::Vector2f &size) {
     return sf::FloatRect(position, size);
 }
+
+bool TestOverlap(const sf::FloatRect &a, const sf::FloatRect &b);

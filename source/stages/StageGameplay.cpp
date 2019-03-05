@@ -12,6 +12,8 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     normalView = window->getDefaultView();
 
+    UICreateState();
+
     UILoadFont("assets/fonts/Inconsolata-Regular.ttf");
 	UISetProjection(1366, 768);
 }

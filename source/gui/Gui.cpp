@@ -4,12 +4,32 @@
 #include <cmath>
 #include <string.h>
 
+#include <assert.h>
+
 #include "../shared.h"
 
-static UIState _internal;
+static UIState *_internal = 0;
+
+UIState *UICreateState(void) {
+    _internal = new UIState();
+    
+    memset(&_internal->input, 0, sizeof(_internal->input));
+
+    memset(&_internal->theme_stack, 0, sizeof(_internal->theme_stack));
+    memset(&_internal->theme, 0, sizeof(_internal->theme));
+
+    memset(&_internal->desktop, 0, sizeof(_internal->desktop));
+    memset(&_internal->overlay, 0, sizeof(_internal->overlay));
+
+    _internal->capture_input_next_frame = false;
+
+    return _internal;
+}
 
 UIState *UIGetState() {
-	return &_internal;
+    //assert(_internal);
+
+	return _internal;
 }
 
 UIInputOutput *UIGetIO() {
@@ -20,7 +40,7 @@ void UISetProjection(int width, int height) {
 	UIState *state = UIGetState();
 	state->viewport = V2((float)width, (float)height);
 
-    UIWindow *default_window = &state->default_window;
+    UIWindow *default_window = &state->desktop;
     default_window->rect = Rect(0.0f, 0.0f, (float)width, (float)height);
     
     default_window->style = UIWindow_NoBackground;
@@ -47,6 +67,11 @@ void UIProcessEvent(const sf::Event &event) {
         case sf::Event::MouseWheelMoved: {
             mouse->wheel_moved = true;
             mouse->wheel_delta = event.mouseWheel.delta;
+        } break;
+
+        case sf::Event::MouseMoved: {
+            mouse->position = sf::Vector2f((float)event.mouseMove.x, (float)event.mouseMove.y);
+            mouse->moved = true;
         } break;
 
         default:
@@ -258,7 +283,7 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
         }
     }
 
-    glEnable(GL_SCISSOR_TEST);
+    //glEnable(GL_SCISSOR_TEST);
 
     SetClipRect(window->rect);
 
@@ -285,7 +310,7 @@ void UIDraw(sf::RenderTarget &render_target) {
 
 	sf::Vector2f viewport = state->viewport;	
 	
-    DrawWindow(render_target, &state->default_window);
+    DrawWindow(render_target, &state->desktop);
 
 	for (UIWindow *window : state->windows) {
 		
@@ -320,8 +345,12 @@ void UIUpdate(const sf::Window &window) {
 
 /*gui_widgets.cpp*/
 
-static inline sf::Vector2f ScreenToWindowSpace(UIWindow *window, sf::Vector2f position) {
+static inline sf::Vector2f UIWindowToScreen(UIWindow *window, sf::Vector2f position) {
     return V2(position.x + window->rect.left, position.y + window->rect.top);
+}
+
+static inline sf::Vector2f UIScreenToWindow(UIWindow *window, sf::Vector2f position) {
+    return V2(position.x - window->rect.left, position.y - window->rect.top);
 }
 
 void UI::GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window) {
@@ -373,7 +402,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	UIState *state = UIGetState();
 
 	if (!window) {
-		window = &state->default_window;
+		window = &state->desktop;
 	}
 
 	if (!window->show) {
@@ -387,7 +416,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 		color = theme->colors[UIColor_Button];
 	}
 
-    sf::FloatRect button_rect = Rect(ScreenToWindowSpace(window, RectPos(position)), RectSize(position));
+    sf::FloatRect button_rect = Rect(UIWindowToScreen(window, RectPos(position)), RectSize(position));
 	bool result = false;
 
 	UIInputOutput *input = &state->input;
@@ -429,13 +458,26 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	return result;
 }
 
+static bool TestOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
+    bool result = false;
+
+    float x = (a.width / 2.0f + b.width / 2.0f) - (a.left + b.left);
+    float y = (a.height / 2.0f + b.height / 2.0f) - (a.top + b.top);
+
+    if (x > 0.0f && y > 0.0f) {
+        result = true;
+    }
+
+    return result;
+}
+
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align, ...) {
 	UIState *state = UIGetState();
 
     unsigned int character_size = UIGetState()->theme.character_size;
 
 	if (!window) {
-		window = &state->default_window;
+		window = &state->desktop;
 	}
 
 	UITheme *theme = &state->theme;
@@ -464,7 +506,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 	UIState *state = UIGetState();
 
 	if (!window) {
-		window = &state->default_window;
+		window = &state->desktop;
 	}
 
 	sf::FloatRect image_rect(
@@ -480,7 +522,7 @@ void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color)
     UIState *state = UIGetState();
 
     if (!window) {
-        window = &state->default_window;
+        window = &state->desktop;
     }
 
     sf::FloatRect image_rect(
@@ -489,6 +531,102 @@ void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color)
     );
 
     PushRect(&window->draw_list, image_rect, color);
+}
+
+static void UIBeginDrag(UIWindow *window) {
+    UIState *state = UIGetState();
+    window->is_dragging = true;
+}
+
+static void UIEndDrag(UIWindow *window) {
+    UIState *state = UIGetState();
+    window->is_dragging = false;
+}
+
+static bool UIIsDraggin(UIWindow *window) {
+    UIState *state = UIGetState();
+    return window->is_dragging;
+}
+
+void UISlider(UIWindow *window, const sf::FloatRect &rect, float *value, float content_size) {
+    float y_margin = 6.0f;
+    float x_margin = 6.0f;
+
+    if (window->style & UIWindow_CloseButton) {
+        y_margin = 40.0f;
+    }
+
+    float bar_width = 12.0f;
+    float bar_height = window->rect.height - x_margin * 2.0f;
+
+    float thumb_height = 30.0f;
+
+    if (content_size < rect.height) {
+        thumb_height = bar_height;
+    }
+    else {
+        thumb_height = bar_height * (rect.height / content_size);
+    }
+
+    float thumb_y = (bar_height - thumb_height -y_margin) * *value;
+
+    sf::FloatRect bar_rect = Rect(window->rect.width - bar_width - x_margin, y_margin, bar_width, bar_height - y_margin);
+    sf::FloatRect thumb_rect = Rect(bar_rect.left, bar_rect.top + thumb_y, bar_rect.width, thumb_height);
+
+    UIInputOutput *io = UIGetIO();
+    sf::Vector2f mouse_pos = UIScreenToWindow(window, io->mouse.position);
+    if (bar_rect.contains(mouse_pos)) {
+        CaptureInput();
+
+        if (io->mouse.pressed[0] && content_size > rect.height)
+        {        
+            if (mouse_pos.y < thumb_y) {
+                *value -= 0.2f;
+            }
+            else if (mouse_pos.y > thumb_y + y_margin + thumb_rect.height) {
+                *value += 0.2f;
+            }
+            else {
+                UIBeginDrag(window);
+            }
+        }
+    }
+
+    if (content_size < rect.height) {
+        *value = 0.0f;
+    }
+
+    if (io->mouse.released[0]) {
+        UIEndDrag(window);
+    }
+
+    UITheme *theme = &UIGetState()->theme;
+
+    sf::Color bar_color = sf::Color(245, 245, 245); //TODO(Arc) theme->colors[UIColor_Bar];
+    sf::Color thumb_color = theme->colors[UIColor_Button];
+
+    if (UIIsDraggin(window)) {
+        thumb_color = theme->colors[UIColor_ButtonPressed];
+
+        if (io->mouse.moved) {
+
+            *value = (mouse_pos.y - y_margin) / bar_rect.height;
+        }
+    }
+
+    if (thumb_rect.contains(mouse_pos))
+    {
+        thumb_color = theme->colors[UIColor_ButtonHovered];
+
+        if (io->mouse.down[0]) {
+            thumb_color = theme->colors[UIColor_ButtonPressed];
+        }
+    }
+
+    *value = std::clamp<float>(*value, 0.0f, 1.0f);
+
+    UIRect(window, bar_rect, bar_color);
+    UIRect(window, thumb_rect, thumb_color);
 }
 
 /*gui_layout.cpp*/

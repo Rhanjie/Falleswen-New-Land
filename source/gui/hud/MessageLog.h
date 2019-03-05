@@ -20,6 +20,8 @@ private:
     float messageLifetime = 20.0f;
     float time = 0.0f;
 
+    float scroll_value = 0.0f;
+
     std::vector<Message>messageQueue;
 
     void DrawHud(UIWindow *window);

@@ -3,7 +3,7 @@
 #define NOT_IMPLEMENTED assert(0)
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
-    UIFree();
+    UIFree();   
 
 	uint32_t width = 1366, height = 768;
 
@@ -19,6 +19,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     this->playerData = &playerData;
     this->map = &map;
 
+    unlocked_items.clear();
     PushBuildMenuItem("cityHall", "icon1");
 
     debugMode = true;
@@ -399,6 +400,9 @@ void Hud::DrawResearchWindow() {
 
     UILabel(window, V2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
+    static float value = 0.0f;
+    UISlider(window, sf::FloatRect(0.0f, 0.0f, 100.0f, 100.0f), &value, 200.0f);
+
     UIPopTheme();
 }
 
@@ -444,17 +448,17 @@ void Hud::DrawDebugWindow() {
             }
         }
 
-        if (UIButton(window, V2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
-            messageLog.PushMessage("Lorem ipsum dolor sit amet");
-        }
-
-        if (UIButton(window, V2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
-            messageLog.PushMessage("consectetur adipiscing elit.");
-        }
-
-        if (UIButton(window, V2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
-            messageLog.PushMessage("Cras viverra ac felis non egestas.");
-        }
+        //if (UIButton(window, V2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
+        //    messageLog.PushMessage("Lorem ipsum dolor sit amet");
+        //}
+        //
+        //if (UIButton(window, V2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
+        //    messageLog.PushMessage("consectetur adipiscing elit.");
+        //}
+        //
+        //if (UIButton(window, V2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
+        //    messageLog.PushMessage("Cras viverra ac felis non egestas.");
+        //}
     }
 
     UISeparator(window, &layout);
