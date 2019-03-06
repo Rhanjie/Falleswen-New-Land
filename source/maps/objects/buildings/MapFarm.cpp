@@ -55,7 +55,6 @@ void MapFarm::registerTasks() {
     backToWork->setBehaviourIfSuccess([this]() -> void {
         TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
 
-        std::cout << "WheatFields: " << wheatFields.size() << std::endl;
         for (int i = 0; i < wheatFields.size(); i++) {
             if (wheatFields[i]->isMaxLevel()) {
                 nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
@@ -101,7 +100,7 @@ void MapFarm::registerTasks() {
         worker.changeTask("backToWork");
     });
 
-    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     bringWheat->setBehaviourIfSuccess([this]() -> void {
         this->wheatAmount += 2;
 
@@ -114,7 +113,7 @@ void MapFarm::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition());
+    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     backToStockpile->setBehaviourIfSuccess([this]() -> void {
         worker.getOwner()->getCityHall()->addResource("food", maxWheatAmount);
 
