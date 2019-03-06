@@ -34,9 +34,12 @@ objects = {
         };
     },
 
-    tree1 = {
-        texture = "assets/plants/tree.png",
+    tree = {
+        texture = "assets/plants/trees.png",
         colorVariation = {35, 35, 35},
+        textureType = "multi",
+        rows = 4,
+        maxColumns = 1,
         buildBlock = "false",
         movingBlock = "true",
         useShadow = "true",
@@ -44,36 +47,6 @@ objects = {
         shadowX = -6,
         shadowY = -8,
         shadowScale = 1;
-    },
-    tree2 = {
-        texture = "assets/plants/tree2.png",
-        colorVariation = {35, 35, 35},
-        buildBlock = "false",
-        useShadow = "true",
-        shadowTexture = "assets/plants/shadow.png",
-        shadowX = -7,
-        shadowY = -8,
-        shadowScale = 1.3;
-    },
-    tree3 = {
-        texture = "assets/plants/tree3.png",
-        colorVariation = {35, 35, 35},
-        buildBlock = "false",
-        useShadow = "true",
-        shadowTexture = "assets/plants/shadow.png",
-        shadowX = -10,
-        shadowY = -15,
-        shadowScale = 2;
-    },
-    tree4 = {
-        texture = "assets/plants/tree4.png",
-        colorVariation = {35, 35, 35},
-        buildBlock = "false",
-        useShadow = "true",
-        shadowTexture = "assets/plants/shadow.png",
-        shadowX = -10,
-        shadowY = -13,
-        shadowScale = 1.5;
     },
 
     farmland = {
@@ -83,7 +56,7 @@ objects = {
         maxColumns = 4,
         positionDiffY = 14,
         colorVariation = {35, 35, 35},
-        buildBlock = "false",
+        buildBlock = "true",
         useShadow = "false",
     },
 

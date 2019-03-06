@@ -55,7 +55,6 @@ void MapFarm::registerTasks() {
     backToWork->setBehaviourIfSuccess([this]() -> void {
         TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
 
-        std::cout << "WheatFields: " << wheatFields.size() << std::endl;
         for (int i = 0; i < wheatFields.size(); i++) {
             if (wheatFields[i]->isMaxLevel()) {
                 nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
@@ -101,7 +100,7 @@ void MapFarm::registerTasks() {
         worker.changeTask("backToWork");
     });
 
-    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     bringWheat->setBehaviourIfSuccess([this]() -> void {
         this->wheatAmount += 2;
 
@@ -114,7 +113,7 @@ void MapFarm::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition());
+    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     backToStockpile->setBehaviourIfSuccess([this]() -> void {
         worker.getOwner()->getCityHall()->addResource("food", maxWheatAmount);
 
@@ -140,7 +139,7 @@ void MapFarm::sowFields() {
     tiledPos.x += 1; //TODO: Fix that
 
     std::vector<sf::Vector2i>neighboringTilePositions;
-    neighboringTilePositions = {sf::Vector2i(-1, 1), sf::Vector2i(1, 1),
+    neighboringTilePositions = {sf::Vector2i(-1, 1), sf::Vector2i(0, 1), sf::Vector2i(1, 1),
                                 sf::Vector2i(-1, 0), sf::Vector2i(1, 0),
                                 sf::Vector2i(-1, -1), sf::Vector2i(0, -1), sf::Vector2i(1, -1)};
 
@@ -154,6 +153,8 @@ void MapFarm::sowFields() {
 
             else wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
                     Camera::getIsoPosition(tiledPos + tilePositionOffset)));
+
+            tile->getSprite().setColor(sf::Color(114+randInt(-5,5),61+randInt(-3,7),30+randInt(-10,7)));
         }
     }
 }
