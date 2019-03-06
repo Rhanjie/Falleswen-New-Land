@@ -159,3 +159,4 @@ sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &for
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);
 
 void UISeparator(UIWindow *window, UILayout *layout);
+bool TestOverlapGui(const sf::FloatRect &a, const sf::FloatRect &b);

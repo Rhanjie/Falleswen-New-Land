@@ -458,7 +458,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	return result;
 }
 
-static bool TestOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
+bool TestOverlapGui(const sf::FloatRect &a, const sf::FloatRect &b) {
     bool result = false;
 
     float x = (a.width / 2.0f + b.width / 2.0f) - (a.left + b.left);

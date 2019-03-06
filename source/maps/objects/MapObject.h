@@ -6,7 +6,7 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
-#include "../../gui/gui.h"
+#include "../../gui/Gui.h"
 
 class MapObject: public MapRenderedObject {
 public:
