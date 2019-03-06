@@ -56,7 +56,7 @@ objects = {
         maxColumns = 4,
         positionDiffY = 14,
         colorVariation = {35, 35, 35},
-        buildBlock = "false",
+        buildBlock = "true",
         useShadow = "false",
     },
 

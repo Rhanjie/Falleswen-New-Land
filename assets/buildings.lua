@@ -94,11 +94,11 @@ buildings = {
         texture = "assets/buildings/farm.png",
         textureType = "single",
         objectType = "building",
-        positionDiffX = 32,
+        positionDiffY = 14,
         buildBlock = "true",
         movingBlock = "true",
         tileWidth = 1,
-        tileHeight = 2,
+        tileHeight = 1,
         useShadow = "true",
 
         name = "Farm",
