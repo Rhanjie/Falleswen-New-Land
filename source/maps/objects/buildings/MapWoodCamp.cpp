@@ -97,7 +97,7 @@ void MapWoodCamp::registerTasks() {
     });
 
     //TODO: Find all trees
-    Task* findTree = new TaskGoTo(type, &worker, "tree1", 5);
+    Task* findTree = new TaskGoTo(type, &worker, "tree", 5);
     findTree->setBehaviourIfSuccess([this]() -> void {
         worker.changeTask("cutTree");
     });
@@ -108,7 +108,7 @@ void MapWoodCamp::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* cutTree = new TaskGather(type, &worker, "tree1", 3, true);
+    Task* cutTree = new TaskGather(type, &worker, "tree", 3, true);
     cutTree->setBehaviourIfSuccess([this]() -> void {
         worker.changeTask("bringWood");
     });
