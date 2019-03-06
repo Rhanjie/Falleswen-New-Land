@@ -49,12 +49,17 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
+    void sortObjects();
+    void interact(PlayerData& owner);
+
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
-    sf::Vector2i getMapSize();
 
     unsigned int getTileIndex(sf::Vector2f position);
     MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
     MapTile* getTile(unsigned int index);
+    MapTile* getLowestTile();
+    std::vector<MapTile*>* getChosenTiles();
+
     void setChosenTile(std::string newId);
     void setTile(const std::string newId, unsigned int index);
 
@@ -62,27 +67,19 @@ public:
     MapObject* getObject(sf::Vector2f position);
     MapObject* getVisibleObject(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
+    MapObject* getChosenObject();
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
+    void setChosenObject(MapObject* object);
 
     void removeSelectedObject();
     void removeObject(const std::string &id);
 
-    void sortObjects();
-    void interact(PlayerData& owner);
-
     MapInteraction &getInteraction();
     PlayerData* getPlayer();
     Hud* getHud();
-    MapTile* getLowestTile();
-
-    std::vector<MapTile*>* getChosenTiles();
-    void setChosenObject(MapObject* object);
-    MapObject* getChosenObject();
-
-    //TODO: Move this variables
-
+    sf::Vector2i getMapSize();
 
 private:
     std::vector<MapTile> tiles;
@@ -91,8 +88,8 @@ private:
     std::vector<MapObject> details;
 
     MapInteraction mapInteraction;
-    PlayerData* player; //std::unique_ptr<>
-    Hud* hud; //std::unique_ptr<>
+    PlayerData* player;
+    Hud* hud;
 
     std::vector<MapTile*>chosenTiles;
     MapObject* chosenObject = nullptr;

@@ -49,6 +49,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
+    //TODO: Improve performance
     for (auto &tile : tiles) {
         if (isObjectVisible(tile.getPosition()))
             tile.update();
@@ -57,7 +58,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         if (isObjectVisible(detail.getPosition()))
             detail.update();
     }
-    //TODO: Optimize
     for (auto &sprite : objects) {
         (sprite.second)->update();
     }

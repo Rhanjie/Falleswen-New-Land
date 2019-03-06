@@ -55,7 +55,6 @@ void MapFarm::registerTasks() {
     backToWork->setBehaviourIfSuccess([this]() -> void {
         TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
 
-        std::cout << "WheatFields: " << wheatFields.size() << std::endl;
         for (int i = 0; i < wheatFields.size(); i++) {
             if (wheatFields[i]->isMaxLevel()) {
                 nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
@@ -79,7 +78,6 @@ void MapFarm::registerTasks() {
 
     Task* goToWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
     goToWheat->setBehaviourIfSuccess([this]() -> void {
-        //(*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
         worker.changeTask("gatherWheat");
     });
 
