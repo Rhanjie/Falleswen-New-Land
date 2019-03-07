@@ -38,7 +38,7 @@ UIInputOutput *UIGetIO() {
 
 void UISetProjection(int width, int height) {
     UIState *state = UIGetState();
-    state->viewport = V2((float)width, (float)height);
+    state->viewport = vec2((float)width, (float)height);
 
     UIWindow *window = nullptr;
 
@@ -350,11 +350,11 @@ void UIUpdate(const sf::Window &window) {
 /*gui_widgets.cpp*/
 
 static inline sf::Vector2f UIWindowToScreen(UIWindow *window, sf::Vector2f position) {
-    return V2(position.x + window->rect.left, position.y + window->rect.top);
+    return vec2(position.x + window->rect.left, position.y + window->rect.top);
 }
 
 static inline sf::Vector2f UIScreenToWindow(UIWindow *window, sf::Vector2f position) {
-    return V2(position.x - window->rect.left, position.y - window->rect.top);
+    return vec2(position.x - window->rect.left, position.y - window->rect.top);
 }
 
 void UI::GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window) {
@@ -373,7 +373,7 @@ void UI::GetWindow(float x, float y, float width, float height, const std::strin
         state->windows.push_back(*window);
     }
     
-	(*window)->rect = Rect(x, y, width, height);   
+	(*window)->rect = Rect(x, y, width, height);
 }
 
 UIWindow *UI::GetOverlay(void) {
@@ -420,7 +420,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 		color = theme->colors[UIColor_Button];
 	}
 
-    sf::FloatRect button_rect = Rect(UIWindowToScreen(window, RectPos(position)), RectSize(position));
+    sf::FloatRect button_rect = Rect(UIWindowToScreen(window, rectPos(position)), rectSize(position));
 	bool result = false;
 
 	UIInputOutput *input = &state->input;

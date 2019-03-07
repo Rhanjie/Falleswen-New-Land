@@ -142,15 +142,15 @@ void Hud::SetupLayout(float width, float height) {
     UIWindowHide(win_layout.selection);
 
     {
-        sf::Vector2f window_size = V2(256.0f, 275.0f), offset = V2(34.0f, 37.0f);
+        sf::Vector2f window_size = vec2(256.0f, 275.0f), offset = vec2(34.0f, 37.0f);
         
         UI::GetWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
         UIWindowHide(win_layout.build);
     }
 
     {
-        sf::Vector2f size = V2(250.0f, 138.0f);
-        sf::Vector2f position = V2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+        sf::Vector2f size = vec2(250.0f, 138.0f);
+        sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
 
         UI::GetWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
         UIWindowHide(win_layout.pause);
@@ -163,8 +163,8 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        sf::Vector2f size = V2((float)width * 0.75f, (float)height * 0.75f);
-        sf::Vector2f position = V2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+        sf::Vector2f size = vec2((float)width * 0.75f, (float)height * 0.75f);
+        sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
 
         UI::GetWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &win_layout.research);
         UIWindowHide(win_layout.research);
@@ -191,8 +191,8 @@ void Hud::DrawToolbarWndow() {
         char people[64] = { "0/10" };
         sprintf(people, "%i/%i", playerData->getPeople(), playerData->getMaxPeople());
 
-        UILayout layout = UIInitLayout(V2(5.0f, 2.0f));
-        UIImage(window, &layout, V2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
+        UILayout layout = UIInitLayout(vec2(5.0f, 2.0f));
+        UIImage(window, &layout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
         UILabel(window, &layout, people);
     }
     
@@ -210,8 +210,8 @@ void Hud::DrawToolbarWndow() {
     }
 
     {
-        sf::Vector2f button_size = V2(90.0f, 19.0f);
-        UILayout layout = UIInitLayout(V2(985.0f, 3.0f), UILayout_Horizontal);
+        sf::Vector2f button_size = vec2(90.0f, 19.0f);
+        UILayout layout = UIInitLayout(vec2(985.0f, 3.0f), UILayout_Horizontal);
 
         if (UIButton(window, button_size, &layout, "Map [M]")) {
             UIToggleWindow(win_layout.map);
@@ -238,18 +238,18 @@ void Hud::DrawSelectionWindow() {
         sf::FloatRect texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
 
         //UIImage(window, UIWindowGetCenter(window, sf::Vector2f(100.0f, 100.0f), 55.0f), texture, &texture_rect);
-        //UIImage(window, Rect(V2(21.0f, 28.0f), V2(120.0f, 120.0f)), texture, &texture_rect);
+        //UIImage(window, Rect(vec2(21.0f, 28.0f), vec2(120.0f, 120.0f)), texture, &texture_rect);
 
-        UILayout layout = UIInitLayout(V2(0.0f, 55.0f), UILayout_Vertical);
+        UILayout layout = UIInitLayout(vec2(0.0f, 55.0f), UILayout_Vertical);
         target->DrawUI(window, &layout);
 
         UITheme *theme = UIPushTheme();
         
         theme->character_size = 15;
-        UILabel(window, V2(0.0f, 8.0f), target->getName(), UIAlign_Center);
+        UILabel(window, vec2(0.0f, 8.0f), target->getName(), UIAlign_Center);
 
         theme->character_size = 13;
-        UILabel(window, V2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
+        UILabel(window, vec2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
 
         UIPopTheme();
     }
@@ -257,7 +257,7 @@ void Hud::DrawSelectionWindow() {
 
 void Hud::DrawBuildWindow() {
     UIWindow *window = win_layout.build;
-    sf::Vector2f window_pos = RectPos(window->rect), window_size = RectSize(window->rect);
+    sf::Vector2f window_pos = rectPos(window->rect), window_size = rectSize(window->rect);
 
     /*TOGGLE BUTTON*/
     {
@@ -271,14 +271,14 @@ void Hud::DrawBuildWindow() {
         UIPopTheme();
     }
 
-    UILabel(window, V2(0.0f, 10.0f), "BUILD MENU", UIAlign_Center);
+    UILabel(window, vec2(0.0f, 10.0f), "BUILD MENU", UIAlign_Center);
  
     /*RESOURCES*/
     {     
-        UILayout layout = UIInitLayout(V2(win_layout.resource_bar_width, 35.0f), UILayout_Horizontal);
+        UILayout layout = UIInitLayout(vec2(win_layout.resource_bar_width, 35.0f), UILayout_Horizontal);
         layout.spacing = 13.0f;
         
-        sf::Vector2f image_size = V2(20.0f, 19.0f);
+        sf::Vector2f image_size = vec2(20.0f, 19.0f);
 
         char money[64] = { "0" }, wood[64] = { "0" }, stone[64] = { "0" };
         MapCityHall *cityHall = playerData->getCityHall();
@@ -307,10 +307,10 @@ void Hud::DrawBuildWindow() {
 
         float spacing = 5.0f;
 
-        sf::Vector2f button_size = V2(40.0f, 40.0f);
+        sf::Vector2f button_size = vec2(40.0f, 40.0f);
 
         float row_width = -spacing + (max_row_count * (button_size.x + spacing));
-        sf::Vector2f at = V2(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
+        sf::Vector2f at = vec2(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
 
         UILayout layout = UIInitLayout(at, UILayout_Horizontal);
         layout.spacing = spacing;       
@@ -336,17 +336,17 @@ void Hud::DrawBuildWindow() {
 void Hud::DrawTimeWindow() {
     UIWindow *window = win_layout.time;
 
-    UILabel(window, V2(0.0f, 10.0f), "0 AD JANUARY, 8:53 AM", UIAlign_Center);
+    UILabel(window, vec2(0.0f, 10.0f), "0 AD JANUARY, 8:53 AM", UIAlign_Center);
 }
 
 void Hud::DrawMinimapWindow() {
     UIWindow *window = win_layout.map;
 
-    sf::Vector2f window_size = V2(window->rect.width, window->rect.height);
-    sf::Vector2f minimap_size = V2(210.0f, 210.0f);
+    sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
+    sf::Vector2f minimap_size = vec2(210.0f, 210.0f);
     sf::Vector2f at = window_size / 2.0f - minimap_size / 2.0f;
 
-    sf::Vector2f window_position = V2(window->rect.left, window->rect.top);
+    sf::Vector2f window_position = vec2(window->rect.left, window->rect.top);
     sf::Vector2f minimap_position_in_screen_space = window_position + at;
     minimap.getSprite().setPosition(minimap_position_in_screen_space);
 
@@ -369,10 +369,10 @@ void Hud::DrawMinimapWindow() {
 void Hud::DrawPauseWindow() {
     UIWindow *window = win_layout.pause;
 
-    sf::Vector2f window_size = V2(window->rect.width, window->rect.height);
-    sf::Vector2f button_size = V2(window->rect.width * 0.70f, 25.0f);
+    sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
+    sf::Vector2f button_size = vec2(window->rect.width * 0.70f, 25.0f);
 
-    UILayout layout = UIInitLayout(V2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
+    UILayout layout = UIInitLayout(vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
 
     menuButtonStatus = NONE;
     if (UIButton(window, button_size, &layout, "Save")) {
@@ -398,7 +398,7 @@ void Hud::DrawResearchWindow() {
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
 
-    UILabel(window, V2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
+    UILabel(window, vec2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
     static float value = 0.0f;
     UISlider(window, &value, 100.0f, 200.0f);
@@ -416,7 +416,7 @@ void Hud::DrawDebugWindow() {
         return;
     }
 
-    UILayout layout = UIInitLayout(V2(0.0f, 8.0f), UILayout_Vertical);
+    UILayout layout = UIInitLayout(vec2(0.0f, 8.0f), UILayout_Vertical);
     
     UILabel(window, &layout, "DEBUG MENU", UIAlign_Center);
     layout.at.y += 10.0f;
@@ -443,20 +443,20 @@ void Hud::DrawDebugWindow() {
 
         {
             static uint32_t messageIndex = 0;
-            if (UIButton(window, V2(button_width, 20.0f), &layout, "messageLog.PushMessage()")) {
+            if (UIButton(window, vec2(button_width, 20.0f), &layout, "messageLog.PushMessage()")) {
                 messageLog.PushMessage("Message %i", messageIndex++);
             }
         }
 
-        //if (UIButton(window, V2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
         //    messageLog.PushMessage("Lorem ipsum dolor sit amet");
         //}
         //
-        //if (UIButton(window, V2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
         //    messageLog.PushMessage("consectetur adipiscing elit.");
         //}
         //
-        //if (UIButton(window, V2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
         //    messageLog.PushMessage("Cras viverra ac felis non egestas.");
         //}
     }

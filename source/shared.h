@@ -17,15 +17,15 @@ typedef int32_t int32;
 typedef int16_t int16;
 typedef int8_t int8;
 
-inline sf::Vector2f V2(float x, float y) {
+inline sf::Vector2f vec2(float x, float y) {
     return sf::Vector2f(x, y);
 }
 
-inline sf::Vector2f RectPos(const sf::FloatRect &rect) {
+inline sf::Vector2f rectPos(const sf::FloatRect &rect) {
     return sf::Vector2f(rect.left, rect.top);
 }
 
-inline sf::Vector2f RectSize(const sf::FloatRect &rect) {
+inline sf::Vector2f rectSize(const sf::FloatRect &rect) {
     return sf::Vector2f(rect.width, rect.height);
 }
 
@@ -37,4 +37,4 @@ inline sf::FloatRect Rect(const sf::Vector2f &position, const sf::Vector2f &size
     return sf::FloatRect(position, size);
 }
 
-bool TestOverlap(const sf::FloatRect &a, const sf::FloatRect &b);
+bool testOverlap(const sf::FloatRect &a, const sf::FloatRect &b);

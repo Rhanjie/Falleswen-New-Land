@@ -160,7 +160,7 @@ void MapWoodCamp::registerTasks() {
 }
 
 void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {
-    sf::Vector2f button_size = V2(150.0f, 25.0f);
+    sf::Vector2f button_size = vec2(150.0f, 25.0f);
     layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
 
     if (UIButton(window, button_size, layout, "Dismiss Worker")) {

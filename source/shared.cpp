@@ -1,11 +1,11 @@
 #include "shared.h"
 
-bool TestOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
-    sf::Vector2f a_half = RectSize(a) / 2.0f;
-    sf::Vector2f b_half = RectSize(b) / 2.0f;
+bool testOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
+    sf::Vector2f a_half = rectSize(a) / 2.0f;
+    sf::Vector2f b_half = rectSize(b) / 2.0f;
 
-    sf::Vector2f a_pos = RectPos(a);
-    sf::Vector2f b_pos = RectPos(b);
+    sf::Vector2f a_pos = rectPos(a);
+    sf::Vector2f b_pos = rectPos(b);
    
     sf::Vector2f distance = (b_pos + b_half) - (a_pos + a_half);
 
