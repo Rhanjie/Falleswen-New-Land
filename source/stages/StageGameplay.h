@@ -9,6 +9,8 @@
 #include "../gui/hud/Hud.h"
 #include "sol.hpp"
 
+#include "../gui/hud/MessageLog.h"
+
 struct GameplayOptions{
     std::string mapSize;
     std::string terrainType;

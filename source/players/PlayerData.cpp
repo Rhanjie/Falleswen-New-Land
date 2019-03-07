@@ -97,3 +97,7 @@ void PlayerData::reset() {
 
     cityHall = nullptr;
 }
+
+MessageLog &PlayerData::GetMessageLog(void) {
+    return messageLog;
+}

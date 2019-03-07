@@ -9,7 +9,7 @@ buildingsConfig = {
 
     house = {
         name = "House",
-        description = "House for your people.\nCan accommodate five people.",
+        description = "House for your people. Can accommodate five people.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -17,7 +17,7 @@ buildingsConfig = {
 
     woodCamp = {
         name = "Wood Camp",
-        description = "A woodcutter's camp.\nHe collects wood and\nsends to the stockpile.",
+        description = "A woodcutter's camp. He collects wood and sends it to the stockpile.",
         cost = 0,
         buildTime = 0,
         hp = 1000
@@ -65,7 +65,7 @@ buildings = {
         useShadow = "true",
 
         name = "House",
-        description = "House for your people.\nCan accommodate five men.",
+        description = "House for your people. Can accommodate five men.",
         moneyCost = 0,
         woodCost = 5,
         stoneCost = 2

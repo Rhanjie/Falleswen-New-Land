@@ -59,7 +59,7 @@ sf::Vector2f normalize(sf::Vector2f vec)
 	float length = vectorLength(vec);
 	if (length > 0.0f)
 	{
-		result = sf::Vector2(vec.x / length, vec.y / length);
+		result = sf::Vector2f(vec.x / length, vec.y / length);
 	}
 
 	return result;

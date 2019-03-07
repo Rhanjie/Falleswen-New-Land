@@ -20,6 +20,7 @@ public:
     void addMoney(int money);
     int getMoney();
 
+    virtual void DrawUI(UIWindow *window, UILayout *layout);
 protected:
     sf::Clock clock;
 

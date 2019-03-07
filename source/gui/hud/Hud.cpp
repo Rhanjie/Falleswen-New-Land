@@ -3,106 +3,107 @@
 #define NOT_IMPLEMENTED assert(0)
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
-    UIFree();
+    UIFree();   
 
 	uint32_t width = 1366, height = 768;
-    UIFree();
 
-	/*Setup Theme*/
-	UITheme theme = UICreateDefaultTheme();
+    this->SetupDefaultTheme();
 
-	theme.colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
-	theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
-	theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
-
-	theme.colors[UIColor_Text] = sf::Color::White;
-
-	theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
-
-	UISetTheme(theme);
-    
-    UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
-    UIGetState()->theme.colors[UIColor_Window] = sf::Color(45, 45, 45);
-	windows.toolbar = UICreateWindow(0.0f, 0.0f, (float)width, 25.0f, "Toolbar");
-    UIGetState()->theme = prev_theme; //UIPopTheme()?
-
-	windows.map = UICreateWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map [M]", UIWindow_Hide);
-	windows.weather = UICreateWindow(37.0f, 713.0f, 227.0f, 37.0f, "Weather");
-	windows.selection = UICreateWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_Hide | UIWindow_CloseButton);
-	windows.build = UICreateWindow(1080.0f, 438.0f, 252.0f, 275.0f, "Build", UIWindow_Hide);
-
-    {
-        sf::Vector2f size = sf::Vector2f(250.0f, 138.0f);
-        sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
-        windows.pause_menu = UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_Hide | UIWindow_CloseButton);
-        windows.pause_menu->show = false;
-    }
-
-    windows.log = UICreateWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", UIWindow_Hide);
-
-    {
-        UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
-        UIGetState()->theme.colors[UIColor_Window] = sf::Color(45, 45, 45);
-
-        sf::Vector2f size = sf::Vector2f((float)width * 0.75f, (float)height * 0.75f);
-        sf::Vector2f position = sf::Vector2f((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
-        windows.research = UICreateWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_Hide | UIWindow_CloseButton);
-        windows.research->show = false;
-
-        UIGetState()->theme = prev_theme; //UIPopTheme()?
-    }
+    memset(&win_layout, 0, sizeof(win_layout));
+    this->SetupLayout((float)width, (float)height);
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
     minimap.setMinimapSize(minimap_size);
-	minimap.generateImage(map, windowSize);
-    
+    minimap.generateImage(map, windowSize);
+
     this->playerData = &playerData;
+    this->map = &map;
+
+    unlocked_items.clear();
+    PushBuildMenuItem("cityHall", "icon1");
+
+    debugMode = true;
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
+    sf::Vector2f screen_size = (sf::Vector2f)windowSize;
+
+    UISetProjection(windowSize.x, windowSize.y);
+    SetupLayout((float)windowSize.x, (float)windowSize.y);
+
+    //windows.toolbar->rect = Rect(0.0f, 0.0f, screen_size.x, windows.toolbar->rect.height);
 }
 
 void Hud::processEvent(const sf::Event &event) {
-	if (event.type == sf::Event::KeyPressed) {
+    if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::B)
-            windows.build->show = !windows.build->show;
-
+            UIToggleWindow(win_layout.build);
         if (event.key.code == sf::Keyboard::M)
-            windows.map->show = !windows.map->show;
+            UIToggleWindow(win_layout.map);
         if (event.key.code == sf::Keyboard::Tab)
-            windows.log->show = !windows.log->show;
+            UIToggleWindow(win_layout.log);
         if (event.key.code == sf::Keyboard::R)
-            windows.research->show = !windows.research->show;
+            UIToggleWindow(win_layout.research);
         if (event.key.code == sf::Keyboard::Escape)
-            windows.pause_menu->show = !windows.pause_menu->show;
-	}
+            UIToggleWindow(win_layout.pause);
+        if (event.key.code == sf::Keyboard::Tilde)
+            UIToggleWindow(win_layout.debug);
+    }
 }
 
-void Hud::update(Map &map, sf::Vector2f mousePosition) {
-    this->toolbar();
-    this->selection();
-    this->buildMenu(map);
-    this->weatherInfo();
-    this->minimapPanel();
-    this->pauseMenu();
-    this->researchMenu();
-    this->messageLog();
+void Hud::update(float deltaTime) {
+    this->DrawToolbarWndow();
+    this->DrawSelectionWindow();
+    this->DrawTimeWindow();
+    this->DrawMinimapWindow();
+    this->DrawPauseWindow();
+    this->DrawResearchWindow();
+    this->DrawBuildWindow();
+    this->DrawDebugWindow();
+
+    playerData->GetMessageLog().Update(deltaTime, win_layout.log);
+
+    this->DrawOverlay();
+
+    //this->TestAutoLayout();
 }
 
 void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-	
+
+}
+
+void Hud::SetupDefaultTheme(void) {
+    UITheme theme = UICreateDefaultTheme();
+
+    theme.colors[UIColor_Button] = sf::Color(60, 60, 60, 255);
+    theme.colors[UIColor_ButtonHovered] = sf::Color(0, 122, 204);
+    theme.colors[UIColor_ButtonPressed] = sf::Color(104, 33, 122);
+
+    theme.colors[UIColor_Text] = sf::Color::White;
+
+    theme.colors[UIColor_Window] = sf::Color(45, 45, 45, 200);
+
+    UISetTheme(theme);
+}
+
+void Hud::PushBuildMenuItem(const std::string &name, const std::string &texture_name) {
+    unlocked_items.push_back({ name, ResourceManager::getInstance().getTexture(texture_name) });
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {
-	target = building;
-    windows.selection->show = target != nullptr;
-
-	this->name = name;
-	this->desc = desc;
+    target = building;
+    
+    UIWindow *window = win_layout.selection;
+    if (target) {
+        UIWindowShow(window);
+    }
+    else {
+        UIWindowHide(window);
+    }
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
-	return UIGetIO()->captured;
+    return UIGetIO()->captured;
 }
 
 Minimap &Hud::getMinimap() {
@@ -110,84 +111,175 @@ Minimap &Hud::getMinimap() {
 }
 
 void Hud::unlockBuildings() {
+    unlocked_items.clear();
 
+    PushBuildMenuItem("house",    "icon2");
+    PushBuildMenuItem("woodCamp", "icon3");
+    PushBuildMenuItem("farm",     "icon4");
+    PushBuildMenuItem("delete",   "icon5");
 }
 
 void Hud::setStatement(const std::string &message) {
 
 }
 
-void Hud::toolbar() {
-    UIWindow *window = windows.toolbar;
+void Hud::SetupLayout(float width, float height) {
+    {
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
+
+        UI::GetWindow(0.0f, 0.0f, width, 25.0f, "Toolbar", 0, &win_layout.toolbar);
+
+        UIPopTheme();
+    }
+
+    UI::GetWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
+    UIWindowHide(win_layout.map);
+
+    UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
+
+    UI::GetWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
+    UIWindowHide(win_layout.selection);
+
+    {
+        sf::Vector2f window_size = vec2(256.0f, 275.0f), offset = vec2(34.0f, 37.0f);
+        
+        UI::GetWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
+        UIWindowHide(win_layout.build);
+    }
+
+    {
+        sf::Vector2f size = vec2(250.0f, 138.0f);
+        sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+
+        UI::GetWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
+        UIWindowHide(win_layout.pause);
+    }
+
+    UI::GetWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", 0, &win_layout.log);
+    UIWindowHide(win_layout.log);
+
+    {
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
+
+        sf::Vector2f size = vec2((float)width * 0.75f, (float)height * 0.75f);
+        sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+
+        UI::GetWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &win_layout.research);
+        UIWindowHide(win_layout.research);
+
+        UIPopTheme();
+    }
+
+    {
+
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
+
+        UI::GetWindow(50.0f, 50.0f, 250.0f, 500.0f, "Debug Menu", 0, &win_layout.debug);
+        win_layout.debug->show = false;
+
+        UIPopTheme();
+    }
+}
+
+void Hud::DrawToolbarWndow() {
+    UIWindow *window = win_layout.toolbar;
 
     {
         char people[64] = { "0/10" };
         sprintf(people, "%i/%i", playerData->getPeople(), playerData->getMaxPeople());
 
-        UILayout layout = UIInitLayout(sf::Vector2f(5.0f, 2.0f));
-        UIImage(window, &layout, sf::Vector2f(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
+        UILayout layout = UIInitLayout(vec2(5.0f, 2.0f));
+        UIImage(window, &layout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
         UILabel(window, &layout, people);
     }
     
+    if(debugMode)
     {
-        sf::Vector2f button_size = sf::Vector2f(90.0f, 19.0f);
-        UILayout layout = UIInitLayout(sf::Vector2f(985.0f, 3.0f), UILayout_Horizontal);
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Button] = theme->colors[UIColor_Window];
+        theme->colors[UIColor_Button].a = 255;
+
+        if (UIButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU")) {
+            UIToggleWindow(win_layout.debug);
+        }
+
+        UIPopTheme();
+    }
+
+    {
+        sf::Vector2f button_size = vec2(90.0f, 19.0f);
+        UILayout layout = UIInitLayout(vec2(985.0f, 3.0f), UILayout_Horizontal);
 
         if (UIButton(window, button_size, &layout, "Map [M]")) {
-            windows.map->show = !windows.map->show;
+            UIToggleWindow(win_layout.map);
         }
         if (UIButton(window, button_size, &layout, "Log [TAB]")) {
-            windows.log->show = !windows.log->show;
+            UIToggleWindow(win_layout.log);
         }
-
         if (UIButton(window, button_size, &layout, "Research [R]")) {
-            windows.pause_menu->show = false;
-
-            windows.research->show = !windows.research->show;
+            UIWindowHide(win_layout.pause);
+            UIToggleWindow(win_layout.research);
         }
         if (UIButton(window, button_size, &layout, "Menu [ESC]")) {
-            windows.research->show = false;
-
-            windows.pause_menu->show = !windows.pause_menu->show;
+            UIWindowHide(win_layout.research);
+            UIToggleWindow(win_layout.pause);
         }
     }
 }
 
-void Hud::selection() {
-    UIWindow *window = windows.selection;
-
-    ///*Close Button*/
-    //if (UIButton(windows.selection, sf::FloatRect(515.0f, 5.0f, 24.0f, 24.0f), "X")) {
-    //    target = nullptr;
-    //}
+void Hud::DrawSelectionWindow() {
+    UIWindow *window = win_layout.selection;
 
     if (target) {
         const sf::Texture &texture = *target->getSprite().getTexture();
         sf::FloatRect texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
-        UIImage(window, sf::FloatRect(sf::Vector2f(21.0f, 28.0f), sf::Vector2f(120.0f, 120.0f)), texture, &texture_rect);
 
-        UILabel(window, sf::Vector2f(150.0f, 45.0f), name);
-        UILabel(window, sf::Vector2f(154.0f, 60.0f), desc);
+        //UIImage(window, UIWindowGetCenter(window, sf::Vector2f(100.0f, 100.0f), 55.0f), texture, &texture_rect);
+        //UIImage(window, Rect(vec2(21.0f, 28.0f), vec2(120.0f, 120.0f)), texture, &texture_rect);
+
+        UILayout layout = UIInitLayout(vec2(0.0f, 55.0f), UILayout_Vertical);
+        target->DrawUI(window, &layout);
+
+        UITheme *theme = UIPushTheme();
+        
+        theme->character_size = 15;
+        UILabel(window, vec2(0.0f, 8.0f), target->getName(), UIAlign_Center);
+
+        theme->character_size = 13;
+        UILabel(window, vec2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
+
+        UIPopTheme();
     }
 }
 
-void Hud::buildMenu(Map &map) {
-    UIWindow *window = windows.build;
+void Hud::DrawBuildWindow() {
+    UIWindow *window = win_layout.build;
+    sf::Vector2f window_pos = rectPos(window->rect), window_size = rectSize(window->rect);
 
-    if (UIButton(nullptr, sf::FloatRect(sf::Vector2f(1080.0f, 713.0f), sf::Vector2f(252.0f, 37.0f)), "Build [B]")) {
-        window->show = !window->show;
+    /*TOGGLE BUTTON*/
+    {
+        UITheme *theme = UIPushTheme();
+        theme->colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
+
+        if (UIButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]")) {
+            UIToggleWindow(window);
+        }
+
+        UIPopTheme();
     }
 
-    /*Title*/
-    UILabel(window, sf::Vector2f(109.0f, 10.0f), "BUILD");
-
-    /*Resources*/ {
-        sf::Vector2f image_size = sf::Vector2f(20.0f, 19.0f);
-        sf::Vector2f at = resourceBarPosition;
-
-        UILayout layout = UIInitLayout(at, UILayout_Horizontal);
+    UILabel(window, vec2(0.0f, 10.0f), "BUILD MENU", UIAlign_Center);
+ 
+    /*RESOURCES*/
+    {     
+        UILayout layout = UIInitLayout(vec2(win_layout.resource_bar_width, 35.0f), UILayout_Horizontal);
         layout.spacing = 13.0f;
         
+        sf::Vector2f image_size = vec2(20.0f, 19.0f);
+
         char money[64] = { "0" }, wood[64] = { "0" }, stone[64] = { "0" };
         MapCityHall *cityHall = playerData->getCityHall();
         if (cityHall) {
@@ -205,105 +297,62 @@ void Hud::buildMenu(Map &map) {
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceStone"));
         UILabel(window, &layout, stone);
 
-        resourceBarPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
+        win_layout.resource_bar_width = window->rect.width / 2.0f - layout.width / 2.0f;
     }
 
-    /*Available Buildings*/
-    int max_row_count = 4;
-    float spacing = 5.0f;
+    /*BUILD GRID, FOR DEBUG PURPOSES*/
+    {   
+        int max_row_count = 4;
+        max_row_count = std::min<float>(max_row_count, unlocked_items.size());
 
-    sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
-    sf::Vector2f button_size = sf::Vector2f(40.0f, 40.0f);
+        float spacing = 5.0f;
 
-    float row_width = (button_size.x * (float)max_row_count) + (spacing * (max_row_count - 1));
-    sf::Vector2f at = sf::Vector2f(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
-    at = buildingGridPosition;
+        sf::Vector2f button_size = vec2(40.0f, 40.0f);
 
-    UILayout layout = UIInitLayout(at, UILayout_Horizontal);
-    layout.spacing = spacing;
+        float row_width = -spacing + (max_row_count * (button_size.x + spacing));
+        sf::Vector2f at = vec2(window_size.x / 2.0f - row_width / 2.0f, 60.0f);
 
-    std::string buildings[] = { "delete", "cityHall", "woodCamp", "farm", "house" };
+        UILayout layout = UIInitLayout(at, UILayout_Horizontal);
+        layout.spacing = spacing;       
 
-    /*FOR DEBUG PURPOSES*/
-    MapCityHall *cityHall = playerData->getCityHall();
-    bool cityHallBuilt = cityHall != nullptr;
+        int count = 0;
+        for (const BuildMenuItem &item : unlocked_items) {
+            std::string tooltip = item.name;
 
-    int count = 0;
-    for (const std::string &building : buildings) {
-        if (cityHallBuilt) {
-            if (building == "cityHall") {
-                continue;
+            if (UIButton(window, button_size, &layout, std::string(), &item.texture, &tooltip)) {
+                map->getInteraction().setChosenObject(item.name);
+            }
+
+            count++;
+            if (count >= max_row_count) {
+                count = 0;
+
+                layout.at.x = at.x; layout.at.y += button_size.y + layout.spacing;
             }
         }
-        else if (building != "cityHall") {
-            continue;
-        }
-
-        std::string textureId;
-
-        int icon_number = 4;
-        //
-        if (building == "cityHall") {
-            icon_number = 1;
-        }
-        if (building == "delete") {
-            icon_number = 5;
-        }
-        if (building == "woodCamp") {
-            icon_number = 3;
-        }
-        if (building == "farm") {
-            icon_number = 4;
-        }
-        if (building == "house") {
-            icon_number = 2;
-        }
-
-        textureId = "icon" + std::to_string(icon_number);
-
-        //
-        const sf::Texture &texture = ResourceManager::getTexture(textureId);
-        std::string tooltip = building;
-
-        if (UIButton(windows.build, button_size, &layout, "", &texture, &tooltip)) {
-            if (building != "empty")
-                map.getInteraction().setChosenObject(building);
-        }
-
-        count++;
-        if (count >= max_row_count) {
-            count = 0;
-            layout.at.x = at.x;
-            layout.at.y += button_size.y + layout.spacing;
-        }
     }
-
-    buildingGridPosition.x = window->rect.width / 2.0f - layout.width / 2.0f;
 }
 
-void Hud::weatherInfo() {
-    UIWindow *window = windows.weather;
+void Hud::DrawTimeWindow() {
+    UIWindow *window = win_layout.time;
 
-    const std::string text = "0 AD JANUARY, 8:53 AM";
-    //float text_width = UIGetTextMetrics(text).width;
-
-    UILabel(window, sf::Vector2f(40.5f, 10.0f), text);
+    UILabel(window, vec2(0.0f, 10.0f), "0 AD JANUARY, 8:53 AM", UIAlign_Center);
 }
 
-void Hud::minimapPanel() {
-    UIWindow *window = windows.map;
+void Hud::DrawMinimapWindow() {
+    UIWindow *window = win_layout.map;
 
-    sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
-    sf::Vector2f minimap_size = sf::Vector2f(210.0f, 210.0f);
+    sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
+    sf::Vector2f minimap_size = vec2(210.0f, 210.0f);
     sf::Vector2f at = window_size / 2.0f - minimap_size / 2.0f;
 
-    sf::Vector2f window_position = sf::Vector2f(window->rect.left, window->rect.top);
+    sf::Vector2f window_position = vec2(window->rect.left, window->rect.top);
     sf::Vector2f minimap_position_in_screen_space = window_position + at;
     minimap.getSprite().setPosition(minimap_position_in_screen_space);
 
     const sf::Texture *texture = minimap.getSprite().getTexture();
     sf::FloatRect texture_rect = minimap.getTextureRect();
-    UIImage(windows.map, sf::FloatRect(at, minimap_size), *texture, &texture_rect);
+    UIImage(win_layout.map, Rect(at, minimap_size), *texture, &texture_rect);
 
     UIInputOutput *io = UIGetIO();
     if (io->mouse.wheel_moved) {
@@ -317,13 +366,13 @@ void Hud::minimapPanel() {
     }
 }
 
-void Hud::pauseMenu() {
-    UIWindow *window = windows.pause_menu;
+void Hud::DrawPauseWindow() {
+    UIWindow *window = win_layout.pause;
 
-    sf::Vector2f window_size = sf::Vector2f(window->rect.width, window->rect.height);
-    sf::Vector2f button_size = sf::Vector2f(window->rect.width * 0.70f, 25.0f);
+    sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
+    sf::Vector2f button_size = vec2(window->rect.width * 0.70f, 25.0f);
 
-    UILayout layout = UIInitLayout(sf::Vector2f(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
+    UILayout layout = UIInitLayout(vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
 
     menuButtonStatus = NONE;
     if (UIButton(window, button_size, &layout, "Save")) {
@@ -333,7 +382,7 @@ void Hud::pauseMenu() {
     if (UIButton(window, button_size, &layout, "Load")) {
         menuButtonStatus = LOAD;
     }
-
+    
     if (UIButton(window, button_size, &layout, "Main Menu")) {
         menuButtonStatus = MAIN_MENU;
     }
@@ -343,21 +392,93 @@ void Hud::pauseMenu() {
     }
 }
 
-void Hud::researchMenu() {
-    UIWindow *window = windows.research;
+void Hud::DrawResearchWindow() {
+    UIWindow *window = win_layout.research;
 
-    UITheme prev_theme = UIGetState()->theme; //UIPushTheme()?
-    UIGetState()->theme.character_size = 15;
+    UITheme *theme = UIPushTheme();
+    theme->character_size = 15;
 
-    UILabel(window, sf::Vector2f(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
+    UILabel(window, vec2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
-    UIGetState()->theme = prev_theme; //UIPopTheme()?
-}
+    static float value = 0.0f;
+    UISlider(window, &value, 100.0f, 200.0f);
 
-void Hud::messageLog() {
-    UIWindow *window = windows.log;
+    UIPopTheme();
 }
 
 Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
     return menuButtonStatus;
+}
+
+void Hud::DrawDebugWindow() {
+    UIWindow *window = win_layout.debug;
+    if (!window->show || !debugMode) {
+        return;
+    }
+
+    UILayout layout = UIInitLayout(vec2(0.0f, 8.0f), UILayout_Vertical);
+    
+    UILabel(window, &layout, "DEBUG MENU", UIAlign_Center);
+    layout.at.y += 10.0f;
+
+    UISeparator(window, &layout);
+
+    UILabel(window, &layout, "PERFORMANCE", UIAlign_Center);
+    layout.at.y += 10.0f;
+
+    
+    UILabel(window, &layout, std::to_string(DeltaTime::get().getFps()) + "FPS", UIAlign_Center);
+    layout.at.y += 10.0f;
+
+    UISeparator(window, &layout);
+
+    UILabel(window, &layout, "MESSAGE LOG", UIAlign_Center);
+    layout.at.y += 10.0f;
+
+    float button_width = window->rect.width * 0.95f;
+    layout.at.x = window->rect.width / 2.0f - button_width / 2.0f;
+
+    {
+        MessageLog &messageLog = playerData->GetMessageLog();    
+
+        {
+            static uint32_t messageIndex = 0;
+            if (UIButton(window, vec2(button_width, 20.0f), &layout, "messageLog.PushMessage()")) {
+                messageLog.PushMessage("Message %i", messageIndex++);
+            }
+        }
+
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
+        //    messageLog.PushMessage("Lorem ipsum dolor sit amet");
+        //}
+        //
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
+        //    messageLog.PushMessage("consectetur adipiscing elit.");
+        //}
+        //
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
+        //    messageLog.PushMessage("Cras viverra ac felis non egestas.");
+        //}
+    }
+
+    UISeparator(window, &layout);
+
+    UILabel(window, &layout, "MAP EDITOR", UIAlign_Center);
+}
+
+void Hud::DrawOverlay(void) {
+    UIWindow *window = UI::GetOverlay();
+
+    if (!UIGetIO()->captured) {
+        MapObject *object = map->getChosenObject();
+        if (object) {
+            sf::Vector2f offset(10.0f, 10.0f);
+
+            UILabel(&UIGetState()->overlay, UIGetIO()->mouse.position + offset, object->getType());
+        }
+    }
+}
+
+void Hud::TestUI(void) {
+
 }

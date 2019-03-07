@@ -4,6 +4,8 @@
 #include <SFML/Graphics.hpp>
 
 struct UIBatch {
+    sf::FloatRect clipRect;
+
 	sf::VertexArray vertices;
 	const sf::Texture *texture;
 };
@@ -18,6 +20,8 @@ struct UIInputMouse {
 	bool pressed[3], released[3];
 	bool down[3];
 
+    bool moved;
+
     bool wheel_moved;
     float wheel_delta;
 };
@@ -30,8 +34,7 @@ struct UIInputOutput {
 enum UIWindowStyle {
     UIWindow_CloseButton = 1 << 0,
     UIWindow_NoBackground = 1 << 1,
-    UIWindow_Title = 1 << 2,
-    UIWindow_Hide = 1 << 3
+    UIWindow_Title = 1 << 2
 };
 
 struct UIWindow {
@@ -42,6 +45,8 @@ struct UIWindow {
 	std::string name;
 	UIDrawList draw_list;
 	bool show;
+
+    bool is_dragging;
 };
 
 enum UIThemeColors {
@@ -63,17 +68,27 @@ struct UITheme {
 
 struct UIState {
 	UIInputOutput input;
+
+    UITheme theme_stack;
 	UITheme theme;
 
 	sf::Font font;
 
-    UIWindow default_window, overlay;
+    UIWindow desktop, overlay;
 	std::vector<UIWindow*>windows;
 
 	sf::Vector2f viewport;
 
 	bool capture_input_next_frame;
 };
+
+enum UIAlign
+{
+    UIAlign_Left,
+    UIAlign_Center
+};
+
+UIState *UICreateState(void);
 
 UIState *UIGetState();
 UIInputOutput *UIGetIO();
@@ -83,19 +98,41 @@ void UIProcessEvent(const sf::Event &event);
 void UIFree();
 bool UILoadFont(const std::string &path);
 
+UITheme *UIPushTheme(void);
+void UIPopTheme(void);
+
 void UISetTheme(const UITheme &theme);
 UITheme UICreateDefaultTheme();
+
+float UIGetTextMetrics(const std::string &string);
 
 void UIDraw(sf::RenderTarget &render_target);
 void UIUpdate(const sf::Window &window);
 
 /*Widgets*/
-UIWindow *UICreateWindow (float x, float y, float width, float height, const std::string &name, uint32_t style = 0);
+namespace UI {
+    void GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
+
+    UIWindow *GetOverlay(void);
+}
+
+void UIToggleWindow(UIWindow *window);
+
+void UIWindowShow(UIWindow *window);
+void UIWindowHide(UIWindow *window);
+
+bool UIWindowIsVisible(UIWindow *window);
+
+sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, float y);
 
 bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
-sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, ...);
+sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr);
+void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
+
+void UISlider(UIWindow *window, float *value, float view_size, float contet_size);
+void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer); //TODO(Arc)
 
 /*Layout*/
 enum UILayoutType {
@@ -118,5 +155,7 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size);
 
 bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
-sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, ...);
+sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture);
+
+void UISeparator(UIWindow *window, UILayout *layout);

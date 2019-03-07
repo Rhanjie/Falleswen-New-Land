@@ -6,6 +6,8 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
+#include "../../gui/Gui.h"
+
 class MapObject: public MapRenderedObject {
 public:
     MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
@@ -30,6 +32,7 @@ public:
 
     static bool isHigherThanFirst(MapObject *first, MapObject *second);
 
+    virtual void DrawUI(UIWindow *window, UILayout *layout);
 protected:
     //TODO: Look at this
     sf::Vector2i textureSize = sf::Vector2i(0, 0);
