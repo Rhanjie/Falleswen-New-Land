@@ -37,16 +37,20 @@ UIInputOutput *UIGetIO() {
 }
 
 void UISetProjection(int width, int height) {
-	UIState *state = UIGetState();
-	state->viewport = V2((float)width, (float)height);
+    UIState *state = UIGetState();
+    state->viewport = V2((float)width, (float)height);
 
-    UIWindow *default_window = &state->desktop;
-    default_window->rect = Rect(0.0f, 0.0f, (float)width, (float)height);
-    
-    default_window->style = UIWindow_NoBackground;
-	default_window->show = true;
+    UIWindow *window = nullptr;
 
-    state->overlay = *default_window;
+    window = &state->desktop;
+    window->rect = Rect(0.0f, 0.0f, (float)width, (float)height);
+    window->style = UIWindow_NoBackground;
+    window->show = true;
+
+    window = &state->overlay;
+    window->rect = Rect(0.0f, 0.0f, (float)width, (float)height);
+    window->style = UIWindow_NoBackground;
+    window->show = true;
 }
 
 void UIProcessEvent(const sf::Event &event) {
@@ -456,19 +460,6 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
 	return result;
-}
-
-bool TestOverlapGui(const sf::FloatRect &a, const sf::FloatRect &b) {
-    bool result = false;
-
-    float x = (a.width / 2.0f + b.width / 2.0f) - (a.left + b.left);
-    float y = (a.height / 2.0f + b.height / 2.0f) - (a.top + b.top);
-
-    if (x > 0.0f && y > 0.0f) {
-        result = true;
-    }
-
-    return result;
 }
 
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align, ...) {
