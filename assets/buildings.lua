@@ -84,7 +84,7 @@ buildings = {
         useShadow = "true",
 
         name = "Wood Camp",
-        description = "A woodcutter's camp. He collects wood and sends it to the stockpile.",
+        description = "A woodcutter's camp.\n",
         moneyCost = 0,
         woodCost = 3,
         stoneCost = 0

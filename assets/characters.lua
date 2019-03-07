@@ -11,7 +11,7 @@ characters = {
             gather = {3, 2, 0.5}
         },
         health = 10,
-        speed = 1
+        speed = 40
     },
 
     farmer = {
@@ -26,7 +26,7 @@ characters = {
             gather = {3, 2, 0.5}
         },
         health = 5,
-        speed = 2
+        speed = 50
     }
 }
 

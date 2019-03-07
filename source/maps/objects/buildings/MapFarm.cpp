@@ -1,4 +1,5 @@
 #include "MapFarm.h"
+#include "../../Map.h"
 
 MapFarm::MapFarm(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                    Map* mapHandle, std::vector<MapTile *> &tilesUnder, PlayerData* owner)
@@ -21,18 +22,23 @@ void MapFarm::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, &worker);
 
-    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
+    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/" + std::to_string(maxWheatAmount);
     furtherDesc += "\nWorker: " + worker.getName();
 
+    this->sowFields();
     this->registerTasks();
 }
 
 void MapFarm::updateWork() {
-    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/20";
+    furtherDesc = "\n\nCollected wheat: " + std::to_string(wheatAmount) + "/" + std::to_string(maxWheatAmount);
     furtherDesc += "\nWorker: " + worker.getName();
 
     if (worker.isIdle()) {
-        worker.changeTask("backToWork");
+        if (wheatAmount >= maxWheatAmount) {
+            worker.changeTask("backToStockpile");
+            wheatAmount = 0;
+        }
+        else worker.changeTask("backToWork");
     }
 }
 
@@ -47,7 +53,19 @@ void MapFarm::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void MapFarm::registerTasks() {
     Task* backToWork = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
     backToWork->setBehaviourIfSuccess([this]() -> void {
-        //worker.changeTask("findTree");
+        TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker.getTask("goToWheat"));
+
+        for (int i = 0; i < wheatFields.size(); i++) {
+            if (wheatFields[i]->isMaxLevel()) {
+                nextTask->setPosition(wheatFields[i]->getTilesUnder()[0]->getCenterPosition());
+                removedFieldIndex = i;
+
+                worker.changeTask("goToWheat");
+                return;
+            }
+        }
+
+        nextTask->setPosition(this->getEntranceTile()->getCenterPosition());
 
         worker.wait(2);
         worker.finishCurrentTask();
@@ -55,10 +73,88 @@ void MapFarm::registerTasks() {
 
     backToWork->setBehaviourIfFail([this]() -> void {
         worker.wait(2);
+        worker.resetCurrentTask();
+    });
 
-        //worker.resetCurrentTask();
+    Task* goToWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition());
+    goToWheat->setBehaviourIfSuccess([this]() -> void {
+        //(*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
+        worker.changeTask("gatherWheat");
+    });
+
+    goToWheat->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+        worker.resetCurrentTask();
+    });
+
+    Task* gatherWheat = new TaskGather(type, &worker, "farmland", 2, false);
+    gatherWheat->setBehaviourIfSuccess([this]() -> void {
+        (*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
+
+        worker.changeTask("bringWheat");
+    });
+
+    gatherWheat->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.changeTask("backToWork");
+    });
+
+    Task* bringWheat = new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    bringWheat->setBehaviourIfSuccess([this]() -> void {
+        this->wheatAmount += 2;
+
         worker.finishCurrentTask();
     });
 
+    bringWheat->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
+    Task* backToStockpile = new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    backToStockpile->setBehaviourIfSuccess([this]() -> void {
+        worker.getOwner()->getCityHall()->addResource("food", maxWheatAmount);
+
+        worker.finishCurrentTask();
+    });
+
+    backToStockpile->setBehaviourIfFail([this]() -> void {
+        worker.wait(2);
+
+        worker.resetCurrentTask();
+    });
+
     worker.defineTask("backToWork", backToWork);
+    worker.defineTask("goToWheat", goToWheat);
+    worker.defineTask("gatherWheat", gatherWheat);
+    worker.defineTask("bringWheat", bringWheat);
+    worker.defineTask("backToStockpile", backToStockpile);
+}
+
+void MapFarm::sowFields() {
+    Map* mapHandle = worker.getOwner()->getMapHandle();
+    sf::Vector2i tiledPos = Camera::getMapPosition(this->tilesUnder[0]->getPosition());
+    tiledPos.x += 1; //TODO: Fix that
+
+    std::vector<sf::Vector2i>neighboringTilePositions;
+    neighboringTilePositions = {sf::Vector2i(-1, 1), sf::Vector2i(0, 1), sf::Vector2i(1, 1),
+                                sf::Vector2i(-1, 0), sf::Vector2i(1, 0),
+                                sf::Vector2i(-1, -1), sf::Vector2i(0, -1), sf::Vector2i(1, -1)};
+
+    for (auto &tilePositionOffset : neighboringTilePositions) {
+        MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + tilePositionOffset));
+
+        if (tile != nullptr && !tile->getBuildBlock() &&
+           (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
+            if (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getType() == "farmland")
+                wheatFields.emplace_back(tile->getObjectOnTile());
+
+            else wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
+                    Camera::getIsoPosition(tiledPos + tilePositionOffset)));
+
+            tile->getSprite().setColor(sf::Color(114+randInt(-5,5),61+randInt(-3,7),30+randInt(-10,7)));
+        }
+    }
 }
