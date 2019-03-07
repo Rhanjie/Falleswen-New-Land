@@ -12,7 +12,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     normalView = window->getDefaultView();
 
-	assert(UILoadFont("assets/fonts/Inconsolata-Regular.ttf"));
+    UICreateState();
+
+    UILoadFont("assets/fonts/Inconsolata-Regular.ttf");
 	UISetProjection(1366, 768);
 }
 
@@ -77,12 +79,21 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right)
                 map.getInteraction().setChosenObject("");
+
+            if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Right) {
+                MapObject *object = map.getChosenObject();
+                if (object) {
+                    map.getInteraction().setChosenObject(object->getType());
+                }
+            }
         }
     }
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
+        float deltaTime = DeltaTime::get().getDt();
+
         this->updatePauseMenu(gameManager);
 
 		/* IMGUI */
@@ -90,13 +101,13 @@ void StageGameplay::serve(GameManager &gameManager) {
 
 		/* UPDATE GAME */
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));        
 
         hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
 
 		this->updateCamera();
         map.update(fixedMousePosition, camera.getView());
-        hud.update(map, windowMousePosition);
+        hud.update(deltaTime);
         player.update();
 
 		/* RENDER GAME */
@@ -110,7 +121,7 @@ void StageGameplay::serve(GameManager &gameManager) {
 		/* HUD */
         window->setView(normalView);
         window->draw(hud);
-        drawEditor();
+        //drawEditor();
 
 		UIDraw(*window);
 

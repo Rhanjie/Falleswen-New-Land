@@ -120,8 +120,8 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapRenderedObject::draw(target, states);
 }
 
-bool MapObject::getMovingBlock() {
-    return movingBlock;
+void MapObject::DrawUI(UIWindow *window, UILayout *layout) {
+
 }
 
 //TODO: Improve sort method
@@ -146,6 +146,10 @@ bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
 
 MapTile *MapObject::getLowestTile() {
     return (!this->getTilesUnder().empty() ? this->getTilesUnder().back() : nullptr);
+}
+
+bool MapObject::getMovingBlock() {
+    return movingBlock;
 }
 
 void MapObject::levelUp() {
@@ -186,4 +190,3 @@ int MapObject::getMaxLevel() {
 bool MapObject::isMaxLevel() {
     return currentLevel >= maxLevel;
 }
-
