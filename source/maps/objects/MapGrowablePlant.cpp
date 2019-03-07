@@ -4,8 +4,12 @@
 MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
                   sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder, float seconds)
         : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
+    this->loadLuaValues(texture);
 
-    this->timeToGrow = (float)randInt((int)seconds * 10, (int)seconds * 20) / 10;
+    timeToGrow = (float)randInt((int)seconds * 10, (int)seconds * 20) / 10;
+
+    sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height);
+    sprite.move(sprite.getOrigin());
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;
@@ -22,4 +26,21 @@ void MapGrowablePlant::update() {
             timer = 0;
         }
     }
+
+    if (currentLevel > 1 || currentLevel == maxLevel) {
+        sprite.setRotation((float) sin(rotation) * rotationPower);
+        rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
+    }
+}
+
+sf::Vector2f MapGrowablePlant::getPosition() const {
+    return MapRenderedObject::getPosition() - sprite.getOrigin();
+}
+
+void MapGrowablePlant::loadLuaValues(const ExTexture &texture) {
+    if (ResourceManager::getRawAttribute(type, "rotationSpeed") != sol::nil)
+        rotationSpeed = ResourceManager::getRawAttribute(type, "rotationSpeed").as<float>();
+
+    if (ResourceManager::getRawAttribute(type, "rotationPower") != sol::nil)
+        rotationPower = ResourceManager::getRawAttribute(type, "rotationPower").as<float>();
 }

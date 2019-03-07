@@ -12,10 +12,17 @@ public:
 
     void update() override;
 
+    sf::Vector2f getPosition() const override;
 
 protected:
     float timer = 0;
     float timeToGrow = 0;
+
+    float rotation = 0;
+    float rotationSpeed = 1.5;
+    float rotationPower = 1;
+
+    void loadLuaValues(const ExTexture &texture) override;
 };
 
 #endif //IZOGAME_MAPGROWABLEPLANT_H

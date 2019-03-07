@@ -253,12 +253,17 @@ MapObject *Map::getVisibleObject(sf::Vector2f position) {
 
         if ((*object)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
-            sf::Color color = image.getPixel(
-                    (unsigned int)(position.x - (*object)->getPosition().x),
-                    (unsigned int)(position.y - (*object)->getPosition().y));
+            sf::FloatRect rect = (*object)->getSprite().getLocalBounds();
 
-            if (color.a != 0)
-                return *object;
+            if ((unsigned int)(position.x - (*object)->getPosition().x) <= rect.width - 1 &&
+                (unsigned int)(position.y - (*object)->getPosition().y) <= rect.height - 1) {
+                sf::Color color = image.getPixel(
+                        (unsigned int) (position.x - (*object)->getPosition().x),
+                        (unsigned int) (position.y - (*object)->getPosition().y));
+
+                if (color.a != 0)
+                    return *object;
+            }
         }
     }
 

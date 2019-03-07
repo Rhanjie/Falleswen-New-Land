@@ -52,10 +52,12 @@ void MapRenderedObject::resetColor() {
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
     if (ResourceManager::getRawAttribute(type, "positionDiffY") != sol::nil)
-        sprite.move(0, ResourceManager::getRawAttribute(type, "positionDiffY").as<int>());
+        positionDiff.y = ResourceManager::getRawAttribute(type, "positionDiffY").as<float>();
 
     if (ResourceManager::getRawAttribute(type, "positionDiffX") != sol::nil)
-        sprite.move(ResourceManager::getRawAttribute(type, "positionDiffX").as<int>(), 0);
+        positionDiff.x = ResourceManager::getRawAttribute(type, "positionDiffX").as<float>();
+
+    sprite.move(positionDiff);
 }
 
 void MapRenderedObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {

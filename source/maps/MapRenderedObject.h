@@ -38,6 +38,7 @@ protected:
 
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;
+    sf::Vector2f positionDiff = sf::Vector2f(0, 0);
 
     virtual void loadLuaValues(const ExTexture &texture);
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

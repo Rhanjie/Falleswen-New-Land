@@ -46,7 +46,9 @@ objects = {
         shadowTexture = "assets/plants/shadow.png",
         shadowX = -6,
         shadowY = -8,
-        shadowScale = 1;
+        shadowScale = 1,
+        rotationSpeed = 1.5,
+        rotationPower = 1,
     },
 
     farmland = {
@@ -58,6 +60,8 @@ objects = {
         colorVariation = {35, 35, 35},
         buildBlock = "true",
         useShadow = "false",
+        rotationSpeed = 3,
+        rotationPower = 1.5,
     },
 
     flowers1 = {

@@ -58,8 +58,6 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 }
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
-    //MapRenderedObject::loadLuaValues(texture);
-
     if (ResourceManager::getRawAttribute(type, "movingBlock") != sol::nil)
         movingBlock = (ResourceManager::getRawAttribute(type, "movingBlock").as<std::string>() == "true");
 
@@ -170,13 +168,17 @@ int MapObject::getCurrentLevel() {
 
 void MapObject::updateLevel() {
     auto position = getPosition();
+    auto origin = sprite.getOrigin();
+    auto scale = sprite.getScale();
 
     if (maxLevel > 1) {
-        this->sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
-        this->sprite.setPosition(position);
+        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
+        sprite.setOrigin(origin);
+        sprite.setScale(scale);
+        sprite.setPosition(position + sprite.getOrigin());
     }
 
-    else this->sprite.setTexture(ResourceManager::getTexture(type));
+    else sprite.setTexture(ResourceManager::getTexture(type));
 }
 
 int MapObject::getMaxLevel() {
