@@ -91,6 +91,11 @@ private:
     PlayerData* player;
     Hud* hud;
 
+    int firstIndex;
+    int lastIndex;
+    sf::Vector2i firstPos;
+    sf::Vector2i lastPos;
+
     std::vector<MapTile*>chosenTiles;
     MapObject* chosenObject = nullptr;
 

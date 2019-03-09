@@ -50,17 +50,26 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     mapInteraction.selectTileAndObject(this, mousePosition);
 
     //TODO: Improve performance
-    for (auto &tile : tiles) {
-        if (isObjectVisible(tile.getPosition()))
-            tile.update();
+    firstIndex = this->getTileIndex(
+            sf::Vector2f(view.getCenter().x + view.getSize().x / 2,
+                         view.getCenter().y - view.getSize().y / 2));
+    lastIndex  = this->getTileIndex(
+            sf::Vector2f(view.getCenter().x - view.getSize().x / 2,
+                         view.getCenter().y + view.getSize().y / 2));
+
+    if (firstIndex < 0)
+        firstIndex = 0;
+
+    if (lastIndex >= tiles.size())
+        lastIndex = (int)tiles.size() - 1;
+
+    for (int i = firstIndex; i < lastIndex; i++) {
+        if (this->isObjectVisible(tiles[i].getPosition()))
+            tiles[i].update();
     }
-    for (auto &detail : details) {
-        if (isObjectVisible(detail.getPosition()))
-            detail.update();
-    }
-    for (auto &sprite : objects) {
+
+    for (auto &sprite : objects)
         (sprite.second)->update();
-    }
 
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
@@ -71,10 +80,9 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
             needUpdate = false;
 
         drawable.clear();
-        for (auto &object : objects) {
-            if (this->isObjectVisible((object.second)->getPosition(), (object.second)->getSize())) {
-                drawable.emplace_back(object.second);
-            }
+        for (int i = firstIndex; i < lastIndex; i++) {
+            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr)
+                drawable.emplace_back(tiles[i].getObjectOnTile());
         }
 
         //TODO: Add getHumans() method
@@ -94,9 +102,9 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto &tile : tiles) {
-        if (isObjectVisible(tile.getPosition()))
-            window.draw(tile);
+    for (int i = firstIndex; i <= lastIndex; i++) {
+        if (this->isObjectVisible(tiles[i].getPosition()))
+            window.draw(tiles[i]);
     }
 
     for (auto &detail : details) {

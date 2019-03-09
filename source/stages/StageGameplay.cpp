@@ -121,7 +121,7 @@ void StageGameplay::serve(GameManager &gameManager) {
 		/* HUD */
         window->setView(normalView);
         window->draw(hud);
-        //drawEditor();
+        drawEditor();
 
 		UIDraw(*window);
 
