@@ -431,23 +431,26 @@ void Hud::DrawDebugWindow() {
     layout.at.y += 10.0f;
 
     
-    UILabel(window, &layout, std::to_string(DeltaTime::get().getFps()) + "FPS", UIAlign_Center);
+    UILabel(window, &layout, std::to_string(DeltaTime::getFps()) + "FPS", UIAlign_Center);
     layout.at.y += 10.0f;
+
+    float button_width = window->rect.width * 0.95f;
+    layout.at.x = window->rect.width / 2.0f - button_width / 2.0f;
+
+    if (UIButton(window, vec2(button_width, 20.0f), &layout, "Enable Debug Camera"))
+        enableDebugCamera = !enableDebugCamera;
 
     UISeparator(window, &layout);
 
     UILabel(window, &layout, "MESSAGE LOG", UIAlign_Center);
     layout.at.y += 10.0f;
 
-    float button_width = window->rect.width * 0.95f;
-    layout.at.x = window->rect.width / 2.0f - button_width / 2.0f;
-
     {
         MessageLog &messageLog = playerData->GetMessageLog();    
 
         {
             static uint32_t messageIndex = 0;
-            if (UIButton(window, vec2(button_width, 20.0f), &layout, "messageLog.PushMessage()")) {
+            if (UIButton(window, vec2(button_width, 20.0f), &layout, "Push Test Message")) {
                 messageLog.PushMessage("Message %i", messageIndex++);
             }
         }
@@ -485,4 +488,8 @@ void Hud::DrawOverlay(void) {
 
 void Hud::TestUI(void) {
 
+}
+
+bool Hud::isEnableDebugCamera() {
+    return enableDebugCamera;
 }

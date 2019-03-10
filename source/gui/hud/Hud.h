@@ -29,6 +29,7 @@ public:
     MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
+    bool isEnableDebugCamera();
 
     UIWindow *GetMessageLogWindow();
 private:
@@ -41,6 +42,7 @@ private:
     MapBuilding* target = nullptr;
 
     bool debugMode;
+    bool enableDebugCamera = false;
 
     MenuButtonStatus menuButtonStatus = NONE;   
 

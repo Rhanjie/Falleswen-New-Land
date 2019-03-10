@@ -92,7 +92,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        float deltaTime = DeltaTime::get().getDt();
+        float deltaTime = DeltaTime::getDt();
 
         this->updatePauseMenu(gameManager);
 
@@ -121,7 +121,6 @@ void StageGameplay::serve(GameManager &gameManager) {
 		/* HUD */
         window->setView(normalView);
         window->draw(hud);
-        drawEditor();
 
 		UIDraw(*window);
 
@@ -135,7 +134,12 @@ void StageGameplay::resetGameState() {
 
 }
 
-void StageGameplay::updateCamera(void) {
+void StageGameplay::updateCamera() {
+    if (debug.enableDebugCamera != hud.isEnableDebugCamera()) {
+        debug.enableDebugCamera = hud.isEnableDebugCamera();
+        debug.camera = camera;
+    }
+
     if (debug.enableDebugCamera) {
         window->setView(debug.camera.getView());
 
@@ -157,7 +161,7 @@ void StageGameplay::updateCamera(void) {
     }
 }
 
-void StageGameplay::drawCameraRegion(void) {
+void StageGameplay::drawCameraRegion() {
     if (debug.enableDebugCamera) {
         sf::View view = camera.getView();
 
