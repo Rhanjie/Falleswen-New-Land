@@ -47,8 +47,8 @@ objects = {
         shadowX = -6,
         shadowY = -8,
         shadowScale = 1,
-        rotationSpeed = 1.5,
-        rotationPower = 1,
+        rotationSpeed = 2,
+        rotationPower = 1.2,
     },
 
     farmland = {

@@ -23,6 +23,7 @@ public:
     virtual void DrawUI(UIWindow *window, UILayout *layout);
 protected:
     sf::Clock clock;
+    sf::Clock foodClock;
 
     int money = 0;
     std::map<std::string, int>resources;

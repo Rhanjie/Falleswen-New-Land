@@ -12,7 +12,6 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     ResourceManager::getInstance().loadAll();
 
     settings.antialiasingLevel = 8;
-
     window.create(sf::VideoMode(w, h), title, sf::Style::Close, settings);
     //window.setFramerateLimit(120);
 

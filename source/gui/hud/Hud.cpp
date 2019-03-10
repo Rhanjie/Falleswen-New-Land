@@ -72,7 +72,7 @@ void Hud::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 }
 
-void Hud::SetupDefaultTheme(void) {
+void Hud::SetupDefaultTheme() {
     UITheme theme = UICreateDefaultTheme();
 
     theme.colors[UIColor_Button] = sf::Color(60, 60, 60, 255);
@@ -94,12 +94,8 @@ void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBui
     target = building;
     
     UIWindow *window = win_layout.selection;
-    if (target) {
-        UIWindowShow(window);
-    }
-    else {
-        UIWindowHide(window);
-    }
+
+    target ? UIWindowShow(window) : UIWindowHide(window);
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
@@ -138,7 +134,7 @@ void Hud::SetupLayout(float width, float height) {
 
     UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
-    UI::GetWindow((float)width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
+    UI::GetWindow(width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
     UIWindowHide(win_layout.selection);
 
     {
@@ -150,7 +146,7 @@ void Hud::SetupLayout(float width, float height) {
 
     {
         sf::Vector2f size = vec2(250.0f, 138.0f);
-        sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
+        sf::Vector2f position = vec2(width / 2.0f - size.x / 2.0f, height / 2.0f - size.y / 2.0f);
 
         UI::GetWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
         UIWindowHide(win_layout.pause);
@@ -194,10 +190,18 @@ void Hud::DrawToolbarWndow() {
         UILayout layout = UIInitLayout(vec2(5.0f, 2.0f));
         UIImage(window, &layout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
         UILabel(window, &layout, people);
+
+        char food[64] = { "0" };
+        if (playerData->getCityHall() != nullptr)
+            sprintf(food, "%i", playerData->getCityHall()->getResource("food"));
+
+        else sprintf(food, "%i", 0);
+
+        UIImage(window, &layout, vec2(20.0f, 20.0f), ResourceManager::getTexture("iconResourceFood"));
+        UILabel(window, &layout, food);
     }
     
-    if(debugMode)
-    {
+    if(debugMode) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Button] = theme->colors[UIColor_Window];
         theme->colors[UIColor_Button].a = 255;

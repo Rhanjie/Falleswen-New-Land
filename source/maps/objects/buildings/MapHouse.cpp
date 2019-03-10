@@ -6,10 +6,13 @@ MapHouse::MapHouse(const std::string &type, const std::string &uniqueId, const E
     this->loadLuaValues(texture);
 }
 
+MapHouse::~MapHouse() {
+    owner->addMaxPeople(-5);
+}
+
 void MapHouse::update() {
     MapBuilding::update();
 }
-
 
 void MapHouse::updatePlayer() {
     owner->addMaxPeople(5);

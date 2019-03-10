@@ -6,10 +6,7 @@ MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, c
     this->loadLuaValues(texture);
 
     this->setInitialResources();
-    furtherDesc = "\n\nPeople: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
-                    "\nWood: "   + std::to_string(resources["wood"]) +
-                    "\nStone: "  + std::to_string(resources["stone"]) +
-                    "\nFood: "   + std::to_string(resources["food"]);
+    furtherDesc = "";
 }
 
 void MapCityHall::setInitialResources() {
@@ -22,7 +19,7 @@ void MapCityHall::setInitialResources() {
     //Other resources
     resources["wheat"] = 0;
     resources["flour"] = 0;
-    resources["food"] = 20;
+    resources["food"] = 60;
 }
 
 void MapCityHall::update() {
@@ -31,10 +28,14 @@ void MapCityHall::update() {
 
 
 void MapCityHall::updateWork() {
-    furtherDesc = "\n\nPeople: " + std::to_string(owner->getPeople()) + "/" + std::to_string(owner->getMaxPeople()) +
-                  "\nWood: "   + std::to_string(resources["wood"]) +
-                  "\nStone: "  + std::to_string(resources["stone"]) +
-                  "\nFood: "   + std::to_string(resources["food"]);
+    if (foodClock.getElapsedTime().asSeconds() >= 20 * (1.0f / owner->getPeople())) {
+        if (this->getResource("food") > 0)
+            this->addResource("food", -1);
+
+        //else GAME OVER
+
+        foodClock.restart();
+    }
 
     if (clock.getElapsedTime().asSeconds() >= 1) {
         if(owner->getPeople() < owner->getMaxPeople()) {
@@ -50,6 +51,12 @@ void MapCityHall::updatePlayer() {
 }
 
 int MapCityHall::getResource(const std::string& id) {
+    if (resources.find(id) == resources.end()) {
+        Logger::error("Resource with given id not found!");
+
+        return -1;
+    }
+
     return resources[id];
 }
 

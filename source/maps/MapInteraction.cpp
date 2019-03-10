@@ -85,8 +85,7 @@ MapObject* MapInteraction::buildObject(PlayerData& owner) {
 
     if (canBuild && this->checkNeededResources(owner, true)) {
         auto object = map->setObject(chosenId, owner);
-        map->sortObjects();
-
+        
         return object;
     }
 

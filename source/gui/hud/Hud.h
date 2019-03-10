@@ -30,7 +30,7 @@ public:
 
     Minimap &getMinimap();
 
-    UIWindow *GetMessageLogWindow(void);
+    UIWindow *GetMessageLogWindow();
 private:
     sf::Vector2u windowSize;
 
@@ -46,7 +46,7 @@ private:
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-    void SetupDefaultTheme(void);
+    void SetupDefaultTheme();
 
     struct BuildMenuItem {
         std::string name;

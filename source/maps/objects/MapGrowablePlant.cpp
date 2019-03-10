@@ -10,6 +10,9 @@ MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &u
 
     sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height);
     sprite.move(sprite.getOrigin());
+
+    //TODO: Randomize
+    rotation = randInt(30);
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;
