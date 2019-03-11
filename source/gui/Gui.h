@@ -88,7 +88,7 @@ enum UIAlign
     UIAlign_Center
 };
 
-UIState *UICreateState(void);
+UIState *UICreateState();
 
 UIState *UIGetState();
 UIInputOutput *UIGetIO();
@@ -98,8 +98,8 @@ void UIProcessEvent(const sf::Event &event);
 void UIFree();
 bool UILoadFont(const std::string &path);
 
-UITheme *UIPushTheme(void);
-void UIPopTheme(void);
+UITheme *UIPushTheme();
+void UIPopTheme();
 
 void UISetTheme(const UITheme &theme);
 UITheme UICreateDefaultTheme();

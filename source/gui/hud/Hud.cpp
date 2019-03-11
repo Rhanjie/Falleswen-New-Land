@@ -169,11 +169,10 @@ void Hud::SetupLayout(float width, float height) {
     }
 
     {
-
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::GetWindow(50.0f, 50.0f, 250.0f, 500.0f, "Debug Menu", 0, &win_layout.debug);
+        UI::GetWindow(25.0f, 25.0f, 250.0f, 400.0f, "Debug Menu", 0, &win_layout.debug);
         win_layout.debug->show = false;
 
         UIPopTheme();
@@ -437,7 +436,8 @@ void Hud::DrawDebugWindow() {
     float button_width = window->rect.width * 0.95f;
     layout.at.x = window->rect.width / 2.0f - button_width / 2.0f;
 
-    if (UIButton(window, vec2(button_width, 20.0f), &layout, "Enable Debug Camera"))
+    std::string buttonName = (!enableDebugCamera ? "Enable Debug Camera" : "Disable Debug Camera");
+    if (UIButton(window, vec2(button_width, 20.0f), &layout, buttonName))
         enableDebugCamera = !enableDebugCamera;
 
     UISeparator(window, &layout);
