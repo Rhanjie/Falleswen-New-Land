@@ -36,7 +36,7 @@ objects = {
 
     tree = {
         texture = "assets/plants/trees.png",
-        colorVariation = {35, 35, 35},
+        colorVariation = {50, 50, 50},
         textureType = "multi",
         rows = 4,
         maxColumns = 1,
@@ -49,6 +49,7 @@ objects = {
         shadowScale = 1,
         rotationSpeed = 2,
         rotationPower = 1.2,
+        rotationRandomize = "true",
     },
 
     farmland = {
@@ -62,6 +63,7 @@ objects = {
         useShadow = "false",
         rotationSpeed = 3,
         rotationPower = 1.5,
+        rotationRandomize = "false",
     },
 
     flowers1 = {

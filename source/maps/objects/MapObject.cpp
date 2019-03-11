@@ -94,7 +94,7 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "colorVariation") != sol::nil) {
         auto colorVariation = ResourceManager::getRawAttribute(type, "colorVariation").as<sol::table>();
-        sf::Color color(220,220,220);
+        sf::Color color(200,200,200);
         color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
         color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
         color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));

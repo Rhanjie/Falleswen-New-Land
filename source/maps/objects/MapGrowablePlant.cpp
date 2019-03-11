@@ -10,9 +10,6 @@ MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &u
 
     sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height);
     sprite.move(sprite.getOrigin());
-
-    //TODO: Randomize
-    rotation = randInt(30);
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;
@@ -30,10 +27,9 @@ void MapGrowablePlant::update() {
         }
     }
 
-    if (currentLevel > 1 || currentLevel == maxLevel) {
+    rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
+    if (currentLevel > 1 || currentLevel == maxLevel)
         sprite.setRotation((float) sin(rotation) * rotationPower);
-        rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
-    }
 }
 
 sf::Vector2f MapGrowablePlant::getPosition() const {
@@ -46,4 +42,8 @@ void MapGrowablePlant::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "rotationPower") != sol::nil)
         rotationPower = ResourceManager::getRawAttribute(type, "rotationPower").as<float>();
+
+    if (ResourceManager::getRawAttribute(type, "rotationRandomize") != sol::nil &&
+        ResourceManager::getRawAttribute(type, "rotationRandomize").as<std::string>() == "true")
+            rotation = randInt(30);
 }
