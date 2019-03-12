@@ -1,4 +1,11 @@
 tiles = {
+    terrain ={
+        texture = "assets/map/tileset.png",
+        textureType = "single",
+        rows = 1,
+        maxColumns = 5;
+    },
+
     grass = {
         texture = "assets/map/terrain.png",
         colorBase = {141, 199, 60},

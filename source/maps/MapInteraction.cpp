@@ -14,8 +14,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
                 map->getChosenObject()->resetColor();
                 map->getChosenObject()->setShadowAlpha(255);
             }
-
-            tile->resetColor();
+            map->getChunk().setOriginalColor(tile);
         }
     }
 
@@ -33,7 +32,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
     for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
-            tile->setDefaultColor();
+            map->getChunk().setOriginalColor(tile);
 
             if (!this->checkNeededResources(*map->getPlayer())) {
                 chosenObject.setColor(sf::Color(255, 0, 0, 120));
@@ -44,12 +43,11 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
             MapObject* object = tile->getObjectOnTile();
             if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
                 chosenObject.setColor(sf::Color(255, 255, 255, 0));
-                tile->getSprite().setColor(sf::Color::Red);
+                map->getChunk().setColor(tile, sf::Color::Red);
 
                 canBuild = false;
             }
-
-            else tile->getSprite().setColor(sf::Color::Yellow);
+            else map->getChunk().setColor(tile, sf::Color::Yellow);
         }
     }
 

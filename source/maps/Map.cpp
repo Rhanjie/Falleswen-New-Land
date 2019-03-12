@@ -49,10 +49,10 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
-    for (auto &tile : tiles) {
+    /*for (auto &tile : tiles) {
         if (isObjectVisible(tile.getPosition()))
             tile.update();
-    }
+    }*/
     for (auto &detail : details) {
         if (isObjectVisible(detail.getPosition()))
             detail.update();
@@ -94,15 +94,16 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    for (auto &tile : tiles) {
+    /*for (auto &tile : tiles) {
         if (isObjectVisible(tile.getPosition()))
             window.draw(tile);
-    }
+    }*/
+    window.draw(mapChunk);
 
-    for (auto &detail : details) {
+    /*for (auto &detail : details) {
         if (isObjectVisible(detail.getPosition()))
             window.draw(detail);
-    }
+    }*/
 
     for (auto &object : drawable) {
         if (object != nullptr)
@@ -150,10 +151,10 @@ MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
     MapTile& tile = tiles[index];
 
     sf::Vector2f fixedPos = position;
-    if (tile.getSprite().getGlobalBounds().contains(position)) {
+    if (tile.containsPos(position)) {
         if (inaccurate) {
-            fixedPos.x -= tile.getSprite().getPosition().x;
-            fixedPos.y -= tile.getSprite().getPosition().y;
+            fixedPos.x -= tile.getPosition().x;
+            fixedPos.y -= tile.getPosition().y;
 
             if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
                 fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
@@ -177,131 +178,6 @@ MapTile* Map::getTile(unsigned int index) {
         return &tiles[index];
 
     return nullptr;
-}
-
-/**
- * Change selected map tile
- * @param const std::string newId
- */
-void Map::setChosenTile(const std::string newId) {
-    if (chosenTiles[0] == nullptr)
-        return;
-
-    int index = this->getTileIndex(chosenTiles[0]->getPosition());
-    if (index >= tiles.size())
-        return;
-
-    MapTile &tile = tiles[index];
-
-    sf::Vector2f position;
-    position.x = tile.getSprite().getPosition().x;
-    position.y = tile.getSprite().getPosition().y;
-
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffY").as<int>();
-
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffX").as<int>();
-
-    sol::table colors;
-    sol::table colorsVar;
-    int colorsInt[3];
-    int colorsVarInt[3];
-
-    if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
-        colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-        if (colors != sol::nil) {
-            for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
-                colorsInt[i] = colors[i];
-            }
-        }
-    }
-
-    if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
-        colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
-        if (colorsVar != sol::nil) {
-            for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
-                colorsVarInt[i] = colorsVar[i];
-            }
-        }
-    }
-
-    if (ResourceManager::getRawAttribute(newId, "textureType") != sol::nil &&
-        ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
-            ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
-
-        else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-    }
-
-    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-
-    tile.setDefaultColor();
-    needUpdate = true;
-}
-
-/**
- * Change map tile from the given index
- * @param const std::string newId
- * @param unsigned int index
- */
-void Map::setTile(const std::string newId, unsigned int index) {
-    if (index >= tiles.size())
-        return;
-
-    MapTile &tile = tiles[index];
-
-    sf::Vector2f position;
-    position.x = tile.getSprite().getPosition().x;
-    position.y = tile.getSprite().getPosition().y;
-
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffY").as<int>();
-
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffX").as<int>();
-
-    sol::table colors;
-    sol::table colorsVar;
-    int colorsInt[3];
-    int colorsVarInt[3];
-
-    if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
-        colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-        if (colors != sol::nil) {
-            for (unsigned int i = 0; i < colors.size(); i++) {
-                if (i >= 3) break;
-
-                colorsInt[i] = colors[i];
-            }
-        }
-    }
-
-    if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
-        colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
-        if (colorsVar != sol::nil) {
-            for (unsigned int i = 0; i < colorsVar.size(); i++) {
-                if (i >= 3) break;
-
-                colorsVarInt[i] = colorsVar[i];
-            }
-        }
-    }
-
-    if (ResourceManager::getRawAttribute(newId, "textureType") != sol::nil &&
-        ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
-            ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
-
-        else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-    }
-
-    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-
-    tiles[index].setDefaultColor();
-    needUpdate = true;
 }
 
 /**
@@ -659,4 +535,8 @@ MapObject *Map::getChosenObject() {
 
 void Map::setChosenObject(MapObject *object) {
     chosenObject = object;
+}
+
+MapChunk Map::getChunk() {
+    return mapChunk;
 }

@@ -9,6 +9,7 @@
 #include "../players/PlayerData.h"
 
 #include "MapInteraction.h"
+#include "MapChunk.h"
 
 #include "tiles/MapTile.h"
 
@@ -39,7 +40,8 @@
 class Hud;
 class Map {
 public:
-    static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
+    static const unsigned int TILE_WIDTH = 64, TILE_HEIGHT = 32;
+    static const unsigned int TILE_TEXTURE_WIDTH = 64, TILE_TEXTURE_HEIGHT = 41;
 
     Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud);
     void setOptions(const std::string& size, const std::string& type, const std::string& numOfResources);
@@ -55,8 +57,6 @@ public:
     unsigned int getTileIndex(sf::Vector2f position);
     MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
     MapTile* getTile(unsigned int index);
-    void setChosenTile(std::string newId);
-    void setTile(const std::string newId, unsigned int index);
 
     std::string getObjectId(sf::Vector2f position);
     MapObject* getObject(sf::Vector2f position);
@@ -79,6 +79,8 @@ public:
     void setChosenObject(MapObject* object);
     MapObject* getChosenObject();
 
+    MapChunk getChunk();
+
     //TODO: Move this variables
 
 
@@ -87,6 +89,7 @@ private:
     std::map<std::string, MapObject*> objects;
     std::vector<MapObject*> drawable;
     std::vector<MapObject> details;
+    MapChunk mapChunk;
 
     MapInteraction mapInteraction;
     PlayerData* player; //std::unique_ptr<>
@@ -98,7 +101,7 @@ private:
     std::string size = "SMALL";
     std::string type = "ISLANDS";
     std::string numOfResources = "LITTLE";
-    int sizeX = 35, sizeY = 35;
+    unsigned int sizeX = 35, sizeY = 35;
 
     sf::Clock clock;
     int objectIndex = 0;

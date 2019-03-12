@@ -2,67 +2,18 @@
 #include "../objects/MapObject.h"
 #include "../Map.h"
 
-MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-                 int colorBase[3], int colorVar[3], bool synchronized, int height)
-        : MapRenderedObject(type, texture, position, mapHandle) {
-    this->loadLuaValues(texture);
-    sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
-
-    this->synchronized = synchronized;
-
-    if (colorVar[0]) col.r += (rand()%colorVar[0]/2) - colorVar[0]/2;
-    if (colorVar[1]) col.g += (rand()%colorVar[1]/2) - colorVar[1]/2;
-    if (colorVar[2]) col.b += (rand()%colorVar[2]/2) - colorVar[2]/2;
-
-    this->getSprite().setColor(col);
+MapTile::MapTile(const std::string &stype, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height)
+    : type(stype), position(position), mapHandle(mapHandle), size(size) {
     this->setHeight(height);
-
-    if (texture.getType() == "animation") {
-        if (!synchronized) {
-            animation = new Animation(texture);
-            animation->loadAnimationsFromLua(type);
-        }
-
-        else animation = &ResourceManager::getSyncAnimation(type);
-
-        animation->addSprite(&sprite);
-    }
 }
 
 MapTile::~MapTile() {
-    if (animation != nullptr)
-        animation->removeSprite(&sprite);
 }
 
-MapTile::MapTile(const MapTile &mapTile)
-    : MapRenderedObject(mapTile){
-    type            = mapTile.type;
-    sprite          = mapTile.sprite;
-    synchronized    = mapTile.synchronized;
-    buildBlock      = mapTile.buildBlock;
-    state           = mapTile.state;
-    height          = mapTile.height;
-
-
-    if (mapTile.animation != nullptr) {
-        if ((mapTile.animation)->texture.getType() == "animation") {
-            if (!synchronized) {
-                animation = new Animation((mapTile.animation)->texture);
-                animation->loadAnimationsFromLua(type);
-            }
-
-            else animation = &ResourceManager::getSyncAnimation(type);
-
-            animation->addSprite(&sprite);
-        }
-    }
-}
-
-void MapTile::update() {
-    MapRenderedObject::update();
-
-    if (animation != nullptr)
-        animation->play();
+MapTile::MapTile(const MapTile &mapTile) {
+    buildBlock = mapTile.buildBlock;
+    state = mapTile.state;
+    height = mapTile.height;
 }
 
 bool MapTile::getBuildBlock() {
@@ -85,32 +36,9 @@ void MapTile::setObjectOnTile(MapObject *object) {
     this->object = object;
 }
 
-/*void MapTile::setObjectIdOnTile(const std::string &objectId) {
-    this->objectId = objectId;
-}*/
-
-/*std::string MapTile::getObjectIdOnTile() {
-    return objectId;
-}*/
-
-void MapTile::loadLuaValues(const ExTexture &texture) {
-    //MapRenderedObject::loadLuaValues(texture);
-
-    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
-        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
-
-    if (buildBlock)
-        state = State::Collision;
-}
-
-Animation *MapTile::getAnimation() {
-    return animation;
-}
-
 void MapTile::addNewPathfind(const std::string &id) {
     if (nodes.find(id) == nodes.end()) {
         nodes.insert(std::make_pair(id, Node(this->getPosition())));
-
         this->setState(state);
     }
 }
@@ -121,7 +49,7 @@ Node* MapTile::getNode(const std::string &id) {
     if (foundNode != nodes.end())
         return &foundNode->second;
 
-    else return nullptr;
+    return nullptr;
 }
 
 void MapTile::setNodeState(const std::string &id, Node::State newState) {
@@ -141,12 +69,31 @@ MapTile::State MapTile::getState() {
 
 void MapTile::setParent(const std::string &id, MapTile *newParent) {
     parents[id] = newParent;
-
 }
 
 MapTile* MapTile::getParent(const std::string &id) {
     if (nodes.find(id) != nodes.end())
         return parents[id];
+    return nullptr;
+}
 
-    else return nullptr;
+sf::Vector2f MapTile::getPosition() const {
+    return position;
+}
+
+sf::Vector2f MapTile::getCenterPosition() const {
+    return sf::Vector2f(getPosition().x + getSize().x / 2, getPosition().y + getSize().y / 2);
+}
+
+std::string MapTile::getType() {
+    return type;
+}
+
+sf::Vector2i MapTile::getSize() const {
+    return size;
+}
+
+bool MapTile::containsPos(sf::Vector2f pos) {
+    return (pos.x >= getPosition().x && pos.x <= getPosition().x+getSize().x &&
+        pos.y >= getPosition().y && pos.y <= getPosition().y+getSize().y);
 }

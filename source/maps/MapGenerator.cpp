@@ -28,6 +28,10 @@ void Map::generate() {
     sf::Vector3f minTerrainHeight;
     sf::Vector2f waterHeight;
     int tileHeight = 0;
+    int chunkIndex = 0;
+
+    mapChunk.create(ResourceManager::getTexture("terrain"), sizeX * sizeY * 4,
+            sf::Vector2i(TILE_TEXTURE_WIDTH, TILE_TEXTURE_HEIGHT));
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
@@ -172,20 +176,17 @@ void Map::generate() {
                 }
             }
 
-            if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
-                ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
-                    ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
-                    tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                            pos, this, colorsInt, colorsVarInt, true, tileHeight));
-                }
+            tiles.emplace_back(id, pos, this, sf::Vector2i(TILE_WIDTH, TILE_HEIGHT), tileHeight);
 
-                else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                        pos, this, colorsInt, colorsVarInt, false, tileHeight));
-            }
+            auto chunkType = (id == "sand" || id == "dirt" || id == "grass") ? MapChunkType::TERRAIN :
+                    MapChunkType::WATER;
 
-            else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                    pos, this, colorsInt, colorsVarInt, false, tileHeight));
+            sf::Color col(colorsInt[0], colorsInt[1], colorsInt[2]);
+            if (colorsVarInt[0]) col.r += (rand()%colorsVarInt[0]/2) - colorsVarInt[0]/2;
+            if (colorsVarInt[1]) col.g += (rand()%colorsVarInt[1]/2) - colorsVarInt[1]/2;
+            if (colorsVarInt[2]) col.b += (rand()%colorsVarInt[2]/2) - colorsVarInt[2]/2;
+
+            mapChunk.addTile(&tiles[tiles.size()-1], chunkIndex++, chunkType, pos, col);
         }
     }
 

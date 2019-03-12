@@ -6,29 +6,22 @@
 #include "../../utilities/graphics/Animation.h"
 
 class MapObject;
-class MapTile : public MapRenderedObject {
+class MapTile {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
+    MapTile(const std::string &stype, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height = 0);
     ~MapTile();
 
     MapTile(const MapTile &mapTile);
 
-    void update() override;
-
-    //std::string getObjectIdOnTile();
     MapObject *getObjectOnTile();
-    //void setObjectIdOnTile(const std::string &objectId);
     void setObjectOnTile(MapObject *object);
 
     bool getBuildBlock();
 
     int getHeight();
     void setHeight(int height);
-    Animation* getAnimation();
-
 
     void addNewPathfind(const std::string &id);
 
@@ -40,22 +33,30 @@ public:
     void setParent(const std::string &id, MapTile* newParent);
     MapTile* getParent(const std::string &id);
 
-protected:
+    sf::Vector2f getPosition() const;
+    sf::Vector2f getCenterPosition() const;
+    sf::Vector2i getSize() const;
+    std::string getType();
+
+    bool containsPos(sf::Vector2f pos);
+
+private:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
-
-    bool synchronized = false;
 
     std::string objectId;
     MapObject* object = nullptr;
 
     State state = State::NotCollision;
-    Animation* animation = nullptr;
+
+    Map* mapHandle = nullptr;
+    std::string type = "";
+    sf::Vector2f position;
 
     bool buildBlock = false;
     int height = 0;
 
-    void loadLuaValues(const ExTexture &texture) override;
+    sf::Vector2i size;
 };
 
 #endif //IZOGAME_MAPTILE_H
