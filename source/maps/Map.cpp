@@ -160,9 +160,10 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
                     ResourceManager::getTexture(typeId), position, this, tilesUnder)));
         }
 
-        else if (ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "multi") {
+        else if (ResourceManager::getRawAttribute(typeId, "objectType") != sol::nil &&
+                 ResourceManager::getRawAttribute(typeId, "objectType").as<std::string>() == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, 10)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
         }
     }
 

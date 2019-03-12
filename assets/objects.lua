@@ -40,16 +40,22 @@ objects = {
         textureType = "multi",
         rows = 4,
         maxColumns = 1,
+
+        objectType = "plant",
+        growMinTime = 10,
+        growMaxTime = 20,
+        rotationSpeed = 2,
+        rotationPower = 1.2,
+        rotationRandomize = "true",
+
         buildBlock = "false",
         movingBlock = "true",
+
         useShadow = "true",
         shadowTexture = "assets/plants/shadow.png",
         shadowX = -6,
         shadowY = -8,
         shadowScale = 1,
-        rotationSpeed = 2,
-        rotationPower = 1.2,
-        rotationRandomize = "true",
     },
 
     farmland = {
@@ -59,11 +65,16 @@ objects = {
         maxColumns = 4,
         positionDiffY = 14,
         colorVariation = {35, 35, 35},
-        buildBlock = "true",
-        useShadow = "false",
+
+        objectType = "plant",
+        growMinTime = 10,
+        growMaxTime = 20,
         rotationSpeed = 3,
         rotationPower = 1.5,
         rotationRandomize = "false",
+
+        buildBlock = "true",
+        useShadow = "false",
     },
 
     flowers1 = {
