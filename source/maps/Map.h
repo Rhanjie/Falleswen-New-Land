@@ -79,10 +79,7 @@ public:
     void setChosenObject(MapObject* object);
     MapObject* getChosenObject();
 
-    MapChunk getChunk();
-
-    //TODO: Move this variables
-
+    MapChunk *getChunk();
 
 private:
     std::vector<MapTile> tiles;
@@ -99,7 +96,7 @@ private:
     MapObject* chosenObject = nullptr;
 
     std::string size = "SMALL";
-    std::string type = "ISLANDS";
+    std::string type = "CONTINENTS";
     std::string numOfResources = "LITTLE";
     unsigned int sizeX = 35, sizeY = 35;
 

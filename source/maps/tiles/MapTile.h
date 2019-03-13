@@ -57,6 +57,8 @@ private:
     int height = 0;
 
     sf::Vector2i size;
+
+    void loadLuaValues();
 };
 
 #endif //IZOGAME_MAPTILE_H

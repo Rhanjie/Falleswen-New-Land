@@ -4,6 +4,7 @@
 
 MapTile::MapTile(const std::string &stype, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height)
     : type(stype), position(position), mapHandle(mapHandle), size(size) {
+    this->loadLuaValues();
     this->setHeight(height);
 }
 
@@ -11,9 +12,13 @@ MapTile::~MapTile() {
 }
 
 MapTile::MapTile(const MapTile &mapTile) {
-    buildBlock = mapTile.buildBlock;
-    state = mapTile.state;
-    height = mapTile.height;
+    type        = mapTile.type;
+    position    = mapTile.position;
+    mapHandle   = mapTile.mapHandle;
+    size        = mapTile.size;
+    buildBlock  = mapTile.buildBlock;
+    state       = mapTile.state;
+    height      = mapTile.height;
 }
 
 bool MapTile::getBuildBlock() {
@@ -96,4 +101,12 @@ sf::Vector2i MapTile::getSize() const {
 bool MapTile::containsPos(sf::Vector2f pos) {
     return (pos.x >= getPosition().x && pos.x <= getPosition().x+getSize().x &&
         pos.y >= getPosition().y && pos.y <= getPosition().y+getSize().y);
+}
+
+void MapTile::loadLuaValues() {
+    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
+        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
+
+    if (buildBlock)
+        state = State::Collision;
 }

@@ -10,7 +10,7 @@ Map::Map(const std::string& size, const std::string& type, const std::string& nu
     , player(player)
     , hud(hud) {
 
-    this->setOptions(size, type, numOfResources);
+    //this->setOptions(size, type, numOfResources);
 }
 
 void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
@@ -49,10 +49,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
     mapInteraction.selectTileAndObject(this, mousePosition);
 
-    /*for (auto &tile : tiles) {
-        if (isObjectVisible(tile.getPosition()))
-            tile.update();
-    }*/
     for (auto &detail : details) {
         if (isObjectVisible(detail.getPosition()))
             detail.update();
@@ -94,16 +90,12 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
-    /*for (auto &tile : tiles) {
-        if (isObjectVisible(tile.getPosition()))
-            window.draw(tile);
-    }*/
     window.draw(mapChunk);
 
-    /*for (auto &detail : details) {
-        if (isObjectVisible(detail.getPosition()))
+    for (auto &detail : details) {
+        if (this->isObjectVisible(detail.getPosition()))
             window.draw(detail);
-    }*/
+    }
 
     for (auto &object : drawable) {
         if (object != nullptr)
@@ -537,6 +529,6 @@ void Map::setChosenObject(MapObject *object) {
     chosenObject = object;
 }
 
-MapChunk Map::getChunk() {
-    return mapChunk;
+MapChunk *Map::getChunk() {
+    return &mapChunk;
 }

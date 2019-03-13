@@ -4,7 +4,7 @@ void MapChunk::create(const ExTexture &texture, size_t size, sf::Vector2i tileS)
     tileset = texture;
     vertices.clear();
     vertices.setPrimitiveType(sf::Quads);
-    vertices.resize(size);
+    vertices.resize(size * 4);
     tileSize = tileS;
     tiles.resize(size / 4);
 }
@@ -44,6 +44,7 @@ void MapChunk::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     target.draw(vertices, states);
 }
 
+//TODO: Problem with this method
 int MapChunk::getIndexByTile(MapTile* tile) {
     for (unsigned int i = 0; i < tiles.size(); i++) {
         if (tiles[i].tile == tile) return i;
@@ -51,27 +52,19 @@ int MapChunk::getIndexByTile(MapTile* tile) {
     return -1;
 }
 
-// IT DOESNT WORK ! :C
 void MapChunk::setColor(MapTile* tile, sf::Color color) {
-    sf::Vertex* quad = &vertices[0];
-    quad[0].color = sf::Color::Yellow;
-    quad[1].color = sf::Color::Yellow;
-    quad[2].color = sf::Color::Yellow;
-    quad[3].color = sf::Color::Yellow;
-    /*int index = getIndexByTile(tile);
+    int index = this->getIndexByTile(tile);
     if (index != -1) {
-        color = sf::Color::Yellow;
         sf::Vertex* quad = &vertices[index * 4];
         quad[0].color = color;
         quad[1].color = color;
         quad[2].color = color;
         quad[3].color = color;
-    }*/
+    }
 }
 
-// IT DOESNT WORK ! :C
 void MapChunk::setOriginalColor(MapTile* tile) {
-    /*int index = getIndexByTile(tile);
+    int index = this->getIndexByTile(tile);
     if (index != -1) {
         sf::Color color = tiles[index].originalColor;
         sf::Vertex* quad = &vertices[index * 4];
@@ -79,5 +72,5 @@ void MapChunk::setOriginalColor(MapTile* tile) {
         quad[1].color = color;
         quad[2].color = color;
         quad[3].color = color;
-    }*/
+    }
 }

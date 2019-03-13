@@ -1,13 +1,12 @@
 #ifndef IZOGAME_MAPCHUNK_H
 #define IZOGAME_MAPCHUNK_H
 
-
 #include "tiles/MapTile.h"
 
 enum class MapChunkType { TERRAIN, WATER };
 
 struct MapChunkTile {
-    MapTile* tile;
+    MapTile* tile = nullptr;
     sf::Color originalColor;
     sf::Color currrentColor;
 };
@@ -22,11 +21,12 @@ public:
     void setOriginalColor(MapTile* tile);
 
 private:
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const;
     sf::VertexArray vertices;
     ExTexture tileset;
     sf::Vector2i tileSize;
     std::vector<MapChunkTile> tiles;
+
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
 

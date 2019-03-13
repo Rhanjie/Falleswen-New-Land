@@ -178,15 +178,15 @@ void Map::generate() {
 
             tiles.emplace_back(id, pos, this, sf::Vector2i(TILE_WIDTH, TILE_HEIGHT), tileHeight);
 
-            auto chunkType = (id == "sand" || id == "dirt" || id == "grass") ? MapChunkType::TERRAIN :
-                    MapChunkType::WATER;
+            auto chunkType = (id == "sand" || id == "dirt" || id == "grass")
+                    ? MapChunkType::TERRAIN : MapChunkType::WATER;
 
             sf::Color col(colorsInt[0], colorsInt[1], colorsInt[2]);
             if (colorsVarInt[0]) col.r += (rand()%colorsVarInt[0]/2) - colorsVarInt[0]/2;
             if (colorsVarInt[1]) col.g += (rand()%colorsVarInt[1]/2) - colorsVarInt[1]/2;
             if (colorsVarInt[2]) col.b += (rand()%colorsVarInt[2]/2) - colorsVarInt[2]/2;
 
-            mapChunk.addTile(&tiles[tiles.size()-1], chunkIndex++, chunkType, pos, col);
+            mapChunk.addTile(&tiles.back(), chunkIndex++, chunkType, pos, col);
         }
     }
 
@@ -194,7 +194,7 @@ void Map::generate() {
 }
 
 void Map::generatePlants() {
-    for (auto object : objects)
+    for (auto &object : objects)
         delete object.second;
 
     objects.clear();
@@ -202,7 +202,7 @@ void Map::generatePlants() {
 
     std::string id;
     std::string type;
-    sf::Vector2f pos = sf::Vector2f(0, 0);
+    sf::Vector2f pos;
 
     unsigned short los;
     unsigned short probability[3];
