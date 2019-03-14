@@ -2,8 +2,8 @@
 #include "../objects/MapObject.h"
 #include "../Map.h"
 
-MapTile::MapTile(const std::string &stype, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height)
-    : type(stype), position(position), mapHandle(mapHandle), size(size) {
+MapTile::MapTile(const std::string &stype, int index, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height)
+    : type(stype), index(index), position(position), mapHandle(mapHandle), size(size) {
     this->loadLuaValues();
     this->setHeight(height);
 }
@@ -109,4 +109,8 @@ void MapTile::loadLuaValues() {
 
     if (buildBlock)
         state = State::Collision;
+}
+
+int MapTile::getIndex() {
+    return index;
 }

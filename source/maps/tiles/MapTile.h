@@ -10,7 +10,7 @@ class MapTile {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &stype, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height = 0);
+    MapTile(const std::string &stype, int index, sf::Vector2f position, Map* mapHandle, sf::Vector2i size, int height = 0);
     ~MapTile();
 
     MapTile(const MapTile &mapTile);
@@ -33,6 +33,7 @@ public:
     void setParent(const std::string &id, MapTile* newParent);
     MapTile* getParent(const std::string &id);
 
+    int getIndex();
     sf::Vector2f getPosition() const;
     sf::Vector2f getCenterPosition() const;
     sf::Vector2i getSize() const;
@@ -44,6 +45,7 @@ private:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
+    int index;
     std::string objectId;
     MapObject* object = nullptr;
 

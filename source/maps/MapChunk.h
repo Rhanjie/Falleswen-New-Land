@@ -15,10 +15,10 @@ class MapChunk : public sf::Drawable {
 public:
     void create(const ExTexture &texture, size_t size, sf::Vector2i tileS);
     void addTile(MapTile* tile, int index, MapChunkType type, sf::Vector2f position, sf::Color color);
-    int getIndexByTile(MapTile* tile);
+    bool checkIndex(int index);
 
-    void setColor(MapTile* tile, sf::Color color);
-    void setOriginalColor(MapTile* tile);
+    void setColor(int index, sf::Color color);
+    void setOriginalColor(int index);
 
 private:
     sf::VertexArray vertices;

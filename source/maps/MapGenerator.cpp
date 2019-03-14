@@ -176,7 +176,7 @@ void Map::generate() {
                 }
             }
 
-            tiles.emplace_back(id, pos, this, sf::Vector2i(TILE_WIDTH, TILE_HEIGHT), tileHeight);
+            tiles.emplace_back(id, chunkIndex, pos, this, sf::Vector2i(TILE_WIDTH, TILE_HEIGHT), tileHeight);
 
             auto chunkType = (id == "sand" || id == "dirt" || id == "grass")
                     ? MapChunkType::TERRAIN : MapChunkType::WATER;
