@@ -15,10 +15,12 @@ public:
     void updatePlayer() override;
     void updateWork() override;
 
+    void DrawUI(UIWindow *window, UILayout *layout) override;
+
 protected:
     Human worker;
     int wheatAmount = 0;
-    int maxWheatAmount = 14;
+    int maxWheatAmount = 16;
 
     std::vector<MapObject*>wheatFields;
 

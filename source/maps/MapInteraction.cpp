@@ -38,7 +38,8 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
             if (!this->checkNeededResources(*map->getPlayer())) {
                 chosenObject.setColor(sf::Color(255, 0, 0, 120));
 
-                map->getHud()->setStatement("Not enough resources to building this object!");
+                MessageLog &messageLog = map->getPlayer()->GetMessageLog();
+                messageLog.PushMessage("Not enough resources to building this object!");
             }
 
             MapObject* object = tile->getObjectOnTile();
