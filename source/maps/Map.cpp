@@ -54,8 +54,8 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
             sf::Vector2f(view.getCenter().x + view.getSize().x / 2,
                          view.getCenter().y - view.getSize().y / 2));
     lastIndex  = this->getTileIndex(
-            sf::Vector2f(view.getCenter().x - view.getSize().x / 2,
-                         view.getCenter().y + view.getSize().y / 2));
+            sf::Vector2f(view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
+                         view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
     if (firstIndex < 0)
         firstIndex = 0;
