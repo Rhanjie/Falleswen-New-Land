@@ -58,8 +58,6 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 }
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
-    //MapRenderedObject::loadLuaValues(texture);
-
     if (ResourceManager::getRawAttribute(type, "movingBlock") != sol::nil)
         movingBlock = (ResourceManager::getRawAttribute(type, "movingBlock").as<std::string>() == "true");
 
@@ -96,7 +94,7 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
     if (ResourceManager::getRawAttribute(type, "colorVariation") != sol::nil) {
         auto colorVariation = ResourceManager::getRawAttribute(type, "colorVariation").as<sol::table>();
-        sf::Color color(220,220,220);
+        sf::Color color(200,200,200);
         color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
         color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
         color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));
@@ -174,13 +172,17 @@ int MapObject::getCurrentLevel() {
 
 void MapObject::updateLevel() {
     auto position = getPosition();
+    auto origin = sprite.getOrigin();
+    auto scale = sprite.getScale();
 
     if (maxLevel > 1) {
-        this->sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
-        this->sprite.setPosition(position);
+        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
+        sprite.setOrigin(origin);
+        sprite.setScale(scale);
+        sprite.setPosition(position + sprite.getOrigin());
     }
 
-    else this->sprite.setTexture(ResourceManager::getTexture(type));
+    else sprite.setTexture(ResourceManager::getTexture(type));
 }
 
 int MapObject::getMaxLevel() {

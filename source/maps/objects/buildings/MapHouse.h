@@ -9,6 +9,8 @@ public:
     MapHouse(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
              Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 
+    ~MapHouse() final;
+
     void update() override;
     void updatePlayer() override;
     void updateWork() override;

@@ -179,3 +179,7 @@ void Human::loadLuaValues(const ExTexture &texture) {
     if (ResourceManager::getRawAttribute(type, "speed") != sol::nil)
         speed = ResourceManager::getRawAttribute(type, "speed").as<int>();
 }
+
+bool Human::isWaiting() {
+    return (timeToWait != 0);
+}

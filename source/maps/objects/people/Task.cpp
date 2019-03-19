@@ -2,6 +2,7 @@
 #include "Human.h"
 
 Task::Task(const std::string& id, Human* executor, const std::string& animationId) {
+    this->id = id;
     this->executor = executor;
     this->animationId = animationId;
 

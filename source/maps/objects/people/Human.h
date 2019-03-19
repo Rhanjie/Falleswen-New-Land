@@ -43,6 +43,7 @@ public:
     Task* getCurrentTask();
 
     bool isIdle();
+    bool isWaiting();
 
 private:
     Animation* animation;

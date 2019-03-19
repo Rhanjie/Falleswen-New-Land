@@ -10,7 +10,7 @@
 
 static UIState *_internal = 0;
 
-UIState *UICreateState(void) {
+UIState *UICreateState() {
     _internal = new UIState();
     
     memset(&_internal->input, 0, sizeof(_internal->input));
@@ -97,14 +97,14 @@ bool UILoadFont(const std::string &path) {
 	return UIGetState()->font.loadFromFile(path);
 }
 
-UITheme *UIPushTheme(void) {
+UITheme *UIPushTheme() {
     UIState *state = UIGetState();
     state->theme_stack = state->theme;
 
     return &state->theme;
 }
 
-void UIPopTheme(void) {
+void UIPopTheme() {
     UIState *state = UIGetState();
     state->theme = state->theme_stack;
     state->theme_stack = {};

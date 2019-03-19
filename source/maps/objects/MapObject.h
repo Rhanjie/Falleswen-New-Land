@@ -49,7 +49,7 @@ protected:
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;
 
-    virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
     void updateLevel();

@@ -52,5 +52,10 @@ gui = {
     iconResourceStone = {
         texture = "assets/gui/stone.png",
         textureType = "single"
+    },
+
+    iconResourceFood = {
+        texture = "assets/gui/food.png",
+        textureType = "single"
     }
 }

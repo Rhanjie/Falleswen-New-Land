@@ -20,9 +20,10 @@ public:
     void addMoney(int money);
     int getMoney();
 
-    virtual void DrawUI(UIWindow *window, UILayout *layout);
+    void DrawUI(UIWindow *window, UILayout *layout) override;
 protected:
     sf::Clock clock;
+    sf::Clock foodClock;
 
     int money = 0;
     std::map<std::string, int>resources;
