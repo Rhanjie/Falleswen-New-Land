@@ -57,5 +57,10 @@ gui = {
     iconResourceFood = {
         texture = "assets/gui/food.png",
         textureType = "single"
+    },
+
+    research_1 = {
+        texture = "assets/gui/research_1.png",
+        textureType = "multi"
     }
 }

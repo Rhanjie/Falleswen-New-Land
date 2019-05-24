@@ -8,6 +8,7 @@
 
 #include "../Gui.h"
 #include "../gui_layout.h"
+#include "ResearchElement.h"
 
 #include "MessageLog.h"
 
@@ -80,6 +81,8 @@ private:
 
     UIWindow *testWindow;
     void TestUI();
+
+    ResearchElement* element = nullptr;
 };
 
 #endif //IZOGAME_HUD_H

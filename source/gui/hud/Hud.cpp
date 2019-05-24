@@ -23,6 +23,10 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     PushBuildMenuItem("cityHall", "icon1");
 
     debugMode = true;
+
+    element = new ResearchElement(win_layout.research,
+            sf::FloatRect(10, win_layout.research->rect.height / 2, 80, 80),
+            &ResourceManager::getTexture("research_1"));
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -339,7 +343,7 @@ void Hud::DrawBuildWindow() {
 void Hud::DrawTimeWindow() {
     UIWindow *window = win_layout.time;
 
-    UILabel(window, vec2(0.0f, 10.0f), "0 AD JANUARY, 8:53 AM", UIAlign_Center);
+    UILabel(window, vec2(0.0f, 10.0f), "5 AD July, 8:53 AM (SUMMER)", UIAlign_Center);
 }
 
 void Hud::DrawMinimapWindow() {
@@ -397,6 +401,8 @@ void Hud::DrawPauseWindow() {
 
 void Hud::DrawResearchWindow() {
     UIWindow *window = win_layout.research;
+    sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
+    sf::Vector2f buttonSize = vec2(80.0f, 80.0f);
 
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
@@ -405,6 +411,24 @@ void Hud::DrawResearchWindow() {
 
     static float value = 0.0f;
     UISlider(window, &value, 100.0f, 200.0f);
+
+    //TODO: Load from lua file
+    element->update();
+
+    if(UIButton(window, sf::FloatRect(150, windowSize.y / 2, buttonSize.x, buttonSize.y), "2", &ResourceManager::getTexture("research_1"), nullptr)) {
+    }
+
+    if(UIButton(window, sf::FloatRect(290, windowSize.y / 2 - 60, buttonSize.x, buttonSize.y), "3", &ResourceManager::getTexture("research_1"), nullptr)) {
+    }
+
+    if(UIButton(window, sf::FloatRect(290, windowSize.y / 2 + 60, buttonSize.x, buttonSize.y), "3", &ResourceManager::getTexture("research_1"), nullptr)) {
+    }
+
+    if(UIButton(window, sf::FloatRect(430, windowSize.y / 2 + 60, buttonSize.x, buttonSize.y), "4", &ResourceManager::getTexture("research_1"), nullptr)) {
+    }
+
+    if(UIButton(window, sf::FloatRect(570, windowSize.y / 2 - 60, buttonSize.x, buttonSize.y), "5", &ResourceManager::getTexture("research_1"), nullptr)) {
+    }
 
     UIPopTheme();
 }
