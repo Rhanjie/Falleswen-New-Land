@@ -11,6 +11,7 @@
 #include "ResearchElement.h"
 
 #include "MessageLog.h"
+#include "ResearchTree.h"
 
 class Map;
 class Hud : public sf::Drawable {
@@ -41,6 +42,7 @@ private:
     Map *map = nullptr;
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
+    ResearchTree* researchTree = nullptr;
 
     bool debugMode;
     bool enableDebugCamera = false;
@@ -81,8 +83,6 @@ private:
 
     UIWindow *testWindow;
     void TestUI();
-
-    ResearchElement* element = nullptr;
 };
 
 #endif //IZOGAME_HUD_H

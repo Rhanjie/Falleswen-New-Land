@@ -19,6 +19,8 @@ public:
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();
 
+    sol::state* getLuaHandle();
+
     void loadAll();
 
 private:
@@ -27,7 +29,7 @@ private:
     std::map<std::string, Animation*> syncAnimations;
     std::map<std::string, std::map<std::string, sol::object>> attributes;
 
-    sol::state script;
+    sol::state luaHandle;
 
     ResourceManager() = default;
 

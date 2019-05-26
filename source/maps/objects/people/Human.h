@@ -57,7 +57,7 @@ private:
     //TODO: Scriptable test
     std::map<std::string, Task*>definedTasks;
     Task* currentTask = nullptr;
-    //sol::state lua;
+    //sol::state luaHandle;
     float timer = 0;
     float timeToWait = 0;
 

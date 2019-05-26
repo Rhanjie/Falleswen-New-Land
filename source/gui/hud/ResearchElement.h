@@ -10,10 +10,14 @@
 
 class ResearchElement {
 public:
-    ResearchElement(UIWindow *window, sf::FloatRect rect, sf::Texture* texture);
+    enum Type{SUMMER, WINTER};
+    ResearchElement(UIWindow *window, sf::FloatRect rect, Type type, sf::Texture* texture);
 
+    //void loadLuaScript(const std::string& path);
     void update();
     void activate();
+
+    Type getType();
 
 private:
     std::vector<ResearchElement*>parents;
@@ -26,8 +30,7 @@ private:
 
     std::string name = "";
     std::string desc = "";
-
-    sf::Vector2f buttonSize = vec2(80.0f, 80.0f);
+    Type type = SUMMER;
 
     void doEffect();
 };

@@ -30,7 +30,7 @@ protected:
     std::string id;
     Human* executor;
     std::string animationId = "";
-    //sol::state script;
+    //sol::state luaHandle;
 
     std::function<void()> ifSuccess = [&]() {};
     std::function<void()> ifFail    = [&]() {};

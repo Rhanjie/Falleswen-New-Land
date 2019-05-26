@@ -22,11 +22,9 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     unlocked_items.clear();
     PushBuildMenuItem("cityHall", "icon1");
 
-    debugMode = true;
+    researchTree = new ResearchTree(win_layout.research);
 
-    element = new ResearchElement(win_layout.research,
-            sf::FloatRect(10, win_layout.research->rect.height / 2, 80, 80),
-            &ResourceManager::getTexture("research_1"));
+    debugMode = true;
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -412,8 +410,9 @@ void Hud::DrawResearchWindow() {
     static float value = 0.0f;
     UISlider(window, &value, 100.0f, 200.0f);
 
-    //TODO: Load from lua file
-    element->update();
+    for (auto const& element : researchTree->getElements()) {
+        element->update();
+    }
 
     if(UIButton(window, sf::FloatRect(150, windowSize.y / 2, buttonSize.x, buttonSize.y), "2", &ResourceManager::getTexture("research_1"), nullptr)) {
     }
