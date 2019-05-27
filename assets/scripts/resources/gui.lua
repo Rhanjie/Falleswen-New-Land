@@ -59,8 +59,23 @@ gui = {
         textureType = "single"
     },
 
+    research = {
+        texture = "assets/gui/research.png",
+        textureType = "single"
+    },
+
     research_1 = {
         texture = "assets/gui/research_1.png",
-        textureType = "multi"
+        textureType = "single"
+    },
+
+    research_2 = {
+        texture = "assets/gui/research_2.png",
+        textureType = "single"
+    },
+
+    research_3 = {
+        texture = "assets/gui/research_3.png",
+        textureType = "single"
     }
 }

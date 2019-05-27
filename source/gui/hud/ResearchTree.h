@@ -14,7 +14,7 @@ private:
     UIWindow *window = nullptr;
     std::vector<ResearchElement*>elements;
 
-    sf::Vector2f buttonSize = vec2(80.0f, 80.0f);
+    sf::Vector2f elementSize = vec2(80.0f, 80.0f);
 
     void loadScript();
 };

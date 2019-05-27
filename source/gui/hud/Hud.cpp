@@ -400,7 +400,6 @@ void Hud::DrawPauseWindow() {
 void Hud::DrawResearchWindow() {
     UIWindow *window = win_layout.research;
     sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
-    sf::Vector2f buttonSize = vec2(80.0f, 80.0f);
 
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
