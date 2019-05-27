@@ -1,6 +1,7 @@
 #ifndef IZOGAME_RESEARCHTREE_H
 #define IZOGAME_RESEARCHTREE_H
 
+#include <sol.hpp>
 #include "ResearchElement.h"
 
 class ResearchTree{
@@ -15,7 +16,7 @@ private:
 
     sf::Vector2f buttonSize = vec2(80.0f, 80.0f);
 
-    void loadElements();
+    void loadScript();
 };
 
 #endif //IZOGAME_RESEARCHTREE_H

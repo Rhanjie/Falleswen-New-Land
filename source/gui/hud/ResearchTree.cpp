@@ -3,27 +3,21 @@
 ResearchTree::ResearchTree(UIWindow *window) {
     this->window = window;
 
-    this->loadElements();
+    this->loadScript();
 }
 
-void ResearchTree::loadElements() {
-    //ResourceManager::getLua();
+void ResearchTree::loadScript() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->script_file("assets/scripts/Research.lua");
 
-    elements.emplace_back(new ResearchElement(window,
-            sf::FloatRect(10, window->rect.height / 2, buttonSize.x, buttonSize.y),
-            ResearchElement::SUMMER, &ResourceManager::getTexture("research_1")));
+    if ((*lua)["Research"] != sol::nil) {
+        sol::table table = (*lua)["Research"];
 
-    //TODO: Load from lua file
-    /*elements.emplace_back(new ResearchElement(window,
-            sf::FloatRect(10, window->rect.height / 2, 80, 80),
-            &ResourceManager::getTexture("research_1")));
-
-    elements.emplace_back(new ResearchElement(window,
-            sf::FloatRect(100, window->rect.height / 2, 80, 80),
-            &ResourceManager::getTexture("research_1")));
-
-    elements.back()->parents.emplace_back(elements.back() - 1);
-    (elements.back() - 1)->childrens.emplace_back(elements.back());*/
+        for(auto& pair : table) {
+            std::string id = pair.first.as<std::string>();
+            elements.emplace_back(new ResearchElement(id, window, lua));
+        }
+    }
 }
 
 std::vector<ResearchElement *> &ResearchTree::getElements() {

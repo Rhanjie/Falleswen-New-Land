@@ -1,10 +1,21 @@
 #include "ResearchElement.h"
 
-ResearchElement::ResearchElement(UIWindow *window, sf::FloatRect rect, Type type, sf::Texture *texture) {
+/*ResearchElement::ResearchElement(UIWindow *window, sf::FloatRect rect, Type type, sf::Texture *texture) {
     this->window = window;
     this->rect = rect;
     this->type = type;
     this->texture = texture;
+}*/
+
+ResearchElement::ResearchElement(const std::string &id, UIWindow *window, sol::state *lua) {
+    sol::table data = (*lua)["Research"][id];
+
+    this->window = window;
+    this->name = data["name"];
+    this->desc = data["desciption"];
+    this->type = Type::SUMMER; //data["type"];
+    this->rect = Rect(data["rect"][1], data["rect"][2], data["rect"][3], data["rect"][4]);
+    this->texture = &ResourceManager::getTexture(data["texture"]);
 }
 
 void ResearchElement::update() {

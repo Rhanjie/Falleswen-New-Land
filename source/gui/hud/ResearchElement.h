@@ -11,7 +11,8 @@
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER};
-    ResearchElement(UIWindow *window, sf::FloatRect rect, Type type, sf::Texture* texture);
+    //ResearchElement(UIWindow *window, sf::FloatRect rect, Type type, sf::Texture* texture);
+    ResearchElement(const std::string& id, UIWindow *window, sol::state* lua);
 
     //void loadLuaScript(const std::string& path);
     void update();

@@ -414,21 +414,6 @@ void Hud::DrawResearchWindow() {
         element->update();
     }
 
-    if(UIButton(window, sf::FloatRect(150, windowSize.y / 2, buttonSize.x, buttonSize.y), "2", &ResourceManager::getTexture("research_1"), nullptr)) {
-    }
-
-    if(UIButton(window, sf::FloatRect(290, windowSize.y / 2 - 60, buttonSize.x, buttonSize.y), "3", &ResourceManager::getTexture("research_1"), nullptr)) {
-    }
-
-    if(UIButton(window, sf::FloatRect(290, windowSize.y / 2 + 60, buttonSize.x, buttonSize.y), "3", &ResourceManager::getTexture("research_1"), nullptr)) {
-    }
-
-    if(UIButton(window, sf::FloatRect(430, windowSize.y / 2 + 60, buttonSize.x, buttonSize.y), "4", &ResourceManager::getTexture("research_1"), nullptr)) {
-    }
-
-    if(UIButton(window, sf::FloatRect(570, windowSize.y / 2 - 60, buttonSize.x, buttonSize.y), "5", &ResourceManager::getTexture("research_1"), nullptr)) {
-    }
-
     UIPopTheme();
 }
 
