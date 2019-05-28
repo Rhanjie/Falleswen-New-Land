@@ -8,11 +8,11 @@ class ResearchTree{
 public:
     explicit ResearchTree(UIWindow *window);
 
-    std::vector<ResearchElement*> &getElements();
+    std::map<std::string, ResearchElement*> &getElements();
 
 private:
     UIWindow *window = nullptr;
-    std::vector<ResearchElement*>elements;
+    std::map<std::string, ResearchElement*>elements;
 
     sf::Vector2f elementSize = vec2(80.0f, 80.0f);
 

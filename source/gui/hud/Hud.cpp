@@ -409,7 +409,7 @@ void Hud::DrawResearchWindow() {
     static float value = 0.0f;
     UISlider(window, &value, 100.0f, 200.0f);
 
-    for (auto const& element : researchTree->getElements()) {
+    for (auto const& [id, element] : researchTree->getElements()) {
         element->update();
     }
 

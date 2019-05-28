@@ -11,12 +11,15 @@
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER};
-    ResearchElement(const std::string& id, UIWindow *window, sol::state* lua);
+    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::state* lua);
 
-    //void loadLuaScript(const std::string& path);
+    void addParent(ResearchElement* parent);
+    void addChildren(ResearchElement* children);
+
     void update();
     void activate();
 
+    std::string getId();
     Type getType();
 
 private:
@@ -28,6 +31,7 @@ private:
     sf::FloatRect rect;
     bool isActive = false;
 
+    std::string id = "";
     std::string name = "";
     std::string desc = "";
     Type type = SUMMER;
