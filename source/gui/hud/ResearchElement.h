@@ -11,7 +11,7 @@
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER};
-    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::state* lua);
+    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data);
 
     void addParent(ResearchElement* parent);
     void addChildren(ResearchElement* children);
@@ -19,8 +19,11 @@ public:
     void update();
     void activate();
 
+    void updatePosition();
+
     std::string getId();
     Type getType();
+    int getRow();
 
 private:
     std::vector<ResearchElement*>parents;
@@ -30,12 +33,16 @@ private:
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;
     bool isActive = false;
+    int row = 1;
 
     std::string id = "";
     std::string name = "";
     std::string desc = "";
     Type type = SUMMER;
 
+    sol::protected_function effectFunction;
+
+    void loadFromLua(sol::table& data);
     void doEffect();
 };
 

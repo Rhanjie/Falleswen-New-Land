@@ -1,15 +1,26 @@
 #include "ResearchElement.h"
 
-ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::state *lua) {
-    sol::table data = (*lua)["Research"][id];
-
+ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::table& data) {
     this->id = id;
     this->window = window;
-    this->name = data["name"];
-    this->desc = data["desciption"];
     this->type = Type::SUMMER; //data["type"];
     this->rect = rect;
-    this->texture = &ResourceManager::getTexture(data["texture"]);
+
+    this->loadFromLua(data);
+}
+
+void ResearchElement::loadFromLua(sol::table& data) {
+    if (data["name"] != sol::nil)
+        name = data["name"];
+
+    if (data["desciption"] != sol::nil)
+        desc = data["desciption"];
+
+    if (data["texture"] != sol::nil)
+        texture = &ResourceManager::getTexture(data["texture"]);
+
+    if (data["effect"] != sol::nil)
+        effectFunction = data["effect"];
 }
 
 void ResearchElement::update() {
@@ -50,15 +61,30 @@ void ResearchElement::activate() {
 
 void ResearchElement::doEffect() {
     //TODO: Different effects for all research elements
+
+    if (effectFunction) {
+        auto result = effectFunction();
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
+
+    else Logger::warning("Not found method body in lua script");
 }
 
-std::string ResearchElement::getId() {
-    return id;
-}
+void ResearchElement::updatePosition() {
+    int maxRow = 1;
 
+    for (auto& parent : parents) {
+        if (maxRow < parent->getRow())
+            maxRow = parent->getRow();
+    }
 
-ResearchElement::Type ResearchElement::getType() {
-    return type;
+    row = maxRow + 1;
+
+    rect.left = 30 + (row - 1) * rect.width * 2;
 }
 
 void ResearchElement::addParent(ResearchElement *parent) {
@@ -67,4 +93,16 @@ void ResearchElement::addParent(ResearchElement *parent) {
 
 void ResearchElement::addChildren(ResearchElement *children) {
     childrens.emplace_back(children);
+}
+
+std::string ResearchElement::getId() {
+    return id;
+}
+
+ResearchElement::Type ResearchElement::getType() {
+    return type;
+}
+
+int ResearchElement::getRow() {
+    return row;
 }

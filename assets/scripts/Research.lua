@@ -1,4 +1,4 @@
-Research = {
+research = {
     stone_tools = {
         name = "Stone Tools",
         description = "Better workers' performance",
@@ -6,6 +6,7 @@ Research = {
         texture = "research_1",
         effect = function()
             -- TODO: Implement
+            print("\"" .. research.stone_tools.name .. "\" activated!")
         end
     },
 
@@ -17,6 +18,7 @@ Research = {
         parents = {"stone_tools"},
         effect = function()
             -- TODO: Implement
+            print("\"Cultivation\" activated!")
         end
     },
 
@@ -28,6 +30,7 @@ Research = {
         parents = {"cultivation"},
         effect = function()
             -- TODO: Implement
+            print("\"Winter is coming\" activated!")
         end
     }
 }

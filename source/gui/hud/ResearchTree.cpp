@@ -10,14 +10,15 @@ void ResearchTree::loadScript() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->script_file("assets/scripts/Research.lua");
 
-    if ((*lua)["Research"] != sol::nil) {
-        sol::table table = (*lua)["Research"];
+    if ((*lua)["research"] != sol::nil) {
+        sol::table table = (*lua)["research"];
 
-        for(auto& pair : table) {
-            std::string id = pair.first.as<std::string>();
-            sf::FloatRect rect = sf::FloatRect(randInt(10, 500), window->rect.height / 2, elementSize.x, elementSize.y);
+        for(const auto& [rawId, data] : table) {
+            std::string id = rawId.as<std::string>();
+            sf::FloatRect rect = sf::FloatRect(30, window->rect.height / 2, elementSize.x, elementSize.y);
 
-            elements[id] = new ResearchElement(id, rect, window, lua);
+            sol::table elementData = (*lua)["research"][id];
+            elements[id] = new ResearchElement(id, rect, window, elementData);
         }
 
         for(auto& [id, element] : elements) {
@@ -27,7 +28,11 @@ void ResearchTree::loadScript() {
                 for(auto& pair : parents) {
                     std::string parentId = pair.second.as<std::string>();
                     element->addParent(elements[parentId]);
+
+                    elements[parentId]->addChildren(element);
                 }
+
+                element->updatePosition();
             }
         }
     }
