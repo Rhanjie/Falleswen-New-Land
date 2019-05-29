@@ -29,12 +29,11 @@ void ResearchElement::update() {
     if(UIButton(window, rect, "", &ResourceManager::getTexture("research"), nullptr))
         this->activate();
 
-    if (isActive) {
-        sf::FloatRect rect2 = sf::FloatRect(0, 0, 80, 80);
-        UIImage(window, rect, *texture, &rect2);
-        //TODO: Change color of UIImage
-    }
+    sf::Color color = sf::Color(255, 255, 255, 30);
+    if (isActive)
+        color = sf::Color(255, 255, 255, 255);
 
+    UIImage(window, rect, *texture, nullptr, color);
     UILabel(window, sf::Vector2f(rect.left, rect.top + 80), name);
 
 
@@ -44,6 +43,28 @@ void ResearchElement::update() {
     };*/
 
     //window.draw(line, 2, sf::Lines);
+}
+
+void ResearchElement::updatePosition() {
+    int maxCol = 0;
+
+    for (auto& parent : parents) {
+        if (maxCol < parent->getCol())
+            maxCol = parent->getCol();
+    }
+
+    col = maxCol + 1;
+    checked = true;
+
+    rect.left = 30 + (col - 1) * rect.width * 2;
+
+
+    /*int maxRow = 0;
+    for (auto& parent : parents) {
+        if (maxRow < parent->getChildrens().size())
+            maxRow = (int)parent->getChildrens().size();
+    }
+    */
 }
 
 void ResearchElement::activate() {
@@ -74,19 +95,6 @@ void ResearchElement::doEffect() {
     else Logger::warning("Not found method body in lua script");
 }
 
-void ResearchElement::updatePosition() {
-    int maxRow = 1;
-
-    for (auto& parent : parents) {
-        if (maxRow < parent->getRow())
-            maxRow = parent->getRow();
-    }
-
-    row = maxRow + 1;
-
-    rect.left = 30 + (row - 1) * rect.width * 2;
-}
-
 void ResearchElement::addParent(ResearchElement *parent) {
     parents.emplace_back(parent);
 }
@@ -95,12 +103,38 @@ void ResearchElement::addChildren(ResearchElement *children) {
     childrens.emplace_back(children);
 }
 
+std::vector<ResearchElement *> &ResearchElement::getParents() {
+    return parents;
+}
+
+std::vector<ResearchElement *> &ResearchElement::getChildrens() {
+    return childrens;
+}
+
 std::string ResearchElement::getId() {
     return id;
 }
 
 ResearchElement::Type ResearchElement::getType() {
     return type;
+}
+
+int ResearchElement::getCol() {
+    return col;
+}
+
+bool ResearchElement::isChecked() {
+    return checked;
+}
+
+bool ResearchElement::checkIfParentsAreActive() {
+    for(auto& parent : this->getParents()) {
+        if (!parent->isChecked()) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 int ResearchElement::getRow() {

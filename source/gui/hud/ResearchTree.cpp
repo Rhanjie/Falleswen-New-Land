@@ -32,13 +32,53 @@ void ResearchTree::loadScript() {
                     elements[parentId]->addChildren(element);
                 }
 
-                element->updatePosition();
+                //element->updatePosition();
             }
+        }
+
+        //Find the first element without parents
+        ResearchElement* firstElement = nullptr;
+        for(auto& [id, element] : elements) {
+            if (element->getParents().empty()) {
+                firstElement = element;
+                break;
+            }
+        }
+
+        if (firstElement != nullptr) {
+            std::cout << "FIRST ELEMENT: " << firstElement->getId() << std::endl;
+            this->updateAllPositions(firstElement);
         }
     }
 }
 
 std::map<std::string, ResearchElement*> &ResearchTree::getElements() {
     return elements;
+}
+
+void ResearchTree::updateAllPositions(ResearchElement *element) {
+    while (element != nullptr) {
+        element->updatePosition();
+
+        if (!element->getChildrens().empty()) {
+            if (element->getChildrens().size() > 1) {
+                for(int i = 1; i < element->getChildrens().size(); i++) {
+                    bool canUpdateRightNow = element->getChildrens()[i]->checkIfParentsAreActive();
+
+                    if (canUpdateRightNow)
+                        this->updateAllPositions(element->getChildrens()[i]);
+                }
+            }
+
+            bool canUpdateRightNow = element->getChildrens()[0]->checkIfParentsAreActive();
+
+            if (canUpdateRightNow)
+                element = element->getChildrens()[0];
+
+            else element = nullptr;
+        }
+
+        else element = nullptr;
+    }
 }
 

@@ -493,7 +493,7 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	return text.getLocalBounds();
 }
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect) {
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect, sf::Color color) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -506,7 +506,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 	);
 
     sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
-	PushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
+	PushRect(&window->draw_list, image_rect, color, &texture, &tex_coords);
 }
 
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color) {
@@ -664,8 +664,8 @@ sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &for
     return bounds;
 }
 
-void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture) {
-    UIImage(window, sf::FloatRect(layout->at, size), texture);
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color) {
+    UIImage(window, sf::FloatRect(layout->at, size), texture, nullptr, color);
     UIAdvanceLayout(layout, size);
 }
 

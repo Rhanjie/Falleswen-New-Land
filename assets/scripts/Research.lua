@@ -2,7 +2,7 @@ research = {
     stone_tools = {
         name = "Stone Tools",
         description = "Better workers' performance",
-        type = "SUMMER",
+        type = "BOTH",
         texture = "research_1",
         effect = function()
             -- TODO: Implement
@@ -22,15 +22,39 @@ research = {
         end
     },
 
-    winter_is_coming = {
-        name = "Winter is coming",
+    fire = {
+        name = "Fire",
         description = "Survive the winter",
         type = "WINTER",
         texture = "research_3",
         parents = {"cultivation"},
         effect = function()
             -- TODO: Implement
-            print("\"Winter is coming\" activated!")
+            print("\"Fire\" activated!")
+        end
+    },
+
+    cooking = {
+        name = "Cooking",
+        description = "Reduce the speed of consuming food",
+        type = "BOTH",
+        texture = "research_1",
+        parents = {"stone_tools", "fire"},
+        effect = function()
+            -- TODO: Implement
+            print("\"Cooking\" activated!")
+        end
+    },
+
+    beds = {
+        name = "Beds",
+        description = "Improve the performance of all types of workers",
+        type = "BOTH",
+        texture = "research_2",
+        parents = {"fire"},
+        effect = function()
+            -- TODO: Implement
+            print("\"Beds\" activated!")
         end
     }
 }

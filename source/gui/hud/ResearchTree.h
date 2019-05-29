@@ -17,6 +17,7 @@ private:
     sf::Vector2f elementSize = vec2(80.0f, 80.0f);
 
     void loadScript();
+    void updateAllPositions(ResearchElement* element);
 };
 
 #endif //IZOGAME_RESEARCHTREE_H

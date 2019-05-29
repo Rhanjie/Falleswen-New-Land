@@ -10,20 +10,26 @@
 
 class ResearchElement {
 public:
-    enum Type{SUMMER, WINTER};
+    enum Type{SUMMER, WINTER, BOTH};
     ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data);
 
     void addParent(ResearchElement* parent);
     void addChildren(ResearchElement* children);
 
+    std::vector<ResearchElement*>& getParents();
+    std::vector<ResearchElement*>& getChildrens();
+
     void update();
     void activate();
 
     void updatePosition();
+    bool checkIfParentsAreActive();
 
     std::string getId();
     Type getType();
+    int getCol();
     int getRow();
+    bool isChecked();
 
 private:
     std::vector<ResearchElement*>parents;
@@ -33,7 +39,9 @@ private:
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;
     bool isActive = false;
+    int col = 1;
     int row = 1;
+    bool checked = false;
 
     std::string id = "";
     std::string name = "";
