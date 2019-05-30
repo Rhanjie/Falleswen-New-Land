@@ -27,8 +27,7 @@ public:
 
     std::string getId();
     Type getType();
-    int getCol();
-    int getRow();
+    int getLevel();
     bool isChecked();
 
 private:
@@ -39,14 +38,13 @@ private:
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;
     bool isActive = false;
-    int col = 1;
-    int row = 1;
     bool checked = false;
 
     std::string id = "";
     std::string name = "";
     std::string desc = "";
     Type type = SUMMER;
+    int level = 1;
 
     sol::protected_function effectFunction;
 

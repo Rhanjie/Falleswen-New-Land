@@ -35,36 +35,35 @@ void ResearchElement::update() {
 
     UIImage(window, rect, *texture, nullptr, color);
     UILabel(window, sf::Vector2f(rect.left, rect.top + 80), name);
-
-
-    /*sf::Vertex line[] = {
-            sf::Vertex(sf::Vector2f(rect.left, rect.top)),
-            sf::Vertex(sf::Vector2f(parent->rect.left, 1parent->rect.top))
-    };*/
-
-    //window.draw(line, 2, sf::Lines);
 }
 
+//TODO: Improve or change this system
 void ResearchElement::updatePosition() {
-    int maxCol = 0;
+    int maxLevel = 0;
 
     for (auto& parent : parents) {
-        if (maxCol < parent->getCol())
-            maxCol = parent->getCol();
+        if (maxLevel < parent->getLevel())
+            maxLevel = parent->getLevel();
     }
 
-    col = maxCol + 1;
+    level = maxLevel + 1;
     checked = true;
 
-    rect.left = 30 + (col - 1) * rect.width * 2;
+    rect.left = 30 + (level - 1) * rect.width * 2;
 
+    int size = (int)childrens.size();
+    if (size > 1) {
+        for(int i = 0; i < size; i++) {
+            int height = ((int)getChildrens()[i]->rect.height - 20) * 2;
 
-    /*int maxRow = 0;
-    for (auto& parent : parents) {
-        if (maxRow < parent->getChildrens().size())
-            maxRow = (int)parent->getChildrens().size();
+            getChildrens()[i]->rect.top = rect.top;
+            getChildrens()[i]->rect.top += i * height;
+            getChildrens()[i]->rect.top -= (size / 2) * height;
+        }
     }
-    */
+
+    else if (size == 1)
+        getChildrens()[0]->rect.top = rect.top;
 }
 
 void ResearchElement::activate() {
@@ -81,8 +80,6 @@ void ResearchElement::activate() {
 }
 
 void ResearchElement::doEffect() {
-    //TODO: Different effects for all research elements
-
     if (effectFunction) {
         auto result = effectFunction();
 
@@ -119,8 +116,8 @@ ResearchElement::Type ResearchElement::getType() {
     return type;
 }
 
-int ResearchElement::getCol() {
-    return col;
+int ResearchElement::getLevel() {
+    return level;
 }
 
 bool ResearchElement::isChecked() {
@@ -135,8 +132,4 @@ bool ResearchElement::checkIfParentsAreActive() {
     }
 
     return true;
-}
-
-int ResearchElement::getRow() {
-    return row;
 }

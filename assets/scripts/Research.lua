@@ -56,5 +56,29 @@ research = {
             -- TODO: Implement
             print("\"Beds\" activated!")
         end
+    },
+
+    test = {
+        name = "xdddd",
+        description = "Improve the performance of all types of workers",
+        type = "BOTH",
+        texture = "research_3",
+        parents = {"fire"},
+        effect = function()
+            -- TODO: Implement
+            print("\"Beds\" activated!")
+        end
+    },
+
+    test2 = {
+        name = "xdddd",
+        description = "Improve the performance of all types of workers",
+        type = "BOTH",
+        texture = "research_1",
+        parents = {"beds"},
+        effect = function()
+            -- TODO: Implement
+            print("\"Beds\" activated!")
+        end
     }
 }
