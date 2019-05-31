@@ -3,6 +3,7 @@
 
 #include <sol.hpp>
 #include "ResearchElement.h"
+#include "../../players/PlayerData.h"
 
 class ResearchTree{
 public:
@@ -10,11 +11,17 @@ public:
 
     std::map<std::string, ResearchElement*> &getElements();
 
+    void setPointersForLua(PlayerData* data);
+    PlayerData* getData();
+
 private:
     UIWindow *window = nullptr;
     std::map<std::string, ResearchElement*>elements;
 
     sf::Vector2f elementSize = vec2(80.0f, 80.0f);
+
+    // -- Pointers --
+    PlayerData* data;
 
     void loadScript();
     void updateAllPositions(ResearchElement* element);

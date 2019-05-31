@@ -1,10 +1,12 @@
 #include "ResearchElement.h"
+#include "ResearchTree.h"
 
-ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::table& data) {
+ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree) {
     this->id = id;
     this->window = window;
     this->type = Type::SUMMER; //data["type"];
     this->rect = rect;
+    this->tree = tree;
 
     this->loadFromLua(data);
 }
@@ -81,7 +83,7 @@ void ResearchElement::activate() {
 
 void ResearchElement::doEffect() {
     if (effectFunction) {
-        auto result = effectFunction();
+        auto result = effectFunction(tree->getData());
 
         if (!result.valid()) {
             sol::error err = result;

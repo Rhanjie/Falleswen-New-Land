@@ -4,9 +4,11 @@ research = {
         description = "Better workers' performance",
         type = "BOTH",
         texture = "research_1",
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"" .. research.stone_tools.name .. "\" activated!")
+
+            --playerData:
         end
     },
 
@@ -16,7 +18,7 @@ research = {
         type = "SUMMER",
         texture = "research_2",
         parents = {"stone_tools"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Cultivation\" activated!")
         end
@@ -28,7 +30,7 @@ research = {
         type = "WINTER",
         texture = "research_3",
         parents = {"cultivation"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Fire\" activated!")
         end
@@ -40,7 +42,7 @@ research = {
         type = "BOTH",
         texture = "research_1",
         parents = {"stone_tools", "fire"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Cooking\" activated!")
         end
@@ -52,7 +54,7 @@ research = {
         type = "BOTH",
         texture = "research_2",
         parents = {"fire"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Beds\" activated!")
         end
@@ -64,7 +66,7 @@ research = {
         type = "BOTH",
         texture = "research_3",
         parents = {"fire"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Beds\" activated!")
         end
@@ -76,7 +78,7 @@ research = {
         type = "BOTH",
         texture = "research_1",
         parents = {"beds"},
-        effect = function()
+        effect = function(playerData)
             -- TODO: Implement
             print("\"Beds\" activated!")
         end

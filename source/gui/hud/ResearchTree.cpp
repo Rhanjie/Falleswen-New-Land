@@ -18,7 +18,7 @@ void ResearchTree::loadScript() {
             sf::FloatRect rect = sf::FloatRect(30, window->rect.height / 2, elementSize.x, elementSize.y);
 
             sol::table elementData = (*lua)["research"][id];
-            elements[id] = new ResearchElement(id, rect, window, elementData);
+            elements[id] = new ResearchElement(id, rect, window, elementData, this);
         }
 
         for(auto& [id, element] : elements) {
@@ -31,8 +31,6 @@ void ResearchTree::loadScript() {
 
                     elements[parentId]->addChildren(element);
                 }
-
-                //element->updatePosition();
             }
         }
 
@@ -46,7 +44,6 @@ void ResearchTree::loadScript() {
         }
 
         if (firstElement != nullptr) {
-            std::cout << "FIRST ELEMENT: " << firstElement->getId() << std::endl;
             this->updateAllPositions(firstElement);
         }
     }
@@ -80,5 +77,13 @@ void ResearchTree::updateAllPositions(ResearchElement *element) {
 
         else element = nullptr;
     }
+}
+
+void ResearchTree::setPointersForLua(PlayerData *data) {
+    this->data = data;
+}
+
+PlayerData* ResearchTree::getData() {
+    return data;
 }
 

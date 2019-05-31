@@ -35,7 +35,7 @@ public:
     //std::vector<Human*>humans;
     std::map<std::string, Human*>humans;
 
-    MessageLog &GetMessageLog(void);
+    MessageLog &GetMessageLog();
 protected:
     MessageLog messageLog;
     //std::vector<Human*>humans;

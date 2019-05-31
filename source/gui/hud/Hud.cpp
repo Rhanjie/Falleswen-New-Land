@@ -23,6 +23,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     PushBuildMenuItem("cityHall", "icon1");
 
     researchTree = new ResearchTree(win_layout.research);
+    researchTree->setPointersForLua(this->playerData);
 
     debugMode = true;
 }

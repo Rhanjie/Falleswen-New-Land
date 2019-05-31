@@ -8,10 +8,11 @@
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
 
+class ResearchTree;
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER, BOTH};
-    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data);
+    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree);
 
     void addParent(ResearchElement* parent);
     void addChildren(ResearchElement* children);
@@ -34,6 +35,7 @@ private:
     std::vector<ResearchElement*>parents;
     std::vector<ResearchElement*>childrens;
 
+    ResearchTree* tree;
     UIWindow *window = nullptr;
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;

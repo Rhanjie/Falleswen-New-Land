@@ -22,6 +22,8 @@ public:
     void update(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
+	//receive the pointers of window, player, buidlings manager
+	//void setPointersForLua();
 
     bool interact(Map& map, sf::Vector2f mousePosition);
     void unlockBuildings();
