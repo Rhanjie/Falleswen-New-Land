@@ -7,6 +7,13 @@ MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, c
 
     this->setInitialResources();
     furtherDesc = "";
+
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapCityHall>(
+            "PlayerData", sol::constructors<>(),
+            "money", sol::property(&MapCityHall::getMoney, &MapCityHall::addMoney)
+            //TODO: Register all properties and methods
+    );
 }
 
 void MapCityHall::setInitialResources() {

@@ -7,6 +7,16 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
     this->money = money;
 
     this->mapHandle = mapHandle;
+
+
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<PlayerData>(
+            "PlayerData", sol::constructors<>(),
+            "cityHall", sol::readonly_property(&PlayerData::getCityHall),
+            "levelUpBuildings", &PlayerData::levelUpBuildings
+            //TODO: Register all properties and methods
+    );
+
 }
 
 void PlayerData::update() {
@@ -58,6 +68,10 @@ void PlayerData::removeHuman(const std::string& id) {
 
 void PlayerData::addMoney(int money) {
     this->money += money;
+
+    if(cityHall != nullptr) {
+        cityHall->addMoney(this->money);
+    }
 }
 
 void PlayerData::addPeople(int people) {
@@ -100,4 +114,12 @@ void PlayerData::reset() {
 
 MessageLog &PlayerData::GetMessageLog(void) {
     return messageLog;
+}
+
+void PlayerData::levelUpBuildings(const std::string &id) {
+    for (auto& building : buildings) {
+        if(id.empty() || building->getUniqueId() == id) {
+            building->levelUp();
+        }
+    }
 }

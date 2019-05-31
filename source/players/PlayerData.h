@@ -23,6 +23,8 @@ public:
     void addPeople(int people);
     void addMaxPeople(int people);
 
+    void levelUpBuildings(const std::string& id = "");
+
     sf::Color getColor();
     int getMoney();
     int getPeople();
