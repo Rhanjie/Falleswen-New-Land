@@ -16,7 +16,6 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
             "levelUpBuildings", &PlayerData::levelUpBuildings
             //TODO: Register all properties and methods
     );
-
 }
 
 void PlayerData::update() {
@@ -30,13 +29,14 @@ void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
-    if (cityHall != nullptr) {
+    if (cityHall != nullptr && building->getType() != "cityHall") {
         building->updatePlayer();
 
         buildings.emplace_back(building);
+        buildings.back()->setLevel(buildingsLevel);
     }
 
-    else if (building->getType() == "cityHall") {
+    else if (cityHall == nullptr && building->getType() == "cityHall") {
         cityHall = dynamic_cast<MapCityHall*>(building);
 
         if (cityHall != nullptr) {
@@ -112,11 +112,13 @@ void PlayerData::reset() {
     cityHall = nullptr;
 }
 
-MessageLog &PlayerData::GetMessageLog(void) {
+MessageLog &PlayerData::GetMessageLog() {
     return messageLog;
 }
 
 void PlayerData::levelUpBuildings(const std::string &id) {
+    buildingsLevel++;
+
     for (auto& building : buildings) {
         if(id.empty() || building->getUniqueId() == id) {
             building->levelUp();

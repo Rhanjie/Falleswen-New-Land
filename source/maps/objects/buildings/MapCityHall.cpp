@@ -33,7 +33,6 @@ void MapCityHall::update() {
     MapBuilding::update();
 }
 
-
 void MapCityHall::updateWork() {
     if (foodClock.getElapsedTime().asSeconds() >= 20 * (1.0f / owner->getPeople())) {
         if (this->getResource("food") > 0)

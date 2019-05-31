@@ -36,7 +36,7 @@ research = {
         effect = function(playerData)
             print("\"Fertilizer\" activated!")
 
-            playerData:levelUpBuildings("farm")
+            --playerData:levelUpBuildings("farm")
 
             -- TODO: Implement
             -- Increase farm efficient by 10%

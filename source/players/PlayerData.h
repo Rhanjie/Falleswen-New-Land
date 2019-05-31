@@ -11,8 +11,6 @@ class Map;
 class PlayerData {
 public:
     PlayerData(sf::Color color, int money, Map* mapHandle);
-    void registerBuilding(MapBuilding* building);
-    void deleteBuilding(MapBuilding* building);
 
     void update();
     void reset();
@@ -23,25 +21,28 @@ public:
     void addPeople(int people);
     void addMaxPeople(int people);
 
+    void registerBuilding(MapBuilding* building);
+    void deleteBuilding(MapBuilding* building);
+
     void levelUpBuildings(const std::string& id = "");
 
     sf::Color getColor();
     int getMoney();
     int getPeople();
     int getMaxPeople();
+    int getBuildingsLevel();
 
     MapCityHall* getCityHall();
     Map* getMapHandle();
 
     //TODO: Add getter
-    //std::vector<Human*>humans;
     std::map<std::string, Human*>humans;
 
     MessageLog &GetMessageLog();
 protected:
     MessageLog messageLog;
-    //std::vector<Human*>humans;
     std::vector<MapBuilding*>buildings;
+    //std::map<std::string, Human*>humans;
     sf::Color color = sf::Color::White;
 
     MapCityHall* cityHall = nullptr;
@@ -50,6 +51,7 @@ protected:
     int money = 0;
     int people = 0;
     int maxPeople = 5;
+    int buildingsLevel = 1;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };

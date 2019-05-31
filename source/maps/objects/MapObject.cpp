@@ -151,19 +151,21 @@ bool MapObject::getMovingBlock() {
 }
 
 void MapObject::levelUp() {
-    if (currentLevel < maxLevel) {
+    if (currentLevel < maxLevel)
         currentLevel++;
 
-        this->updateLevel();
-    }
+    else currentLevel = maxLevel;
+
+    this->updateLevel();
 }
 
 void MapObject::setLevel(unsigned int newLevel) {
-    if (newLevel <= maxLevel) {
+    if (newLevel <= maxLevel)
         currentLevel = newLevel;
 
-        this->updateLevel();
-    }
+    else currentLevel = maxLevel;
+
+    this->updateLevel();
 }
 
 int MapObject::getCurrentLevel() {

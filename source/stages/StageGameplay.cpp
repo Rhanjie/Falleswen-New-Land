@@ -29,6 +29,8 @@ void StageGameplay::start() {
 
 	hud.init(map, window->getSize(), player);
 
+    map.getInteraction().setChosenObject("cityHall");
+
     Logger::debug("Stage changed to gameplay!");
 }
 
