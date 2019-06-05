@@ -16,6 +16,9 @@ public:
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
 
+    void setEfficiency(int efficiency);
+    void modifyEfficiency(int value);
+
     std::string getName();
     std::string getDesc();
     std::string getFullDesc();
@@ -31,6 +34,8 @@ protected:
     std::string name = "";
     std::string desc = "";
     std::string furtherDesc = "";
+
+    int efficiency = 100;
 
     int hp = 100;
     //TODO: Workers

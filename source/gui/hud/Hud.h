@@ -26,7 +26,9 @@ public:
 	//void setPointersForLua();
 
     bool interact(Map& map, sf::Vector2f mousePosition);
-    void unlockBuildings();
+
+    void pushBuildMenuItem(const std::string &name, const std::string &texture_name);
+    void resetBuildingsList();
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
@@ -61,8 +63,6 @@ private:
     };
 
     std::vector<BuildMenuItem>unlocked_items;
-
-    void PushBuildMenuItem(const std::string &name, const std::string &texture_name);
 
     struct WindowLayout {
         UIWindow *toolbar, *map, *time, *selection, *pause, *research, *log, *debug, *build;

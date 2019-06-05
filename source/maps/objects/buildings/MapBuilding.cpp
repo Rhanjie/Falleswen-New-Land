@@ -55,3 +55,12 @@ void MapBuilding::loadLuaValues(const ExTexture &texture) {
 MapTile *MapBuilding::getEntranceTile() {
     return tilesUnder[tilesUnder.size() - 1];
 }
+
+
+void MapBuilding::setEfficiency(int efficiency) {
+    this->efficiency = efficiency;
+}
+
+void MapBuilding::modifyEfficiency(int value) {
+    efficiency += value;
+}

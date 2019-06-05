@@ -86,7 +86,7 @@ void MapFarm::registerTasks() {
         worker.resetCurrentTask();
     });
 
-    Task* gatherWheat = new TaskGather("Harvesting", &worker, "farmland", 2, false);
+    Task* gatherWheat = new TaskGather("Harvesting", &worker, "farmland", 5.0f * ((float)efficiency / 100), false);
     gatherWheat->setBehaviourIfSuccess([this]() -> void {
         (*(wheatFields.begin() + removedFieldIndex))->setLevel(1);
 

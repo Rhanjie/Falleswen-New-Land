@@ -23,7 +23,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     this->researchTree->setPointersForLua(this->playerData);
 
     unlocked_items.clear();
-    PushBuildMenuItem("cityHall", "icon1");
+    pushBuildMenuItem("cityHall", "icon_cityhall");
 
     debugMode = true;
     win_layout.build->show = true;
@@ -92,7 +92,7 @@ void Hud::SetupDefaultTheme() {
     UISetTheme(theme);
 }
 
-void Hud::PushBuildMenuItem(const std::string &name, const std::string &texture_name) {
+void Hud::pushBuildMenuItem(const std::string &name, const std::string &texture_name) {
     unlocked_items.push_back({ name, ResourceManager::getTexture(texture_name) });
 }
 
@@ -112,13 +112,9 @@ Minimap &Hud::getMinimap() {
     return minimap;
 }
 
-void Hud::unlockBuildings() {
+void Hud::resetBuildingsList() {
     unlocked_items.clear();
-
-    PushBuildMenuItem("house",    "icon2");
-    PushBuildMenuItem("woodCamp", "icon3");
-    PushBuildMenuItem("farm",     "icon4");
-    PushBuildMenuItem("delete",   "icon5");
+    pushBuildMenuItem("delete", "icon_delete");
 }
 
 void Hud::setStatement(const std::string &message) {

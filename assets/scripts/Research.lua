@@ -6,10 +6,9 @@ research = {
         texture = "research_1",
         effect = function(playerData)
             print("\"" .. research.stone_tools.name .. "\" activated!")
-            playerData.cityHall.money = 1234
 
-            -- TODO: Implement
-            -- Increase woodcutters efficient by 10%
+            playerData.cityHall.money = 12345
+            playerData:updateEfficiency("woodcamp", 10)
         end
     },
 
@@ -22,8 +21,7 @@ research = {
         effect = function(playerData)
             print("\"Cultivation\" activated!")
 
-            -- TODO: Implement
-            -- Add new building - farm
+            playerData:addNewBuilding("farm")
         end
     },
 
@@ -36,10 +34,7 @@ research = {
         effect = function(playerData)
             print("\"Fertilizer\" activated!")
 
-            --playerData:levelUpBuildings("farm")
-
-            -- TODO: Implement
-            -- Increase farm efficient by 10%
+            playerData:updateEfficiency("farm", 200)
         end
     },
 
@@ -69,6 +64,7 @@ research = {
             -- TODO: Implement
             -- Reduce consuming food speed by 10%
             -- Add new building - stockpile
+            playerData:addNewBuilding("stockpile")
         end
     },
 

@@ -1,31 +1,36 @@
 gui = {
-    icon1 = {
-        texture = "assets/gui/icon1.png",
+    icon = {
+        texture = "assets/gui/icons/icon.png",
         textureType = "single"
     },
 
-    icon2 = {
-        texture = "assets/gui/icon2.png",
+    icon_cityhall = {
+        texture = "assets/gui/icons/icon_cityhall.png",
         textureType = "single"
     },
 
-    icon3 = {
-        texture = "assets/gui/icon3.png",
+    icon_house = {
+        texture = "assets/gui/icons/icon_house.png",
         textureType = "single"
     },
 
-    icon4 = {
-        texture = "assets/gui/icon4.png",
+    icon_woodcamp = {
+        texture = "assets/gui/icons/icon_woodcamp.png",
         textureType = "single"
     },
 
-    icon5 = {
-        texture = "assets/gui/icon5.png",
+    icon_farm = {
+        texture = "assets/gui/icons/icon_farm.png",
+        textureType = "single"
+    },
+
+    icon_delete = {
+        texture = "assets/gui/icons/icon_delete.png",
         textureType = "single"
     },
 
     hudCenterPanel = {
-        texture = "assets/gui/bottom.png",
+        texture = "assets/gui/icons/bottom.png",
         textureType = "single"
     },
 
@@ -40,22 +45,22 @@ gui = {
     },
 
     iconResourceMoney = {
-        texture = "assets/gui/money.png",
+        texture = "assets/gui/icons/money.png",
         textureType = "single"
     },
 
     iconResourceWood = {
-        texture = "assets/gui/wood.png",
+        texture = "assets/gui/icons/wood.png",
         textureType = "single"
     },
 
     iconResourceStone = {
-        texture = "assets/gui/stone.png",
+        texture = "assets/gui/icons/stone.png",
         textureType = "single"
     },
 
     iconResourceFood = {
-        texture = "assets/gui/food.png",
+        texture = "assets/gui/icons/food.png",
         textureType = "single"
     },
 

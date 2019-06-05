@@ -30,12 +30,6 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
 
     this->setNewTileUnderFeet();
     lastTiledPosition = Camera::getMapPosition(this->getPosition());
-
-    //TODO: Test script
-    /*luaHandle.open_libraries(sol::lib::base);
-    luaHandle.script_file("assets/scripts/goToPosition.luaHandle");
-    luaHandle["X"] = position.x;
-    luaHandle["Y"] = position.y;*/
 }
 
 Human::~Human() {
@@ -65,9 +59,6 @@ void Human::update() {
     }
 
     animation->play();
-
-    //luaHandle["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
-    //this->setPosition(sf::Vector2f(luaHandle.get<float>("X"), luaHandle.get<float>("Y")));
 }
 
 void Human::setAnimation(const std::string &id) {
