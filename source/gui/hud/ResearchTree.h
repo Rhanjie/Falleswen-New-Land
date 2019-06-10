@@ -14,11 +14,13 @@ public:
     void setPointersForLua(PlayerData* data);
     PlayerData* getData();
 
+    ResearchElement* getChosenElement();
+
 private:
     UIWindow *window = nullptr;
     std::map<std::string, ResearchElement*>elements;
 
-    sf::Vector2f elementSize = vec2(80.0f, 80.0f);
+    sf::Vector2f elementSize = vec2(134.0f, 64.0f);
 
     // -- Pointers --
     PlayerData* data;

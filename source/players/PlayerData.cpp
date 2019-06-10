@@ -52,7 +52,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
             buildings.emplace_back(building);
 
-            this->addBasicBuildings()
+            this->addBasicBuildings();
         }
     }
 }

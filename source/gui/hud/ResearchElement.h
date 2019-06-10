@@ -20,7 +20,7 @@ public:
     std::vector<ResearchElement*>& getParents();
     std::vector<ResearchElement*>& getChildrens();
 
-    void update();
+    void update(float scrollValue);
     void activate();
 
     void updatePosition();
@@ -30,6 +30,9 @@ public:
     Type getType();
     int getLevel();
     bool isChecked();
+
+    std::string getName();
+    std::string getDesc();
 
 private:
     std::vector<ResearchElement*>parents;

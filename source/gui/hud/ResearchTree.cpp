@@ -87,3 +87,8 @@ PlayerData* ResearchTree::getData() {
     return data;
 }
 
+ResearchElement *ResearchTree::getChosenElement() {
+    //TODO:
+    return elements["stone_tools"];
+}
+

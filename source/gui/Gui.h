@@ -113,7 +113,7 @@ void UIUpdate(const sf::Window &window);
 namespace UI {
     void GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
 
-    UIWindow *GetOverlay(void);
+    UIWindow *GetOverlay();
 }
 
 void UIToggleWindow(UIWindow *window);

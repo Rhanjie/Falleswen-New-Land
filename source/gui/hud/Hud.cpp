@@ -26,7 +26,6 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     pushBuildMenuItem("cityHall", "icon_cityhall");
 
     debugMode = true;
-    win_layout.build->show = true;
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -132,7 +131,7 @@ void Hud::SetupLayout(float width, float height) {
     }
 
     UI::GetWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
-    UIWindowHide(win_layout.map);
+    //UIWindowHide(win_layout.map);
 
     UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
@@ -143,7 +142,7 @@ void Hud::SetupLayout(float width, float height) {
         sf::Vector2f window_size = vec2(256.0f, 275.0f), offset = vec2(34.0f, 37.0f);
         
         UI::GetWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
-        UIWindowHide(win_layout.build);
+        //UIWindowHide(win_layout.build);
     }
 
     {
@@ -409,12 +408,24 @@ void Hud::DrawResearchWindow() {
     UILabel(window, vec2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
     static float value = 0.0f;
-    UISlider(window, &value, 100.0f, 200.0f);
 
     for (auto const& [id, element] : researchTree->getElements()) {
-        element->update();
+        element->update(value);
     }
 
+    ResearchElement* chosenElement = researchTree->getChosenElement();
+    if (chosenElement != nullptr) {
+        sf::FloatRect descArea = sf::FloatRect(0, window->rect.height - 100, window->rect.width, 100);
+        UIRect(window, descArea, sf::Color(0, 0, 0, 120));
+
+        theme->character_size = 20;
+        UILabel(window, vec2(30.0f, descArea.top + 10), chosenElement->getName());
+        theme->character_size = 15;
+        UILabel(window, vec2(30.0f, descArea.top + 35), chosenElement->getDesc());
+    }
+
+
+    UISlider(window, &value, 100.0f, 200.0f);
     UIPopTheme();
 }
 

@@ -15,8 +15,8 @@ void ResearchElement::loadFromLua(sol::table& data) {
     if (data["name"] != sol::nil)
         name = data["name"];
 
-    if (data["desciption"] != sol::nil)
-        desc = data["desciption"];
+    if (data["description"] != sol::nil)
+        desc = data["description"];
 
     if (data["texture"] != sol::nil)
         texture = &ResourceManager::getTexture(data["texture"]);
@@ -25,18 +25,23 @@ void ResearchElement::loadFromLua(sol::table& data) {
         effectFunction = data["effect"];
 }
 
-void ResearchElement::update() {
+void ResearchElement::update(float scrollValue) {
     sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
 
-    if(UIButton(window, rect, "", &ResourceManager::getTexture("research"), nullptr))
+    //TODO: Get content size when research tree was based on grid system
+    sf::Rect fixedRect = rect;
+    //fixedRect.top += (zoom - 0.5) * 100;
+    fixedRect.left += scrollValue * 200;
+
+    if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr))
         this->activate();
 
     sf::Color color = sf::Color(255, 255, 255, 30);
     if (isActive)
         color = sf::Color(255, 255, 255, 255);
 
-    UIImage(window, rect, *texture, nullptr, color);
-    UILabel(window, sf::Vector2f(rect.left, rect.top + 80), name);
+    UIImage(window, fixedRect, *texture, nullptr, color);
+    UILabel(window, sf::Vector2f(fixedRect.left + 20, fixedRect.top + 24), name);
 }
 
 //TODO: Improve or change this system
@@ -51,12 +56,12 @@ void ResearchElement::updatePosition() {
     level = maxLevel + 1;
     checked = true;
 
-    rect.left = 30 + (level - 1) * rect.width * 2;
+    rect.left = 30 + (level - 1) * (rect.width + 10);
 
     int size = (int)childrens.size();
     if (size > 1) {
         for(int i = 0; i < size; i++) {
-            int height = ((int)getChildrens()[i]->rect.height - 20) * 2;
+            int height = (int)getChildrens()[i]->rect.height + 10;
 
             getChildrens()[i]->rect.top = rect.top;
             getChildrens()[i]->rect.top += i * height;
@@ -134,4 +139,12 @@ bool ResearchElement::checkIfParentsAreActive() {
     }
 
     return true;
+}
+
+std::string ResearchElement::getName() {
+    return name;
+}
+
+std::string ResearchElement::getDesc() {
+    return desc;
 }

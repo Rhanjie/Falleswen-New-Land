@@ -59,11 +59,11 @@ research = {
         texture = "research_3",
         parents = {"fire"},
         effect = function(playerData)
-            print("\"Cooking\" activated!")
+            print("\"Storing Up\" activated!")
 
             -- TODO: Implement
-            -- Reduce consuming food speed by 10%
-            -- Add new building - stockpile
+            -- Reduce food consuming speed by 10%
+            -- playerData:modifyFoodConsuming(-10);
             playerData:addNewBuilding("stockpile")
         end
     },
@@ -76,7 +76,7 @@ research = {
         parents = {"storing_up", "fertilizer"},
         effect = function(playerData)
             -- TODO: Implement
-            print("\"Beds\" activated!")
+            print("\"Antiquity\" activated!")
 
             playerData:levelUpBuildings("")
         end

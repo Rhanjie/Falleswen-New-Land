@@ -87,4 +87,6 @@ private:
     void TestUI();
 };
 
+static float value = 0.0f;
+
 #endif //IZOGAME_HUD_H

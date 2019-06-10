@@ -376,7 +376,7 @@ void UI::GetWindow(float x, float y, float width, float height, const std::strin
 	(*window)->rect = Rect(x, y, width, height);
 }
 
-UIWindow *UI::GetOverlay(void) {
+UIWindow *UI::GetOverlay() {
     UIState *state = UIGetState();
 
     return &state->overlay;
