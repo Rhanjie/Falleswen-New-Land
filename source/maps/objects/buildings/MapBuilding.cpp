@@ -15,7 +15,9 @@ MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, c
     this->setLevel(1);
 }
 
-MapBuilding::~MapBuilding() = default;
+MapBuilding::~MapBuilding() {
+    delete worker;
+}
 
 void MapBuilding::update() {
     MapObject::update();
@@ -57,10 +59,28 @@ MapTile *MapBuilding::getEntranceTile() {
 }
 
 
-void MapBuilding::setEfficiency(int efficiency) {
-    this->efficiency = efficiency;
+void MapBuilding::setEfficiency(float multiplier) {
+    this->efficiency = multiplier;
+
+    if (efficiency < 0.2)
+        efficiency = 0.2;
+
+    if (worker != nullptr) {
+        for (auto& [id, task] : worker->getTasks()) {
+            task->setMultiplier(efficiency);
+        }
+    }
 }
 
-void MapBuilding::modifyEfficiency(int value) {
-    efficiency += value;
+void MapBuilding::modifyEfficiency(float multiplier) {
+    efficiency += multiplier;
+
+    if (efficiency < 0.2)
+        efficiency = 0.2;
+
+    if (worker != nullptr) {
+        for (auto& [id, task] : worker->getTasks()) {
+            task->setMultiplier(efficiency);
+        }
+    }
 }

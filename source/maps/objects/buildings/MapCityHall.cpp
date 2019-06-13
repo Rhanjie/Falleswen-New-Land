@@ -108,8 +108,14 @@ void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
 
 void MapCityHall::modifyFoodConsuming(int percent) {
     normalMultiplier += (percent / 100);
+
+    if (normalMultiplier < 0.2)
+        normalMultiplier = 0.2;
 }
 
 void MapCityHall::modifyFoodConsumingInWinter(int percent) {
     winterMultiplier += (percent / 100);
+
+    if (winterMultiplier < 0.2)
+        winterMultiplier = 0.2;
 }

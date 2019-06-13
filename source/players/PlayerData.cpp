@@ -5,7 +5,6 @@
 
 PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle) {
     this->color = color;
-    this->money = money;
 
     this->mapHandle = mapHandle;
     this->hudHandle = hudHandle;
@@ -77,10 +76,8 @@ void PlayerData::removeHuman(const std::string& id) {
 }
 
 void PlayerData::addMoney(int money) {
-    this->money += money;
-
     if(cityHall != nullptr) {
-        cityHall->addMoney(this->money);
+        cityHall->addMoney(money);
     }
 }
 
@@ -97,7 +94,7 @@ sf::Color PlayerData::getColor() {
 }
 
 int PlayerData::getMoney() {
-    return money;
+    return cityHall->getMoney();
 }
 
 int PlayerData::getPeople() {
@@ -148,12 +145,12 @@ void PlayerData::levelUpBuildings(const std::string &type) {
 
 void PlayerData::updateEfficiency(const std::string &type, int value) {
     if (buildingsData.find(type) != buildingsData.end()) {
-        buildingsData[type].efficiency = value;
+        buildingsData[type].efficiency -= ((float)value / 100);
     }
 
     for (auto& building : buildings) {
         if (type.empty() || type == building->getType()) {
-            building->modifyEfficiency(value);
+            building->modifyEfficiency(-((float)value / 100));
         }
     }
 }

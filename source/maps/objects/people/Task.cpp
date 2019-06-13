@@ -70,3 +70,10 @@ bool Task::finishTask() {
 
     else return false;
 }
+
+void Task::setMultiplier(float multiplier) {
+    this->multiplier = multiplier;
+
+    if (multiplier < 0.2)
+        multiplier = 0.2;
+}

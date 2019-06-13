@@ -174,3 +174,7 @@ void Human::loadLuaValues(const ExTexture &texture) {
 bool Human::isWaiting() {
     return (timeToWait != 0);
 }
+
+std::map<std::string, Task *>& Human::getTasks() {
+    return definedTasks;
+}

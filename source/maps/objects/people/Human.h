@@ -26,6 +26,7 @@ public:
     void resetCurrentTask();
     void finishCurrentTask();
     Task* getTask(const std::string &id);
+    std::map<std::string, Task*>& getTasks();
 
     void setAnimation(const std::string& id);
 

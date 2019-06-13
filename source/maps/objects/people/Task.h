@@ -24,13 +24,16 @@ public:
     void setBehaviourIfSuccess(std::function<void()> ifSuccess);
     void setBehaviourIfFail(std::function<void()> ifFail);
 
+    void setMultiplier(float multiplier);
+
     bool finishTask();
 
 protected:
     std::string id;
+    float multiplier = 2;
+
     Human* executor;
     std::string animationId = "";
-    //sol::state luaHandle;
 
     std::function<void()> ifSuccess = [&]() {};
     std::function<void()> ifFail    = [&]() {};

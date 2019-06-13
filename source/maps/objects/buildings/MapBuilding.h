@@ -16,8 +16,8 @@ public:
     virtual void updatePlayer() = 0;
     virtual void updateWork() = 0;
 
-    void setEfficiency(int efficiency);
-    void modifyEfficiency(int value);
+    void setEfficiency(float multiplier);
+    void modifyEfficiency(float multiplier);
 
     std::string getName();
     std::string getDesc();
@@ -30,12 +30,13 @@ protected:
     PlayerData* owner = nullptr;
     sf::Vector2i tileSize = sf::Vector2i(1, 1);
     bool isActive = true;
+    Human* worker = nullptr;
 
     std::string name = "";
     std::string desc = "";
     std::string furtherDesc = "";
 
-    int efficiency = 100;
+    float efficiency = 2;
 
     int hp = 100;
     //TODO: Workers

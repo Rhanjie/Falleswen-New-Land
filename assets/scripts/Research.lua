@@ -26,14 +26,14 @@ research = {
 
     fertilizer = {
         name = "Fertilizer",
-        description = "Farms are 10% more efficient",
+        description = "Farms are 20% more efficient",
         type = "SUMMER",
         texture = "research_2",
         parents = {"cultivation"},
         effect = function(playerData)
             print("\"Fertilizer\" activated!")
 
-            playerData:updateEfficiency("farm", 200)
+            playerData:updateEfficiency("farm", 20)
         end
     },
 
@@ -87,7 +87,7 @@ research = {
             print("\"Currency\" activated!")
 
             -- playerData.addMaterial("money")
-            playerData.cityHall.money = 100
+            playerData.cityHall.money = 1000
         end
     }
 }

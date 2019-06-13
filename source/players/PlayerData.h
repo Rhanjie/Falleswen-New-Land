@@ -12,7 +12,7 @@ class Hud;
 
 struct ModifiableData {
     unsigned int level = 1;
-    int efficiency = 100;
+    float efficiency = 2;
 };
 
 class PlayerData {
@@ -58,7 +58,6 @@ protected:
     Map* mapHandle = nullptr;
     Hud* hudHandle = nullptr;
 
-    int money = 0;
     int people = 0;
     int maxPeople = 5;
 

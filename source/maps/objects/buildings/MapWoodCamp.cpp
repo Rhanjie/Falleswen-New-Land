@@ -3,9 +3,10 @@
 
 MapWoodCamp::MapWoodCamp(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                          Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-        : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner)
-        , worker(Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner)) {
+        : MapBuilding(type, uniqueId, texture, position, mapHandle, tilesUnder, owner) {
     this->loadLuaValues(texture);
+
+    this->worker = new Human("woodcutter", uniqueId + "_woodcutter", mapHandle, this, tilesUnder, owner);
 }
 
 MapWoodCamp::~MapWoodCamp() {
@@ -15,45 +16,45 @@ MapWoodCamp::~MapWoodCamp() {
 void MapWoodCamp::update() {
     MapBuilding::update();
 
-    worker.update();
+    worker->update();
 }
 
 void MapWoodCamp::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
-    owner->addHuman(ownerId, &worker);
+    owner->addHuman(ownerId, worker);
 
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
-    furtherDesc += "\nWorker: " + worker.getName();
+    furtherDesc += "\nWorker: " + worker->getName();
 
     this->registerTasks();
 }
 
 void MapWoodCamp::updateWork() {
     furtherDesc = "\n\nCollected woods: " + std::to_string(woodAmount) + "/10";
-    furtherDesc += "\nWorker: " + worker.getName();
+    furtherDesc += "\nWorker: " + worker->getName();
 
-    if (worker.isIdle()) {
-        worker.changeTask("backToWork");
+    if (worker->isIdle()) {
+        worker->changeTask("backToWork");
     }
 
-    /*if (worker.getCurrentTask()->getStatus() != Task::UNFINISHED) {
+    /*if (worker->getCurrentTask()->getStatus() != Task::UNFINISHED) {
         worker->
     }*/
 
-    /*if (worker.isIdle()) {
+    /*if (worker->isIdle()) {
         std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
 
-        worker.addNewTask(new TaskGoTo(type, &worker, targetId));
-        worker.addNewTask(new TaskGather(type, &worker, targetId));
-        worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
+        worker->addNewTask(new TaskGoTo(type, &worker, targetId));
+        worker->addNewTask(new TaskGather(type, &worker, targetId));
+        worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
     }
 
     //TODO: Lua support
-    if (worker.isIdle()) {
+    if (worker->isIdle()) {
         if (woodAmount >= 10) {
-            worker.addNewTask(new TaskGoTo(type, &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition()));
-            //worker.addNewTask(new TaskGive(id, &worker, "tree"));
-            worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
+            worker->addNewTask(new TaskGoTo(type, &worker, worker->getOwner()->getCityHall()->getEntranceTile()->getCenterPosition()));
+            //worker->addNewTask(new TaskGive(id, &worker, "tree"));
+            worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
 
             //TODO: Change that code
             owner->getCityHall()->addResource("wood", woodAmount);
@@ -62,10 +63,10 @@ void MapWoodCamp::updateWork() {
 
         else if (timer >= 3){
             std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
-            worker.addNewTask(new TaskGoTo(type, &worker, targetId));
-            worker.addNewTask(new TaskGather(type, &worker, targetId));
-            worker.addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
-            //worker.addNewTask(new TaskTake(id, &worker, *woodAmount));
+            worker->addNewTask(new TaskGoTo(type, &worker, targetId));
+            worker->addNewTask(new TaskGather(type, &worker, targetId));
+            worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
+            //worker->addNewTask(new TaskTake(id, &worker, *woodAmount));
 
             //TODO: Change that code
             woodAmount += 5;
@@ -85,78 +86,78 @@ void MapWoodCamp::draw(sf::RenderTarget &target, sf::RenderStates states) const 
 }
 
 void MapWoodCamp::registerTasks() {
-    Task* backToWork = new TaskGoTo("Returning to the work", &worker, this->getEntranceTile()->getCenterPosition());
+    Task* backToWork = new TaskGoTo("Returning to the work", worker, this->getEntranceTile()->getCenterPosition());
     backToWork->setBehaviourIfSuccess([this]() -> void {
-        worker.changeTask("findTree");
+        worker->changeTask("findTree");
     });
 
     backToWork->setBehaviourIfFail([this]() -> void {
-        worker.wait(2);
+        worker->wait(2);
 
-        worker.resetCurrentTask();
+        worker->resetCurrentTask();
     });
 
     //TODO: Find all trees
-    Task* findTree = new TaskGoTo("Finding the trees", &worker, "tree", 5);
+    Task* findTree = new TaskGoTo("Finding the trees", worker, "tree", 5);
     findTree->setBehaviourIfSuccess([this]() -> void {
-        worker.changeTask("cutTree");
+        worker->changeTask("cutTree");
     });
 
     findTree->setBehaviourIfFail([this]() -> void {
-        worker.wait(2);
+        worker->wait(2);
 
-        worker.resetCurrentTask();
+        worker->resetCurrentTask();
     });
 
-    Task* cutTree = new TaskGather("Cutting", &worker, "tree", 3, true);
+    Task* cutTree = new TaskGather("Cutting", worker, "tree", 3.0f, true);
     cutTree->setBehaviourIfSuccess([this]() -> void {
-        worker.changeTask("bringWood");
+        worker->changeTask("bringWood");
     });
 
     cutTree->setBehaviourIfFail([this]() -> void {
-        worker.wait(2);
+        worker->wait(2);
 
-        worker.changeTask("backToWork");
+        worker->changeTask("backToWork");
     });
 
-    Task* bringWood = new TaskGoTo("Carrying the wood logs", &worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    Task* bringWood = new TaskGoTo("Carrying the wood logs", worker, this->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     bringWood->setBehaviourIfSuccess([this]() -> void {
-        worker.changeTask("bringPlanks");
+        worker->changeTask("bringPlanks");
     });
 
     bringWood->setBehaviourIfFail([this]() -> void {
-        worker.wait(2);
+        worker->wait(2);
 
-        worker.resetCurrentTask();
+        worker->resetCurrentTask();
     });
 
-    Task* bringPlanks = new TaskGoTo("Taking wood planks to the stockpile", &worker, worker.getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
+    Task* bringPlanks = new TaskGoTo("Taking wood planks to the stockpile", worker, worker->getOwner()->getCityHall()->getEntranceTile()->getCenterPosition(), "walkWithStuff");
     bringPlanks->setBehaviourIfSuccess([this]() -> void {
         int woodCount = 10, stoneCount = 5;
 
-        worker.getOwner()->getCityHall()->addResource("wood", woodCount);
-        worker.getOwner()->getCityHall()->addResource("stone", stoneCount); //TODO: Debug
-        worker.finishCurrentTask();
+        worker->getOwner()->getCityHall()->addResource("wood", woodCount);
+        worker->getOwner()->getCityHall()->addResource("stone", stoneCount); //TODO: Debug
+        worker->finishCurrentTask();
 
         //TODO: Debug
-        PlayerData *playerData = worker.getOwner();
+        PlayerData *playerData = worker->getOwner();
         if (playerData) {
             MessageLog &messageLog = playerData->GetMessageLog();
-            messageLog.PushMessage("%s gathered %i wood and %i stone!", worker.getName().c_str(), woodCount, stoneCount);
+            messageLog.PushMessage("%s gathered %i wood and %i stone!", worker->getName().c_str(), woodCount, stoneCount);
         }
     });
 
     bringPlanks->setBehaviourIfFail([this]() -> void {
-        worker.wait(2);
+        worker->wait(2);
 
-        worker.resetCurrentTask();
+        worker->resetCurrentTask();
     });
 
-    worker.defineTask("backToWork", backToWork);
-    worker.defineTask("findTree", findTree);
-    worker.defineTask("cutTree", cutTree);
-    worker.defineTask("bringWood", bringWood);
-    worker.defineTask("bringPlanks", bringPlanks);
+    worker->defineTask("backToWork", backToWork);
+    worker->defineTask("findTree", findTree);
+    worker->defineTask("cutTree", cutTree);
+    worker->defineTask("bringWood", bringWood);
+    worker->defineTask("bringPlanks", bringPlanks);
 }
 
 void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {
@@ -165,16 +166,16 @@ void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {
 
     UILayout newLayout = UIInitLayout(vec2(layout->at.x, layout->at.y + 5), UILayout_Horizontal);
     UIImage(window, &newLayout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
-    UILabel(window, &newLayout, worker.getName());
+    UILabel(window, &newLayout, worker->getName());
 
     layout->at.y = newLayout.at.y + 20;
 
     std::string taskInfo = "Current task: ";
-    if (worker.isWaiting())
+    if (worker->isWaiting())
         taskInfo += "Idle (No trees nearby)";
 
-    else if (worker.getCurrentTask() != nullptr)
-        taskInfo += worker.getCurrentTask()->getId();
+    else if (worker->getCurrentTask() != nullptr)
+        taskInfo += worker->getCurrentTask()->getId();
 
     UILabel(window, layout, taskInfo);
     UILabel(window, layout, "");
