@@ -31,9 +31,6 @@ void TaskGather::executeTask() {
 
     timer += 1 * DeltaTime::getDt();
 
-    std::cout << timer << " >= " << howLong * multiplier << " ("
-    << multiplier << ") " << std::endl;
-
     if (timer >= howLong * multiplier) {
         unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
         target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();

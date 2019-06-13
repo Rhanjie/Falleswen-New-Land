@@ -155,6 +155,7 @@ void MapFarm::sowFields() {
             else wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
                     Camera::getIsoPosition(tiledPos + tilePositionOffset)));
 
+            //TODO: Register old tile color
             tile->getSprite().setColor(sf::Color(114+randInt(-5,5),61+randInt(-3,7),30+randInt(-10,7)));
         }
     }
