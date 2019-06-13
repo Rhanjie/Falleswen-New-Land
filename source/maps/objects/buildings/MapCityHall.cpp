@@ -93,7 +93,7 @@ void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
     sf::Vector2f button_size = vec2(150.0f, 25.0f);
     layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
 
-    if (UIButton(window, button_size, layout, "Add Money")) {
+    if (UIButton(window, button_size, layout, "Add Money") == ButtonState::CLICKED) {
         this->addMoney(100);
     }
 

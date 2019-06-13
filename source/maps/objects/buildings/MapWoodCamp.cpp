@@ -179,11 +179,11 @@ void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {
     UILabel(window, layout, taskInfo);
     UILabel(window, layout, "");
 
-    if (UIButton(window, button_size, layout, "Dismiss Worker")) {
+    if (UIButton(window, button_size, layout, "Dismiss Worker") == ButtonState::CLICKED) {
         owner->removeHuman(ownerId);
     }
 
-    if (UIButton(window, button_size, layout, "Assign Worker")) {
+    if (UIButton(window, button_size, layout, "Assign Worker") == ButtonState::CLICKED) {
         this->updatePlayer();
     }
 }

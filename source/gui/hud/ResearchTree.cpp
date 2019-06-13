@@ -88,7 +88,10 @@ PlayerData* ResearchTree::getData() {
 }
 
 ResearchElement *ResearchTree::getChosenElement() {
-    //TODO:
-    return elements["stone_tools"];
+    return chosenElement;
+}
+
+void ResearchTree::setChosenElement(ResearchElement* chosenElement) {
+    this->chosenElement = chosenElement;
 }
 

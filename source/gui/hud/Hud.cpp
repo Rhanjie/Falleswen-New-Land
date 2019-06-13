@@ -131,7 +131,7 @@ void Hud::SetupLayout(float width, float height) {
     }
 
     UI::GetWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
-    //UIWindowHide(win_layout.map);
+    //UIWindowHide(win_layout.map);r
 
     UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
@@ -173,7 +173,7 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::GetWindow(25.0f, 25.0f, 250.0f, 400.0f, "Debug Menu", 0, &win_layout.debug);
+        UI::GetWindow(0.0f, 25.0f, 250.0f, 400.0f, "Debug Menu", 0, &win_layout.debug);
         win_layout.debug->show = false;
 
         UIPopTheme();
@@ -206,7 +206,8 @@ void Hud::DrawToolbarWndow() {
         theme->colors[UIColor_Button] = theme->colors[UIColor_Window];
         theme->colors[UIColor_Button].a = 255;
 
-        if (UIButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU")) {
+        std::string text = "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU";
+        if (UIButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), text) == ButtonState::CLICKED) {
             UIToggleWindow(win_layout.debug);
         }
 
@@ -218,17 +219,17 @@ void Hud::DrawToolbarWndow() {
         UILayout layout = UIInitLayout(vec2(985.0f, 3.0f), UILayout_Horizontal);
 
         if (playerData->getCityHall() != nullptr) {
-            if (UIButton(window, button_size, &layout, "Map [M]")) {
+            if (UIButton(window, button_size, &layout, "Map [M]") == ButtonState::CLICKED) {
                 UIToggleWindow(win_layout.map);
             }
-            if (UIButton(window, button_size, &layout, "Log [TAB]")) {
+            if (UIButton(window, button_size, &layout, "Log [TAB]") == ButtonState::CLICKED) {
                 UIToggleWindow(win_layout.log);
             }
-            if (UIButton(window, button_size, &layout, "Research [R]")) {
+            if (UIButton(window, button_size, &layout, "Research [R]") == ButtonState::CLICKED) {
                 UIWindowHide(win_layout.pause);
                 UIToggleWindow(win_layout.research);
             }
-            if (UIButton(window, button_size, &layout, "Menu [ESC]")) {
+            if (UIButton(window, button_size, &layout, "Menu [ESC]") == ButtonState::CLICKED) {
                 UIWindowHide(win_layout.research);
                 UIToggleWindow(win_layout.pause);
             }
@@ -244,7 +245,7 @@ void Hud::DrawSelectionWindow() {
         auto texture_rect = (sf::FloatRect)target->getSprite().getTextureRect();
 
         //UIImage(window, UIWindowGetCenter(window, sf::Vector2f(100.0f, 100.0f), 55.0f), texture, &texture_rect);
-        UIImage(window, Rect(vec2(21.0f, 28.0f), vec2(120.0f, 120.0f)), texture, &texture_rect);
+        //UIImage(window, Rect(vec2(21.0f, 28.0f), vec2(120.0f, 120.0f)), texture, &texture_rect);
 
         UILayout layout = UIInitLayout(vec2(0.0f, 55.0f), UILayout_Vertical);
         target->DrawUI(window, &layout);
@@ -270,7 +271,7 @@ void Hud::DrawBuildWindow() {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
 
-        if (UIButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]")) {
+        if (UIButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
             UIToggleWindow(window);
         }
 
@@ -325,7 +326,7 @@ void Hud::DrawBuildWindow() {
         for (const BuildMenuItem &item : unlocked_items) {
             std::string tooltip = item.name;
 
-            if (UIButton(window, button_size, &layout, std::string(), &item.texture, &tooltip)) {
+            if (UIButton(window, button_size, &layout, std::string(), &item.texture, &tooltip) == ButtonState::CLICKED) {
                 map->getInteraction().setChosenObject(item.name);
             }
 
@@ -381,19 +382,19 @@ void Hud::DrawPauseWindow() {
     UILayout layout = UIInitLayout(vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
 
     menuButtonStatus = NONE;
-    if (UIButton(window, button_size, &layout, "Save")) {
+    if (UIButton(window, button_size, &layout, "Save") == ButtonState::CLICKED) {
         menuButtonStatus = SAVE;
     }
 
-    if (UIButton(window, button_size, &layout, "Load")) {
+    if (UIButton(window, button_size, &layout, "Load") == ButtonState::CLICKED) {
         menuButtonStatus = LOAD;
     }
     
-    if (UIButton(window, button_size, &layout, "Main Menu")) {
+    if (UIButton(window, button_size, &layout, "Main Menu") == ButtonState::CLICKED) {
         menuButtonStatus = MAIN_MENU;
     }
 
-    if (UIButton(window, button_size, &layout, "Exit game")) {
+    if (UIButton(window, button_size, &layout, "Exit game") == ButtonState::CLICKED) {
         menuButtonStatus = EXIT;
     }
 }
@@ -423,7 +424,6 @@ void Hud::DrawResearchWindow() {
         theme->character_size = 15;
         UILabel(window, vec2(30.0f, descArea.top + 35), chosenElement->getDesc());
     }
-
 
     UISlider(window, &value, 100.0f, 200.0f);
     UIPopTheme();
@@ -457,7 +457,7 @@ void Hud::DrawDebugWindow() {
     layout.at.x = window->rect.width / 2.0f - button_width / 2.0f;
 
     std::string buttonName = (!enableDebugCamera ? "Enable Debug Camera" : "Disable Debug Camera");
-    if (UIButton(window, vec2(button_width, 20.0f), &layout, buttonName))
+    if (UIButton(window, vec2(button_width, 20.0f), &layout, buttonName) == ButtonState::CLICKED)
         enableDebugCamera = !enableDebugCamera;
 
     UISeparator(window, &layout);
@@ -470,20 +470,20 @@ void Hud::DrawDebugWindow() {
 
         {
             static uint32_t messageIndex = 0;
-            if (UIButton(window, vec2(button_width, 20.0f), &layout, "Push Test Message")) {
+            if (UIButton(window, vec2(button_width, 20.0f), &layout, "Push Test Message") == ButtonState::CLICKED) {
                 messageLog.PushMessage("Message %i", messageIndex++);
             }
         }
 
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet") == ButtonState::CLICKED) {
         //    messageLog.PushMessage("Lorem ipsum dolor sit amet");
         //}
         //
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "consectetur adipiscing elit.")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "consectetur adipiscing elit.") == ButtonState::CLICKED) {
         //    messageLog.PushMessage("consectetur adipiscing elit.");
         //}
         //
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.")) {
+        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.") == ButtonState::CLICKED) {
         //    messageLog.PushMessage("Cras viverra ac felis non egestas.");
         //}
     }

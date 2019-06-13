@@ -125,7 +125,8 @@ bool UIWindowIsVisible(UIWindow *window);
 
 sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, float y);
 
-bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
+enum ButtonState {DEFAULT, HOVERED, CLICKED};
+ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
 sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr, sf::Color color = sf::Color::White);
@@ -153,7 +154,7 @@ struct UILayout {
 UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horizontal);
 void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size);
 
-bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
+ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
 sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color = sf::Color::White);

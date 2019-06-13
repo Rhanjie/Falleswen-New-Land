@@ -33,7 +33,10 @@ void ResearchElement::update(float scrollValue) {
     //fixedRect.top += (zoom - 0.5) * 100;
     fixedRect.left += scrollValue * 200;
 
-    if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr))
+    if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::HOVERED)
+        tree->setChosenElement(this);
+
+    else if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::CLICKED)
         this->activate();
 
     sf::Color color = sf::Color(255, 255, 255, 30);
@@ -66,6 +69,7 @@ void ResearchElement::updatePosition() {
             getChildrens()[i]->rect.top = rect.top;
             getChildrens()[i]->rect.top += i * height;
             getChildrens()[i]->rect.top -= (size / 2) * height;
+            //getChildrens()[i]->rect.top += ((size + 1) % 2) * (height / 2);
         }
     }
 

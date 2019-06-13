@@ -282,7 +282,7 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
         float offset = 7.0f;
     
         sf::Vector2f position;
-        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr)) {
+        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr) == ButtonState::CLICKED) {
             window->show = false;
         }
     }
@@ -402,7 +402,7 @@ sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, floa
     return Rect(window->rect.width / 2.0f - size.x / 2.0f, y, size.x, size.y);
 }
 
-bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
+ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -410,7 +410,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
 	if (!window->show) {
-		return false;
+		return DEFAULT;
 	}
 
 	UITheme *theme = &state->theme;
@@ -421,7 +421,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
     sf::FloatRect button_rect = Rect(UIWindowToScreen(window, rectPos(position)), rectSize(position));
-	bool result = false;
+    ButtonState result = DEFAULT;
 
 	UIInputOutput *input = &state->input;
 	if (button_rect.contains(input->mouse.position)) {
@@ -436,8 +436,9 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 			color = theme->colors[UIColor_ButtonPressed];
 		}
 
+        result = ButtonState::HOVERED;
 		if (input->mouse.pressed[0]) {
-			result = true;
+            result = ButtonState::CLICKED;
 		}
 	}
 
@@ -648,9 +649,9 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
     layout->width += size.x + layout->spacing;
 }
 
-bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
+ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
               const sf::Texture *texture, const std::string *tooltip) {
-    bool result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+    ButtonState result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
                            label, texture, tooltip);
 
     UIAdvanceLayout(layout, size);
