@@ -20,10 +20,16 @@ public:
     void addMoney(int money);
     int getMoney();
 
+    void modifyFoodConsuming(int percent);
+    void modifyFoodConsumingInWinter(int percent);
+
     void DrawUI(UIWindow *window, UILayout *layout) override;
 protected:
     sf::Clock clock;
     sf::Clock foodClock;
+
+    float normalMultiplier = 4;
+    float winterMultiplier = 0.2;
 
     int money = 0;
     std::map<std::string, int>resources;

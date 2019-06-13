@@ -10,14 +10,16 @@ MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, c
 
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<MapCityHall>(
-            "PlayerData", sol::constructors<>(),
-            "money", sol::property(&MapCityHall::getMoney, &MapCityHall::addMoney)
+            "MapCityHall", sol::constructors<>(),
+            "money", sol::property(&MapCityHall::getMoney, &MapCityHall::addMoney),
+            "modifyFoodConsuming", &MapCityHall::modifyFoodConsuming,
+            "modifyFoodConsumingInWinter", &MapCityHall::modifyFoodConsumingInWinter
             //TODO: Register all properties and methods
     );
 }
 
 void MapCityHall::setInitialResources() {
-    money = 1000;
+    money = 0;
 
     //Building resources
     resources["wood"] = 1000;
@@ -34,7 +36,11 @@ void MapCityHall::update() {
 }
 
 void MapCityHall::updateWork() {
-    if (foodClock.getElapsedTime().asSeconds() >= 20 * (1.0f / owner->getPeople())) {
+    float multiplier = normalMultiplier;
+    /*if(isWinter() == true)
+        multiplier = winterMultiplier;*/
+
+    if (foodClock.getElapsedTime().asSeconds() >= 10 * multiplier * (1.0f / owner->getPeople())) {
         if (this->getResource("food") > 0)
             this->addResource("food", -1);
 
@@ -88,7 +94,6 @@ void MapCityHall::loadLuaValues(const ExTexture &texture) {
     //MapBuilding::loadLuaValues(texture);
 }
 
-
 void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
     sf::Vector2f button_size = vec2(150.0f, 25.0f);
     layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
@@ -99,4 +104,12 @@ void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
 
     UIButton(window, button_size, layout, "Button2");
     UIButton(window, button_size, layout, "Button3");
+}
+
+void MapCityHall::modifyFoodConsuming(int percent) {
+    normalMultiplier += (percent / 100);
+}
+
+void MapCityHall::modifyFoodConsumingInWinter(int percent) {
+    winterMultiplier += (percent / 100);
 }

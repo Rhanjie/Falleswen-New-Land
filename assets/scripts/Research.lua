@@ -7,7 +7,6 @@ research = {
         effect = function(playerData)
             print("\"" .. research.stone_tools.name .. "\" activated!")
 
-            playerData.cityHall.money = 12345
             playerData:updateEfficiency("woodcamp", 10)
         end
     },
@@ -47,8 +46,7 @@ research = {
         effect = function(playerData)
             print("\"Fire\" activated!")
 
-            -- TODO: Implement
-            -- If winter, 100% higher demand for food
+            playerData.cityHall:modifyFoodConsumingInWinter(80);
         end
     },
 
@@ -61,9 +59,7 @@ research = {
         effect = function(playerData)
             print("\"Storing Up\" activated!")
 
-            -- TODO: Implement
-            -- Reduce food consuming speed by 10%
-            -- playerData:modifyFoodConsuming(-10);
+            playerData.cityHall:modifyFoodConsuming(10);
             playerData:addNewBuilding("stockpile")
         end
     },
@@ -75,10 +71,23 @@ research = {
         texture = "research_1",
         parents = {"storing_up", "fertilizer"},
         effect = function(playerData)
-            -- TODO: Implement
             print("\"Antiquity\" activated!")
 
             playerData:levelUpBuildings("")
+        end
+    },
+
+    currency = {
+        name = "Currency",
+        description = "Discover money and the way of trading using currency",
+        type = "BOTH",
+        texture = "research_1",
+        parents = {"antiquity"},
+        effect = function(playerData)
+            print("\"Currency\" activated!")
+
+            -- playerData.addMaterial("money")
+            playerData.cityHall.money = 100
         end
     }
 }
