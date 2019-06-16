@@ -6,7 +6,7 @@
 //TODO:
 class Player final: public PlayerData, public sf::Drawable {
 public:
-    Player(sf::Color color, int money, Map* mapHandle);
+    Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
 
 
 private:

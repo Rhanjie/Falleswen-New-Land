@@ -73,7 +73,7 @@ objects = {
         rotationPower = 1.5,
         rotationRandomize = "false",
 
-        buildBlock = "true",
+        buildBlock = "false",
         useShadow = "false",
     },
 

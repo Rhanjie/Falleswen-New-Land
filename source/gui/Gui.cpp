@@ -282,7 +282,7 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
         float offset = 7.0f;
     
         sf::Vector2f position;
-        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr)) {
+        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr) == ButtonState::CLICKED) {
             window->show = false;
         }
     }
@@ -376,7 +376,7 @@ void UI::GetWindow(float x, float y, float width, float height, const std::strin
 	(*window)->rect = Rect(x, y, width, height);
 }
 
-UIWindow *UI::GetOverlay(void) {
+UIWindow *UI::GetOverlay() {
     UIState *state = UIGetState();
 
     return &state->overlay;
@@ -402,7 +402,7 @@ sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, floa
     return Rect(window->rect.width / 2.0f - size.x / 2.0f, y, size.x, size.y);
 }
 
-bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
+ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -410,7 +410,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
 	if (!window->show) {
-		return false;
+		return DEFAULT;
 	}
 
 	UITheme *theme = &state->theme;
@@ -421,7 +421,7 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 	}
 
     sf::FloatRect button_rect = Rect(UIWindowToScreen(window, rectPos(position)), rectSize(position));
-	bool result = false;
+    ButtonState result = DEFAULT;
 
 	UIInputOutput *input = &state->input;
 	if (button_rect.contains(input->mouse.position)) {
@@ -436,8 +436,9 @@ bool UIButton(UIWindow *window, const sf::FloatRect &position, const std::string
 			color = theme->colors[UIColor_ButtonPressed];
 		}
 
+        result = ButtonState::HOVERED;
 		if (input->mouse.pressed[0]) {
-			result = true;
+            result = ButtonState::CLICKED;
 		}
 	}
 
@@ -493,7 +494,7 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	return text.getLocalBounds();
 }
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect) {
+void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect, sf::Color color) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -506,7 +507,7 @@ void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &tex
 	);
 
     sf::FloatRect tex_coords = texture_rect ? *texture_rect : sf::FloatRect(0.0f, 0.0f, rect.width, rect.height);
-	PushRect(&window->draw_list, image_rect, sf::Color::White, &texture, &tex_coords);
+	PushRect(&window->draw_list, image_rect, color, &texture, &tex_coords);
 }
 
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color) {
@@ -648,9 +649,9 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
     layout->width += size.x + layout->spacing;
 }
 
-bool UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
+ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
               const sf::Texture *texture, const std::string *tooltip) {
-    bool result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+    ButtonState result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
                            label, texture, tooltip);
 
     UIAdvanceLayout(layout, size);
@@ -664,8 +665,8 @@ sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &for
     return bounds;
 }
 
-void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture) {
-    UIImage(window, sf::FloatRect(layout->at, size), texture);
+void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color) {
+    UIImage(window, sf::FloatRect(layout->at, size), texture, nullptr, color);
     UIAdvanceLayout(layout, size);
 }
 

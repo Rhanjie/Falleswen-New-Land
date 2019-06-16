@@ -263,8 +263,6 @@ void Map::interact(PlayerData& owner) {
 
         if(building != nullptr) {
             if(mapInteraction.getChosenID() == "cityHall" && owner.getCityHall() == nullptr) {
-                hud->unlockBuildings();
-
                 mapInteraction.setChosenObject("");
             }
 

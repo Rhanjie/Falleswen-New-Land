@@ -18,7 +18,6 @@ public:
 
     virtual void DrawUI(UIWindow *window, UILayout *layout);
 protected:
-    Human worker;
     int woodAmount = 0;
 
     std::string ownerId = "";

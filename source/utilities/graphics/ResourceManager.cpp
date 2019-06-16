@@ -14,13 +14,13 @@ void ResourceManager::loadAll() {
     textures["delete"] = auxiliaryTexture;
     Logger::debug("Texture [delete] loaded!");
 
-    script.open_libraries(sol::lib::base);
+    luaHandle.open_libraries(sol::lib::base, sol::lib::package);
     std::string files[] = {"tiles", "objects", "buildings", "characters", "gui"};
 
     for (const auto &file : files) {
-        script.script_file("assets/" + file + ".lua");
+        luaHandle.script_file("assets/scripts/resources/" + file + ".lua");
 
-        sol::table table = script[file];
+        sol::table table = luaHandle[file];
 
         std::string textureId;
         for (const auto &pair : table) {
@@ -28,8 +28,8 @@ void ResourceManager::loadAll() {
             textureId = rawKey.as<std::string>();
 
             sol::table argsTable;
-            if (script[file][textureId] != sol::nil)
-                argsTable = script[file][textureId];
+            if (luaHandle[file][textureId] != sol::nil)
+                argsTable = luaHandle[file][textureId];
 
             for (const auto& rawPair : argsTable) {
                 sol::object rawArg = rawPair.first;
@@ -39,24 +39,24 @@ void ResourceManager::loadAll() {
                     attributes[textureId].insert(std::make_pair(rawArg.as<std::string>(), rawValue));
             }
 
-            if (script[file][textureId]["texture"] != sol::nil) {
+            if (luaHandle[file][textureId]["texture"] != sol::nil) {
                 auxiliaryTexture = new ExTexture();
-                auxiliaryTexture->loadFromFile(script[file][textureId]["texture"]);
+                auxiliaryTexture->loadFromFile(luaHandle[file][textureId]["texture"]);
                 auxiliaryTexture->init();
 
                 std::string type = "single";
-                if (script[file][textureId]["textureType"] != sol::nil)
-                    type = script[file][textureId]["textureType"];
+                if (luaHandle[file][textureId]["textureType"] != sol::nil)
+                    type = luaHandle[file][textureId]["textureType"];
 
                 if (type == "multi" || type == "animation") {
                     unsigned int rows = 1;
                     unsigned int cols = 1;
 
-                    if (script[file][textureId]["rows"] != sol::nil)
-                        rows = script[file][textureId]["rows"];
+                    if (luaHandle[file][textureId]["rows"] != sol::nil)
+                        rows = luaHandle[file][textureId]["rows"];
 
-                    if (script[file][textureId]["maxColumns"] != sol::nil)
-                        cols = script[file][textureId]["maxColumns"];
+                    if (luaHandle[file][textureId]["maxColumns"] != sol::nil)
+                        cols = luaHandle[file][textureId]["maxColumns"];
 
                     unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
                     unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
@@ -71,11 +71,11 @@ void ResourceManager::loadAll() {
                 Logger::debug("Texture [" + textureId + "] loaded!");
 
                 if (type == "animation") {
-					std::string temp = script[file][textureId]["synchronizedAnim"];
+					std::string temp = luaHandle[file][textureId]["synchronizedAnim"];
                     if (temp != std::string()) {
-						temp = script[file][textureId]["synchronizedAnim"];
+						temp = luaHandle[file][textureId]["synchronizedAnim"];
                         if ( temp == "true") {
-                            if (script[file][textureId]["animations"] != sol::nil) {
+                            if (luaHandle[file][textureId]["animations"] != sol::nil) {
                                 syncAnimations[textureId] = new Animation(*textures[textureId]);
                                 Logger::debug("SyncAnimation [" + textureId + "] loaded!");
 
@@ -85,9 +85,9 @@ void ResourceManager::loadAll() {
                     }
                 }
 
-                if (script[file][textureId]["shadowTexture"] != sol::nil) {
+                if (luaHandle[file][textureId]["shadowTexture"] != sol::nil) {
                     auxiliaryTexture = new ExTexture();
-                    auxiliaryTexture->loadFromFile(script[file][textureId]["shadowTexture"]);
+                    auxiliaryTexture->loadFromFile(luaHandle[file][textureId]["shadowTexture"]);
                     auxiliaryTexture->init();
                     textures[textureId + "_shadow"] = auxiliaryTexture;
                     Logger::debug("Texture [" + textureId + "_shadow] loaded!");
@@ -153,4 +153,8 @@ sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::
 ResourceManager &ResourceManager::getInstance() {
     static ResourceManager resourceManager;
     return resourceManager;
+}
+
+sol::state *ResourceManager::getLuaHandle() {
+    return &luaHandle;
 }

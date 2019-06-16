@@ -7,10 +7,19 @@ MapCityHall::MapCityHall(const std::string &type, const std::string &uniqueId, c
 
     this->setInitialResources();
     furtherDesc = "";
+
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapCityHall>(
+            "MapCityHall", sol::constructors<>(),
+            "money", sol::property(&MapCityHall::getMoney, &MapCityHall::addMoney),
+            "modifyFoodConsuming", &MapCityHall::modifyFoodConsuming,
+            "modifyFoodConsumingInWinter", &MapCityHall::modifyFoodConsumingInWinter
+            //TODO: Register all properties and methods
+    );
 }
 
 void MapCityHall::setInitialResources() {
-    money = 1000;
+    money = 0;
 
     //Building resources
     resources["wood"] = 1000;
@@ -26,9 +35,12 @@ void MapCityHall::update() {
     MapBuilding::update();
 }
 
-
 void MapCityHall::updateWork() {
-    if (foodClock.getElapsedTime().asSeconds() >= 20 * (1.0f / owner->getPeople())) {
+    float multiplier = normalMultiplier;
+    /*if(isWinter() == true)
+        multiplier = winterMultiplier;*/
+
+    if (foodClock.getElapsedTime().asSeconds() >= 10 * multiplier * (1.0f / owner->getPeople())) {
         if (this->getResource("food") > 0)
             this->addResource("food", -1);
 
@@ -82,15 +94,28 @@ void MapCityHall::loadLuaValues(const ExTexture &texture) {
     //MapBuilding::loadLuaValues(texture);
 }
 
-
 void MapCityHall::DrawUI(UIWindow *window, UILayout *layout) {
     sf::Vector2f button_size = vec2(150.0f, 25.0f);
     layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
 
-    if (UIButton(window, button_size, layout, "Add Money")) {
+    if (UIButton(window, button_size, layout, "Add Money") == ButtonState::CLICKED) {
         this->addMoney(100);
     }
 
     UIButton(window, button_size, layout, "Button2");
     UIButton(window, button_size, layout, "Button3");
+}
+
+void MapCityHall::modifyFoodConsuming(int percent) {
+    normalMultiplier += (percent / 100);
+
+    if (normalMultiplier < 0.2)
+        normalMultiplier = 0.2;
+}
+
+void MapCityHall::modifyFoodConsumingInWinter(int percent) {
+    winterMultiplier += (percent / 100);
+
+    if (winterMultiplier < 0.2)
+        winterMultiplier = 0.2;
 }

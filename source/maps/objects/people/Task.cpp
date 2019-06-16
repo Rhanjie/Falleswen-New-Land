@@ -6,15 +6,15 @@ Task::Task(const std::string& id, Human* executor, const std::string& animationI
     this->executor = executor;
     this->animationId = animationId;
 
-    //script.open_libraries(sol::lib::base);
-    //script.script_file("assets/scripts/goToPosition.lua");
-    //script["X"] = position.x;
-    //script["Y"] = position.y;
+    //luaHandle.open_libraries(sol::lib::base);
+    //luaHandle.script_file("assets/scripts/goToPosition.luaHandle");
+    //luaHandle["X"] = position.x;
+    //luaHandle["Y"] = position.y;
 }
 
 /*void Task::executeTask() {
-    //script["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
-    //this->setPosition(sf::Vector2f(script.get<float>("X"), script.get<float>("Y")));
+    //luaHandle["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
+    //this->setPosition(sf::Vector2f(luaHandle.get<float>("X"), luaHandle.get<float>("Y")));
 }*/
 
 void Task::start() {
@@ -69,4 +69,11 @@ bool Task::finishTask() {
     }
 
     else return false;
+}
+
+void Task::setMultiplier(float multiplier) {
+    this->multiplier = multiplier;
+
+    if (multiplier < 0.2)
+        multiplier = 0.2;
 }

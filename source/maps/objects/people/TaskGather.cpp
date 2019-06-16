@@ -3,7 +3,7 @@
 #include "../../../players/PlayerData.h"
 #include "../../Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, unsigned int seconds, bool remove, const std::string& animationId)
+TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, float seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {
 
     this->targetType = targetType;
@@ -31,7 +31,7 @@ void TaskGather::executeTask() {
 
     timer += 1 * DeltaTime::getDt();
 
-    if (timer >= howLong) {
+    if (timer >= howLong * multiplier) {
         unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
         target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
 

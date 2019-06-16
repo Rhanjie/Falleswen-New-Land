@@ -26,6 +26,7 @@ public:
     void resetCurrentTask();
     void finishCurrentTask();
     Task* getTask(const std::string &id);
+    std::map<std::string, Task*>& getTasks();
 
     void setAnimation(const std::string& id);
 
@@ -57,7 +58,7 @@ private:
     //TODO: Scriptable test
     std::map<std::string, Task*>definedTasks;
     Task* currentTask = nullptr;
-    //sol::state lua;
+    //sol::state luaHandle;
     float timer = 0;
     float timeToWait = 0;
 

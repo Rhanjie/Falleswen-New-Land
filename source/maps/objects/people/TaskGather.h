@@ -7,7 +7,7 @@
 class Human;
 class TaskGather: public Task {
 public:
-    TaskGather(const std::string& id, Human* executor, const std::string& targetType, unsigned int seconds, bool remove, const std::string& animationId = "gather");
+    TaskGather(const std::string& id, Human* executor, const std::string& targetType, float seconds, bool remove, const std::string& animationId = "gather");
 
     void start() override;
     void executeTask() override;
