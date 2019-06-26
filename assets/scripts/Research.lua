@@ -87,7 +87,7 @@ research = {
             print("\"Currency\" activated!")
 
             -- playerData.addMaterial("money")
-            playerData.cityHall.money = 1000
+            playerData.money = 1000
         end
     }
 }

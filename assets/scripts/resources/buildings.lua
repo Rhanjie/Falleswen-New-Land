@@ -17,7 +17,7 @@ buildings = {
         woodCost = 0,
         stoneCost = 0,
 
-        init = function(building, owner)
+        init = function(building, worker, owner)
             print("\"updatePlayer\" activated!")
 
             owner:addMaxPeople(5);
@@ -90,7 +90,7 @@ buildings = {
         woodCost = 5,
         stoneCost = 2,
 
-        init = function(building, owner)
+        init = function(building, worker, owner)
             print("\"updatePlayer\" activated!")
 
             owner:addMaxPeople(5)
@@ -131,11 +131,10 @@ buildings = {
         stoneCost = 0,
         workerType = "woodcutter",
 
-        init = function(building, owner)
+        init = function(building, worker, owner)
             print("\"updatePlayer\" activated!")
-            buildings.woodCamp:registerTasks(owner)
-
             building:createWorker();
+            buildings.woodCamp:registerTasks(building, worker, owner)
         end,
 
         update = function(building, worker, owner)
@@ -146,15 +145,27 @@ buildings = {
                 building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity) .. "\nWorker: " .. worker.name;
 
                 if worker.isIdle then
-                    worker:changeTask("backToWork");
+                    --worker:changeTask("backToWork");
+
+                    --[[ DEBUG ]]
+                    --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
+                    local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
+                    worker:defineTask("backToWork", backToWork)
+                    worker:changeTask("backToWork")
                 end
             end
         end,
 
-        registerTasks = function(owner)
+        registerTasks = function(building, worker, owner)
             print("\"registerTasks\" activated!")
 
+            --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
+            --local backToWork = TaskGoTo.new() --            <- here it's ok
+            --worker:defineTask("backToWork", backToWork) --  <- here not
+            --worker:changeTask("backToWork");
+            --worker:changeTask("test")
             --[[
+            backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition());
             Task* backToWork = new TaskGoTo("Returning to the work", worker, this->getEntranceTile()->getCenterPosition());
             backToWork->setBehaviourIfSuccess([this]() -> void {
                 worker->changeTask("findTree");
@@ -165,7 +176,8 @@ buildings = {
 
                 worker->resetCurrentTask();
             });
-            ]]--
+            worker:defineTask("backToWork", backToWork);
+            ]]
         end,
 
         drawUi = function(owner)
@@ -196,7 +208,7 @@ buildings = {
         hp = 1000,
         workerType = "farmer",
 
-        init = function(building, owner)
+        init = function(building, worker, owner)
             print("\"updatePlayer\" activated!")
             buildings.farm:registerTasks(owner)
         end,
@@ -204,7 +216,7 @@ buildings = {
         update = function(building, worker, owner)
         end,
 
-        registerTasks = function(owner)
+        registerTasks = function(building, worker, owner)
             print("\"registerTasks\" activated!")
         end,
 

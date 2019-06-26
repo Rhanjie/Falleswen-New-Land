@@ -108,11 +108,11 @@ void MapWoodCamp::registerTasks() {
         worker->resetCurrentTask();
     });
 
-    worker->defineTask("backToWork", backToWork);
+    /*worker->defineTask("backToWork", backToWork);
     worker->defineTask("findTree", findTree);
     worker->defineTask("cutTree", cutTree);
     worker->defineTask("bringWood", bringWood);
-    worker->defineTask("bringPlanks", bringPlanks);
+    worker->defineTask("bringPlanks", bringPlanks);*/
 }
 
 void MapWoodCamp::DrawUI(UIWindow *window, UILayout *layout) {

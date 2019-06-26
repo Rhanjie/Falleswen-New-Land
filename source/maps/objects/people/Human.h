@@ -21,7 +21,7 @@ public:
 
     void update() override;
 
-    void defineTask(const std::string &id, Task* task);
+    void defineTask(const std::string &id, TaskGoTo& task);
     void changeTask(const std::string &id);
     void resetCurrentTask();
     void finishCurrentTask();

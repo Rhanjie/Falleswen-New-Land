@@ -43,7 +43,6 @@ protected:
     std::string name = "";
     std::string desc = "";
     std::string furtherDesc = "";
-    std::string ownerId = "";
     std::string workerType = "";
 
     int occupiedSpace = 0;

@@ -21,6 +21,7 @@ void MapBuilding::registerForLua() {
             "MapBuilding", sol::constructors<>(),
             "name", sol::property(&MapBuilding::getName, &MapBuilding::setName),
             "desc", sol::readonly_property(&MapBuilding::getDesc),
+            "getEntranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
             "furtherDesc", sol::writeonly_property(&MapBuilding::setFurtherDesc),
             "occupiedSpace", sol::property(&MapBuilding::getOccupiedSpace, &MapBuilding::setResource),
             "capacity", sol::property(&MapBuilding::getCapacity, &MapBuilding::setCapacity),
@@ -29,11 +30,31 @@ void MapBuilding::registerForLua() {
 
             //TODO: Register all properties and methods
     );
+
+    lua->new_usertype<Human>(
+            "Human", sol::constructors<>(),
+            "name", sol::readonly_property(&Human::getName),
+            "currentTask", sol::readonly_property(&Human::getCurrentTask),
+            "isIdle", sol::readonly_property(&Human::isIdle),
+            "isWaiting", sol::readonly_property(&Human::isWaiting),
+
+            "defineTask", &Human::defineTask,
+            "changeTask", &Human::changeTask,
+            "resetCurrentTask", &Human::resetCurrentTask,
+            "finishCurrentTask", &Human::finishCurrentTask
+
+            //TODO: Register all properties and methods
+    );
+
+    lua->new_usertype<TaskGoTo>( //const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId
+            "TaskGoTo", sol::constructors<TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&)>()
+            //TODO: Register all properties and methods
+    );
 }
 
 void MapBuilding::init() {
     if (initFunction) {
-        auto result = initFunction(*this, owner);
+        auto result = initFunction(*this, worker, owner);
 
         if (!result.valid()) {
             sol::error err = result;
@@ -65,8 +86,10 @@ void MapBuilding::update() {
 MapBuilding::~MapBuilding() {
     this->onDestroy();
 
-    owner->removeHuman(ownerId);
-    delete worker;
+    if (worker != nullptr) {
+        owner->removeHuman(worker->getUniqueId());
+        delete worker;
+    }
 }
 
 void MapBuilding::onDestroy() {
@@ -197,8 +220,11 @@ void MapBuilding::setName(const std::string& name) {
 }
 
 void MapBuilding::createWorker() {
-    owner->removeHuman(ownerId);
-    delete worker;
+    if (worker != nullptr) {
+        owner->removeHuman(worker->getUniqueId());
+        delete worker;
+    }
 
     worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnder, owner);
+    owner->addHuman(worker->getUniqueId(), worker);
 }

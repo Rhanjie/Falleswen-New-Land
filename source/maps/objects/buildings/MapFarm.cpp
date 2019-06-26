@@ -121,11 +121,11 @@ void MapFarm::registerTasks() {
         worker->resetCurrentTask();
     });
 
-    worker->defineTask("backToWork", backToWork);
+    /*worker->defineTask("backToWork", backToWork);
     worker->defineTask("goToWheat", goToWheat);
     worker->defineTask("gatherWheat", gatherWheat);
     worker->defineTask("bringWheat", bringWheat);
-    worker->defineTask("backToStockpile", backToStockpile);
+    worker->defineTask("backToStockpile", backToStockpile);*/
 }
 
 void MapFarm::sowFields() {

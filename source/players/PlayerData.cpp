@@ -53,9 +53,19 @@ void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
-    if (building->getType() != "cityHall") { //cityHall != nullptr
-        building->init();
+    bool success = false;
 
+    if (building->getType() == "cityHall" && cityHall == nullptr) {
+        cityHall = building;
+        success = true;
+    }
+
+    else if (building->getType() != "cityHall" && cityHall != nullptr)
+        success = true;
+
+
+    if (success) {
+        building->init();
         buildings.emplace_back(building);
 
         std::string type = building->getType();
@@ -63,17 +73,6 @@ void PlayerData::registerBuilding(MapBuilding* building) {
             buildings.back()->setLevel(buildingsData[type].level);
             buildings.back()->setEfficiency(buildingsData[type].efficiency);
         }
-    }
-
-    else if (building->getType() == "cityHall") {
-        //cityHall = dynamic_cast<MapCityHall*>(building);
-
-        cityHall = building;
-
-        building->init();
-        buildings.emplace_back(building);
-
-        //this->addBasicBuildings();
     }
 }
 
