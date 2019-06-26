@@ -20,8 +20,9 @@ public:
     ~Human();
 
     void update() override;
+    static void registerForLua();
 
-    void defineTask(const std::string &id, TaskGoTo& task);
+    void defineTask(const std::string &id, TaskGoTo* task);
     void changeTask(const std::string &id);
     void resetCurrentTask();
     void finishCurrentTask();
@@ -67,7 +68,6 @@ private:
     float speed = 50;
 
     void setNewTileUnderFeet();
-    void registerForLua();
     void loadLuaValues(const ExTexture &texture) override;
 };
 

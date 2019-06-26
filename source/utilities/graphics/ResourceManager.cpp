@@ -103,6 +103,8 @@ void ResourceManager::loadAll() {
     }*/
 
     Logger::info("All textures are loaded");
+
+    Human::registerForLua();
 }
 
 ExTexture &ResourceManager::getTexture(std::string id) {

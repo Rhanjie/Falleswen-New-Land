@@ -17,7 +17,7 @@ buildings = {
         woodCost = 0,
         stoneCost = 0,
 
-        init = function(building, worker, owner)
+        init = function(building, owner)
             print("\"updatePlayer\" activated!")
 
             owner:addMaxPeople(5);
@@ -90,7 +90,7 @@ buildings = {
         woodCost = 5,
         stoneCost = 2,
 
-        init = function(building, worker, owner)
+        init = function(building, owner)
             print("\"updatePlayer\" activated!")
 
             owner:addMaxPeople(5)
@@ -131,33 +131,25 @@ buildings = {
         stoneCost = 0,
         workerType = "woodcutter",
 
-        init = function(building, worker, owner)
+        init = function(building, owner)
             print("\"updatePlayer\" activated!")
-            building:createWorker();
-            buildings.woodCamp:registerTasks(building, worker, owner)
-        end,
+            local worker = building:createWorker();
+            buildings.woodCamp:registerTasks(building, owner)
 
-        update = function(building, worker, owner)
-            if worker == nil then
-                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity);
-
-            else
-                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity) .. "\nWorker: " .. worker.name;
-
-                if worker.isIdle then
-                    --worker:changeTask("backToWork");
-
-                    --[[ DEBUG ]]
-                    --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
-                    local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
-                    worker:defineTask("backToWork", backToWork)
-                    worker:changeTask("backToWork")
-                end
-            end
+            --local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
+            local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.centerPosition, "walk")
+            worker:defineTask("backToWork", backToWork)
+            worker:changeTask("backToWork")
         end,
 
         registerTasks = function(building, worker, owner)
             print("\"registerTasks\" activated!")
+
+            --if not worker == nil then
+            --local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
+            --worker:defineTask("backToWork", backToWork)
+            --worker:changeTask("backToWork")
+            --end
 
             --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
             --local backToWork = TaskGoTo.new() --            <- here it's ok
@@ -178,6 +170,25 @@ buildings = {
             });
             worker:defineTask("backToWork", backToWork);
             ]]
+        end,
+
+        update = function(building, worker, owner)
+            if worker == nil then
+                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity);
+
+            else
+                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity) .. "\nWorker: " .. worker.name;
+
+                if worker.isIdle then
+                    worker:changeTask("backToWork");
+
+                    --[[ DEBUG ]]
+                    --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
+                    --[[local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
+                    worker:defineTask("backToWork", backToWork)
+                    worker:changeTask("backToWork")]]
+                end
+            end
         end,
 
         drawUi = function(owner)
@@ -208,7 +219,7 @@ buildings = {
         hp = 1000,
         workerType = "farmer",
 
-        init = function(building, worker, owner)
+        init = function(building, owner)
             print("\"updatePlayer\" activated!")
             buildings.farm:registerTasks(owner)
         end,

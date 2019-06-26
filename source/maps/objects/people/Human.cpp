@@ -8,6 +8,7 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
     : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
     this->loadLuaValues(ResourceManager::getTexture(type));
+    this->registerForLua();
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
@@ -29,12 +30,13 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->setNewTileUnderFeet();
     this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
 
-    this->registerForLua();
+
 }
 
 void Human::registerForLua() {
+    std::cout << "TEST1234546743543543535\n";
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    /*lua->new_usertype<Human>(
+    lua->new_usertype<Human>(
             "Human", sol::constructors<>(),
             "name", sol::readonly_property(&Human::getName),
             "currentTask", sol::readonly_property(&Human::getCurrentTask),
@@ -47,7 +49,7 @@ void Human::registerForLua() {
             "finishCurrentTask", &Human::finishCurrentTask
 
             //TODO: Register all properties and methods
-    );*/
+    );
 }
 
 Human::~Human() {
@@ -140,11 +142,11 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::defineTask(const std::string &id, TaskGoTo &task) {
+void Human::defineTask(const std::string &id, TaskGoTo* task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
-    definedTasks[id] = &task;
+    definedTasks[id] = task;
 }
 
 void Human::changeTask(const std::string &id) {

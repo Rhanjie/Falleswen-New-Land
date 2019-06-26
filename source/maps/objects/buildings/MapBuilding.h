@@ -13,8 +13,9 @@ public:
     ~MapBuilding() override;
 
     void init();
+    static void registerForLua();
     void update() override;
-    void createWorker();
+    Human* createWorker();
 
     void DrawUI(UIWindow *window, UILayout *layout) override;
 
@@ -58,7 +59,6 @@ protected:
     void setFurtherDesc(const std::string& text);
 
     void onDestroy();
-    void registerForLua();
     void loadLuaValues(const ExTexture &texture) override;
 };
 

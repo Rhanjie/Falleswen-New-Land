@@ -21,7 +21,7 @@ void MapBuilding::registerForLua() {
             "MapBuilding", sol::constructors<>(),
             "name", sol::property(&MapBuilding::getName, &MapBuilding::setName),
             "desc", sol::readonly_property(&MapBuilding::getDesc),
-            "getEntranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
+            "entranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
             "furtherDesc", sol::writeonly_property(&MapBuilding::setFurtherDesc),
             "occupiedSpace", sol::property(&MapBuilding::getOccupiedSpace, &MapBuilding::setResource),
             "capacity", sol::property(&MapBuilding::getCapacity, &MapBuilding::setCapacity),
@@ -31,30 +31,17 @@ void MapBuilding::registerForLua() {
             //TODO: Register all properties and methods
     );
 
-    lua->new_usertype<Human>(
-            "Human", sol::constructors<>(),
-            "name", sol::readonly_property(&Human::getName),
-            "currentTask", sol::readonly_property(&Human::getCurrentTask),
-            "isIdle", sol::readonly_property(&Human::isIdle),
-            "isWaiting", sol::readonly_property(&Human::isWaiting),
-
-            "defineTask", &Human::defineTask,
-            "changeTask", &Human::changeTask,
-            "resetCurrentTask", &Human::resetCurrentTask,
-            "finishCurrentTask", &Human::finishCurrentTask
-
-            //TODO: Register all properties and methods
-    );
-
     lua->new_usertype<TaskGoTo>( //const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId
-            "TaskGoTo", sol::constructors<TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&)>()
+            "TaskGoTo", sol::constructors<
+                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
+                    TaskGoTo(const std::string&, Human*, sf::Vector2f, const std::string&)>()
             //TODO: Register all properties and methods
     );
 }
 
 void MapBuilding::init() {
     if (initFunction) {
-        auto result = initFunction(*this, worker, owner);
+        auto result = initFunction(*this, owner);
 
         if (!result.valid()) {
             sol::error err = result;
@@ -219,7 +206,7 @@ void MapBuilding::setName(const std::string& name) {
     this->name = name;
 }
 
-void MapBuilding::createWorker() {
+Human* MapBuilding::createWorker() {
     if (worker != nullptr) {
         owner->removeHuman(worker->getUniqueId());
         delete worker;
@@ -227,4 +214,6 @@ void MapBuilding::createWorker() {
 
     worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnder, owner);
     owner->addHuman(worker->getUniqueId(), worker);
+
+    return worker;
 }
