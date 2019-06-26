@@ -2,7 +2,6 @@
 #define IZOGAME_MAPWOODCAMP_H
 
 #include "MapBuilding.h"
-#include "MapCityHall.h"
 #include "../people/Human.h"
 
 class MapWoodCamp final: public MapBuilding {
@@ -12,11 +11,10 @@ public:
 
     ~MapWoodCamp() override;
 
-    void update() override;
-    void updatePlayer() override;
-    void updateWork() override;
+    void updatePlayer();
+    void updateWork();
 
-    virtual void DrawUI(UIWindow *window, UILayout *layout);
+    virtual void DrawUI(UIWindow *window, UILayout *layout) override;
 protected:
     int woodAmount = 0;
 

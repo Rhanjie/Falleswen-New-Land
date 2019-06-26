@@ -13,12 +13,6 @@ MapFarm::~MapFarm() {
     owner->removeHuman(ownerId);
 }
 
-void MapFarm::update() {
-    MapBuilding::update();
-
-    worker->update();
-}
-
 void MapFarm::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, worker);
@@ -116,7 +110,7 @@ void MapFarm::registerTasks() {
     sf::Vector2f stockpilePosition = worker->getOwner()->getCityHall()->getEntranceTile()->getCenterPosition();
     Task* backToStockpile = new TaskGoTo("Taking wheat to the stockpile", worker, stockpilePosition, "walkWithStuff");
     backToStockpile->setBehaviourIfSuccess([this]() -> void {
-        worker->getOwner()->getCityHall()->addResource("food", maxWheatAmount);
+        worker->getOwner()->addResource("food", maxWheatAmount);
 
         worker->finishCurrentTask();
     });

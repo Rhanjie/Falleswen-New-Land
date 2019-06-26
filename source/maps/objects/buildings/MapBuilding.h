@@ -12,13 +12,21 @@ public:
                 Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 
+    void init();
     void update() override;
-    virtual void updatePlayer() = 0;
-    virtual void updateWork() = 0;
+    void createWorker();
+
+    void DrawUI(UIWindow *window, UILayout *layout) override;
 
     void setEfficiency(float multiplier);
     void modifyEfficiency(float multiplier);
 
+    int getOccupiedSpace();
+    void setResource(int amount);
+    int getCapacity();
+    void setCapacity(int capacity);
+
+    void setName(const std::string& name);
     std::string getName();
     std::string getDesc();
     std::string getFullDesc();
@@ -35,12 +43,23 @@ protected:
     std::string name = "";
     std::string desc = "";
     std::string furtherDesc = "";
+    std::string ownerId = "";
+    std::string workerType = "";
 
+    int occupiedSpace = 0;
+    int capacity = 10;
     float efficiency = 2;
-
     int hp = 100;
-    //TODO: Workers
 
+    sol::protected_function initFunction;
+    sol::protected_function updateFunction;
+    sol::protected_function drawUiFunction;
+    sol::protected_function onDestroyFunction;
+
+    void setFurtherDesc(const std::string& text);
+
+    void onDestroy();
+    void registerForLua();
     void loadLuaValues(const ExTexture &texture) override;
 };
 

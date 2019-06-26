@@ -2,7 +2,6 @@
 #define IZOGAME_MAPFARM_H
 
 #include "MapBuilding.h"
-#include "MapCityHall.h"
 
 class MapFarm final: public MapBuilding {
 public:
@@ -11,9 +10,8 @@ public:
 
     ~MapFarm() override;
 
-    void update() override;
-    void updatePlayer() override;
-    void updateWork() override;
+    void updatePlayer();
+    void updateWork();
 
     void DrawUI(UIWindow *window, UILayout *layout) override;
 

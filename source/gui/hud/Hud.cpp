@@ -193,7 +193,7 @@ void Hud::DrawToolbarWndow() {
 
         char food[64] = { "0" };
         if (playerData->getCityHall() != nullptr)
-            sprintf(food, "%i", playerData->getCityHall()->getResource("food"));
+            sprintf(food, "%i", playerData->getResource("food"));
 
         else sprintf(food, "%i", 0);
 
@@ -288,11 +288,10 @@ void Hud::DrawBuildWindow() {
         sf::Vector2f image_size = vec2(20.0f, 19.0f);
 
         char money[64] = { "0" }, wood[64] = { "0" }, stone[64] = { "0" };
-        MapCityHall *cityHall = playerData->getCityHall();
-        if (cityHall) {
-            sprintf(money, "%i", cityHall->getMoney());
-            sprintf(wood, "%i", cityHall->getResource("wood"));
-            sprintf(stone, "%i", cityHall->getResource("stone"));
+        if (playerData) {
+            sprintf(money, "%i", playerData->getMoney());
+            sprintf(wood, "%i", playerData->getResource("wood"));
+            sprintf(stone, "%i", playerData->getResource("stone"));
         }
 
         UIImage(window, &layout, image_size, ResourceManager::getTexture("iconResourceMoney"));

@@ -26,10 +26,28 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    //this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
-
     this->setNewTileUnderFeet();
-    lastTiledPosition = Camera::getMapPosition(this->getPosition());
+    this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
+
+    this->registerForLua();
+}
+
+void Human::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<Human>(
+            "Human", sol::constructors<>(),
+            "name", sol::readonly_property(&Human::getName),
+            "currentTask", sol::readonly_property(&Human::getCurrentTask),
+            "isIdle", sol::readonly_property(&Human::isIdle),
+            "isWaiting", sol::readonly_property(&Human::isWaiting),
+
+            "defineTaks", &Human::defineTask,
+            "changeTask", &Human::changeTask,
+            "resetCurrentTask", &Human::resetCurrentTask,
+            "finishCurrentTask", &Human::finishCurrentTask
+
+            //TODO: Register all properties and methods
+    );
 }
 
 Human::~Human() {

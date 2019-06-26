@@ -181,7 +181,10 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
  */
 void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
     if (owner != nullptr) {
-        if (typeId == "cityHall")
+        objects.insert(std::make_pair(uniqueId, new MapBuilding(typeId, uniqueId,
+                ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+
+        /*if (typeId == "cityHall")
             objects.insert(std::make_pair(uniqueId, new MapCityHall(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
 
@@ -196,6 +199,7 @@ void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& u
         else if (typeId == "farm")
             objects.insert(std::make_pair(uniqueId, new MapFarm(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+                    */
     }
 }
 

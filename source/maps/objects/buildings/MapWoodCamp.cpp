@@ -13,12 +13,6 @@ MapWoodCamp::~MapWoodCamp() {
     owner->removeHuman(ownerId);
 }
 
-void MapWoodCamp::update() {
-    MapBuilding::update();
-
-    worker->update();
-}
-
 void MapWoodCamp::updatePlayer() {
     ownerId = std::to_string(getPosition().x) + std::to_string(getPosition().y);
     owner->addHuman(ownerId, worker);
@@ -36,45 +30,6 @@ void MapWoodCamp::updateWork() {
     if (worker->isIdle()) {
         worker->changeTask("backToWork");
     }
-
-    /*if (worker->getCurrentTask()->getStatus() != Task::UNFINISHED) {
-        worker->
-    }*/
-
-    /*if (worker->isIdle()) {
-        std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
-
-        worker->addNewTask(new TaskGoTo(type, &worker, targetId));
-        worker->addNewTask(new TaskGather(type, &worker, targetId));
-        worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
-    }
-
-    //TODO: Lua support
-    if (worker->isIdle()) {
-        if (woodAmount >= 10) {
-            worker->addNewTask(new TaskGoTo(type, &worker, worker->getOwner()->getCityHall()->getEntranceTile()->getCenterPosition()));
-            //worker->addNewTask(new TaskGive(id, &worker, "tree"));
-            worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
-
-            //TODO: Change that code
-            owner->getCityHall()->addResource("wood", woodAmount);
-            woodAmount = 0;
-        }
-
-        else if (timer >= 3){
-            std::string targetId = "tree" + std::to_string(randInt(1,4)); // We can resolve it later
-            worker->addNewTask(new TaskGoTo(type, &worker, targetId));
-            worker->addNewTask(new TaskGather(type, &worker, targetId));
-            worker->addNewTask(new TaskGoTo(type, &worker, this->getEntranceTile()->getCenterPosition()));
-            //worker->addNewTask(new TaskTake(id, &worker, *woodAmount));
-
-            //TODO: Change that code
-            woodAmount += 5;
-            timer = 0;
-        }
-
-        //else timer += 1 * DeltaTime::getDt();
-    }*/
 }
 
 void MapWoodCamp::loadLuaValues(const ExTexture &texture) {
@@ -135,8 +90,8 @@ void MapWoodCamp::registerTasks() {
     bringPlanks->setBehaviourIfSuccess([this]() -> void {
         int woodCount = 10, stoneCount = 5;
 
-        worker->getOwner()->getCityHall()->addResource("wood", woodCount);
-        worker->getOwner()->getCityHall()->addResource("stone", stoneCount); //TODO: Debug
+        worker->getOwner()->addResource("wood", woodCount);
+        worker->getOwner()->addResource("stone", stoneCount); //TODO: Debug
         worker->finishCurrentTask();
 
         //TODO: Debug

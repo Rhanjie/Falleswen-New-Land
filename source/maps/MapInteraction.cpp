@@ -169,14 +169,14 @@ bool MapInteraction::checkNeededResources(PlayerData& owner, bool takeIt) {
     if (owner.getMoney() < moneyCost)
         return false;
 
-    if (owner.getCityHall()->getResource("wood") < woodCost ||
-        owner.getCityHall()->getResource("stone") < stoneCost)
+    if (owner.getResource("wood") < woodCost ||
+        owner.getResource("stone") < stoneCost)
         return false;
 
     if (takeIt) {
         owner.addMoney(-moneyCost);
-        owner.getCityHall()->addResource("wood", -woodCost);
-        owner.getCityHall()->addResource("stone", -stoneCost);
+        owner.addResource("wood", -woodCost);
+        owner.addResource("stone", -stoneCost);
     }
 
     return true;
