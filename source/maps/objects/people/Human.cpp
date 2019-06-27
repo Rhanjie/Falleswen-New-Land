@@ -29,12 +29,9 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
     this->setNewTileUnderFeet();
     this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
-
-
 }
 
 void Human::registerForLua() {
-    std::cout << "TEST1234546743543543535\n";
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<Human>(
             "Human", sol::constructors<>(),
@@ -142,7 +139,7 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::defineTask(const std::string &id, TaskGoTo* task) {
+void Human::defineTask(const std::string &id, Task* task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 

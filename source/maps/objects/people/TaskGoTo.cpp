@@ -15,6 +15,17 @@ TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& ta
     this->setRange(range);
 }
 
+void TaskGoTo::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<TaskGoTo>(
+            "TaskGoTo", sol::constructors<
+                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
+                    TaskGoTo(const std::string&, Human*, sf::Vector2f, const std::string&)>(),
+            sol::base_classes, sol::bases<Task>()
+            //TODO: Register all properties and methods
+    );
+}
+
 void TaskGoTo::start() {
     Task::start();
 

@@ -8,7 +8,6 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
     this->mapHandle = mapHandle;
     this->hudHandle = hudHandle;
 
-    this->registerForLua();
     this->setInitialResources();
 }
 

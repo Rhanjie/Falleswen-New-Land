@@ -102,9 +102,8 @@ void ResourceManager::loadAll() {
         attributes[textureId].merge(attr[textureId]);
     }*/
 
+    this->registerAllParametersForLua();
     Logger::info("All textures are loaded");
-
-    Human::registerForLua();
 }
 
 ExTexture &ResourceManager::getTexture(std::string id) {
@@ -159,4 +158,14 @@ ResourceManager &ResourceManager::getInstance() {
 
 sol::state *ResourceManager::getLuaHandle() {
     return &luaHandle;
+}
+
+//TODO: Find better way
+void ResourceManager::registerAllParametersForLua() {
+    MapBuilding::registerForLua();
+    PlayerData::registerForLua();
+    Human::registerForLua();
+
+    Task::registerForLua();
+    TaskGoTo::registerForLua();
 }

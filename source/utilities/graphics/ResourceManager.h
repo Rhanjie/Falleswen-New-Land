@@ -32,7 +32,7 @@ private:
     sol::state luaHandle;
 
     ResourceManager() = default;
-
+    void registerAllParametersForLua();
 };
 
 #endif //IZOGAME_RESOURCEMANAGER_H

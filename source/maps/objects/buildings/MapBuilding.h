@@ -13,11 +13,12 @@ public:
     ~MapBuilding() override;
 
     void init();
-    static void registerForLua();
     void update() override;
-    Human* createWorker();
-
     void DrawUI(UIWindow *window, UILayout *layout) override;
+
+    static void registerForLua();
+
+    Human* createWorker();
 
     void setEfficiency(float multiplier);
     void modifyEfficiency(float multiplier);

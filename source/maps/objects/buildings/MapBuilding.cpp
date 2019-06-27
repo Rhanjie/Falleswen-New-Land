@@ -30,13 +30,6 @@ void MapBuilding::registerForLua() {
 
             //TODO: Register all properties and methods
     );
-
-    lua->new_usertype<TaskGoTo>( //const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId
-            "TaskGoTo", sol::constructors<
-                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
-                    TaskGoTo(const std::string&, Human*, sf::Vector2f, const std::string&)>()
-            //TODO: Register all properties and methods
-    );
 }
 
 void MapBuilding::init() {

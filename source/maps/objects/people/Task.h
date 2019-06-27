@@ -18,6 +18,8 @@ public:
     virtual void start();
     virtual void executeTask();
 
+    static void registerForLua();
+
     std::string getId();
     Status getStatus();
 

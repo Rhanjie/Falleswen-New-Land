@@ -22,6 +22,8 @@ public:
     void update();
     void reset();
 
+    static void registerForLua();
+
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
@@ -76,8 +78,6 @@ protected:
     float winterMultiplier = 0.2;
 
     std::map<std::string, ModifiableData>buildingsData;
-
-    void registerForLua();
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };
 
