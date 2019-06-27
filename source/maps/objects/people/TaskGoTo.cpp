@@ -48,7 +48,9 @@ void TaskGoTo::start() {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (status != UNFINISHED)
+    std::cout << "    TaskGoTo::executeTask\n";
+
+    if (pathfinder == nullptr || status != UNFINISHED)
         return;
 
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {

@@ -34,7 +34,7 @@ protected:
     std::string id;
     float multiplier = 2;
 
-    Human* executor;
+    Human* executor = nullptr;
     std::string animationId = "";
 
     std::function<void()> ifSuccess = [&]() {};

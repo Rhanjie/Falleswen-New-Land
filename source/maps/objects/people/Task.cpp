@@ -26,6 +26,9 @@ void Task::executeTask() {
         return;
 
     executor->setAnimation(animationId);
+
+    static int i = 1;
+    std::cout << i++ << ") " << this->getId() << " : "<< this->executor->getName() << "\n";
 }
 
 void Task::reset() {

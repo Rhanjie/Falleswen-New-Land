@@ -46,7 +46,7 @@ void MapFarm::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void MapFarm::registerTasks() {
-    Task* backToWork = new TaskGoTo("Returning to the work", worker, this->getEntranceTile()->getCenterPosition());
+    /*Task* backToWork = new TaskGoTo("Returning to the work", worker, this->getEntranceTile()->getCenterPosition());
     backToWork->setBehaviourIfSuccess([this]() -> void {
         TaskGoTo* nextTask = dynamic_cast<TaskGoTo*>(worker->getTask("goToWheat"));
 
@@ -119,7 +119,7 @@ void MapFarm::registerTasks() {
         worker->wait(2);
 
         worker->resetCurrentTask();
-    });
+    });*/
 
     /*worker->defineTask("backToWork", backToWork);
     worker->defineTask("goToWheat", goToWheat);

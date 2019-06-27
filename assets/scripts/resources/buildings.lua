@@ -137,51 +137,40 @@ buildings = {
             buildings.woodCamp:registerTasks(building, owner)
 
             local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.centerPosition, "walk")
-            backToWork:setBehaviourIfSuccess(function ()
-                print("backToWork:setBehaviourIfSuccess!")
-
+            backToWork:setBehaviourIfSuccess(function()
                 worker:changeTask("findTree");
             end )
 
-            backToWork:setBehaviourIfFail(function ()
-                print("backToWork:setBehaviourIfFail!")
-
+            backToWork:setBehaviourIfFail(function()
                 worker:wait(2);
                 worker:resetCurrentTask();
             end )
 
-            worker:defineTask("backToWork", backToWork)
-            worker:changeTask("backToWork")
-
-
             local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, "walk")
-            findTree:setBehaviourIfSuccess(function ()
-                print("findTree:setBehaviourIfSuccess!")
-
+            findTree:setBehaviourIfSuccess(function()
                 worker:changeTask("cutTree");
             end )
 
-            findTree:setBehaviourIfFail(function ()
-                print("findTree:setBehaviourIfFail!")
-
+            findTree:setBehaviourIfFail(function()
                 worker:wait(2);
                 worker:resetCurrentTask();
             end )
 
-            worker:defineTask("findTree", findTree)
-
             local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather");
-            cutTree:setBehaviourIfSuccess(function ()
+            cutTree:setBehaviourIfSuccess(function()
                 --worker->changeTask("bringWood");
                 worker:changeTask("backToWork");
             end )
 
-            cutTree:setBehaviourIfFail(function ()
+            cutTree:setBehaviourIfFail(function()
                 worker:wait(2);
                 worker:changeTask("backToWork");
             end )
 
+            worker:defineTask("backToWork", backToWork)
+            worker:defineTask("findTree", findTree)
             worker:defineTask("cutTree", cutTree)
+            worker:changeTask("backToWork")
         end,
 
         registerTasks = function(building, worker, owner)

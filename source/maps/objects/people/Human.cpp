@@ -122,7 +122,7 @@ bool Human::isIdle() {
     return currentTask == nullptr;
 }
 
-Task* Human::getCurrentTask() {
+std::shared_ptr<Task> Human::getCurrentTask() {
     return currentTask;
 }
 
@@ -140,15 +140,16 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::defineTask(const std::string &id, Task* task) {
+void Human::defineTask(const std::string &id, TaskGoTo& task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
-    definedTasks[id] = task;
+    //TODO: Problem with inheritance - I do not want raw Task object
+    definedTasks[id] = std::make_shared<TaskGoTo>(task);
 }
 
 void Human::changeTask(const std::string &id) {
-    Task* task = this->getTask(id);
+    std::shared_ptr<Task> task = this->getTask(id);
 
     if (task != nullptr) {
         currentTask = task;
@@ -167,11 +168,11 @@ void Human::finishCurrentTask() {
     currentTask = nullptr;
 }
 
-Task *Human::getTask(const std::string &id) {
+std::shared_ptr<Task> Human::getTask(const std::string &id) {
     if (definedTasks.find(id) == definedTasks.end()) {
         Logger::warning("Task with id '" + id + "' not found!");
 
-        return nullptr;
+        return std::shared_ptr<Task>(nullptr);
     }
 
     return definedTasks[id];
@@ -193,6 +194,6 @@ bool Human::isWaiting() {
     return (timeToWait != 0);
 }
 
-std::map<std::string, Task *>& Human::getTasks() {
+std::map<std::string, std::shared_ptr<Task>>& Human::getTasks() {
     return definedTasks;
 }
