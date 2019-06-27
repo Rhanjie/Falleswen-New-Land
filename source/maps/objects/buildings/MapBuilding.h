@@ -19,6 +19,7 @@ public:
     static void registerForLua();
 
     Human* createWorker();
+    Human* getWorker();
 
     void setEfficiency(float multiplier);
     void modifyEfficiency(float multiplier);
@@ -30,6 +31,8 @@ public:
 
     void setName(const std::string& name);
     std::string getName();
+    void setFurtherDesc(const std::string& text);
+    std::string getFurtherDesc();
     std::string getDesc();
     std::string getFullDesc();
     MapTile* getEntranceTile();
@@ -56,8 +59,6 @@ protected:
     sol::protected_function updateFunction;
     sol::protected_function drawUiFunction;
     sol::protected_function onDestroyFunction;
-
-    void setFurtherDesc(const std::string& text);
 
     void onDestroy();
     void loadLuaValues(const ExTexture &texture) override;

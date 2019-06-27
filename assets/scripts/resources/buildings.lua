@@ -136,57 +136,66 @@ buildings = {
             local worker = building:createWorker();
             buildings.woodCamp:registerTasks(building, owner)
 
-            --local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
             local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.centerPosition, "walk")
+            backToWork:setBehaviourIfSuccess(function ()
+                print("backToWork:setBehaviourIfSuccess!")
+
+                worker:changeTask("findTree");
+            end )
+
+            backToWork:setBehaviourIfFail(function ()
+                print("backToWork:setBehaviourIfFail!")
+
+                worker:wait(2);
+                worker:resetCurrentTask();
+            end )
+
             worker:defineTask("backToWork", backToWork)
             worker:changeTask("backToWork")
+
+
+            local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, "walk")
+            findTree:setBehaviourIfSuccess(function ()
+                print("findTree:setBehaviourIfSuccess!")
+
+                worker:changeTask("cutTree");
+            end )
+
+            findTree:setBehaviourIfFail(function ()
+                print("findTree:setBehaviourIfFail!")
+
+                worker:wait(2);
+                worker:resetCurrentTask();
+            end )
+
+            worker:defineTask("findTree", findTree)
+
+            local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather");
+            cutTree:setBehaviourIfSuccess(function ()
+                --worker->changeTask("bringWood");
+                worker:changeTask("backToWork");
+            end )
+
+            cutTree:setBehaviourIfFail(function ()
+                worker:wait(2);
+                worker:changeTask("backToWork");
+            end )
+
+            worker:defineTask("cutTree", cutTree)
         end,
 
         registerTasks = function(building, worker, owner)
             print("\"registerTasks\" activated!")
-
-            --if not worker == nil then
-            --local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
-            --worker:defineTask("backToWork", backToWork)
-            --worker:changeTask("backToWork")
-            --end
-
-            --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
-            --local backToWork = TaskGoTo.new() --            <- here it's ok
-            --worker:defineTask("backToWork", backToWork) --  <- here not
-            --worker:changeTask("backToWork");
-            --worker:changeTask("test")
-            --[[
-            backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition());
-            Task* backToWork = new TaskGoTo("Returning to the work", worker, this->getEntranceTile()->getCenterPosition());
-            backToWork->setBehaviourIfSuccess([this]() -> void {
-                worker->changeTask("findTree");
-            });
-
-            backToWork->setBehaviourIfFail([this]() -> void {
-                worker->wait(2);
-
-                worker->resetCurrentTask();
-            });
-            worker:defineTask("backToWork", backToWork);
-            ]]
         end,
 
-        update = function(building, worker, owner)
-            if worker == nil then
-                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity);
+        update = function(building, owner)
+            building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity);
 
-            else
-                building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity) .. "\nWorker: " .. worker.name;
+            if not (building.worker == nil) then
+                building.furtherDesc = building.furtherDesc .. "\nWorker: " .. building.worker.name;
 
-                if worker.isIdle then
-                    worker:changeTask("backToWork");
-
-                    --[[ DEBUG ]]
-                    --local backToWork = TaskGoTo.new("Returning to the work", worker, building:getEntranceTile():getCenterPosition(), "idle")
-                    --[[local backToWork = TaskGoTo.new("Returning to the work", worker, "tree", 5, "idle")
-                    worker:defineTask("backToWork", backToWork)
-                    worker:changeTask("backToWork")]]
+                if building.worker.isIdle then
+                    building.worker:changeTask("backToWork");
                 end
             end
         end,

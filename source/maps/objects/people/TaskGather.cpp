@@ -11,6 +11,15 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
     this->remove = remove;
 }
 
+void TaskGather::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<TaskGather>(
+            "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, const std::string&, float, bool, const std::string&)>(),
+            sol::base_classes, sol::bases<Task>()
+            //TODO: Register all properties and methods
+    );
+}
+
 void TaskGather::start() {
     Task::start();
 

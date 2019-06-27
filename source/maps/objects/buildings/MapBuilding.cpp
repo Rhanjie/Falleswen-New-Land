@@ -21,8 +21,9 @@ void MapBuilding::registerForLua() {
             "MapBuilding", sol::constructors<>(),
             "name", sol::property(&MapBuilding::getName, &MapBuilding::setName),
             "desc", sol::readonly_property(&MapBuilding::getDesc),
+            "worker", sol::readonly_property(&MapBuilding::getWorker),
             "entranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
-            "furtherDesc", sol::writeonly_property(&MapBuilding::setFurtherDesc),
+            "furtherDesc", sol::property(&MapBuilding::getFurtherDesc, &MapBuilding::setFurtherDesc),
             "occupiedSpace", sol::property(&MapBuilding::getOccupiedSpace, &MapBuilding::setResource),
             "capacity", sol::property(&MapBuilding::getCapacity, &MapBuilding::setCapacity),
 
@@ -52,7 +53,7 @@ void MapBuilding::update() {
         worker->update();
 
     if (updateFunction) {
-        auto result = updateFunction(*this, worker, owner);
+        auto result = updateFunction(*this, owner);
 
         if (!result.valid()) {
             sol::error err = result;
@@ -209,4 +210,12 @@ Human* MapBuilding::createWorker() {
     owner->addHuman(worker->getUniqueId(), worker);
 
     return worker;
+}
+
+Human *MapBuilding::getWorker() {
+    return worker;
+}
+
+std::string MapBuilding::getFurtherDesc() {
+    return furtherDesc;
 }

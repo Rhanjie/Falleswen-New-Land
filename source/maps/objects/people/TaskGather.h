@@ -12,6 +12,8 @@ public:
     void start() override;
     void executeTask() override;
 
+    static void registerForLua();
+
 private:
     //TODO: Fix clock
     double timer = 0;

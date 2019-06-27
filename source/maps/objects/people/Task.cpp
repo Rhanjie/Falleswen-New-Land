@@ -10,7 +10,9 @@ Task::Task(const std::string& id, Human* executor, const std::string& animationI
 void Task::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<Task>(
-            "Task", sol::constructors<Task(const std::string&, Human*, const std::string&)>()
+            "Task", sol::constructors<Task(const std::string&, Human*, const std::string&)>(),
+            "setBehaviourIfSuccess", &Task::setBehaviourIfSuccess,
+            "setBehaviourIfFail", &Task::setBehaviourIfFail
             //TODO: Register all properties and methods
     );
 }

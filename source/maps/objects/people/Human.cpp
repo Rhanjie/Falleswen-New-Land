@@ -43,7 +43,8 @@ void Human::registerForLua() {
             "defineTask", &Human::defineTask,
             "changeTask", &Human::changeTask,
             "resetCurrentTask", &Human::resetCurrentTask,
-            "finishCurrentTask", &Human::finishCurrentTask
+            "finishCurrentTask", &Human::finishCurrentTask,
+            "wait", &Human::wait
 
             //TODO: Register all properties and methods
     );
