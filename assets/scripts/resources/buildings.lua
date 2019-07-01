@@ -49,7 +49,7 @@ buildings = {
             --]]
         end,
 
-        drawUi = function(owner)
+        drawUi = function(building, owner)
             --[[
             sf::Vector2f button_size = vec2(150.0f, 25.0f);
             layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
@@ -100,7 +100,7 @@ buildings = {
 
         end,
 
-        drawUi = function(owner)
+        drawUi = function(building, owner)
 
         end,
 
@@ -152,14 +152,13 @@ buildings = {
             end )
 
             findTree:setBehaviourIfFail(function()
-                worker:wait(2);
+                worker:wait(3);
                 worker:resetCurrentTask();
             end )
 
             local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather");
             cutTree:setBehaviourIfSuccess(function()
-                --worker->changeTask("bringWood");
-                worker:changeTask("backToWork");
+                worker:changeTask("bringWood");
             end )
 
             cutTree:setBehaviourIfFail(function()
@@ -167,9 +166,38 @@ buildings = {
                 worker:changeTask("backToWork");
             end )
 
-            worker:defineTask("backToWork", backToWork)
-            worker:defineTask("findTree", findTree)
-            worker:defineTask("cutTree", cutTree)
+            local bringWood = TaskGoTo.new("Carrying the wood logs", worker, building.entranceTile.centerPosition, "walkWithStuff")
+            bringWood:setBehaviourIfSuccess(function()
+                worker:wait(2);
+                worker:changeTask("bringPlanks");
+            end )
+
+            bringWood:setBehaviourIfFail(function()
+                worker:wait(2);
+                worker:resetCurrentTask();
+            end )
+
+            local bringPlanks = TaskGoTo.new("Taking wood planks to the stockpile", worker, owner.cityHall.entranceTile.centerPosition, "walkWithStuff")
+            bringPlanks:setBehaviourIfSuccess(function()
+                owner:addResource("wood", 10);
+                owner:addResource("stone", 5); -- TODO: Debug
+                worker:finishCurrentTask();
+
+                if owner ~= nil then
+                    --messageLog.PushMessage("%s gathered %i wood and %i stone!", worker->getName().c_str(), woodCount, stoneCount);
+                end
+            end )
+
+            bringPlanks:setBehaviourIfFail(function()
+                worker:wait(2);
+                worker:resetCurrentTask();
+            end )
+
+            worker:defineTaskGoTo("backToWork", backToWork)
+            worker:defineTaskGoTo("findTree", findTree)
+            worker:defineTaskGather("cutTree", cutTree)
+            worker:defineTaskGoTo("bringWood", bringWood)
+            worker:defineTaskGoTo("bringPlanks", bringPlanks)
             worker:changeTask("backToWork")
         end,
 
@@ -178,19 +206,22 @@ buildings = {
         end,
 
         update = function(building, owner)
-            building.furtherDesc = "\n\nCollected woods: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity);
-
-            if not (building.worker == nil) then
-                building.furtherDesc = building.furtherDesc .. "\nWorker: " .. building.worker.name;
-
-                if building.worker.isIdle then
+            if building.worker ~= nil and building.worker.isIdle then
                     building.worker:changeTask("backToWork");
-                end
             end
         end,
 
-        drawUi = function(owner)
+        drawUi = function(building, owner)
 
+            if building.worker ~= nil then
+                building.furtherDesc = "\n\nWorker: " .. building.worker.name;
+
+                if building.worker.isWaiting then
+                    building.furtherDesc = building.furtherDesc .. "\nCurrent task: Idle (No trees nearby)"
+                else
+                    building.furtherDesc = building.furtherDesc .. "\nCurrent task: " .. building.worker.currentTask.id;
+                end
+            end
         end,
 
         onDestroy = function(owner)
@@ -229,7 +260,7 @@ buildings = {
             print("\"registerTasks\" activated!")
         end,
 
-        drawUi = function(owner)
+        drawUi = function(building, owner)
 
         end,
 

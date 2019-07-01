@@ -13,7 +13,7 @@ public:
     void updatePlayer();
     void updateWork();
 
-    void DrawUI(UIWindow *window, UILayout *layout) override;
+    void drawUI(UIWindow *window, UILayout *layout) override;
 
 protected:
     int wheatAmount = 0;

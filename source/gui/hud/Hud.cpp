@@ -248,7 +248,7 @@ void Hud::DrawSelectionWindow() {
         //UIImage(window, Rect(vec2(21.0f, 28.0f), vec2(120.0f, 120.0f)), texture, &texture_rect);
 
         UILayout layout = UIInitLayout(vec2(0.0f, 55.0f), UILayout_Vertical);
-        target->DrawUI(window, &layout);
+        target->drawUI(window, &layout);
 
         UITheme *theme = UIPushTheme();
         

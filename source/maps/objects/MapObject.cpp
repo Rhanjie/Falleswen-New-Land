@@ -118,7 +118,7 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapRenderedObject::draw(target, states);
 }
 
-void MapObject::DrawUI(UIWindow *window, UILayout *layout) {
+void MapObject::drawUI(UIWindow *window, UILayout *layout) {
 
 }
 

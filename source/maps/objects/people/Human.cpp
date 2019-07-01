@@ -40,7 +40,8 @@ void Human::registerForLua() {
             "isIdle", sol::readonly_property(&Human::isIdle),
             "isWaiting", sol::readonly_property(&Human::isWaiting),
 
-            "defineTask", &Human::defineTask,
+            "defineTaskGoTo", &Human::defineTaskGoTo,
+            "defineTaskGather", &Human::defineTaskGather,
             "changeTask", &Human::changeTask,
             "resetCurrentTask", &Human::resetCurrentTask,
             "finishCurrentTask", &Human::finishCurrentTask,
@@ -140,7 +141,18 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::defineTask(const std::string &id, TaskGoTo& task) {
+void Human::defineTaskGather(const std::string &id, TaskGather& task) {
+    if (definedTasks.find(id) != definedTasks.end())
+        Logger::debug("Found another task used id '" + id + "'! Replaced...");
+
+    //TODO: Problem with inheritance - I do not want raw Task object
+    definedTasks[id] = std::make_shared<TaskGather>(task);
+
+    //std::shared_ptr<Task>test(task);
+    //definedTasks[id].reset(task);
+}
+
+void Human::defineTaskGoTo(const std::string &id, TaskGoTo &task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 

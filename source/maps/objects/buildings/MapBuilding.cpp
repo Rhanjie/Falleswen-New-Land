@@ -163,9 +163,9 @@ void MapBuilding::modifyEfficiency(float multiplier) {
     }
 }
 
-void MapBuilding::DrawUI(UIWindow *window, UILayout *layout) {
+void MapBuilding::drawUI(UIWindow *window, UILayout *layout) {
     if (drawUiFunction) {
-        auto result = drawUiFunction(owner);
+        auto result = drawUiFunction(*this, owner);
 
         if (!result.valid()) {
             sol::error err = result;

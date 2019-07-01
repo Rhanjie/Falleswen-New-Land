@@ -22,7 +22,9 @@ public:
     void update() override;
     static void registerForLua();
 
-    void defineTask(const std::string &id, TaskGoTo& task);
+    void defineTaskGoTo(const std::string &id, TaskGoTo& task);
+    void defineTaskGather(const std::string &id, TaskGather& task);
+
     void changeTask(const std::string &id);
     void resetCurrentTask();
     void finishCurrentTask();

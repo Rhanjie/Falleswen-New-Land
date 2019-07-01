@@ -14,7 +14,7 @@ public:
 
     void init();
     void update() override;
-    void DrawUI(UIWindow *window, UILayout *layout) override;
+    void drawUI(UIWindow *window, UILayout *layout) override;
 
     static void registerForLua();
 

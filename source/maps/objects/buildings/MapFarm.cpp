@@ -155,7 +155,7 @@ void MapFarm::sowFields() {
     }
 }
 
-void MapFarm::DrawUI(UIWindow *window, UILayout *layout) {
+void MapFarm::drawUI(UIWindow *window, UILayout *layout) {
     sf::Vector2f button_size = vec2(150.0f, 25.0f);
     layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
 

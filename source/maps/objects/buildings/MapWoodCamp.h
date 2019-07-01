@@ -14,7 +14,7 @@ public:
     void updatePlayer();
     void updateWork();
 
-    virtual void DrawUI(UIWindow *window, UILayout *layout) override;
+    virtual void drawUI(UIWindow *window, UILayout *layout) override;
 protected:
     int woodAmount = 0;
 

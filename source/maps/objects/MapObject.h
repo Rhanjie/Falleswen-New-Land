@@ -32,7 +32,7 @@ public:
 
     static bool isHigherThanFirst(MapObject *first, MapObject *second);
 
-    virtual void DrawUI(UIWindow *window, UILayout *layout);
+    virtual void drawUI(UIWindow *window, UILayout *layout);
 protected:
     //TODO: Look at this
     sf::Vector2i textureSize = sf::Vector2i(0, 0);

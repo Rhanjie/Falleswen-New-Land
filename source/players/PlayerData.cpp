@@ -16,10 +16,16 @@ void PlayerData::registerForLua() {
     lua->new_usertype<PlayerData>(
             "PlayerData", sol::constructors<>(),
             "money", sol::property(&PlayerData::getMoney, &PlayerData::addMoney),
+            "cityHall", sol::readonly_property(&PlayerData::getCityHall),
 
             "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
             "levelUpBuildings", &PlayerData::levelUpBuildings,
+
+            "getResource", &PlayerData::getResource,
+            "addResource", &PlayerData::addResource,
+            "setResource", &PlayerData::setResource,
+
             "updateEfficiency", &PlayerData::updateEfficiency,
             "addMaxPeople", &PlayerData::addMaxPeople,
             "modifyFoodConsuming", &PlayerData::modifyFoodConsuming,

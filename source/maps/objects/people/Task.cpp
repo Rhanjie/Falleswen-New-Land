@@ -11,6 +11,8 @@ void Task::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<Task>(
             "Task", sol::constructors<Task(const std::string&, Human*, const std::string&)>(),
+            "id", sol::readonly_property(&Task::getId),
+
             "setBehaviourIfSuccess", &Task::setBehaviourIfSuccess,
             "setBehaviourIfFail", &Task::setBehaviourIfFail
             //TODO: Register all properties and methods
@@ -26,9 +28,6 @@ void Task::executeTask() {
         return;
 
     executor->setAnimation(animationId);
-
-    static int i = 1;
-    std::cout << i++ << ") " << this->getId() << " : "<< this->executor->getName() << "\n";
 }
 
 void Task::reset() {
