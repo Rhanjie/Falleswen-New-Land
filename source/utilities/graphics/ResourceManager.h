@@ -2,6 +2,7 @@
 #define IZOGAME_RESOURCEMANAGER_H
 
 #include <SFML/Graphics.hpp>
+#include <experimental/filesystem>
 #include "sol.hpp"
 #include "../Logger.h"
 #include "ExTexture.h"
@@ -13,6 +14,8 @@ public:
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
+
+    //TODO: Delete it. [DEPRECATED]
     static sol::object &getRawAttribute(const std::string &id, const std::string &attr);
 
     ResourceManager(const ResourceManager&) = delete;

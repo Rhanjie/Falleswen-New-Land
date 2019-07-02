@@ -104,7 +104,13 @@ int MapBuilding::getHp() {
 
 void MapBuilding::loadLuaValues(const ExTexture &texture) {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    sol::table data = (*lua)["buildings"][type];
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("Building's data from lua not found!");
+
+        return;
+    }
+
+    sol::table data = (*lua)[type];
 
     if (data["name"] != sol::nil)
         name = data["name"];

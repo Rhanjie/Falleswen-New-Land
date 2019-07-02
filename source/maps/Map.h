@@ -16,7 +16,6 @@
 #include "objects/MapGrowablePlant.h"
 #include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
-#include "objects/buildings/MapWoodCamp.h"
 #include "objects/buildings/MapFarm.h"
 #include "Shadow.h"
 
