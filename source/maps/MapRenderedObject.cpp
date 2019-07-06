@@ -51,11 +51,25 @@ void MapRenderedObject::resetColor() {
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "positionDiffY") != sol::nil)
-        positionDiff.y = ResourceManager::getRawAttribute(type, "positionDiffY").as<float>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
 
-    if (ResourceManager::getRawAttribute(type, "positionDiffX") != sol::nil)
-        positionDiff.x = ResourceManager::getRawAttribute(type, "positionDiffX").as<float>();
+    //TODO: Improve shadow system
+    if (type == "shadow")
+        return;
+
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("MapRenderedObject's data from lua not found! " + type);
+
+        return;
+    }
+
+    sol::table data = (*lua)[type];
+
+    if (data["positionDiffY"] != sol::nil)
+        positionDiff.y = (float)data["positionDiffY"];
+
+    if (data["positionDiffX"] != sol::nil)
+        positionDiff.x = (float)data["positionDiffX"];
 
     sprite.move(positionDiff);
 }

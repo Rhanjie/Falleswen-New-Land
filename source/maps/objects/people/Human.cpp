@@ -8,7 +8,6 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
     : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
     this->loadLuaValues(ResourceManager::getTexture(type));
-    this->registerForLua();
 
     this->animation = new Animation(ResourceManager::getTexture(type));
     this->animation->loadAnimationsFromLua(type);
@@ -145,7 +144,7 @@ void Human::defineTaskGather(const std::string &id, TaskGather& task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
-    //TODO: Problem with inheritance - I do not want raw Task object
+    //TODO: Problem with inheritance
     definedTasks[id] = std::make_shared<TaskGather>(task);
 
     //std::shared_ptr<Task>test(task);
@@ -156,7 +155,6 @@ void Human::defineTaskGoTo(const std::string &id, TaskGoTo &task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
-    //TODO: Problem with inheritance - I do not want raw Task object
     definedTasks[id] = std::make_shared<TaskGoTo>(task);
 }
 
@@ -195,11 +193,20 @@ void Human::wait(float seconds) {
 }
 
 void Human::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "health") != sol::nil)
-        health = ResourceManager::getRawAttribute(type, "health").as<int>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("Human's data from lua not found!");
 
-    if (ResourceManager::getRawAttribute(type, "speed") != sol::nil)
-        speed = ResourceManager::getRawAttribute(type, "speed").as<int>();
+        return;
+    }
+
+    sol::table data = (*lua)[type];
+
+    if (data["health"] != sol::nil)
+        health = data["health"];
+
+    if (data["speed"] != sol::nil)
+        speed = data["speed"];
 }
 
 bool Human::isWaiting() {

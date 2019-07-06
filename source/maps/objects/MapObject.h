@@ -11,7 +11,8 @@
 class MapObject: public MapRenderedObject {
 public:
     MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-              Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true);
+              Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true, bool synchronized = false);
+    ~MapObject();
 
     void update() override;
 
@@ -48,6 +49,7 @@ protected:
     bool centerPosition = false;
     std::vector<MapTile*>tilesUnder;
     Shadow* shadow = nullptr;
+    Animation* animation = nullptr;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);

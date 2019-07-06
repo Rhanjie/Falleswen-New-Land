@@ -203,8 +203,13 @@ void PlayerData::addNewBuilding(const std::string& type) {
         buildingsData[type] = ModifiableData();
 
         std::string iconId = "icon";
-        if (ResourceManager::getRawAttribute(type, "iconTexture") != sol::nil)
-            iconId = ResourceManager::getRawAttribute(type, "iconTexture").as<std::string>();
+        sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+        if ((*lua)[type] != sol::nil) {
+            sol::table data = (*lua)[type];
+
+            if (data["iconTexture"] != sol::nil)
+                iconId = data["iconTexture"];
+        }
 
         hudHandle->pushBuildMenuItem(type, iconId);
     }

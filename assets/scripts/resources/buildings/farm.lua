@@ -4,29 +4,28 @@ farm = {
     objectType = "building",
     iconTexture = "icon_farm",
     positionDiffY = 14,
-    buildBlock = "true",
-    movingBlock = "true",
+    buildBlock = true,
+    movingBlock = true,
     tileWidth = 1,
     tileHeight = 1,
-    useShadow = "true",
+    useShadow = true,
 
     name = "Farm",
     description = "A wheat farm.",
-    cost = 0,
-    buildTime = 0,
+
     hp = 1000,
+    moneyCost = 0,
+    woodCost = 3,
+    stoneCost = 0,
+    buildTime = 0,
     workerType = "farmer",
 
     init = function(building, owner)
         print("\"updatePlayer\" activated!")
-        buildings.farm:registerTasks(owner)
+        farm:registerTasks(owner)
     end,
 
     update = function(building, worker, owner)
-    end,
-
-    registerTasks = function(building, worker, owner)
-        print("\"registerTasks\" activated!")
     end,
 
     drawUi = function(building, owner)

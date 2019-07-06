@@ -56,37 +56,42 @@ void Animation::addSprite(sf::Sprite* sprite) {
 void Animation::loadAnimationsFromLua(const std::string &id) {
     sprites.clear();
 
-    if (ResourceManager::getRawAttribute(id, "animations") != sol::nil) {
-        sol::table animations = ResourceManager::getRawAttribute(id, "animations").as<sol::table>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[id] != sol::nil) {
+        sol::table data = (*lua)[id];
 
-        for (const auto &rawPair : animations) {
-            int index = 1;
-            int columns = 1;
-            float frameTime = 1;
+        if (data["animations"] != sol::nil) {
+            sol::table animations = data["animations"];
 
-            sol::object rawAnimationName = rawPair.first;
-            std::string animationName = rawAnimationName.as<std::string>();
+            for (const auto &rawPair : animations) {
+                int index = 1;
+                int columns = 1;
+                float frameTime = 1;
 
-            sol::object rawAnimationValues = rawPair.second;
-            sol::table animationValues = rawAnimationValues.as<sol::table>();
+                sol::object rawAnimationName = rawPair.first;
+                std::string animationName = rawAnimationName.as<std::string>();
 
-            //TODO: Improve that code
-            int j = 1;
-            for (const auto &values : animationValues) {
-                sol::object rawValue = values.second;
+                sol::object rawAnimationValues = rawPair.second;
+                sol::table animationValues = rawAnimationValues.as<sol::table>();
 
-                switch(j++) {
-                    case 1: index = rawValue.as<int>();
-                    case 2: columns = rawValue.as<int>();
-                    case 3: frameTime = rawValue.as<float>();
-                    default: break;
+                //TODO: Improve that code
+                int j = 1;
+                for (const auto &values : animationValues) {
+                    sol::object rawValue = values.second;
+
+                    switch(j++) {
+                        case 1: index = rawValue.as<int>();
+                        case 2: columns = rawValue.as<int>();
+                        case 3: frameTime = rawValue.as<float>();
+                        default: break;
+                    }
                 }
+
+                this->add(animationName, index, columns, sf::seconds(frameTime));
+
+                if (currAnimName.empty())
+                    this->set(animationName);
             }
-
-            this->add(animationName, index, columns, sf::seconds(frameTime));
-
-            if (currAnimName.empty())
-                this->set(animationName);
         }
     }
 

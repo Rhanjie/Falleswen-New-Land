@@ -5,11 +5,11 @@ woodCamp = {
     iconTexture = "icon_woodcamp",
     positionDiffX = -32,
     positionDiffY = 0,
-    buildBlock = "true",
-    movingBlock = "true",
+    buildBlock = true,
+    movingBlock = true,
     tileWidth = 2,
     tileHeight = 1,
-    useShadow = "true",
+    useShadow = true,
 
     name = "Wood Camp",
     description = "A woodcutter's camp.\n",
@@ -19,7 +19,6 @@ woodCamp = {
     workerType = "woodcutter",
 
     init = function(building, owner)
-        print("\"updatePlayer\" activated!")
         local worker = building:createWorker();
         woodCamp:registerTasks(building, owner)
 

@@ -1,7 +1,7 @@
 fruitBush = {
     texture = "assets/plants/fruit_bush.png",
     colorVariation = {35, 35, 35},
-    useShadow = "true",
+    useShadow = true,
     shadowTexture = "assets/plants/shadow.png",
     shadowX = -4,
     shadowY = -5,

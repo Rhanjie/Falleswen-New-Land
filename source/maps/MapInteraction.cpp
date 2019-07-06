@@ -35,7 +35,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         if (tile != nullptr) {
             tile->setDefaultColor();
 
-            if (!this->checkNeededResources(*map->getPlayer())) {
+            if (!this->checkRequiredResources(*map->getPlayer())) {
                 chosenObject.setColor(sf::Color(255, 0, 0, 120));
 
                 MessageLog &messageLog = map->getPlayer()->GetMessageLog();
@@ -62,19 +62,15 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
         position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 
-        int posDiff;
-        if (ResourceManager::getRawAttribute(chosenId, "positionDiffX") != sol::nil) {
-            posDiff = ResourceManager::getRawAttribute(chosenId, "positionDiffX").as<int>();
-            if (posDiff != 0) {
-                position.x += posDiff;
-            }
-        }
+        sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+        if (lua[chosenId] != sol::nil) {
+            sol::table data = lua[chosenId];
 
-        if (ResourceManager::getRawAttribute(chosenId, "positionDiffY")) {
-            posDiff = ResourceManager::getRawAttribute(chosenId, "positionDiffY").as<int>();
-            if (posDiff != 0) {
-                position.y += posDiff;
-            }
+            if (data["positionDiffY"] != sol::nil)
+                position.y += (int)data["positionDiffY"];
+
+            if (data["positionDiffY"] != sol::nil)
+                position.x += (int)data["positionDiffX"];
         }
 
         chosenObject.setPosition(sf::Vector2f(position));
@@ -84,7 +80,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 MapObject* MapInteraction::buildObject(PlayerData& owner) {
     //TODO: Costs&stuff
 
-    if (canBuild && this->checkNeededResources(owner, true)) {
+    if (canBuild && this->checkRequiredResources(owner, true)) {
         auto object = map->setObject(chosenId, owner);
         
         return object;
@@ -97,12 +93,18 @@ void MapInteraction::setChosenObject(const std::string& id) {
     chosenId = id;
     chosenObject = sf::Sprite();
 
-    this->loadNeededResources();
+    this->updateRequiredResourcesToBuild();
 
     if (!chosenId.empty()) {
         std::string type = "single";
-        if (ResourceManager::getRawAttribute(chosenId, "textureType") != sol::nil)
-            type = ResourceManager::getRawAttribute(chosenId, "textureType").as<std::string>();
+
+        sol::state &lua = *ResourceManager::getInstance().getLuaHandle();
+        if (lua[chosenId] != sol::nil) {
+            sol::table data = lua[chosenId];
+
+            if (data["textureType"] != sol::nil)
+                type = data["textureType"];
+        }
 
         if (type == "multi" || type == "animation")
             chosenObject = *ResourceManager::getMultiSprite(chosenId).getSprite(0, 0);
@@ -123,12 +125,18 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     map->getChosenTiles()->clear();
 
     int tiledWidth = 1;
-    if (ResourceManager::getRawAttribute(chosenId, "tileWidth") != sol::nil)
-        tiledWidth = ResourceManager::getRawAttribute(chosenId, "tileWidth").as<int>();
-
     int tiledHeight = 1;
-    if (ResourceManager::getRawAttribute(chosenId, "tileHeight") != sol::nil)
-        tiledHeight = ResourceManager::getRawAttribute(chosenId, "tileHeight").as<int>();
+
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[chosenId] != sol::nil) {
+        sol::table data = lua[chosenId];
+
+        if (data["tileWidth"] != sol::nil)
+            tiledWidth = (int)data["tileWidth"];
+
+        if (data["tileHeight"] != sol::nil)
+            tiledHeight = (int)data["tileHeight"];
+    }
 
     //Or (ceil(WH / 2.0f) - 1)
     double centeringX = floor(tiledWidth  / 2.0f);
@@ -148,21 +156,29 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     }
 }
 
-void MapInteraction::loadNeededResources() {
+void MapInteraction::updateRequiredResourcesToBuild() {
     moneyCost = 0;
-    if (ResourceManager::getRawAttribute(chosenId, "moneyCost") != sol::nil)
-        moneyCost = ResourceManager::getRawAttribute(chosenId, "moneyCost").as<int>();
-
-    woodCost = 0;
-    if (ResourceManager::getRawAttribute(chosenId, "woodCost") != sol::nil)
-        woodCost = ResourceManager::getRawAttribute(chosenId, "woodCost").as<int>();
-
+    woodCost  = 0;
     stoneCost = 0;
-    if (ResourceManager::getRawAttribute(chosenId, "stoneCost") != sol::nil)
-        stoneCost = ResourceManager::getRawAttribute(chosenId, "stoneCost").as<int>();
+
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+
+    if (chosenId.empty() || (*lua)[chosenId] == sol::nil)
+        return;
+
+    sol::table data = (*lua)[chosenId];
+
+    if (data["moneyCost"] != sol::nil)
+        moneyCost = (int)data["moneyCost"];
+
+    if (data["woodCost"] != sol::nil)
+        woodCost = (int)data["woodCost"];
+
+    if (data["stoneCost"] != sol::nil)
+        stoneCost = (int)data["stoneCost"];
 }
 
-bool MapInteraction::checkNeededResources(PlayerData& owner, bool takeIt) {
+bool MapInteraction::checkRequiredResources(PlayerData& owner, bool takeIt) {
     if(owner.getCityHall() == nullptr)
         return true;
 

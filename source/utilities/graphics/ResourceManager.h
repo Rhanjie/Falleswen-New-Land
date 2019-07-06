@@ -15,9 +15,6 @@ public:
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
 
-    //TODO: Delete it. [DEPRECATED]
-    static sol::object &getRawAttribute(const std::string &id, const std::string &attr);
-
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();
@@ -30,7 +27,6 @@ private:
     std::map<std::string, ExTexture*> textures;
     std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, Animation*> syncAnimations;
-    std::map<std::string, std::map<std::string, sol::object>> attributes;
 
     sol::state luaHandle;
 

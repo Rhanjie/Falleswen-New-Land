@@ -10,12 +10,12 @@ tree = {
     growMaxTime = 20,
     rotationSpeed = 2,
     rotationPower = 1.2,
-    rotationRandomize = "true",
+    rotationRandomize = true,
 
     buildBlock = "false",
-    movingBlock = "true",
+    movingBlock = true,
 
-    useShadow = "true",
+    useShadow = true,
     shadowTexture = "assets/plants/shadow.png",
     shadowX = -6,
     shadowY = -8,

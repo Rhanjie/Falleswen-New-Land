@@ -31,9 +31,6 @@ void ResourceManager::loadAll() {
             for (const auto &rawPair : table) {
                 sol::object rawArg = rawPair.first;
                 sol::object rawValue = rawPair.second;
-
-                if (rawValue != sol::nil)
-                    attributes[file].insert(std::make_pair(rawArg.as<std::string>(), rawValue));
             }
 
             if (luaHandle[file]["texture"] != sol::nil) {
@@ -68,17 +65,12 @@ void ResourceManager::loadAll() {
                 Logger::debug("Texture [" + file + "] loaded!");
 
                 if (type == "animation") {
-                    std::string temp = luaHandle[file]["synchronizedAnim"];
-                    if (temp != std::string()) {
-                        temp = luaHandle[file]["synchronizedAnim"];
-                        if (temp == "true") {
-                            if (luaHandle[file]["animations"] != sol::nil) {
-                                syncAnimations[file] = new Animation(*textures[file]);
-                                Logger::debug("SyncAnimation [" + file + "] loaded!");
+                    bool temp = luaHandle[file]["synchronizedAnim"];
+                    if (temp && luaHandle[file]["animations"] != sol::nil) {
+                        syncAnimations[file] = new Animation(*textures[file]);
+                        Logger::debug("SyncAnimation [" + file + "] loaded!");
 
-                                syncAnimations[file]->loadAnimationsFromLua(file);
-                            }
-                        }
+                        syncAnimations[file]->loadAnimationsFromLua(file);
                     }
                 }
 
@@ -125,22 +117,6 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     }
 
     return *ResourceManager::getInstance().syncAnimations[id];
-}
-
-//TODO: Delete it. [DEPRECATED]
-sol::object &ResourceManager::getRawAttribute(const std::string &id, const std::string &attr) {
-    ResourceManager& resourceManager = ResourceManager::getInstance();
-
-    if (id.empty() || attr.empty())
-        return resourceManager.attributes["default"]["default"];
-
-    if (resourceManager.attributes.find(id) == resourceManager.attributes.end() ||
-        resourceManager.attributes[id].find(attr) == resourceManager.attributes[id].end()) {
-        //Logger::warning("Cannot find attribute " + attr + " for " + id + " resource");
-        return resourceManager.attributes["default"]["default"];
-    }
-
-    return resourceManager.attributes[id][attr];
 }
 
 ResourceManager &ResourceManager::getInstance() {

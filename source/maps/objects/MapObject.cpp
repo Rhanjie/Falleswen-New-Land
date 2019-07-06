@@ -2,7 +2,7 @@
 #include "../Map.h"
 
 MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                     Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile)
+                     Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile, bool synchronized)
     : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
 
@@ -17,11 +17,27 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
 
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
 
+    maxLevel = 1;
     if (texture.getType() == "multi")
         maxLevel = ResourceManager::getMultiSprite(type).getColumns();
-    else maxLevel = 1;
+
+    else if (texture.getType() == "animation") {
+        if (!synchronized) {
+            animation = new Animation(texture);
+            animation->loadAnimationsFromLua(type);
+        }
+
+        else animation = &ResourceManager::getSyncAnimation(type);
+
+        animation->addSprite(&sprite);
+    }
 
     this->setLevel(1);
+}
+
+MapObject::~MapObject() {
+    if (animation != nullptr)
+        animation->removeSprite(&sprite);
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
@@ -39,6 +55,9 @@ void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
 
 void MapObject::update() {
     MapRenderedObject::update();
+
+    if (animation != nullptr)
+        animation->play();
 }
 
 std::string MapObject::getUniqueId() {
@@ -58,42 +77,47 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 }
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "movingBlock") != sol::nil)
-        movingBlock = (ResourceManager::getRawAttribute(type, "movingBlock").as<std::string>() == "true");
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("MapObject's data from lua not found!");
 
-    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
-        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
+        return;
+    }
 
-    if (ResourceManager::getRawAttribute(type, "tileWidth") != sol::nil)
-        tiledSize.x = ResourceManager::getRawAttribute(type, "tileWidth").as<int>();
+    sol::table data = (*lua)[type];
 
-    if (ResourceManager::getRawAttribute(type, "tileHeight") != sol::nil)
-        tiledSize.y = ResourceManager::getRawAttribute(type, "tileHeight").as<int>();
+    if (data["movingBlock"] != sol::nil)
+        movingBlock = data["movingBlock"];
 
-    if (ResourceManager::getRawAttribute(type, "centerPos") != sol::nil)
-        centerPosition = (ResourceManager::getRawAttribute(type, "centerPos").as<std::string>() == "true");
+    if (data["buildBlock"] != sol::nil)
+        buildBlock = data["buildBlock"];
 
-    if (ResourceManager::getRawAttribute(type, "useShadow") != sol::nil &&
-        ResourceManager::getRawAttribute(type, "useShadow").as<std::string>() == "true") {
-        if (ResourceManager::getRawAttribute(type, "shadowX") != sol::nil &&
-            ResourceManager::getRawAttribute(type, "shadowY") != sol::nil) {
+    if (data["tileWidth"] != sol::nil)
+        tiledSize.x = data["tileWidth"];
+
+    if (data["tileHeight"] != sol::nil)
+        tiledSize.y = data["tileHeight"];
+
+    if (data["centerPos"] != sol::nil)
+        centerPosition = data["centerPos"];
+
+    if (data["useShadow"] != sol::nil && data["useShadow"] == true) {
+        if (data["shadowX"] != sol::nil && data["shadowY"] != sol::nil) {
             float shadowScale = 0;
-            if (ResourceManager::getRawAttribute(type, "shadowScale") != sol::nil) {
-                shadowScale = ResourceManager::getRawAttribute(type, "shadowScale").as<float>();
+
+            if (data["shadowScale"] != sol::nil) {
+                shadowScale = data["shadowScale"];
             }
-            shadow = new Shadow(
-                ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
-                    sprite.getPosition().x + ResourceManager::getRawAttribute(type, "shadowX").as<int>(),
-                    sprite.getPosition().y + ResourceManager::getRawAttribute(type, "shadowY").as<int>()
-                ),
-                this->getMapHandle(),
-                shadowScale
-            );
+
+            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
+                    sprite.getPosition().x + (int)data["shadowX"],
+                    sprite.getPosition().y + (int)data["shadowY"]), this->getMapHandle(), shadowScale);
         }
     }
 
-    if (ResourceManager::getRawAttribute(type, "colorVariation") != sol::nil) {
-        auto colorVariation = ResourceManager::getRawAttribute(type, "colorVariation").as<sol::table>();
+    if (data["colorVariation"] != sol::nil) {
+        sol::table colorVariation = data["colorVariation"];
+
         sf::Color color(200,200,200);
         color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
         color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
