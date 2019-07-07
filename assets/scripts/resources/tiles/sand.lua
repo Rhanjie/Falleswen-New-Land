@@ -4,5 +4,5 @@ sand = {
     colorVariation = {40, 10, 40},
     textureType = "multi",
     rows = 1,
-    maxColumns = 3;
+    maxColumns = 3
 }

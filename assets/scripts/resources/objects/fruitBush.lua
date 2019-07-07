@@ -7,6 +7,6 @@ fruitBush = {
     shadowY = -5,
     shadowScale = 0.8,
     config = {
-        food = 3;
-    };
+        food = 3
+    }
 }

@@ -16,6 +16,8 @@ public:
 
     void update() override;
 
+    static void registerForLua();
+
     void levelUp();
     void setLevel(unsigned int newLevel);
     int getCurrentLevel();

@@ -4,5 +4,5 @@ grass = {
     colorVariation = {10, 40, 10},
     textureType = "multi",
     rows = 1,
-    maxColumns = 3;
+    maxColumns = 3
 }

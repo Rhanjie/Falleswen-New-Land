@@ -40,6 +40,17 @@ MapObject::~MapObject() {
         animation->removeSprite(&sprite);
 }
 
+void MapObject::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapObject>(
+            "MapObject", sol::constructors<>(),
+            "currentLevel", sol::property(&MapObject::getCurrentLevel, &MapObject::setLevel),
+            "maxLevel", sol::readonly_property(&MapObject::getMaxLevel)
+
+            //TODO: Register all properties and methods
+    );
+}
+
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
     float newX = sprite.getPosition().x - textureSize.x / 2;
     float newY = sprite.getPosition().y - textureSize.y;

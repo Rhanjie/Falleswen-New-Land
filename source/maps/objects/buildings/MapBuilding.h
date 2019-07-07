@@ -23,6 +23,7 @@ public:
 
     void setEfficiency(float multiplier);
     void modifyEfficiency(float multiplier);
+    float getEfficiency();
 
     int getOccupiedSpace();
     void setResource(int amount);

@@ -189,9 +189,7 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();
 
-        //tile->getSprite().setColor(sf::Color::Yellow);
-
-        if (object != nullptr && object->getType() == id)
+        if (object != nullptr && object->getType() == id && object->isMaxLevel())
             return tile;
     }
 

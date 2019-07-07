@@ -26,8 +26,11 @@ void MapBuilding::registerForLua() {
             "furtherDesc", sol::property(&MapBuilding::getFurtherDesc, &MapBuilding::setFurtherDesc),
             "occupiedSpace", sol::property(&MapBuilding::getOccupiedSpace, &MapBuilding::setResource),
             "capacity", sol::property(&MapBuilding::getCapacity, &MapBuilding::setCapacity),
+            "efficiency", sol::property(&MapBuilding::getEfficiency, &MapBuilding::setEfficiency),
+            "modifyEfficiency", &MapBuilding::modifyEfficiency,
 
-            "createWorker", &MapBuilding::createWorker
+            "createWorker", &MapBuilding::createWorker,
+            sol::base_classes, sol::bases<MapObject>()
 
             //TODO: Register all properties and methods
     );
@@ -53,7 +56,7 @@ void MapBuilding::update() {
         worker->update();
 
     if (updateFunction) {
-        auto result = updateFunction(*this, owner);
+        auto result = updateFunction(*this, worker, owner);
 
         if (!result.valid()) {
             sol::error err = result;
@@ -169,9 +172,13 @@ void MapBuilding::modifyEfficiency(float multiplier) {
     }
 }
 
+float MapBuilding::getEfficiency() {
+    return efficiency;
+}
+
 void MapBuilding::drawUI(UIWindow *window, UILayout *layout) {
     if (drawUiFunction) {
-        auto result = drawUiFunction(*this, owner);
+        auto result = drawUiFunction(*this, worker, owner);
 
         if (!result.valid()) {
             sol::error err = result;

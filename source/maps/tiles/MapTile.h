@@ -12,7 +12,7 @@ public:
 
     MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
             int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
-    ~MapTile();
+    ~MapTile() override;
 
     MapTile(const MapTile &mapTile);
 

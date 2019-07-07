@@ -15,6 +15,7 @@ void TaskGather::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGather>(
             "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, const std::string&, float, bool, const std::string&)>(),
+            "target", sol::readonly_property(&TaskGather::getTarget),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
     );
@@ -60,4 +61,12 @@ void TaskGather::reset() {
     target = nullptr;
 
     Task::reset();
+}
+
+MapObject *TaskGather::getTarget() {
+    //TODO: Target nullptr if deleted code below
+    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
+    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+
+    return target;
 }

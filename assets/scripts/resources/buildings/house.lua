@@ -25,10 +25,10 @@ house = {
     update = function(building, worker, owner)
     end,
 
-    drawUi = function(building, owner)
+    drawUi = function(building, worker, owner)
     end,
 
     onDestroy = function(owner)
-        owner:addMaxPeople(-5);
+        owner:addMaxPeople(-5)
     end
 }

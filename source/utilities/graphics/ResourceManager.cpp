@@ -130,6 +130,7 @@ sol::state *ResourceManager::getLuaHandle() {
 
 //TODO: Find better way
 void ResourceManager::registerAllParametersForLua() {
+    MapObject::registerForLua();
     MapBuilding::registerForLua();
     PlayerData::registerForLua();
     Human::registerForLua();

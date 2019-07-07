@@ -19,64 +19,63 @@ woodCamp = {
     workerType = "woodcutter",
 
     init = function(building, owner)
-        local worker = building:createWorker();
-        woodCamp:registerTasks(building, owner)
+        local worker = building:createWorker()
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.centerPosition, "walk")
         backToWork:setBehaviourIfSuccess(function()
-            worker:changeTask("findTree");
+            worker:changeTask("findTree")
         end )
 
         backToWork:setBehaviourIfFail(function()
-            worker:wait(2);
-            worker:resetCurrentTask();
+            worker:wait(2)
+            worker:resetCurrentTask()
         end )
 
         local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, "walk")
         findTree:setBehaviourIfSuccess(function()
-            worker:changeTask("cutTree");
+            worker:changeTask("cutTree")
         end )
 
         findTree:setBehaviourIfFail(function()
-            worker:wait(3);
-            worker:resetCurrentTask();
+            worker:wait(3)
+            worker:resetCurrentTask()
         end )
 
-        local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather");
+        local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather")
         cutTree:setBehaviourIfSuccess(function()
-            worker:changeTask("bringWood");
+            worker:changeTask("bringWood")
         end )
 
         cutTree:setBehaviourIfFail(function()
-            worker:wait(2);
-            worker:changeTask("backToWork");
+            worker:wait(2)
+            worker:changeTask("backToWork")
         end )
 
         local bringWood = TaskGoTo.new("Carrying the wood logs", worker, building.entranceTile.centerPosition, "walkWithStuff")
         bringWood:setBehaviourIfSuccess(function()
-            worker:wait(2);
-            worker:changeTask("bringPlanks");
+            worker:wait(2)
+            worker:changeTask("bringPlanks")
         end )
 
         bringWood:setBehaviourIfFail(function()
-            worker:wait(2);
-            worker:resetCurrentTask();
+            worker:wait(2)
+            worker:resetCurrentTask()
         end )
 
         local bringPlanks = TaskGoTo.new("Taking wood planks to the stockpile", worker, owner.cityHall.entranceTile.centerPosition, "walkWithStuff")
         bringPlanks:setBehaviourIfSuccess(function()
-            owner:addResource("wood", 10);
-            owner:addResource("stone", 5); -- TODO: Debug
-            worker:finishCurrentTask();
+            owner:addResource("wood", 10)
+            owner:addResource("stone", 5) -- TODO: Debug
+            worker:finishCurrentTask()
 
             if owner ~= nil then
-                --messageLog.PushMessage("%s gathered %i wood and %i stone!", worker->getName().c_str(), woodCount, stoneCount);
+                --messageLog.PushMessage("%s gathered %i wood and %i stone!", worker->getName().c_str(), woodCount, stoneCount)
             end
         end )
 
         bringPlanks:setBehaviourIfFail(function()
-            worker:wait(2);
-            worker:resetCurrentTask();
+            worker:wait(2)
+            worker:resetCurrentTask()
         end )
 
         worker:defineTaskGoTo("backToWork", backToWork)
@@ -87,49 +86,44 @@ woodCamp = {
         worker:changeTask("backToWork")
     end,
 
-    registerTasks = function(building, worker, owner)
-        print("\"registerTasks\" activated!")
-    end,
-
-    update = function(building, owner)
-        if building.worker ~= nil and building.worker.isIdle then
-            building.worker:changeTask("backToWork");
+    update = function(building, worker, owner)
+        if worker ~= nil and worker.isIdle then
+            worker:changeTask("backToWork")
         end
     end,
 
-    drawUi = function(building, owner)
-        if building.worker ~= nil then
-            building.furtherDesc = "\n\nWorker: " .. building.worker.name;
+    drawUi = function(building, worker, owner)
+        if worker ~= nil then
+            building.furtherDesc = "\n\nWorker: " .. worker.name
 
-            if building.worker.isWaiting then
+            if worker.isWaiting then
                 building.furtherDesc = building.furtherDesc .. "\nCurrent task: Idle (No trees nearby)"
             else
-                building.furtherDesc = building.furtherDesc .. "\nCurrent task: " .. building.worker.currentTask.id;
+                building.furtherDesc = building.furtherDesc .. "\nCurrent task: " .. worker.currentTask.id
             end
         end
 
         --[[
-        sf::Vector2f button_size = vec2(150.0f, 25.0f);
-        layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
+        sf::Vector2f button_size = vec2(150.0f, 25.0f)
+        layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left
 
-        UILayout newLayout = UIInitLayout(vec2(layout->at.x, layout->at.y + 5), UILayout_Horizontal);
-        UIImage(window, &newLayout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"));
-        UILabel(window, &newLayout, worker->getName());
+        UILayout newLayout = UIInitLayout(vec2(layout->at.x, layout->at.y + 5), UILayout_Horizontal)
+        UIImage(window, &newLayout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"))
+        UILabel(window, &newLayout, worker->getName())
 
-        UILabel(window, layout, taskInfo);
-        UILabel(window, layout, "");
+        UILabel(window, layout, taskInfo)
+        UILabel(window, layout, "")
 
         if (UIButton(window, button_size, layout, "Dismiss Worker") == ButtonState::CLICKED) {
-            owner->removeHuman(ownerId);
+            owner->removeHuman(ownerId)
         }
 
         if (UIButton(window, button_size, layout, "Assign Worker") == ButtonState::CLICKED) {
-            this->updatePlayer();
+            this->updatePlayer()
         }
         ]]
     end,
 
     onDestroy = function(owner)
-        print("\"onDestroy\" activated!")
     end
 }

@@ -4,5 +4,5 @@ dirt = {
     colorVariation = {20, 20, 40},
     textureType = "multi",
     rows = 1,
-    maxColumns = 3;
+    maxColumns = 3
 }
