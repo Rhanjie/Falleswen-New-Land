@@ -30,7 +30,7 @@ public:
     virtual void update(){};
 
     void setColor(int r, int g, int b);
-    void setDefaultColor();
+    void saveCurrentColor();
     void resetColor();
 
     int getRedColor();

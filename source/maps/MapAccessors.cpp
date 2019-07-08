@@ -122,7 +122,7 @@ void Map::setChosenTile(const std::string newId) {
         }
 
         tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
-        tile.setDefaultColor();
+        tile.saveCurrentColor();
 
         needUpdate = true;
     }
@@ -189,7 +189,7 @@ void Map::setTile(const std::string newId, unsigned int index) {
         }
 
         tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
-        tiles[index].setDefaultColor();
+        tiles[index].saveCurrentColor();
 
         needUpdate = true;
     }
@@ -317,7 +317,6 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
 
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
-
 
         if (data["positionDiffY"] != sol::nil)
             position.x -= (int)data["positionDiffX"];

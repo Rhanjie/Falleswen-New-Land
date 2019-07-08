@@ -55,7 +55,7 @@ void MapRenderedObject::setPosition(sf::Vector2f newPosition) {
     sprite.setPosition(newPosition);
 }
 
-void MapRenderedObject::setDefaultColor() {
+void MapRenderedObject::saveCurrentColor() {
     normalColor = sprite.getColor();
 }
 
@@ -103,7 +103,7 @@ Map *MapRenderedObject::getMapHandle() {
 
 void MapRenderedObject::setColor(int r, int g, int b) {
     sprite.setColor(sf::Color(r, g, b));
-    this->setDefaultColor();
+    this->saveCurrentColor();
 }
 
 int MapRenderedObject::getRedColor() {

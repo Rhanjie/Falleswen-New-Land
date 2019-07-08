@@ -23,7 +23,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     map->setChosenObject(map->getVisibleObject(position));
 
     if (map->getChosenObject() != nullptr) {
-        map->getChosenObject()->setDefaultColor();
+        map->getChosenObject()->saveCurrentColor();
         map->getChosenObject()->getSprite().setColor(sf::Color(100, 100, 100, 100));
         map->getChosenObject()->setShadowAlpha(80);
     }
@@ -33,7 +33,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
     for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
-            tile->setDefaultColor();
+            tile->saveCurrentColor();
 
             if (!this->checkRequiredResources(*map->getPlayer())) {
                 chosenObject.setColor(sf::Color(255, 0, 0, 120));

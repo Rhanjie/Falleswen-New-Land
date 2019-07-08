@@ -30,9 +30,9 @@ public:
     void setHeight(int height);
     Animation* getAnimation();
 
+    void setDefaultColor();
 
     void addNewPathfind(const std::string &id);
-
     void setNodeState(const std::string &id, Node::State newState);
     void setState(State newState);
     State getState();
@@ -50,6 +50,7 @@ protected:
 
     State state = State::NotCollision;
     Animation* animation = nullptr;
+    sf::Color defaultColor;
 
     bool synchronized = false;
     bool buildBlock = false;

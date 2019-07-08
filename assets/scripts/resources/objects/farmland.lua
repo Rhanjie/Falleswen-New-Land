@@ -17,10 +17,6 @@ farmland = {
     buildBlock = false,
     useShadow = false,
 
-    defaultRed = 0,
-    defaultGreen = 0,
-    defaultBlue = 0,
-
     init = function(object)
         local tile = object.lowestTile
 
@@ -29,19 +25,15 @@ farmland = {
             local g = 61  + math.random(-3, 7)
             local b = 30  + math.random(-10, 7)
 
-            farmland.defaultRed     = tile.red
-            farmland.defaultGreen   = tile.green
-            farmland.defaultBlue    = tile.blue
-
             tile:setColor(r, g, b)
         end
     end,
 
     onDestroy = function(object)
-        local tile = object.tilesUnder[0]
+        local tile = object.tilesUnder[1]
 
         if tile ~= nil then
-            tile:setColor(farmland.defaultRed, farmland.defaultGreen, farmland.defaultBlue)
+            tile:setDefaultColor()
         end
     end
 }

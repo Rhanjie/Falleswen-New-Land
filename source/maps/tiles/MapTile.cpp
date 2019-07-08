@@ -27,6 +27,9 @@ MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f
 
         animation->addSprite(&sprite);
     }
+
+    defaultColor = sprite.getColor();
+    this->saveCurrentColor();
 }
 
 MapTile::~MapTile() {
@@ -42,6 +45,7 @@ MapTile::MapTile(const MapTile &mapTile)
     buildBlock      = mapTile.buildBlock;
     state           = mapTile.state;
     height          = mapTile.height;
+    defaultColor    = mapTile.defaultColor;
 
 
     if (mapTile.animation != nullptr) {
@@ -63,6 +67,7 @@ void MapTile::registerForLua() {
     lua->new_usertype<MapTile>(
             "MapTile", sol::constructors<>(),
             "centerPosition", sol::readonly_property(&MapTile::getCenterPosition),
+            "setDefaultColor", &MapTile::setDefaultColor,
             sol::base_classes, sol::bases<MapRenderedObject>()
 
             //TODO: Register all properties and methods
@@ -167,4 +172,10 @@ MapTile* MapTile::getParent(const std::string &id) {
         return parents[id];
 
     else return nullptr;
+}
+
+void MapTile::setDefaultColor() {
+    std::cout << (int)defaultColor.r << " " << (int)defaultColor.g << " " << (int)defaultColor.b << std::endl;
+
+    this->setColor((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
 }
