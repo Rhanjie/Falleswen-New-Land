@@ -14,7 +14,9 @@ public:
               Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true, bool synchronized = false);
     ~MapObject();
 
+    virtual void init();
     void update() override;
+    virtual void drawUI(UIWindow *window, UILayout *layout);
 
     static void registerForLua();
 
@@ -35,7 +37,6 @@ public:
 
     static bool isHigherThanFirst(MapObject *first, MapObject *second);
 
-    virtual void drawUI(UIWindow *window, UILayout *layout);
 protected:
     //TODO: Look at this
     sf::Vector2i textureSize = sf::Vector2i(0, 0);
@@ -53,11 +54,17 @@ protected:
     Shadow* shadow = nullptr;
     Animation* animation = nullptr;
 
+    sol::protected_function initFunction;
+    sol::protected_function updateFunction;
+    sol::protected_function drawUiFunction;
+    sol::protected_function onDestroyFunction;
+
+    virtual void onDestroy();
+    void updateLevel();
+
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
     void loadLuaValues(const ExTexture &texture) override;
-    void updateLevel();
-
 };
 
 

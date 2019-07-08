@@ -10,7 +10,6 @@ house = {
     movingBlock = true,
     tileWidth = 1,
     tileHeight = 1,
-    useShadow = true,
 
     name = "House",
     description = "House for your people. Can accommodate five men.",

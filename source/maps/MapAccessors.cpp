@@ -318,6 +318,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
+
         if (data["positionDiffY"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
@@ -327,6 +328,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
 
         if (object != nullptr) {
             objects.erase(object->getUniqueId());
+            delete object;
             needUpdate = true;
         }
 

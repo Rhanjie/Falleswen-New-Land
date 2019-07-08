@@ -9,7 +9,6 @@ woodCamp = {
     movingBlock = true,
     tileWidth = 2,
     tileHeight = 1,
-    useShadow = true,
 
     name = "Wood Camp",
     description = "A woodcutter's camp.\n",

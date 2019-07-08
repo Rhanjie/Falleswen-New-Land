@@ -27,14 +27,6 @@ MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f
 
         animation->addSprite(&sprite);
     }
-
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    lua->new_usertype<MapTile>(
-            "MapTile", sol::constructors<>(),
-            "centerPosition", sol::readonly_property(&MapTile::getCenterPosition)
-
-            //TODO: Register all properties and methods
-    );
 }
 
 MapTile::~MapTile() {
@@ -64,6 +56,17 @@ MapTile::MapTile(const MapTile &mapTile)
             animation->addSprite(&sprite);
         }
     }
+}
+
+void MapTile::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapTile>(
+            "MapTile", sol::constructors<>(),
+            "centerPosition", sol::readonly_property(&MapTile::getCenterPosition),
+            sol::base_classes, sol::bases<MapRenderedObject>()
+
+            //TODO: Register all properties and methods
+    );
 }
 
 void MapTile::update() {

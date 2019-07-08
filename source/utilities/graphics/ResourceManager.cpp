@@ -17,7 +17,7 @@ void ResourceManager::loadAll() {
     textures["delete"] = auxiliaryTexture;
     Logger::debug("Texture [delete] loaded!");
 
-    luaHandle.open_libraries(sol::lib::base, sol::lib::package);
+    luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
 
     for (const auto& entry : fs::recursive_directory_iterator("assets/scripts/resources")) {
         std::string file = entry.path().filename().string();
@@ -130,6 +130,8 @@ sol::state *ResourceManager::getLuaHandle() {
 
 //TODO: Find better way
 void ResourceManager::registerAllParametersForLua() {
+    MapRenderedObject::registerForLua();
+    MapTile::registerForLua();
     MapObject::registerForLua();
     MapBuilding::registerForLua();
     PlayerData::registerForLua();

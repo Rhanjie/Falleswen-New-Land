@@ -8,7 +8,6 @@ cityHall = {
     movingBlock = true,
     tileWidth = 2,
     tileHeight = 2,
-    useShadow = true,
 
     name = "City Hall",
     description = "A heart of the entire city.",

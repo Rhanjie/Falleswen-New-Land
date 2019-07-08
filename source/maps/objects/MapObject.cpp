@@ -38,6 +38,19 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
 MapObject::~MapObject() {
     if (animation != nullptr)
         animation->removeSprite(&sprite);
+
+    this->onDestroy();
+}
+
+void MapObject::onDestroy() {
+    if (onDestroyFunction) {
+        auto result = onDestroyFunction(*this);
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
 }
 
 void MapObject::registerForLua() {
@@ -45,10 +58,24 @@ void MapObject::registerForLua() {
     lua->new_usertype<MapObject>(
             "MapObject", sol::constructors<>(),
             "currentLevel", sol::property(&MapObject::getCurrentLevel, &MapObject::setLevel),
-            "maxLevel", sol::readonly_property(&MapObject::getMaxLevel)
+            "maxLevel", sol::readonly_property(&MapObject::getMaxLevel),
+            "tilesUnder", &MapObject::tilesUnder,
+            "lowestTile", sol::readonly_property(&MapObject::getLowestTile),
+            sol::base_classes, sol::bases<MapRenderedObject>()
 
             //TODO: Register all properties and methods
     );
+}
+
+void MapObject::init() {
+    if (initFunction) {
+        auto result = initFunction(*this);
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
 }
 
 void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
@@ -66,6 +93,15 @@ void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
 
 void MapObject::update() {
     MapRenderedObject::update();
+
+    if (updateFunction) {
+        auto result = updateFunction(*this);
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
 
     if (animation != nullptr)
         animation->play();
@@ -112,6 +148,19 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
     if (data["centerPos"] != sol::nil)
         centerPosition = data["centerPos"];
 
+    if (data["init"] != sol::nil)
+        initFunction = data["init"];
+
+    if (data["update"] != sol::nil)
+        updateFunction = data["update"];
+
+    if (data["drawUi"] != sol::nil)
+        drawUiFunction = data["drawUi"];
+
+    if (data["onDestroy"] != sol::nil)
+        onDestroyFunction = data["onDestroy"];
+
+    //TODO: Change shadow system
     if (data["useShadow"] != sol::nil && data["useShadow"] == true) {
         if (data["shadowX"] != sol::nil && data["shadowY"] != sol::nil) {
             float shadowScale = 0;
@@ -154,7 +203,14 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void MapObject::drawUI(UIWindow *window, UILayout *layout) {
+    if (drawUiFunction) {
+        auto result = drawUiFunction(*this);
 
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
 }
 
 //TODO: Improve sort method

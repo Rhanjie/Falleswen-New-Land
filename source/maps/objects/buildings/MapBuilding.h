@@ -12,7 +12,7 @@ public:
                 Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 
-    void init();
+    void init() override;
     void update() override;
     void drawUI(UIWindow *window, UILayout *layout) override;
 
@@ -56,12 +56,7 @@ protected:
     float efficiency = 2;
     int hp = 100;
 
-    sol::protected_function initFunction;
-    sol::protected_function updateFunction;
-    sol::protected_function drawUiFunction;
-    sol::protected_function onDestroyFunction;
-
-    void onDestroy();
+    void onDestroy() override;
     void loadLuaValues(const ExTexture &texture) override;
 };
 

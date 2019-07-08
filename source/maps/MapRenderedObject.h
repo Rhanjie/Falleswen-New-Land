@@ -13,6 +13,8 @@ public:
     MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle);
     virtual ~MapRenderedObject();
 
+    static void registerForLua();
+
     sf::Sprite &getSprite();
     //void setSprite(const sf::Texture &texture);
 
@@ -21,14 +23,19 @@ public:
     //virtual because humans' position is centered on his feet
     virtual sf::Vector2f getPosition() const;
     virtual void setPosition(sf::Vector2f newPosition);
-    sf::Vector2f getCenterPosition() const;
 
+    sf::Vector2f getCenterPosition() const;
     sf::Vector2i getSize() const;
 
     virtual void update(){};
 
+    void setColor(int r, int g, int b);
     void setDefaultColor();
     void resetColor();
+
+    int getRedColor();
+    int getGreenColor();
+    int getBlueColor();
 
     Map* getMapHandle();
 

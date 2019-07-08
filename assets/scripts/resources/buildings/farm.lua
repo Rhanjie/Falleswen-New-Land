@@ -8,7 +8,6 @@ farm = {
     movingBlock = true,
     tileWidth = 1,
     tileHeight = 1,
-    useShadow = true,
 
     name = "Farm",
     description = "A wheat farm.",

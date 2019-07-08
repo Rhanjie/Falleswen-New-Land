@@ -14,7 +14,20 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     this->mapHandle = mapHandle;
 }
 
-MapRenderedObject::~MapRenderedObject() {
+MapRenderedObject::~MapRenderedObject() = default;
+
+void MapRenderedObject::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapRenderedObject>(
+            "MapRenderedObject", sol::constructors<>(),
+            "type", sol::readonly_property(&MapRenderedObject::getType),
+            "setColor", &MapRenderedObject::setColor,
+            "red", sol::readonly_property(&MapRenderedObject::getRedColor),
+            "green", sol::readonly_property(&MapRenderedObject::getGreenColor),
+            "blue", sol::readonly_property(&MapRenderedObject::getBlueColor)
+
+            //TODO: Register all properties and methods
+    );
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {
@@ -86,4 +99,21 @@ sf::Vector2i MapRenderedObject::getSize() const {
 
 Map *MapRenderedObject::getMapHandle() {
     return mapHandle;
+}
+
+void MapRenderedObject::setColor(int r, int g, int b) {
+    sprite.setColor(sf::Color(r, g, b));
+    this->setDefaultColor();
+}
+
+int MapRenderedObject::getRedColor() {
+    return normalColor.r;
+}
+
+int MapRenderedObject::getGreenColor() {
+    return normalColor.g;
+}
+
+int MapRenderedObject::getBlueColor() {
+    return normalColor.b;
 }

@@ -12,7 +12,7 @@ tree = {
     rotationPower = 1.2,
     rotationRandomize = true,
 
-    buildBlock = "false",
+    buildBlock = false,
     movingBlock = true,
 
     useShadow = true,

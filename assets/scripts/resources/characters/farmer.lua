@@ -10,5 +10,5 @@ farmer = {
         gather = {3, 2, 0.5}
     },
     health = 5,
-    speed = 50
+    speed = 35
 }

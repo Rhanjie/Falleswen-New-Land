@@ -12,9 +12,10 @@ public:
 
     MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
             int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
+    MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
-    MapTile(const MapTile &mapTile);
+    static void registerForLua();
 
     void update() override;
 
@@ -44,14 +45,13 @@ protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
-    bool synchronized = false;
-
     std::string objectId;
     MapObject* object = nullptr;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;
 
+    bool synchronized = false;
     bool buildBlock = false;
     int height = 0;
 

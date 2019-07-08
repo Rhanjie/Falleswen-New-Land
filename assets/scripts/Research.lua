@@ -47,7 +47,7 @@ research = {
         effect = function(playerData)
             print("\"Fire\" activated!")
 
-            playerData.cityHall:modifyFoodConsumingInWinter(80)
+            playerData:modifyFoodConsumingInWinter(80)
         end
     },
 
@@ -60,7 +60,7 @@ research = {
         effect = function(playerData)
             print("\"Storing Up\" activated!")
 
-            playerData.cityHall:modifyFoodConsuming(10)
+            playerData:modifyFoodConsuming(10)
             playerData:addNewBuilding("stockpile")
         end
     },

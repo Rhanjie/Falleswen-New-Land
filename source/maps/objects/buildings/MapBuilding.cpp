@@ -12,7 +12,6 @@ MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, c
     else maxLevel = 1;
 
     this->setLevel(1);
-    this->registerForLua();
 }
 
 void MapBuilding::registerForLua() {
@@ -50,8 +49,6 @@ void MapBuilding::init() {
 }
 
 void MapBuilding::update() {
-    MapObject::update();
-
     if (worker != nullptr)
         worker->update();
 
@@ -65,6 +62,9 @@ void MapBuilding::update() {
     }
 
     else Logger::warning("Not found method body in lua script");
+
+    if (animation != nullptr)
+        animation->play();
 }
 
 MapBuilding::~MapBuilding() {
