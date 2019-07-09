@@ -108,9 +108,10 @@ void StageGameplay::serve(GameManager &gameManager) {
         hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
 
 		this->updateCamera();
+        player.update();
         map.update(fixedMousePosition, camera.getView());
         hud.update(deltaTime);
-        player.update();
+
 
 		/* RENDER GAME */
 		window->clear(sf::Color(0, 150, 255));

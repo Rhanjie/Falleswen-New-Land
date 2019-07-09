@@ -54,6 +54,8 @@ protected:
     Shadow* shadow = nullptr;
     Animation* animation = nullptr;
 
+    bool isDeleted = false;
+
     sol::protected_function initFunction;
     sol::protected_function updateFunction;
     sol::protected_function drawUiFunction;

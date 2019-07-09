@@ -77,8 +77,10 @@ MapBuilding::~MapBuilding() {
 }
 
 void MapBuilding::onDestroy() {
+    isDeleted = true;
+
     if (onDestroyFunction) {
-        auto result = onDestroyFunction(owner);
+        auto result = onDestroyFunction(*this, owner);
 
         if (!result.valid()) {
             sol::error err = result;

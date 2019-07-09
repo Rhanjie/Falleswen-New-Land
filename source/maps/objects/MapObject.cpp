@@ -39,7 +39,8 @@ MapObject::~MapObject() {
     if (animation != nullptr)
         animation->removeSprite(&sprite);
 
-    this->onDestroy();
+    if (!isDeleted)
+        this->onDestroy();
 }
 
 void MapObject::onDestroy() {

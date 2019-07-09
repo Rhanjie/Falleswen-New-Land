@@ -114,6 +114,6 @@ farm = {
         end
     end,
 
-    onDestroy = function(owner)
+    onDestroy = function(object, owner)
     end
 }

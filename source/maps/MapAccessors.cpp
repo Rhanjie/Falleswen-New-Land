@@ -405,9 +405,6 @@ void Map::removeObject(const std::string &id) {
         delete objects[id];
         objects.erase(id);
 
-        //TODO: Add object above to the deleting list;
-        drawable.clear();
-
         needUpdate = true;
     }
 }
