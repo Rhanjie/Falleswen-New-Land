@@ -175,7 +175,5 @@ MapTile* MapTile::getParent(const std::string &id) {
 }
 
 void MapTile::setDefaultColor() {
-    std::cout << (int)defaultColor.r << " " << (int)defaultColor.g << " " << (int)defaultColor.b << std::endl;
-
     this->setColor((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
 }

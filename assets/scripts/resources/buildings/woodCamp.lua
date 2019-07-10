@@ -73,9 +73,17 @@ woodCamp = {
         end )
 
         bringPlanks:setBehaviourIfFail(function()
-            worker:wait(2)
-            worker:resetCurrentTask()
+        worker:wait(2)
+        worker:resetCurrentTask()
         end )
+
+        bringPlanksFail = function()
+            owner:addResource("wood", 10)
+            owner:addResource("stone", 5) -- TODO: Debug
+            worker:finishCurrentTask()
+        end
+
+        bringPlanks:setBehaviourIfSuccess(bringPlanksFail)
 
         worker:defineTaskGoTo("backToWork", backToWork)
         worker:defineTaskGoTo("findTree", findTree)
@@ -83,7 +91,7 @@ woodCamp = {
         worker:defineTaskGoTo("bringWood", bringWood)
         worker:defineTaskGoTo("bringPlanks", bringPlanks)
         worker:changeTask("backToWork")
-    end,
+        end,
 
     update = function(building, worker, owner)
         if worker ~= nil and worker.isIdle then
@@ -91,36 +99,21 @@ woodCamp = {
         end
     end,
 
-    drawUi = function(building, worker, owner)
+    drawUi = function(building, worker, owner, window, layout)
         if worker ~= nil then
-            building.furtherDesc = "\n\nWorker: " .. worker.name
+            UILabel(window, layout, "Worker: " .. worker.name, 1)
 
             if worker.isWaiting then
-                building.furtherDesc = building.furtherDesc .. "\nCurrent task: Idle (No trees nearby)"
+                UILabel(window, layout, "Current task: Idle (No trees nearby)", 1)
             else
-                building.furtherDesc = building.furtherDesc .. "\nCurrent task: " .. worker.currentTask.id
+                UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
             end
         end
 
-        --[[
-        sf::Vector2f button_size = vec2(150.0f, 25.0f)
-        layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left
-
-        UILayout newLayout = UIInitLayout(vec2(layout->at.x, layout->at.y + 5), UILayout_Horizontal)
-        UIImage(window, &newLayout, vec2(20.0f, 20.0f), ResourceManager::getTexture("woodcutter"))
-        UILabel(window, &newLayout, worker->getName())
-
-        UILabel(window, layout, taskInfo)
-        UILabel(window, layout, "")
-
-        if (UIButton(window, button_size, layout, "Dismiss Worker") == ButtonState::CLICKED) {
-            owner->removeHuman(ownerId)
-        }
-
-        if (UIButton(window, button_size, layout, "Assign Worker") == ButtonState::CLICKED) {
-            this->updatePlayer()
-        }
-        ]]
+        local size = Vector2f.new(150.0, 25.0)
+        if UIButton(window, size, layout, "Lua button test", nil, nil) == 2 then
+            print("Button clicked")
+        end
     end,
 
     onDestroy = function(object, owner)

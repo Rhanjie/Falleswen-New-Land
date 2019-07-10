@@ -15,7 +15,6 @@
 #include "objects/MapObject.h"
 #include "objects/MapGrowablePlant.h"
 #include "objects/buildings/MapBuilding.h"
-#include "objects/buildings/MapFarm.h"
 #include "Shadow.h"
 
 #define SOL_CHECK_ARGUMENTS

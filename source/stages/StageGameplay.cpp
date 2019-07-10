@@ -112,7 +112,6 @@ void StageGameplay::serve(GameManager &gameManager) {
         map.update(fixedMousePosition, camera.getView());
         hud.update(deltaTime);
 
-
 		/* RENDER GAME */
 		window->clear(sf::Color(0, 150, 255));
 

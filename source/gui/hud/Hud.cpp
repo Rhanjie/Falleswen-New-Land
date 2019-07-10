@@ -207,7 +207,7 @@ void Hud::DrawToolbarWndow() {
         theme->colors[UIColor_Button].a = 255;
 
         std::string text = "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU";
-        if (UIButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), text) == ButtonState::CLICKED) {
+        if (UIRawButton(window, UIWindowGetCenter(window, sf::Vector2f(350.0f, window->rect.height), 0.0f), text) == ButtonState::CLICKED) {
             UIToggleWindow(win_layout.debug);
         }
 
@@ -253,10 +253,10 @@ void Hud::DrawSelectionWindow() {
         UITheme *theme = UIPushTheme();
         
         theme->character_size = 15;
-        UILabel(window, vec2(0.0f, 8.0f), target->getName(), UIAlign_Center);
+        UIRawLabel(window, vec2(0.0f, 8.0f), target->getName(), UIAlign_Center);
 
         theme->character_size = 13;
-        UILabel(window, vec2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
+        UIRawLabel(window, vec2(154.0f, 31.0f), target->getDesc(), UIAlign_Center);
 
         UIPopTheme();
     }
@@ -271,14 +271,14 @@ void Hud::DrawBuildWindow() {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
 
-        if (UIButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
+        if (UIRawButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
             UIToggleWindow(window);
         }
 
         UIPopTheme();
     }
 
-    UILabel(window, vec2(0.0f, 10.0f), "BUILD MENU", UIAlign_Center);
+    UIRawLabel(window, vec2(0.0f, 10.0f), "BUILD MENU", UIAlign_Center);
  
     /*RESOURCES*/
     {     
@@ -342,7 +342,7 @@ void Hud::DrawBuildWindow() {
 void Hud::DrawTimeWindow() {
     UIWindow *window = win_layout.time;
 
-    UILabel(window, vec2(0.0f, 10.0f), "5 AD July, 8:53 AM (SUMMER)", UIAlign_Center);
+    UIRawLabel(window, vec2(0.0f, 10.0f), "5 AD July, 8:53 AM (SUMMER)", UIAlign_Center);
 }
 
 void Hud::DrawMinimapWindow() {
@@ -358,7 +358,7 @@ void Hud::DrawMinimapWindow() {
 
     const sf::Texture *texture = minimap.getSprite().getTexture();
     sf::FloatRect texture_rect = minimap.getTextureRect();
-    UIImage(win_layout.map, Rect(at, minimap_size), *texture, &texture_rect);
+    UIRawImage(win_layout.map, Rect(at, minimap_size), *texture, &texture_rect);
 
     UIInputOutput *io = UIGetIO();
     if (io->mouse.wheel_moved) {
@@ -405,7 +405,7 @@ void Hud::DrawResearchWindow() {
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
 
-    UILabel(window, vec2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
+    UIRawLabel(window, vec2(window->rect.width / 2.0f - 120.0f / 2.0f, 7.0f), "RESEARCH CENTER");
 
     static float value = 0.0f;
 
@@ -419,9 +419,9 @@ void Hud::DrawResearchWindow() {
         UIRect(window, descArea, sf::Color(0, 0, 0, 120));
 
         theme->character_size = 20;
-        UILabel(window, vec2(30.0f, descArea.top + 10), chosenElement->getName());
+        UIRawLabel(window, vec2(30.0f, descArea.top + 10), chosenElement->getName());
         theme->character_size = 15;
-        UILabel(window, vec2(30.0f, descArea.top + 35), chosenElement->getDesc());
+        UIRawLabel(window, vec2(30.0f, descArea.top + 35), chosenElement->getDesc());
     }
 
     UISlider(window, &value, 100.0f, 200.0f);
@@ -500,7 +500,7 @@ void Hud::DrawOverlay(void) {
         if (object) {
             sf::Vector2f offset(10.0f, 10.0f);
 
-            UILabel(&UIGetState()->overlay, UIGetIO()->mouse.position + offset, object->getType());
+            UIRawLabel(&UIGetState()->overlay, UIGetIO()->mouse.position + offset, object->getType());
         }
     }
 }

@@ -396,6 +396,7 @@ void Map::removeSelectedObject() {
 
 /**
  * Remove the map object from the given id
+ * @param const std::string &id
  */
 void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
