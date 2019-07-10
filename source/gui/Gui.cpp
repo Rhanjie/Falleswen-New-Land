@@ -702,7 +702,7 @@ void registerGuiElements() {
 
     lua.new_usertype<sf::Vector2f>(
             "Vector2f", sol::constructors<sf::Vector2f(float, float)>()
-                    );
+    );
 
     lua.set_function("UIRawButton", UIRawButton);
     lua.set_function("UIButton", UIButton);

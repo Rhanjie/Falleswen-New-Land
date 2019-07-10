@@ -17,7 +17,7 @@ tree = {
 
     useShadow = true,
     shadowTexture = "assets/plants/shadow.png",
-    shadowX = -6,
-    shadowY = -8,
+    shadowX = -8,
+    shadowY = -10,
     shadowScale = 1,
 }

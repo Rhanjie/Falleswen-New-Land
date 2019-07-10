@@ -473,18 +473,6 @@ void Hud::DrawDebugWindow() {
                 messageLog.PushMessage("Message %i", messageIndex++);
             }
         }
-
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Lorem ipsum dolor sit amet") == ButtonState::CLICKED) {
-        //    messageLog.PushMessage("Lorem ipsum dolor sit amet");
-        //}
-        //
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "consectetur adipiscing elit.") == ButtonState::CLICKED) {
-        //    messageLog.PushMessage("consectetur adipiscing elit.");
-        //}
-        //
-        //if (UIButton(window, vec2(button_width, 20.0f), &layout, "Cras viverra ac felis non egestas.") == ButtonState::CLICKED) {
-        //    messageLog.PushMessage("Cras viverra ac felis non egestas.");
-        //}
     }
 
     UISeparator(window, &layout);
@@ -492,7 +480,7 @@ void Hud::DrawDebugWindow() {
     UILabel(window, &layout, "MAP EDITOR", UIAlign_Center);
 }
 
-void Hud::DrawOverlay(void) {
+void Hud::DrawOverlay() {
     UIWindow *window = UI::GetOverlay();
 
     if (!UIGetIO()->captured) {
@@ -505,7 +493,7 @@ void Hud::DrawOverlay(void) {
     }
 }
 
-void Hud::TestUI(void) {
+void Hud::TestUI() {
 
 }
 

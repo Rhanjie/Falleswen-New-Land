@@ -4,7 +4,7 @@
 
 class MessageLog {
 public:
-    MessageLog(void);
+    MessageLog();
 
     void Update(float deltaTime, UIWindow *window);  
     void PushMessage(const char *format, ...);

@@ -81,8 +81,10 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
         drawable.clear();
         for (int i = firstIndex; i < lastIndex; i++) {
-            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr)
-                drawable.emplace_back(tiles[i].getObjectOnTile());
+            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr) {
+                if (find(drawable.begin(), drawable.end(), tiles[i].getObjectOnTile()) == drawable.end())
+                    drawable.emplace_back(tiles[i].getObjectOnTile());
+            }
         }
 
         //TODO: Add getHumans() method

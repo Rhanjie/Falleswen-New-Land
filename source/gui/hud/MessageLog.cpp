@@ -1,6 +1,6 @@
 #include "MessageLog.h"
 
-MessageLog::MessageLog(void) {
+MessageLog::MessageLog() {
 
 }
 
