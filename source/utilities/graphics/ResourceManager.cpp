@@ -7,6 +7,8 @@
 namespace fs = std::experimental::filesystem;
 
 void ResourceManager::loadAll() {
+    this->registerAllParametersForLua();
+
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
@@ -85,7 +87,6 @@ void ResourceManager::loadAll() {
         }
     }
 
-    this->registerAllParametersForLua();
     Logger::info("All textures are loaded");
 }
 
@@ -128,8 +129,50 @@ sol::state *ResourceManager::getLuaHandle() {
     return &luaHandle;
 }
 
+void ResourceManager::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+
+    /* -- SFML LIBRARY -- */
+    lua.new_usertype<sf::Vector2f>(
+            "Vector2f", sol::constructors<sf::Vector2f(float, float)>(),
+            "x", &sf::Vector2f::x,
+            "y", &sf::Vector2f::y
+    );
+
+    lua.new_usertype<sf::FloatRect>(
+            "FloatRect", sol::constructors<sf::FloatRect(float, float, float, float)>(),
+            "left", &sf::FloatRect::left,
+            "top", &sf::FloatRect::top,
+            "width", &sf::FloatRect::width,
+            "height", &sf::FloatRect::height
+    );
+
+    lua.new_usertype<sf::Color>(
+            "Color", sol::constructors<sf::Color(int, int, int), sf::Color(int, int, int, int)>()
+    );
+
+    lua.new_usertype<sf::Time>(
+            "Time", sol::constructors<sf::Time()>(),
+            "asSeconds", &sf::Time::asSeconds,
+            "asMilliseconds", &sf::Time::asMilliseconds,
+            "asMicroseconds", &sf::Time::asMicroseconds
+    );
+
+    lua.new_usertype<sf::Clock>(
+            "Clock", sol::constructors<sf::Clock()>(),
+            "getElapsedTime", &sf::Clock::getElapsedTime,
+            "restart", &sf::Clock::restart
+    );
+
+    lua.set_function("getTexture", getTexture);
+    //Todo: Register getMultiSprite and getSyncAnimation
+}
+
 //TODO: Find better way
 void ResourceManager::registerAllParametersForLua() {
+    ResourceManager::registerForLua();
+    ExTexture::registerForLua();
+
     MapRenderedObject::registerForLua();
     MapTile::registerForLua();
     MapObject::registerForLua();

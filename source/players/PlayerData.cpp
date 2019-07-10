@@ -15,7 +15,10 @@ void PlayerData::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<PlayerData>(
             "PlayerData", sol::constructors<>(),
-            "money", sol::property(&PlayerData::getMoney, &PlayerData::addMoney),
+            "money", sol::readonly_property(&PlayerData::getMoney),
+            "people", sol::readonly_property(&PlayerData::getPeople),
+            "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
+            "foodMultiplier", sol::readonly_property(&PlayerData::getFoodConsuming),
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
 
             "addBasicBuildings", &PlayerData::addBasicBuildings,
@@ -27,6 +30,8 @@ void PlayerData::registerForLua() {
             "setResource", &PlayerData::setResource,
 
             "updateEfficiency", &PlayerData::updateEfficiency,
+            "addMoney", &PlayerData::addMoney,
+            "addPeople", &PlayerData::addPeople,
             "addMaxPeople", &PlayerData::addMaxPeople,
             "modifyFoodConsuming", &PlayerData::modifyFoodConsuming,
             "modifyFoodConsumingInWinter", &PlayerData::modifyFoodConsumingInWinter
@@ -234,4 +239,8 @@ void PlayerData::modifyFoodConsumingInWinter(int percent) {
 
     if (winterMultiplier < 0.2)
         winterMultiplier = 0.2;
+}
+
+float PlayerData::getFoodConsuming() {
+    return normalMultiplier;
 }

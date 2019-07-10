@@ -686,7 +686,6 @@ void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer)
 }
 
 void registerGuiElements() {
-    std::cout << "registerGuiElements()\n";
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<UIWindow>(
             "UIWindow", sol::constructors<>(),
@@ -696,12 +695,14 @@ void registerGuiElements() {
             "draw_list", &UIWindow::draw_list,
             "show", &UIWindow::show,
             "is_dragging", &UIWindow::is_dragging
-
-            //TODO: Register all properties and methods
     );
 
-    lua.new_usertype<sf::Vector2f>(
-            "Vector2f", sol::constructors<sf::Vector2f(float, float)>()
+    lua.new_usertype<UILayout>(
+            "UILayout", sol::constructors<>(),
+            "type", &UILayout::type,
+            "at", &UILayout::at,
+            "spacing", &UILayout::spacing,
+            "width", &UILayout::width
     );
 
     lua.set_function("UIRawButton", UIRawButton);
@@ -717,4 +718,7 @@ void registerGuiElements() {
     lua.set_function("UISlider", UISlider);
     //lua.set_function("UITextBox", UITextBox);
     lua.set_function("UISeparator", UISeparator);
+
+    lua.set_function("UIInitLayout", UIInitLayout);
+    lua.set_function("UIWindowGetCenter", UIWindowGetCenter);
 }

@@ -41,6 +41,8 @@ public:
     void modifyFoodConsuming(int percent);
     void modifyFoodConsumingInWinter(int percent);
 
+    float getFoodConsuming();
+
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);
 

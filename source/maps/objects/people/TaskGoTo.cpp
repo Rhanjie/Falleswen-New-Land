@@ -35,8 +35,11 @@ void TaskGoTo::start() {
     if (status != UNFINISHED)
         return;
 
-    if (pathfinder == nullptr)
+    if (pathfinder == nullptr) {
         this->findNewPath(executor->getPosition(), newPosition);
+
+        executor->setAnimation("idle");
+    }
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
         status = FINISHED;
@@ -54,6 +57,7 @@ void TaskGoTo::executeTask() {
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
+            executor->setAnimation(animationId);
 
             path = pathfinder->getFoundPath();
             if (!path.empty()) {

@@ -15,50 +15,47 @@ cityHall = {
     woodCost = 0,
     stoneCost = 0,
 
-    init = function(building, owner)
-        print("\"updatePlayer\" activated!")
+    foodClock = Clock.new(),
+    peopleClock = Clock.new(),
 
+    init = function(building, owner)
         owner:addMaxPeople(5)
         owner:addBasicBuildings()
     end,
 
     update = function(building, worker, owner)
-        --[[
-        float multiplier = normalMultiplier
-        /*if(isWinter() == true)
-            multiplier = winterMultiplier*/
+        local multiplier = owner.foodMultiplier
 
-        if (foodClock.getElapsedTime().asSeconds() >= 10 * multiplier * (1.0f / owner->getPeople())) {
-            if (this->getResource("food") > 0)
-                this->addResource("food", -1)
+        if owner.people > 0 then
+            if cityHall.foodClock:getElapsedTime():asSeconds() >= 5 * multiplier * (1.0 / owner.people) then
+                if owner:getResource("food") > 0 then
+                    owner:addResource("food", -1)
 
-            //else GAME OVER
+                else
+                    --TODO: Game over
+                end
 
-            foodClock.restart()
-        }
+                cityHall.foodClock:restart()
+            end
+        end
 
-        if (clock.getElapsedTime().asSeconds() >= 1) {
-            if(owner->getPeople() < owner->getMaxPeople()) {
-                owner->addPeople(1)
+        if cityHall.peopleClock:getElapsedTime():asSeconds() >= 1 then
+            if owner.people < owner.maxPeople then
+                owner:addPeople(1)
+            end
 
-                clock.restart()
-            }
-        }
-        --]]
+            cityHall.peopleClock:restart()
+        end
     end,
 
-    drawUi = function(building, worker, owner)
-        --[[
-        sf::Vector2f button_size = vec2(150.0f, 25.0f)
-        layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left
+    drawUi = function(building, worker, owner, window, layout)
+        local size = Vector2f.new(150.0, 25.0)
 
-        if (UIButton(window, button_size, layout, "Add Money") == ButtonState::CLICKED) {
-            this->addMoney(100)
-        }
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left
 
-        UIButton(window, button_size, layout, "Button2")
-        UIButton(window, button_size, layout, "Button3")
-        --]]
+        if UIButton(window, size, layout, "Add Money", nil, nil) == 2 then
+            owner:addMoney(100)
+        end
     end,
 
     onDestroy = function(object, owner)

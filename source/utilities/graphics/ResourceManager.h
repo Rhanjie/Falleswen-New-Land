@@ -19,6 +19,7 @@ public:
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();
 
+    static void registerForLua();
     sol::state* getLuaHandle();
 
     void loadAll();

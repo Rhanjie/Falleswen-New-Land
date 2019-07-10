@@ -24,7 +24,7 @@ house = {
     update = function(building, worker, owner)
     end,
 
-    drawUi = function(building, worker, owner)
+    drawUi = function(building, worker, owner, window, layout)
     end,
 
     onDestroy = function(object, owner)

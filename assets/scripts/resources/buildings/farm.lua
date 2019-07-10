@@ -128,44 +128,32 @@ farm = {
         ]]
     end,
 
-    drawUi = function(building, worker, owner)
+    drawUi = function(building, worker, owner, window, layout)
+        UILabel(window, layout, "Collected wheat: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity), 1)
+
+        local size = Vector2f.new(200.0, 25.0)
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
+
         if building.worker ~= nil then
-            building.furtherDesc = "\n\nCollected wheat: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity)
-            building.furtherDesc = building.furtherDesc .. "\nWorker: " .. building.worker.name
+            local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
+
+            UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("farmer"), Color.new(255, 255, 255))
+            UILabel(window, newLayout, "Worker: " .. worker.name, 0)
+
+            layout.at.y = newLayout.at.y + 20;
 
             if building.worker.isWaiting then
-                building.furtherDesc = building.furtherDesc .. "\nCurrent task: Idle (Lack of ripe wheat)"
+                UILabel(window, layout, "Current task: Idle (Lack of ripe wheat)", 1)
             else
-                building.furtherDesc = building.furtherDesc .. "\nCurrent task: " .. building.worker.currentTask.id
+                UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
             end
         end
 
-        --[[
-        sf::Vector2f button_size = vec2(150.0f, 25.0f);
-        layout->at.x = UIWindowGetCenter(window, button_size, layout->at.y).left;
+        layout.at.y = layout.at.y + 5
 
-        //TODO: Formatting UILabel's text
-        //UILabel(window, &newLayout, "Collected wheat: %d/%d", UIAlign_Center, wheatAmount, maxWheatAmount);
-
-        std::string text = "Collected wheat: " + std::to_string(wheatAmount) + "/" + std::to_string(maxWheatAmount);
-        UILabel(window, layout, text);
-
-        UILayout newLayout = UIInitLayout(vec2(layout->at.x, layout->at.y + 5), UILayout_Horizontal);
-        UIImage(window, &newLayout, vec2(20.0f, 20.0f), ResourceManager::getTexture("farmer"));
-        UILabel(window, &newLayout, worker->getName());
-
-        layout->at.y = newLayout.at.y + 20;
-
-        std::string taskInfo;
-        if (worker->isWaiting())
-            taskInfo = "Idle (Lack of ripe wheat)";
-
-        else if (worker->getCurrentTask() != nullptr)
-            taskInfo = worker->getCurrentTask()->getId();
-
-        UILabel(window, layout, "Current task: ");
-        UILabel(window, layout, taskInfo);
-        ]]
+        if UIButton(window, size, layout, "Add 50 food", nil, nil) == 2 then
+            owner:addResource("food", 50)
+        end
     end,
 
     onDestroy = function(object, owner)

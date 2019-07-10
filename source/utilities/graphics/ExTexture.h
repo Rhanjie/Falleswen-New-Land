@@ -18,6 +18,8 @@ public:
     unsigned int getWFrame() const {return wFrame;}
     unsigned int getHFrame() const {return hFrame;}
 
+    static void registerForLua();
+
 private:
     //TODO: Add enum class
     std::string type = "single";

@@ -79,7 +79,6 @@ woodCamp = {
 
         bringPlanksFail = function()
             owner:addResource("wood", 10)
-            owner:addResource("stone", 5) -- TODO: Debug
             worker:finishCurrentTask()
         end
 
@@ -100,8 +99,16 @@ woodCamp = {
     end,
 
     drawUi = function(building, worker, owner, window, layout)
+        local size = Vector2f.new(200.0, 25.0)
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
+
         if worker ~= nil then
-            UILabel(window, layout, "Worker: " .. worker.name, 1)
+            local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
+
+            UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("woodcutter"), Color.new(255, 255, 255))
+            UILabel(window, newLayout, "Worker: " .. worker.name, 0)
+
+            layout.at.y = newLayout.at.y + 20;
 
             if worker.isWaiting then
                 UILabel(window, layout, "Current task: Idle (No trees nearby)", 1)
@@ -110,9 +117,10 @@ woodCamp = {
             end
         end
 
-        local size = Vector2f.new(150.0, 25.0)
-        if UIButton(window, size, layout, "Lua button test", nil, nil) == 2 then
-            print("Button clicked")
+        layout.at.y = layout.at.y + 5
+
+        if UIButton(window, size, layout, "Add 50 stone", nil, nil) == 2 then
+            owner:addResource("stone", 50)
         end
     end,
 
