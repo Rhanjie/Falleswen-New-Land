@@ -19,16 +19,14 @@ public:
 
     void update() override;
 
-    //std::string getObjectIdOnTile();
     MapObject *getObjectOnTile();
-    //void setObjectIdOnTile(const std::string &objectId);
     void setObjectOnTile(MapObject *object);
 
+    Animation* getAnimation();
     bool getBuildBlock();
 
     int getHeight();
     void setHeight(int height);
-    Animation* getAnimation();
 
     void setDefaultColor();
 

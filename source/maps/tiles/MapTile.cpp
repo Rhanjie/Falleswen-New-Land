@@ -101,14 +101,6 @@ void MapTile::setObjectOnTile(MapObject *object) {
     this->object = object;
 }
 
-/*void MapTile::setObjectIdOnTile(const std::string &objectId) {
-    this->objectId = objectId;
-}*/
-
-/*std::string MapTile::getObjectIdOnTile() {
-    return objectId;
-}*/
-
 void MapTile::loadLuaValues(const ExTexture &texture) {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     if ((*lua)[type] == sol::nil) {
@@ -164,7 +156,6 @@ MapTile::State MapTile::getState() {
 
 void MapTile::setParent(const std::string &id, MapTile *newParent) {
     parents[id] = newParent;
-
 }
 
 MapTile* MapTile::getParent(const std::string &id) {

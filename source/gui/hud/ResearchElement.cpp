@@ -44,7 +44,10 @@ void ResearchElement::update(float scrollValue) {
         color = sf::Color(255, 255, 255, 255);
 
     UIRawImage(window, fixedRect, *texture, nullptr, color);
-    UIRawLabel(window, sf::Vector2f(fixedRect.left + 20, fixedRect.top + 24), name);
+    UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
+
+    sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
+    UIRawLabel(window, centerTextPosition, name);
 }
 
 //TODO: Improve or change this system
