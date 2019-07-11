@@ -12,14 +12,15 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
 }
 
 void PlayerData::registerForLua() {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    lua->new_usertype<PlayerData>(
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    lua.new_usertype<PlayerData>(
             "PlayerData", sol::constructors<>(),
             "money", sol::readonly_property(&PlayerData::getMoney),
             "people", sol::readonly_property(&PlayerData::getPeople),
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
             "foodMultiplier", sol::readonly_property(&PlayerData::getFoodConsuming),
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
+            "messageLog", sol::readonly_property(&PlayerData::getMessageLog),
 
             "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
@@ -37,6 +38,11 @@ void PlayerData::registerForLua() {
             "modifyFoodConsumingInWinter", &PlayerData::modifyFoodConsumingInWinter
             //TODO: Register all properties and methods
     );
+
+    //TODO: Problem with message arguments
+    lua.set_function("pushMessage", [](MessageLog& messageLog, std::string format, sol::variadic_args args) {
+        messageLog.pushMessage(format.c_str(), sol::as_args(args));
+    });
 }
 
 void PlayerData::setInitialResources() {
@@ -169,7 +175,7 @@ void PlayerData::reset() {
     cityHall = nullptr;
 }
 
-MessageLog &PlayerData::GetMessageLog() {
+MessageLog &PlayerData::getMessageLog() {
     return messageLog;
 }
 

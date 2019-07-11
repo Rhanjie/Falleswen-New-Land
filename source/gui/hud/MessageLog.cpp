@@ -4,20 +4,20 @@ MessageLog::MessageLog() {
 
 }
 
-void MessageLog::Update(float deltaTime, UIWindow *window) {
+void MessageLog::update(float deltaTime, UIWindow *window) {
     time += deltaTime;
 
-    std::vector<Message>::iterator message = messageQueue.begin();
+    auto message = messageQueue.begin();
     //if (message != messageQueue.end()) {
     //    if (time - message->timestamp > messageLifetime) {
     //        messageQueue.erase(message);
     //    }
     //}
 
-    DrawHud(window);
+    this->drawHud(window);
 }
 
-void MessageLog::PushMessage(const char *format, ...) {
+void MessageLog::pushMessage(const char *format, ...) {
 
     va_list argList;
     va_start(argList, format);
@@ -44,7 +44,7 @@ void MessageLog::PushMessage(const char *format, ...) {
     messageQueue.push_back(message);
 }
 
-void MessageLog::DrawHud(UIWindow *window) {
+void MessageLog::drawHud(UIWindow *window) {
     if (!window->show) {
         return;
     }
@@ -86,4 +86,15 @@ void MessageLog::DrawHud(UIWindow *window) {
     }
 
     UIRawLabel(window, sf::Vector2f(5.0f, 24.0f), "scroll_value = " + std::to_string(scroll_value) + "f " + "message_count = " + std::to_string(messageQueue.size()));
+}
+
+void MessageLog::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+
+    lua.new_usertype<MessageLog>(
+            "MessageLog", sol::constructors<>()
+            //"pushMessage", &MessageLog::pushMessage //TODO: Problem with '...' argument
+    );
+
+    //lua.set_function("pushMessage", &MessageLog::pushMessage);
 }

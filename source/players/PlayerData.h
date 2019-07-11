@@ -57,7 +57,7 @@ public:
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
-    MessageLog &GetMessageLog();
+    MessageLog &getMessageLog();
 
     //TODO: Add getter
     std::map<std::string, Human*>humans;

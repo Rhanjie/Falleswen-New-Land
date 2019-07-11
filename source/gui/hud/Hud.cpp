@@ -66,7 +66,7 @@ void Hud::update(float deltaTime) {
     this->DrawBuildWindow();
     this->DrawDebugWindow();
 
-    playerData->GetMessageLog().Update(deltaTime, win_layout.log);
+    playerData->getMessageLog().update(deltaTime, win_layout.log);
 
     this->DrawOverlay();
 
@@ -465,12 +465,12 @@ void Hud::DrawDebugWindow() {
     layout.at.y += 10.0f;
 
     {
-        MessageLog &messageLog = playerData->GetMessageLog();    
+        MessageLog &messageLog = playerData->getMessageLog();
 
         {
             static uint32_t messageIndex = 0;
             if (UIButton(window, vec2(button_width, 20.0f), &layout, "Push Test Message") == ButtonState::CLICKED) {
-                messageLog.PushMessage("Message %i", messageIndex++);
+                messageLog.pushMessage("Message %i", messageIndex++);
             }
         }
     }
@@ -478,6 +478,7 @@ void Hud::DrawDebugWindow() {
     UISeparator(window, &layout);
 
     UILabel(window, &layout, "MAP EDITOR", UIAlign_Center);
+    UILabel(window, &layout, "[TODO]", UIAlign_Center);
 }
 
 void Hud::DrawOverlay() {
