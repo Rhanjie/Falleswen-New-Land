@@ -33,6 +33,9 @@ private:
 
     ResourceManager() = default;
     void registerAllParametersForLua();
+
+    void findAndLoadPngFiles();
+    void findAndLoadLuaFiles();
 };
 
 #endif //IZOGAME_RESOURCEMANAGER_H

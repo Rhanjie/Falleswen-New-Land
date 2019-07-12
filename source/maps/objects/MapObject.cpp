@@ -126,11 +126,8 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapObject's data from lua not found!");
-
+    if ((*lua)[type] == sol::nil)
         return;
-    }
 
     sol::table data = (*lua)[type];
 

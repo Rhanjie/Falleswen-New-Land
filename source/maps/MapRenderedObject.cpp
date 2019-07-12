@@ -70,11 +70,8 @@ void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
     if (type == "shadow")
         return;
 
-    if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapRenderedObject's data from lua not found! " + type);
-
+    if ((*lua)[type] == sol::nil)
         return;
-    }
 
     sol::table data = (*lua)[type];
 
