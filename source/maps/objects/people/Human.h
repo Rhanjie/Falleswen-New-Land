@@ -20,13 +20,17 @@ public:
     ~Human();
 
     void update() override;
+    static void registerForLua();
 
-    void defineTask(const std::string &id, Task* task);
+    void defineTaskGoTo(const std::string &id, TaskGoTo& task);
+    void defineTaskGather(const std::string &id, TaskGather& task);
+
     void changeTask(const std::string &id);
     void resetCurrentTask();
     void finishCurrentTask();
-    Task* getTask(const std::string &id);
-    std::map<std::string, Task*>& getTasks();
+    std::shared_ptr<Task> getTask(const std::string &id);
+    std::shared_ptr<Task> getCurrentTask();
+    std::map<std::string, std::shared_ptr<Task>>& getTasks();
 
     void setAnimation(const std::string& id);
 
@@ -41,8 +45,6 @@ public:
 
     void wait(float seconds);
 
-    Task* getCurrentTask();
-
     bool isIdle();
     bool isWaiting();
 
@@ -56,8 +58,8 @@ private:
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
     //TODO: Scriptable test
-    std::map<std::string, Task*>definedTasks;
-    Task* currentTask = nullptr;
+    std::map<std::string, std::shared_ptr<Task>>definedTasks;
+    std::shared_ptr<Task> currentTask = nullptr;
     //sol::state luaHandle;
     float timer = 0;
     float timeToWait = 0;

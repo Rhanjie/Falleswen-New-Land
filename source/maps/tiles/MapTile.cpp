@@ -27,6 +27,9 @@ MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f
 
         animation->addSprite(&sprite);
     }
+
+    defaultColor = sprite.getColor();
+    this->saveCurrentColor();
 }
 
 MapTile::~MapTile() {
@@ -42,6 +45,7 @@ MapTile::MapTile(const MapTile &mapTile)
     buildBlock      = mapTile.buildBlock;
     state           = mapTile.state;
     height          = mapTile.height;
+    defaultColor    = mapTile.defaultColor;
 
 
     if (mapTile.animation != nullptr) {
@@ -56,6 +60,18 @@ MapTile::MapTile(const MapTile &mapTile)
             animation->addSprite(&sprite);
         }
     }
+}
+
+void MapTile::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapTile>(
+            "MapTile", sol::constructors<>(),
+            "centerPosition", sol::readonly_property(&MapTile::getCenterPosition),
+            "setDefaultColor", &MapTile::setDefaultColor,
+            sol::base_classes, sol::bases<MapRenderedObject>()
+
+            //TODO: Register all properties and methods
+    );
 }
 
 void MapTile::update() {
@@ -85,19 +101,18 @@ void MapTile::setObjectOnTile(MapObject *object) {
     this->object = object;
 }
 
-/*void MapTile::setObjectIdOnTile(const std::string &objectId) {
-    this->objectId = objectId;
-}*/
-
-/*std::string MapTile::getObjectIdOnTile() {
-    return objectId;
-}*/
-
 void MapTile::loadLuaValues(const ExTexture &texture) {
-    //MapRenderedObject::loadLuaValues(texture);
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("MapTile's data from lua not found!");
 
-    if (ResourceManager::getRawAttribute(type, "buildBlock") != sol::nil)
-        buildBlock = (ResourceManager::getRawAttribute(type, "buildBlock").as<std::string>() == "true");
+        return;
+    }
+
+    sol::table data = (*lua)[type];
+
+    if (data["buildBlock"] != sol::nil)
+        buildBlock = data["buildBlock"];
 
     if (buildBlock)
         state = State::Collision;
@@ -141,7 +156,6 @@ MapTile::State MapTile::getState() {
 
 void MapTile::setParent(const std::string &id, MapTile *newParent) {
     parents[id] = newParent;
-
 }
 
 MapTile* MapTile::getParent(const std::string &id) {
@@ -149,4 +163,8 @@ MapTile* MapTile::getParent(const std::string &id) {
         return parents[id];
 
     else return nullptr;
+}
+
+void MapTile::setDefaultColor() {
+    this->setColor((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
 }

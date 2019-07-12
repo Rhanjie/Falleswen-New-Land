@@ -15,6 +15,17 @@ TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& ta
     this->setRange(range);
 }
 
+void TaskGoTo::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<TaskGoTo>(
+            "TaskGoTo", sol::constructors<
+                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
+                    TaskGoTo(const std::string&, Human*, sf::Vector2f, const std::string&)>(),
+            sol::base_classes, sol::bases<Task>()
+            //TODO: Register all properties and methods
+    );
+}
+
 void TaskGoTo::start() {
     Task::start();
 
@@ -24,8 +35,11 @@ void TaskGoTo::start() {
     if (status != UNFINISHED)
         return;
 
-    if (pathfinder == nullptr)
+    if (pathfinder == nullptr) {
         this->findNewPath(executor->getPosition(), newPosition);
+
+        executor->setAnimation("idle");
+    }
 
     if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
         status = FINISHED;
@@ -37,12 +51,13 @@ void TaskGoTo::start() {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (status != UNFINISHED)
+    if (pathfinder == nullptr || status != UNFINISHED)
         return;
 
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
+            executor->setAnimation(animationId);
 
             path = pathfinder->getFoundPath();
             if (!path.empty()) {
@@ -178,9 +193,7 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();
 
-        //tile->getSprite().setColor(sf::Color::Yellow);
-
-        if (object != nullptr && object->getType() == id)
+        if (object != nullptr && object->getType() == id && object->isMaxLevel())
             return tile;
     }
 

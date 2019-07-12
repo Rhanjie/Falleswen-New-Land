@@ -5,17 +5,19 @@ Task::Task(const std::string& id, Human* executor, const std::string& animationI
     this->id = id;
     this->executor = executor;
     this->animationId = animationId;
-
-    //luaHandle.open_libraries(sol::lib::base);
-    //luaHandle.script_file("assets/scripts/goToPosition.luaHandle");
-    //luaHandle["X"] = position.x;
-    //luaHandle["Y"] = position.y;
 }
 
-/*void Task::executeTask() {
-    //luaHandle["goToPosition"].call<float>(this->getPosition().x, this->getPosition().y, 10.0, DeltaTime::getDt());
-    //this->setPosition(sf::Vector2f(luaHandle.get<float>("X"), luaHandle.get<float>("Y")));
-}*/
+void Task::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<Task>(
+            "Task", sol::constructors<Task(const std::string&, Human*, const std::string&)>(),
+            "id", sol::readonly_property(&Task::getId),
+
+            "setBehaviourIfSuccess", &Task::setBehaviourIfSuccess,
+            "setBehaviourIfFail", &Task::setBehaviourIfFail
+            //TODO: Register all properties and methods
+    );
+}
 
 void Task::start() {
     this->reset();

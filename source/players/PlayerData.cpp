@@ -1,6 +1,5 @@
 #include "PlayerData.h"
 #include "../maps/objects/buildings/MapBuilding.h"
-#include "../maps/objects/buildings/MapCityHall.h"
 #include "../gui/hud/Hud.h"
 
 PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle) {
@@ -9,20 +8,59 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
     this->mapHandle = mapHandle;
     this->hudHandle = hudHandle;
 
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    lua->new_usertype<PlayerData>(
+    this->setInitialResources();
+}
+
+void PlayerData::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    lua.new_usertype<PlayerData>(
             "PlayerData", sol::constructors<>(),
+            "money", sol::readonly_property(&PlayerData::getMoney),
+            "people", sol::readonly_property(&PlayerData::getPeople),
+            "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
+            "foodMultiplier", sol::readonly_property(&PlayerData::getFoodConsuming),
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
+            "messageLog", sol::readonly_property(&PlayerData::getMessageLog),
+
+            "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
             "levelUpBuildings", &PlayerData::levelUpBuildings,
-            "updateEfficiency", &PlayerData::updateEfficiency
+
+            "getResource", &PlayerData::getResource,
+            "addResource", &PlayerData::addResource,
+            "setResource", &PlayerData::setResource,
+
+            "updateEfficiency", &PlayerData::updateEfficiency,
+            "addMoney", &PlayerData::addMoney,
+            "addPeople", &PlayerData::addPeople,
+            "addMaxPeople", &PlayerData::addMaxPeople,
+            "modifyFoodConsuming", &PlayerData::modifyFoodConsuming,
+            "modifyFoodConsumingInWinter", &PlayerData::modifyFoodConsumingInWinter
             //TODO: Register all properties and methods
     );
+
+    //TODO: Problem with message arguments
+    lua.set_function("pushMessage", [](MessageLog& messageLog, std::string format, sol::variadic_args args) {
+        messageLog.pushMessage(format.c_str(), sol::as_args(args));
+    });
+}
+
+void PlayerData::setInitialResources() {
+    money = 0;
+
+    //Building resources
+    resources["wood"] = 1000;
+    resources["stone"] = 1000;
+
+    //Other resources
+    resources["wheat"] = 0;
+    resources["flour"] = 0;
+    resources["food"] = 60;
 }
 
 void PlayerData::update() {
     for(auto building : buildings)
-        building->updateWork();
+        building->update();
 }
 
 void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -31,27 +69,25 @@ void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 void PlayerData::registerBuilding(MapBuilding* building) {
-    if (cityHall != nullptr && building->getType() != "cityHall") {
-        building->updatePlayer();
+    bool success = false;
 
+    if (building->getType() == "cityHall" && cityHall == nullptr) {
+        cityHall = building;
+        success = true;
+    }
+
+    else if (building->getType() != "cityHall" && cityHall != nullptr)
+        success = true;
+
+
+    if (success) {
+        building->init();
         buildings.emplace_back(building);
 
         std::string type = building->getType();
         if (buildingsData.find(type) != buildingsData.end()) {
             buildings.back()->setLevel(buildingsData[type].level);
             buildings.back()->setEfficiency(buildingsData[type].efficiency);
-        }
-    }
-
-    else if (cityHall == nullptr && building->getType() == "cityHall") {
-        cityHall = dynamic_cast<MapCityHall*>(building);
-
-        if (cityHall != nullptr) {
-            building->updatePlayer();
-
-            buildings.emplace_back(building);
-
-            this->addBasicBuildings();
         }
     }
 }
@@ -76,9 +112,7 @@ void PlayerData::removeHuman(const std::string& id) {
 }
 
 void PlayerData::addMoney(int money) {
-    if(cityHall != nullptr) {
-        cityHall->addMoney(money);
-    }
+    this->money += money;
 }
 
 void PlayerData::addPeople(int people) {
@@ -94,7 +128,7 @@ sf::Color PlayerData::getColor() {
 }
 
 int PlayerData::getMoney() {
-    return cityHall->getMoney();
+    return money;
 }
 
 int PlayerData::getPeople() {
@@ -105,7 +139,27 @@ int PlayerData::getMaxPeople() {
     return maxPeople;
 }
 
-MapCityHall* PlayerData::getCityHall() {
+int PlayerData::getResource(const std::string& id) {
+    if (resources.find(id) == resources.end()) {
+        Logger::error("Resource with given id not found!");
+
+        return -1;
+    }
+
+    return resources[id];
+}
+
+void PlayerData::addResource(const std::string& id, int amount) {
+    if (resources.find(id) != resources.end())
+        resources[id] += amount;
+}
+
+void PlayerData::setResource(const std::string& id, int amount) {
+    if (resources.find(id) != resources.end())
+        resources[id] = amount;
+}
+
+MapBuilding* PlayerData::getCityHall() {
     return cityHall;
 }
 
@@ -121,7 +175,7 @@ void PlayerData::reset() {
     cityHall = nullptr;
 }
 
-MessageLog &PlayerData::GetMessageLog() {
+MessageLog &PlayerData::getMessageLog() {
     return messageLog;
 }
 
@@ -160,8 +214,13 @@ void PlayerData::addNewBuilding(const std::string& type) {
         buildingsData[type] = ModifiableData();
 
         std::string iconId = "icon";
-        if (ResourceManager::getRawAttribute(type, "iconTexture") != sol::nil)
-            iconId = ResourceManager::getRawAttribute(type, "iconTexture").as<std::string>();
+        sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+        if ((*lua)[type] != sol::nil) {
+            sol::table data = (*lua)[type];
+
+            if (data["iconTexture"] != sol::nil)
+                iconId = data["iconTexture"];
+        }
 
         hudHandle->pushBuildMenuItem(type, iconId);
     }
@@ -172,4 +231,22 @@ void PlayerData::addBasicBuildings() {
 
     this->addNewBuilding("house");
     this->addNewBuilding("woodCamp");
+}
+
+void PlayerData::modifyFoodConsuming(int percent) {
+    normalMultiplier += (percent / 100);
+
+    if (normalMultiplier < 0.2)
+        normalMultiplier = 0.2;
+}
+
+void PlayerData::modifyFoodConsumingInWinter(int percent) {
+    winterMultiplier += (percent / 100);
+
+    if (winterMultiplier < 0.2)
+        winterMultiplier = 0.2;
+}
+
+float PlayerData::getFoodConsuming() {
+    return normalMultiplier;
 }

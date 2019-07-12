@@ -26,10 +26,28 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    //this->addNewTask(new TaskGoTo(type, this, this->building->getEntranceTile()->getCenterPosition()));
-
     this->setNewTileUnderFeet();
-    lastTiledPosition = Camera::getMapPosition(this->getPosition());
+    this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
+}
+
+void Human::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<Human>(
+            "Human", sol::constructors<>(),
+            "name", sol::readonly_property(&Human::getName),
+            "currentTask", sol::readonly_property(&Human::getCurrentTask),
+            "isIdle", sol::readonly_property(&Human::isIdle),
+            "isWaiting", sol::readonly_property(&Human::isWaiting),
+
+            "defineTaskGoTo", &Human::defineTaskGoTo,
+            "defineTaskGather", &Human::defineTaskGather,
+            "changeTask", &Human::changeTask,
+            "resetCurrentTask", &Human::resetCurrentTask,
+            "finishCurrentTask", &Human::finishCurrentTask,
+            "wait", &Human::wait
+
+            //TODO: Register all properties and methods
+    );
 }
 
 Human::~Human() {
@@ -104,7 +122,7 @@ bool Human::isIdle() {
     return currentTask == nullptr;
 }
 
-Task* Human::getCurrentTask() {
+std::shared_ptr<Task> Human::getCurrentTask() {
     return currentTask;
 }
 
@@ -122,15 +140,26 @@ void Human::setNewTileUnderFeet() {
     else this->setPosition(tilesUnder[0]->getPosition());
 }
 
-void Human::defineTask(const std::string &id, Task *task) {
+void Human::defineTaskGather(const std::string &id, TaskGather& task) {
     if (definedTasks.find(id) != definedTasks.end())
         Logger::debug("Found another task used id '" + id + "'! Replaced...");
 
-    definedTasks[id] = task;
+    //TODO: Problem with inheritance
+    definedTasks[id] = std::make_shared<TaskGather>(task);
+
+    //std::shared_ptr<Task>test(task);
+    //definedTasks[id].reset(task);
+}
+
+void Human::defineTaskGoTo(const std::string &id, TaskGoTo &task) {
+    if (definedTasks.find(id) != definedTasks.end())
+        Logger::debug("Found another task used id '" + id + "'! Replaced...");
+
+    definedTasks[id] = std::make_shared<TaskGoTo>(task);
 }
 
 void Human::changeTask(const std::string &id) {
-    Task* task = this->getTask(id);
+    std::shared_ptr<Task> task = this->getTask(id);
 
     if (task != nullptr) {
         currentTask = task;
@@ -149,11 +178,11 @@ void Human::finishCurrentTask() {
     currentTask = nullptr;
 }
 
-Task *Human::getTask(const std::string &id) {
+std::shared_ptr<Task> Human::getTask(const std::string &id) {
     if (definedTasks.find(id) == definedTasks.end()) {
         Logger::warning("Task with id '" + id + "' not found!");
 
-        return nullptr;
+        return std::shared_ptr<Task>(nullptr);
     }
 
     return definedTasks[id];
@@ -164,17 +193,26 @@ void Human::wait(float seconds) {
 }
 
 void Human::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "health") != sol::nil)
-        health = ResourceManager::getRawAttribute(type, "health").as<int>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("Human's data from lua not found!");
 
-    if (ResourceManager::getRawAttribute(type, "speed") != sol::nil)
-        speed = ResourceManager::getRawAttribute(type, "speed").as<int>();
+        return;
+    }
+
+    sol::table data = (*lua)[type];
+
+    if (data["health"] != sol::nil)
+        health = data["health"];
+
+    if (data["speed"] != sol::nil)
+        speed = data["speed"];
 }
 
 bool Human::isWaiting() {
     return (timeToWait != 0);
 }
 
-std::map<std::string, Task *>& Human::getTasks() {
+std::map<std::string, std::shared_ptr<Task>>& Human::getTasks() {
     return definedTasks;
 }

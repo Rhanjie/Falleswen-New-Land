@@ -12,14 +12,28 @@ public:
                 Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 
+    void init() override;
     void update() override;
-    virtual void updatePlayer() = 0;
-    virtual void updateWork() = 0;
+    void drawUI(UIWindow *window, UILayout *layout) override;
+
+    static void registerForLua();
+
+    Human* createWorker();
+    Human* getWorker();
 
     void setEfficiency(float multiplier);
     void modifyEfficiency(float multiplier);
+    float getEfficiency();
 
+    int getOccupiedSpace();
+    void setResource(int amount);
+    int getCapacity();
+    void setCapacity(int capacity);
+
+    void setName(const std::string& name);
     std::string getName();
+    void setFurtherDesc(const std::string& text);
+    std::string getFurtherDesc();
     std::string getDesc();
     std::string getFullDesc();
     MapTile* getEntranceTile();
@@ -35,12 +49,14 @@ protected:
     std::string name = "";
     std::string desc = "";
     std::string furtherDesc = "";
+    std::string workerType = "";
 
+    int occupiedSpace = 0;
+    int capacity = 10;
     float efficiency = 2;
-
     int hp = 100;
-    //TODO: Workers
 
+    void onDestroy() override;
     void loadLuaValues(const ExTexture &texture) override;
 };
 

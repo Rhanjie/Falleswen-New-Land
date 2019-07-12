@@ -1,7 +1,10 @@
-#pragma once
+#ifndef GUI_H
+#define GUI_H
+
 #include <vector>
 #include <string>
 #include <SFML/Graphics.hpp>
+#include "../utilities/graphics/ResourceManager.h"
 
 struct UIBatch {
     sf::FloatRect clipRect;
@@ -88,6 +91,8 @@ enum UIAlign
     UIAlign_Center
 };
 
+void registerGuiElements();
+
 UIState *UICreateState();
 
 UIState *UIGetState();
@@ -126,10 +131,10 @@ bool UIWindowIsVisible(UIWindow *window);
 sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, float y);
 
 enum ButtonState {DEFAULT, HOVERED, CLICKED};
-ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
+ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
               const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
-sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr, sf::Color color = sf::Color::White);
+sf::FloatRect UIRawLabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
+void UIRawImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr, sf::Color color = sf::Color::White);
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
 
 void UISlider(UIWindow *window, float *value, float view_size, float contet_size);
@@ -160,3 +165,5 @@ sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &for
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color = sf::Color::White);
 
 void UISeparator(UIWindow *window, UILayout *layout);
+
+#endif //gui_H

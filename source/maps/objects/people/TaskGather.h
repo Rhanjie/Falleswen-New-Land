@@ -12,6 +12,10 @@ public:
     void start() override;
     void executeTask() override;
 
+    MapObject* getTarget();
+
+    static void registerForLua();
+
 private:
     //TODO: Fix clock
     double timer = 0;

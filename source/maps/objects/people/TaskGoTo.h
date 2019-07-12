@@ -14,6 +14,8 @@ public:
     void start() override;
     void executeTask() override;
 
+    static void registerForLua();
+
     void setPosition(sf::Vector2f newPosition);
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);

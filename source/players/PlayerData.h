@@ -22,6 +22,8 @@ public:
     void update();
     void reset();
 
+    static void registerForLua();
+
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
@@ -29,6 +31,17 @@ public:
 
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
+
+    //TODO: Better resource system
+    void setInitialResources();
+    int getResource(const std::string& id);
+    void addResource(const std::string& id, int amount);
+    void setResource(const std::string& id, int amount);
+
+    void modifyFoodConsuming(int percent);
+    void modifyFoodConsumingInWinter(int percent);
+
+    float getFoodConsuming();
 
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);
@@ -42,9 +55,9 @@ public:
     int getPeople();
     int getMaxPeople();
 
-    MapCityHall* getCityHall();
+    MapBuilding* getCityHall();
     Map* getMapHandle();
-    MessageLog &GetMessageLog();
+    MessageLog &getMessageLog();
 
     //TODO: Add getter
     std::map<std::string, Human*>humans;
@@ -54,15 +67,19 @@ protected:
     //std::map<std::string, Human*>humans;
     sf::Color color = sf::Color::White;
 
-    MapCityHall* cityHall = nullptr;
+    MapBuilding* cityHall = nullptr;
     Map* mapHandle = nullptr;
     Hud* hudHandle = nullptr;
 
+    std::map<std::string, int>resources;
+    int money = 0;
     int people = 0;
     int maxPeople = 5;
 
-    std::map<std::string, ModifiableData>buildingsData;
+    float normalMultiplier = 4;
+    float winterMultiplier = 0.2;
 
+    std::map<std::string, ModifiableData>buildingsData;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };
 

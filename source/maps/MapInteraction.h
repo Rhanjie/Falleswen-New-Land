@@ -30,8 +30,8 @@ private:
     int stoneCost = 0;
 
     void setNeighboringTiles(sf::Vector2f position);
-    void loadNeededResources();
-    bool checkNeededResources(PlayerData& owner, bool takeIt = false);
+    void updateRequiredResourcesToBuild();
+    bool checkRequiredResources(PlayerData& owner, bool takeIt = false);
 
 };
 

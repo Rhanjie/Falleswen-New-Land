@@ -1,4 +1,6 @@
 #include "ExTexture.h"
+#include "ResourceManager.h"
+#include "sol.hpp"
 
 void ExTexture::init() {
     wFrame = this->getSize().x;
@@ -16,5 +18,15 @@ void ExTexture::createMultiTexture(std::string type,
 
     this->wFrame = wFrame;
     this->hFrame = hFrame;
+}
+
+void ExTexture::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+
+    lua.new_usertype<ExTexture>(
+            "ExTexture", sol::constructors<>(),
+            "type", sol::readonly_property(&ExTexture::getType),
+            sol::base_classes, sol::bases<sf::Texture>()
+    );
 }
 

@@ -14,13 +14,10 @@
 
 #include "objects/MapObject.h"
 #include "objects/MapGrowablePlant.h"
-#include "objects/MapObjectAnimated.h"
 #include "objects/buildings/MapBuilding.h"
-#include "objects/buildings/MapCityHall.h"
-#include "objects/buildings/MapHouse.h"
-#include "objects/buildings/MapWoodCamp.h"
-#include "objects/buildings/MapFarm.h"
 #include "Shadow.h"
+
+#define SOL_CHECK_ARGUMENTS
 
 #define MAP_SIZE_SMALL "SMALL"
 #define MAP_SIZE_MEDIUM "MEDIUM"
@@ -109,8 +106,8 @@ private:
     bool needUpdate = false;
     sf::Vector2f viewableArea, viewableAreaSize;
 
-    void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
-    void choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+    void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
+            sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 };
 
 #endif //IZOGAME_MAP_H

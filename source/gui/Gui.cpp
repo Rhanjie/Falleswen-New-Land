@@ -282,7 +282,7 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
         float offset = 7.0f;
     
         sf::Vector2f position;
-        if (UIButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr) == ButtonState::CLICKED) {
+        if (UIRawButton(window, sf::FloatRect(window->rect.width - close_button_size - offset, offset, close_button_size, close_button_size), "X", nullptr) == ButtonState::CLICKED) {
             window->show = false;
         }
     }
@@ -402,7 +402,7 @@ sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, floa
     return Rect(window->rect.width / 2.0f - size.x / 2.0f, y, size.x, size.y);
 }
 
-ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
+ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -428,7 +428,7 @@ ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std:
 		CaptureInput();
 
         if (tooltip) {
-            UILabel(&state->overlay, input->mouse.position + sf::Vector2f(13.0f, 13.0f), *tooltip);
+            UIRawLabel(&state->overlay, input->mouse.position + sf::Vector2f(13.0f, 13.0f), *tooltip);
         }
 
 		color = theme->colors[UIColor_ButtonHovered];
@@ -463,7 +463,7 @@ ButtonState UIButton(UIWindow *window, const sf::FloatRect &position, const std:
 	return result;
 }
 
-sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align, ...) {
+sf::FloatRect UIRawLabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align, ...) {
 	UIState *state = UIGetState();
 
     unsigned int character_size = UIGetState()->theme.character_size;
@@ -494,7 +494,7 @@ sf::FloatRect UILabel(UIWindow *window, const sf::Vector2f &position, const std:
 	return text.getLocalBounds();
 }
 
-void UIImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect, sf::Color color) {
+void UIRawImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect, sf::Color color) {
 	UIState *state = UIGetState();
 
 	if (!window) {
@@ -651,7 +651,7 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
 
 ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
               const sf::Texture *texture, const std::string *tooltip) {
-    ButtonState result = UIButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
+    ButtonState result = UIRawButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
                            label, texture, tooltip);
 
     UIAdvanceLayout(layout, size);
@@ -659,14 +659,14 @@ ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layou
 }
 
 sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, UIAlign align, ...) {
-    sf::FloatRect bounds = UILabel(window, layout->at, format, align);
+    sf::FloatRect bounds = UIRawLabel(window, layout->at, format, align);
     UIAdvanceLayout(layout, sf::Vector2f(bounds.width, bounds.height));
 
     return bounds;
 }
 
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color) {
-    UIImage(window, sf::FloatRect(layout->at, size), texture, nullptr, color);
+    UIRawImage(window, sf::FloatRect(layout->at, size), texture, nullptr, color);
     UIAdvanceLayout(layout, size);
 }
 
@@ -679,4 +679,46 @@ void UISeparator(UIWindow *window, UILayout *layout) {
 
         layout->at.y += 5.0f;
     }
+}
+
+void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer) {
+
+}
+
+void registerGuiElements() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    lua.new_usertype<UIWindow>(
+            "UIWindow", sol::constructors<>(),
+            "rect", &UIWindow::rect,
+            "color", &UIWindow::color,
+            "name", &UIWindow::name,
+            "draw_list", &UIWindow::draw_list,
+            "show", &UIWindow::show,
+            "is_dragging", &UIWindow::is_dragging
+    );
+
+    lua.new_usertype<UILayout>(
+            "UILayout", sol::constructors<>(),
+            "type", &UILayout::type,
+            "at", &UILayout::at,
+            "spacing", &UILayout::spacing,
+            "width", &UILayout::width
+    );
+
+    lua.set_function("UIRawButton", UIRawButton);
+    lua.set_function("UIButton", UIButton);
+
+    lua.set_function("UIRawLabel", UIRawLabel);
+    lua.set_function("UILabel", UILabel);
+
+    lua.set_function("UIRawImage", UIRawImage);
+    lua.set_function("UIImage", UIImage);
+
+    lua.set_function("UIRect", UIRect);
+    lua.set_function("UISlider", UISlider);
+    //lua.set_function("UITextBox", UITextBox);
+    lua.set_function("UISeparator", UISeparator);
+
+    lua.set_function("UIInitLayout", UIInitLayout);
+    lua.set_function("UIWindowGetCenter", UIWindowGetCenter);
 }

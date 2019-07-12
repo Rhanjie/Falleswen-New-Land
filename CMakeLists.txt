@@ -35,6 +35,9 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 
+# filesystem
+target_link_libraries(${EXECUTABLE_NAME} stdc++fs)
+
 # LUA
 include_directories(${LUA_ROOT})
 target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})

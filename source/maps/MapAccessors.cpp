@@ -76,48 +76,56 @@ void Map::setChosenTile(const std::string newId) {
     position.x = tile.getSprite().getPosition().x;
     position.y = tile.getSprite().getPosition().y;
 
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffY").as<int>();
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[tile.getType()] != sol::nil) {
+        sol::table data = lua[tile.getType()];
 
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffX").as<int>();
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
 
     sol::table colors;
     sol::table colorsVar;
     int colorsInt[3];
     int colorsVarInt[3];
 
-    if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
-        colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-        if (colors != sol::nil) {
-            for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
-                colorsInt[i] = colors[i];
+    if (lua[newId] != sol::nil) {
+        sol::table data = lua[newId];
+
+        if (data["colorBase"] != sol::nil) {
+            colors = data["colorBase"];
+
+            if (colors != sol::nil) {
+                for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
+                    colorsInt[i] = colors[i + 1];
+                }
             }
         }
-    }
 
-    if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
-        colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
-        if (colorsVar != sol::nil) {
-            for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
-                colorsVarInt[i] = colorsVar[i];
+        if (data["colorVariation"] != sol::nil) {
+            colorsVar = data["colorVariation"];
+
+            if (colorsVar != sol::nil) {
+                for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
+                    colorsVarInt[i] = colorsVar[i + 1];
+                }
             }
         }
+
+        bool isSynchronized = false;
+        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+            if (data["synchronizedAnim"] != sol::nil)
+                isSynchronized = data["synchronizedAnim"];
+        }
+
+        tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tile.saveCurrentColor();
+
+        needUpdate = true;
     }
-
-    if (ResourceManager::getRawAttribute(newId, "textureType") != sol::nil &&
-        ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
-            ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
-
-        else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-    }
-
-    else tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-
-    tile.setDefaultColor();
-    needUpdate = true;
 }
 
 /**
@@ -135,52 +143,56 @@ void Map::setTile(const std::string newId, unsigned int index) {
     position.x = tile.getSprite().getPosition().x;
     position.y = tile.getSprite().getPosition().y;
 
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffY").as<int>();
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[tile.getType()] != sol::nil) {
+        sol::table data = lua[tile.getType()];
 
-    if (ResourceManager::getRawAttribute(tile.getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(tile.getType(), "positionDiffX").as<int>();
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
 
     sol::table colors;
     sol::table colorsVar;
     int colorsInt[3];
     int colorsVarInt[3];
 
-    if (ResourceManager::getRawAttribute(newId, "colorBase") != sol::nil) {
-        colors = ResourceManager::getRawAttribute(newId, "colorBase").as<sol::table>();
-        if (colors != sol::nil) {
-            for (unsigned int i = 0; i < colors.size(); i++) {
-                if (i >= 3) break;
+    if (lua[newId] != sol::nil) {
+        sol::table data = lua[newId];
 
-                colorsInt[i] = colors[i];
+        if (data["colorBase"] != sol::nil) {
+            colors = data["colorBase"];
+
+            if (colors != sol::nil) {
+                for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
+                    colorsInt[i] = colors[i + 1];
+                }
             }
         }
-    }
 
-    if (ResourceManager::getRawAttribute(newId, "colorVariation") != sol::nil) {
-        colorsVar = ResourceManager::getRawAttribute(newId, "colorVariation").as<sol::table>();
-        if (colorsVar != sol::nil) {
-            for (unsigned int i = 0; i < colorsVar.size(); i++) {
-                if (i >= 3) break;
+        if (data["colorVariation"] != sol::nil) {
+            colorsVar = data["colorVariation"];
 
-                colorsVarInt[i] = colorsVar[i];
+            if (colorsVar != sol::nil) {
+                for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
+                    colorsVarInt[i] = colorsVar[i + 1];
+                }
             }
         }
+
+        bool isSynchronized = false;
+        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+            if (data["synchronizedAnim"] != sol::nil)
+                isSynchronized = data["synchronizedAnim"];
+        }
+
+        tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tiles[index].saveCurrentColor();
+
+        needUpdate = true;
     }
-
-    if (ResourceManager::getRawAttribute(newId, "textureType") != sol::nil &&
-        ResourceManager::getRawAttribute(newId, "textureType").as<std::string>() == "animation") {
-        if (ResourceManager::getRawAttribute(newId, "synchronizedAnim") != sol::nil &&
-            ResourceManager::getRawAttribute(newId, "synchronizedAnim").as<std::string>() == "true")
-            tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, true);
-
-        else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-    }
-
-    else tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, false);
-
-    tiles[index].setDefaultColor();
-    needUpdate = true;
 }
 
 std::vector<MapTile*> *Map::getChosenTiles() {
@@ -297,17 +309,25 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
-    if (ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffY").as<int>();
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    std::string lowestTileType = this->getLowestTile()->getType();
 
-    if (ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(this->getLowestTile()->getType(), "positionDiffX").as<int>();
+    if (lua[lowestTileType] != sol::nil) {
+        sol::table data = lua[lowestTileType];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
 
     for (auto &tile : chosenTiles) {
         MapObject* object = tile->getObjectOnTile();
 
         if (object != nullptr) {
             objects.erase(object->getUniqueId());
+            delete object;
             needUpdate = true;
         }
 
@@ -326,11 +346,18 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     if (tile == nullptr)
         return nullptr;
 
-    if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffY") != sol::nil)
-        position.y -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffY").as<int>();
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    std::string tileType = tile->getType();
 
-    if (ResourceManager::getRawAttribute(tile->getType(), "positionDiffX") != sol::nil)
-        position.x -= ResourceManager::getRawAttribute(tile->getType(), "positionDiffX").as<int>();
+    if (lua[tileType] != sol::nil) {
+        sol::table data = lua[tileType];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
 
     //TODO: Change getHeight() method
     position.y -= tile->getHeight() * 3;
@@ -369,6 +396,7 @@ void Map::removeSelectedObject() {
 
 /**
  * Remove the map object from the given id
+ * @param const std::string &id
  */
 void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {

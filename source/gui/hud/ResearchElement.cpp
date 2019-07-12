@@ -33,18 +33,21 @@ void ResearchElement::update(float scrollValue) {
     //fixedRect.top += (zoom - 0.5) * 100;
     fixedRect.left += scrollValue * 200;
 
-    if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::HOVERED)
+    if(UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::HOVERED)
         tree->setChosenElement(this);
 
-    else if(UIButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::CLICKED)
+    else if(UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::CLICKED)
         this->activate();
 
     sf::Color color = sf::Color(255, 255, 255, 30);
     if (isActive)
         color = sf::Color(255, 255, 255, 255);
 
-    UIImage(window, fixedRect, *texture, nullptr, color);
-    UILabel(window, sf::Vector2f(fixedRect.left + 20, fixedRect.top + 24), name);
+    UIRawImage(window, fixedRect, *texture, nullptr, color);
+    UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
+
+    sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
+    UIRawLabel(window, centerTextPosition, name);
 }
 
 //TODO: Improve or change this system

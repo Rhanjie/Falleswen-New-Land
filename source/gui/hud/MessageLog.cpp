@@ -1,23 +1,23 @@
 #include "MessageLog.h"
 
-MessageLog::MessageLog(void) {
+MessageLog::MessageLog() {
 
 }
 
-void MessageLog::Update(float deltaTime, UIWindow *window) {
+void MessageLog::update(float deltaTime, UIWindow *window) {
     time += deltaTime;
 
-    std::vector<Message>::iterator message = messageQueue.begin();
+    auto message = messageQueue.begin();
     //if (message != messageQueue.end()) {
     //    if (time - message->timestamp > messageLifetime) {
     //        messageQueue.erase(message);
     //    }
     //}
 
-    DrawHud(window);
+    this->drawHud(window);
 }
 
-void MessageLog::PushMessage(const char *format, ...) {
+void MessageLog::pushMessage(const char *format, ...) {
 
     va_list argList;
     va_start(argList, format);
@@ -44,7 +44,7 @@ void MessageLog::PushMessage(const char *format, ...) {
     messageQueue.push_back(message);
 }
 
-void MessageLog::DrawHud(UIWindow *window) {
+void MessageLog::drawHud(UIWindow *window) {
     if (!window->show) {
         return;
     }
@@ -53,7 +53,7 @@ void MessageLog::DrawHud(UIWindow *window) {
         UITheme theme = UIGetState()->theme;
         UIGetState()->theme.character_size = 13;
 
-        UILabel(window, vec2(0.0F, 5.0F), "MESSAGE LOG", UIAlign_Center);
+        UIRawLabel(window, vec2(0.0F, 5.0F), "MESSAGE LOG", UIAlign_Center);
 
         UIGetState()->theme = theme;
     }
@@ -78,12 +78,23 @@ void MessageLog::DrawHud(UIWindow *window) {
         for (size_t messageIndex = start_index; messageIndex < start_index + maxMessagCount && messageIndex < messageQueue.size(); messageIndex++) {
             Message *message = &messageQueue[messageIndex];     
 
-            UILabel(window, vec2(0.0f, y), message->message, UIAlign_Center);
+            UIRawLabel(window, vec2(0.0f, y), message->message, UIAlign_Center);
             y += item_height;
         }
 
         UISlider(window, &scroll_value, view_rect_height, content_size);
     }
 
-    UILabel(window, sf::Vector2f(5.0f, 24.0f), "scroll_value = " + std::to_string(scroll_value) + "f " + "message_count = " + std::to_string(messageQueue.size()));
+    UIRawLabel(window, sf::Vector2f(5.0f, 24.0f), "scroll_value = " + std::to_string(scroll_value) + "f " + "message_count = " + std::to_string(messageQueue.size()));
+}
+
+void MessageLog::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+
+    lua.new_usertype<MessageLog>(
+            "MessageLog", sol::constructors<>()
+            //"pushMessage", &MessageLog::pushMessage //TODO: Problem with '...' argument
+    );
+
+    //lua.set_function("pushMessage", &MessageLog::pushMessage);
 }

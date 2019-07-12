@@ -117,30 +117,35 @@ void Map::generate() {
 
             pos = Camera::getIsoPosition(sf::Vector2i(x,y));
 
-            colors = ResourceManager::getRawAttribute(id, "colorBase").as<sol::table>();
-            if (colors != sol::nil) {
-                for(unsigned int i = 0; i < colors.size(); i++) {
-                    if (i >= 3) break;
+            sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+            if (lua[id] != sol::nil) {
+                sol::table data = lua[id];
 
-                    colorsInt[i] = colors[i + 1];
-                }
+                if (data["colorBase"] != sol::nil) {
+                    colors = data["colorBase"];
 
-                //Set deeper water (more dark)
-                if (id == "water") {
-                    if (height <= waterHeight.x) {
-                        colorsInt[0] -= 15;
-                        colorsInt[1] -= 15;
-                        colorsInt[2] -= 15;
-                    }
-                    if (height <= waterHeight.x/2) {
-                        colorsInt[0] -= 15;
-                        colorsInt[1] -= 15;
-                        colorsInt[2] -= 15;
-                    }
-                    if (height >= waterHeight.y) {
-                        colorsInt[0] += 25;
-                        colorsInt[1] += 25;
-                        colorsInt[2] += 25;
+                    if (colors != sol::nil) {
+                        for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
+                            colorsInt[i] = colors[i + 1];
+                        }
+
+                        if (id == "water") {
+                            if (height <= waterHeight.x) {
+                                colorsInt[0] -= 15;
+                                colorsInt[1] -= 15;
+                                colorsInt[2] -= 15;
+                            }
+                            if (height <= waterHeight.x / 2) {
+                                colorsInt[0] -= 15;
+                                colorsInt[1] -= 15;
+                                colorsInt[2] -= 15;
+                            }
+                            if (height >= waterHeight.y) {
+                                colorsInt[0] += 25;
+                                colorsInt[1] += 25;
+                                colorsInt[2] += 25;
+                            }
+                        }
                     }
                 }
             }
@@ -163,29 +168,28 @@ void Map::generate() {
             if (colorsInt[1] > 255) colorsInt[1] = 255;
             if (colorsInt[2] > 255) colorsInt[2] = 255;
 
-            colorsVar = ResourceManager::getRawAttribute(id, "colorVariation").as<sol::table>();
-            if (colorsVar != sol::nil) {
-                for(unsigned int i = 0; i < colorsVar.size(); i++) {
-                    if (i >= 3) break;
+            bool isSynchronized = false;
+            if (lua[id] != sol::nil) {
+                sol::table data = lua[id];
 
-                    colorsVarInt[i] = colorsVar[i + 1];
+                if (data["colorVariation"] != sol::nil) {
+                    colorsVar = data["colorVariation"];
+
+                    if (colorsVar != sol::nil) {
+                        for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
+                            colorsVarInt[i] = colorsVar[i + 1];
+                        }
+                    }
+                }
+
+                if (data["textureType"] != sol::nil && data.get<std::string>("textureType") == "animation") {
+                    if (data["synchronizedAnim"] != sol::nil)
+                        isSynchronized = data["synchronizedAnim"];
                 }
             }
 
-            if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
-                ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                if (ResourceManager::getRawAttribute(id, "synchronizedAnim") != sol::nil &&
-                    ResourceManager::getRawAttribute(id, "synchronizedAnim").as<std::string>() == "true") {
-                    tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                            pos, this, colorsInt, colorsVarInt, true, tileHeight));
-                }
-
-                else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                        pos, this, colorsInt, colorsVarInt, false, tileHeight));
-            }
-
-            else tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                    pos, this, colorsInt, colorsVarInt, false, tileHeight));
+            tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
+                    pos, this, colorsInt, colorsVarInt, isSynchronized, tileHeight));
         }
     }
 
@@ -193,7 +197,7 @@ void Map::generate() {
 }
 
 void Map::generatePlants() {
-    for (auto object : objects)
+    for (auto& object : objects)
         delete object.second;
 
     objects.clear();
@@ -230,14 +234,20 @@ void Map::generatePlants() {
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);
 
-                if (ResourceManager::getRawAttribute(id, "textureType") != sol::nil &&
-                    ResourceManager::getRawAttribute(id, "textureType").as<std::string>() == "animation") {
-                    details.emplace_back(MapObjectAnimated(id, uniqueId, ResourceManager::getTexture(id),
-                            pos, this, selTiles, false, false));
+                sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+
+                bool isSynchronized = false;
+                if (lua[id] != sol::nil) {
+                    sol::table data = lua[id];
+
+                    if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+                        if (data["synchronizedAnim"] != sol::nil)
+                            isSynchronized = data["synchronizedAnim"];
+                    }
                 }
 
-                else details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id),
-                        pos, this, selTiles, false));
+                details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id),
+                        pos, this, selTiles, false, isSynchronized));
             }
 
             /** Objects and plants **/

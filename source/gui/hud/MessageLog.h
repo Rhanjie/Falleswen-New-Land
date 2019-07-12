@@ -4,10 +4,12 @@
 
 class MessageLog {
 public:
-    MessageLog(void);
+    MessageLog();
 
-    void Update(float deltaTime, UIWindow *window);  
-    void PushMessage(const char *format, ...);
+    void update(float deltaTime, UIWindow *window);
+    void pushMessage(const char *format, ...);
+
+    static void registerForLua();
 private:
     struct Message {
         int type;
@@ -24,5 +26,5 @@ private:
 
     std::vector<Message>messageQueue;
 
-    void DrawHud(UIWindow *window);
+    void drawHud(UIWindow *window);
 };

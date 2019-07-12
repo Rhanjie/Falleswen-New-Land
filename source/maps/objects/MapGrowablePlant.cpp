@@ -35,24 +35,35 @@ sf::Vector2f MapGrowablePlant::getPosition() const {
 }
 
 void MapGrowablePlant::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "rotationSpeed") != sol::nil)
-        rotationSpeed = ResourceManager::getRawAttribute(type, "rotationSpeed").as<float>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("MapGrowablePlant's data from lua not found!");
 
-    if (ResourceManager::getRawAttribute(type, "rotationPower") != sol::nil)
-        rotationPower = ResourceManager::getRawAttribute(type, "rotationPower").as<float>();
+        return;
+    }
 
-    if (ResourceManager::getRawAttribute(type, "rotationRandomize") != sol::nil &&
-        ResourceManager::getRawAttribute(type, "rotationRandomize").as<std::string>() == "true")
-            rotation = randInt(30);
+    sol::table data = (*lua)[type];
+
+    if (data["rotationSpeed"] != sol::nil)
+        rotationSpeed = data["rotationSpeed"];
+
+    if (data["rotationSpeed"] != sol::nil)
+        rotationSpeed = data["rotationSpeed"];
+
+    if (data["rotationPower"] != sol::nil)
+        rotationPower = data["rotationPower"];
+
+    if (data["rotationRandomize"] != sol::nil)
+        rotation = randInt(30);
 
     float growMinTime = 10.0f;
     float growMaxTime = 10.0f;
 
-    if (ResourceManager::getRawAttribute(type, "growMinTime") != sol::nil)
-        growMinTime = ResourceManager::getRawAttribute(type, "growMinTime").as<float>();
+    if (data["growMinTime"] != sol::nil)
+        growMinTime = data["growMinTime"];
 
-    if (ResourceManager::getRawAttribute(type, "growMaxTime") != sol::nil)
-        growMaxTime = ResourceManager::getRawAttribute(type, "growMaxTime").as<float>();
+    if (data["growMaxTime"] != sol::nil)
+        growMaxTime = data["growMaxTime"];
 
     //Todo: Needed randFloat() function
     timeToGrow = (float)randInt((int)(growMinTime * 100), (int)(growMaxTime * 100)) / 100;

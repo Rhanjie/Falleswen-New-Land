@@ -14,7 +14,20 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     this->mapHandle = mapHandle;
 }
 
-MapRenderedObject::~MapRenderedObject() {
+MapRenderedObject::~MapRenderedObject() = default;
+
+void MapRenderedObject::registerForLua() {
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    lua->new_usertype<MapRenderedObject>(
+            "MapRenderedObject", sol::constructors<>(),
+            "type", sol::readonly_property(&MapRenderedObject::getType),
+            "setColor", &MapRenderedObject::setColor,
+            "red", sol::readonly_property(&MapRenderedObject::getRedColor),
+            "green", sol::readonly_property(&MapRenderedObject::getGreenColor),
+            "blue", sol::readonly_property(&MapRenderedObject::getBlueColor)
+
+            //TODO: Register all properties and methods
+    );
 }
 
 sf::Sprite &MapRenderedObject::getSprite() {
@@ -42,7 +55,7 @@ void MapRenderedObject::setPosition(sf::Vector2f newPosition) {
     sprite.setPosition(newPosition);
 }
 
-void MapRenderedObject::setDefaultColor() {
+void MapRenderedObject::saveCurrentColor() {
     normalColor = sprite.getColor();
 }
 
@@ -51,11 +64,25 @@ void MapRenderedObject::resetColor() {
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
-    if (ResourceManager::getRawAttribute(type, "positionDiffY") != sol::nil)
-        positionDiff.y = ResourceManager::getRawAttribute(type, "positionDiffY").as<float>();
+    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
 
-    if (ResourceManager::getRawAttribute(type, "positionDiffX") != sol::nil)
-        positionDiff.x = ResourceManager::getRawAttribute(type, "positionDiffX").as<float>();
+    //TODO: Improve shadow system
+    if (type == "shadow")
+        return;
+
+    if ((*lua)[type] == sol::nil) {
+        Logger::warning("MapRenderedObject's data from lua not found! " + type);
+
+        return;
+    }
+
+    sol::table data = (*lua)[type];
+
+    if (data["positionDiffY"] != sol::nil)
+        positionDiff.y = (float)data["positionDiffY"];
+
+    if (data["positionDiffX"] != sol::nil)
+        positionDiff.x = (float)data["positionDiffX"];
 
     sprite.move(positionDiff);
 }
@@ -72,4 +99,21 @@ sf::Vector2i MapRenderedObject::getSize() const {
 
 Map *MapRenderedObject::getMapHandle() {
     return mapHandle;
+}
+
+void MapRenderedObject::setColor(int r, int g, int b) {
+    sprite.setColor(sf::Color(r, g, b));
+    this->saveCurrentColor();
+}
+
+int MapRenderedObject::getRedColor() {
+    return normalColor.r;
+}
+
+int MapRenderedObject::getGreenColor() {
+    return normalColor.g;
+}
+
+int MapRenderedObject::getBlueColor() {
+    return normalColor.b;
 }

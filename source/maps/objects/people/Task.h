@@ -18,6 +18,8 @@ public:
     virtual void start();
     virtual void executeTask();
 
+    static void registerForLua();
+
     std::string getId();
     Status getStatus();
 
@@ -32,7 +34,7 @@ protected:
     std::string id;
     float multiplier = 2;
 
-    Human* executor;
+    Human* executor = nullptr;
     std::string animationId = "";
 
     std::function<void()> ifSuccess = [&]() {};

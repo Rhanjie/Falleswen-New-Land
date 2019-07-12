@@ -81,8 +81,10 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
         drawable.clear();
         for (int i = firstIndex; i < lastIndex; i++) {
-            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr)
-                drawable.emplace_back(tiles[i].getObjectOnTile());
+            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr) {
+                if (find(drawable.begin(), drawable.end(), tiles[i].getObjectOnTile()) == drawable.end())
+                    drawable.emplace_back(tiles[i].getObjectOnTile());
+            }
         }
 
         //TODO: Add getHumans() method
@@ -141,61 +143,39 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
  * @param PlayerData* owner
  */
 void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
-    if (owner != nullptr &&
-        ResourceManager::getRawAttribute(typeId, "objectType") != sol::nil &&
-        ResourceManager::getRawAttribute(typeId, "objectType").as<std::string>() == "building") {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
-        this->choiceGoodBuildingType(typeId, uniqueId, position, tilesUnder, owner);
-    }
+    if (lua[typeId] != sol::nil) {
+        sol::table data = lua[typeId];
 
-    else if (ResourceManager::getRawAttribute(typeId, "textureType") != sol::nil) {
-        if (ResourceManager::getRawAttribute(typeId, "textureType").as<std::string>() == "animation") {
-            if (ResourceManager::getRawAttribute(typeId, "synchronizedAnim") != sol::nil &&
-                ResourceManager::getRawAttribute(typeId, "synchronizedAnim").as<std::string>() == "true") {
-                objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
-                        ResourceManager::getTexture(typeId), position, this, tilesUnder, true, true)));
+        if (owner != nullptr) {
+            if (data.get<std::string>("objectType") == "building") {
+                objects.insert(std::make_pair(uniqueId, new MapBuilding(typeId, uniqueId,
+                        ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+
+                return;
             }
-
-            else objects.insert(std::make_pair(uniqueId, new MapObjectAnimated(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
         }
 
-        else if (ResourceManager::getRawAttribute(typeId, "objectType") != sol::nil &&
-                 ResourceManager::getRawAttribute(typeId, "objectType").as<std::string>() == "plant") {
+        if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+
+            objects[uniqueId]->init();
+
+            return;
         }
-    }
 
-    else objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
-            ResourceManager::getTexture(typeId), position, this, tilesUnder)));
-}
+        bool isSynchronized = false;
+        if (data.get<std::string>("textureType") == "animation") {
+            if (data["synchronizedAnim"] != sol::nil)
+                isSynchronized = data["synchronizedAnim"];
+        }
 
-/**
- * Choice the map building type from the given arguments
- * @param const std::string& typeId
- * @param const std::string& uniqueId
- * @param sf::Vector2f position
- * @param std::vector<MapTile*> &tilesUnder
- * @param PlayerData* owner
- */
-void Map::choiceGoodBuildingType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
-    if (owner != nullptr) {
-        if (typeId == "cityHall")
-            objects.insert(std::make_pair(uniqueId, new MapCityHall(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+        objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
+                ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
 
-        else if (typeId == "house")
-            objects.insert(std::make_pair(uniqueId, new MapHouse(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
-
-        else if (typeId == "woodCamp")
-            objects.insert(std::make_pair(uniqueId, new MapWoodCamp(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
-
-        else if (typeId == "farm")
-            objects.insert(std::make_pair(uniqueId, new MapFarm(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
+        objects[uniqueId]->init();
     }
 }
 
