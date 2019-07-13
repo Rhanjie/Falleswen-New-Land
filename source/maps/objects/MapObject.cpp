@@ -131,30 +131,23 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
     sol::table data = lua[type];
 
-    movingBlock         = lua.get_or("movingBlock", false);
-    buildBlock          = lua.get_or("buildBlock", false);
-    tiledSize.x         = lua.get_or("tileWidth", 1);
-    tiledSize.x         = lua.get_or("tileHeight", 1);
-    centerPosition      = lua.get_or("centerPos", false);
+    movingBlock     = data.get_or("movingBlock", false);
+    buildBlock      = data.get_or("buildBlock", false);
+    tiledSize.x     = data.get_or("tileWidth", 1);
+    tiledSize.x     = data.get_or("tileHeight", 1);
+    centerPosition  = data.get_or("centerPos", false);
 
-    initFunction = data["init"];
-    updateFunction = data["update"];
-    drawUiFunction = data["drawUi"];
-    onDestroyFunction = data["onDestroy"];
+    initFunction        = data["init"];
+    updateFunction      = data["update"];
+    drawUiFunction      = data["drawUi"];
+    onDestroyFunction   = data["onDestroy"];
 
-    //TODO: Change shadow system
-    if (data["useShadow"] != sol::nil && data["useShadow"] == true) {
-        if (data["shadowX"] != sol::nil && data["shadowY"] != sol::nil) {
-            float shadowScale = lua.get_or("shadowScale", 0);
+    if (data.get_or("useShadow", false) == true) {
+        float shadowX = sprite.getPosition().x + data.get_or("shadowX", 0);
+        float shadowY = sprite.getPosition().y + data.get_or("shadowY", 0);
+        float shadowScale = data.get_or("shadowScale", 0);
 
-            if (data["shadowScale"] != sol::nil) {
-                shadowScale = data["shadowScale"];
-            }
-
-            float shadowX = sprite.getPosition().x + (int)data["shadowX"];
-            float shadowY = sprite.getPosition().y + (int)data["shadowY"];
-            shadow = new Shadow(sf::Vector2f(shadowX, shadowY), this->getMapHandle(), shadowScale);
-        }
+        shadow = new Shadow(sf::Vector2f(shadowX, shadowY), this->getMapHandle(), shadowScale);
     }
 
     if (data["colorVariation"] != sol::nil) {
@@ -186,7 +179,7 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void MapObject::drawUI(UIWindow *window, UILayout *layout) {
     if (drawUiFunction) {
-        auto result = drawUiFunction(*this);
+        auto result = drawUiFunction(*this, window, layout);
 
         if (!result.valid()) {
             sol::error err = result;

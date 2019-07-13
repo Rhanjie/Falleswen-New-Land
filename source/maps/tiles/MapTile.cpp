@@ -102,17 +102,13 @@ void MapTile::setObjectOnTile(MapObject *object) {
 }
 
 void MapTile::loadLuaValues(const ExTexture &texture) {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapTile's data from lua not found!");
-
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[type] == sol::nil)
         return;
-    }
 
-    sol::table data = (*lua)[type];
+    sol::table data = lua[type];
 
-    if (data["buildBlock"] != sol::nil)
-        buildBlock = data["buildBlock"];
+    buildBlock = data.get_or("buildBlock", false);
 
     if (buildBlock)
         state = State::Collision;
