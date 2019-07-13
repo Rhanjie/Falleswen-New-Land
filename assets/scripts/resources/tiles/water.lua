@@ -1,5 +1,4 @@
 water = {
-    texture = "assets/map/water.png",
     colorBase = {116, 247, 250},
     colorVariation = {30, 30, 30},
     positionDiffY = 3,

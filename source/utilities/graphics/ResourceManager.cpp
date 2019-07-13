@@ -65,59 +65,57 @@ void ResourceManager::findAndLoadLuaFiles() {
                 sol::object rawValue = rawPair.second;
             }
 
-            if (luaHandle[file]["texture"] != sol::nil) {
-                if (textures.find(file) == textures.end()) {
-                    auxiliaryTexture = new ExTexture();
-                    auxiliaryTexture->loadFromFile(luaHandle[file]["texture"]);
-                    auxiliaryTexture->init();
-                }
+            std::string customTextureName = luaHandle[file]["customTextureName"];
+            if (textures.find(file) == textures.end() && textures.find(customTextureName) == textures.end()) {
+                Logger::warning("Found resource script but without texture! ID: '" + file + "'");
+                continue;
+            }
 
-                else auxiliaryTexture = textures[file];
+            if (textures.find(customTextureName) != textures.end()) {
+                if (customTextureName.empty())
+                    continue;
 
-                std::string type = "single";
-                if (luaHandle[file]["textureType"] != sol::nil)
-                    type = luaHandle[file]["textureType"];
-
-                if (type == "multi" || type == "animation") {
-                    unsigned int rows = 1;
-                    unsigned int cols = 1;
-
-                    if (luaHandle[file]["rows"] != sol::nil)
-                        rows = luaHandle[file]["rows"];
-
-                    if (luaHandle[file]["maxColumns"] != sol::nil)
-                        cols = luaHandle[file]["maxColumns"];
-
-                    unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
-                    unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
-
-                    auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
-
-                    multiSprite[file] = new ManySprites(*auxiliaryTexture);
-                    Logger::debug("Multi texture [" + file + "] loaded!");
-                }
-
-                if (textures.find(file) == textures.end())
-                    Logger::debug("Texture [" + file + "] loaded!");
-
+                auxiliaryTexture = textures[customTextureName];
                 textures[file] = auxiliaryTexture;
+            }
 
-                if (type == "animation") {
-                    bool temp = luaHandle[file]["synchronizedAnim"];
-                    if (temp && luaHandle[file]["animations"] != sol::nil) {
-                        syncAnimations[file] = new Animation(*textures[file]);
-                        Logger::debug("SyncAnimation [" + file + "] loaded!");
+            else auxiliaryTexture = textures[file];
 
-                        syncAnimations[file]->loadAnimationsFromLua(file);
-                    }
-                }
+            std::string type = "single";
+            if (luaHandle[file]["textureType"] != sol::nil)
+                type = luaHandle[file]["textureType"];
 
-                if (luaHandle[file]["shadowTexture"] != sol::nil) {
-                    auxiliaryTexture = new ExTexture();
-                    auxiliaryTexture->loadFromFile(luaHandle[file]["shadowTexture"]);
-                    auxiliaryTexture->init();
-                    textures[file + "_shadow"] = auxiliaryTexture;
-                    Logger::debug("Texture [" + file + "_shadow] loaded!");
+            if (type == "multi" || type == "animation") {
+                unsigned int rows = 1;
+                unsigned int cols = 1;
+
+                if (luaHandle[file]["rows"] != sol::nil)
+                    rows = luaHandle[file]["rows"];
+
+                if (luaHandle[file]["maxColumns"] != sol::nil)
+                    cols = luaHandle[file]["maxColumns"];
+
+                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
+                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
+
+                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
+
+                multiSprite[file] = new ManySprites(*auxiliaryTexture);
+                Logger::debug("Multi texture [" + file + "] loaded!");
+            }
+
+            if (textures.find(file) == textures.end())
+                Logger::debug("Texture [" + file + "] loaded!");
+
+            textures[file] = auxiliaryTexture;
+
+            if (type == "animation") {
+                bool temp = luaHandle[file]["synchronizedAnim"];
+                if (temp && luaHandle[file]["animations"] != sol::nil) {
+                    syncAnimations[file] = new Animation(*textures[file]);
+                    Logger::debug("SyncAnimation [" + file + "] loaded!");
+
+                    syncAnimations[file]->loadAnimationsFromLua(file);
                 }
             }
         }

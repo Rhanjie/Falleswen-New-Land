@@ -1,5 +1,5 @@
 tree = {
-    texture = "assets/plants/trees.png",
+
     colorVariation = {50, 50, 50},
     textureType = "multi",
     rows = 4,
@@ -16,7 +16,7 @@ tree = {
     movingBlock = true,
 
     useShadow = true,
-    shadowTexture = "assets/plants/shadow.png",
+
     shadowX = -8,
     shadowY = -10,
     shadowScale = 1,

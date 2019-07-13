@@ -125,51 +125,35 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 }
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    if ((*lua)[type] == sol::nil)
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[type] == sol::nil)
         return;
 
-    sol::table data = (*lua)[type];
+    sol::table data = lua[type];
 
-    if (data["movingBlock"] != sol::nil)
-        movingBlock = data["movingBlock"];
+    movingBlock         = lua.get_or("movingBlock", false);
+    buildBlock          = lua.get_or("buildBlock", false);
+    tiledSize.x         = lua.get_or("tileWidth", 1);
+    tiledSize.x         = lua.get_or("tileHeight", 1);
+    centerPosition      = lua.get_or("centerPos", false);
 
-    if (data["buildBlock"] != sol::nil)
-        buildBlock = data["buildBlock"];
-
-    if (data["tileWidth"] != sol::nil)
-        tiledSize.x = data["tileWidth"];
-
-    if (data["tileHeight"] != sol::nil)
-        tiledSize.y = data["tileHeight"];
-
-    if (data["centerPos"] != sol::nil)
-        centerPosition = data["centerPos"];
-
-    if (data["init"] != sol::nil)
-        initFunction = data["init"];
-
-    if (data["update"] != sol::nil)
-        updateFunction = data["update"];
-
-    if (data["drawUi"] != sol::nil)
-        drawUiFunction = data["drawUi"];
-
-    if (data["onDestroy"] != sol::nil)
-        onDestroyFunction = data["onDestroy"];
+    initFunction = data["init"];
+    updateFunction = data["update"];
+    drawUiFunction = data["drawUi"];
+    onDestroyFunction = data["onDestroy"];
 
     //TODO: Change shadow system
     if (data["useShadow"] != sol::nil && data["useShadow"] == true) {
         if (data["shadowX"] != sol::nil && data["shadowY"] != sol::nil) {
-            float shadowScale = 0;
+            float shadowScale = lua.get_or("shadowScale", 0);
 
             if (data["shadowScale"] != sol::nil) {
                 shadowScale = data["shadowScale"];
             }
 
-            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
-                    sprite.getPosition().x + (int)data["shadowX"],
-                    sprite.getPosition().y + (int)data["shadowY"]), this->getMapHandle(), shadowScale);
+            float shadowX = sprite.getPosition().x + (int)data["shadowX"];
+            float shadowY = sprite.getPosition().y + (int)data["shadowY"];
+            shadow = new Shadow(sf::Vector2f(shadowX, shadowY), this->getMapHandle(), shadowScale);
         }
     }
 

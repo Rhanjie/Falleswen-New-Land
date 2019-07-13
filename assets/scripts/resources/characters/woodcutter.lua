@@ -1,5 +1,5 @@
 woodcutter = {
-    texture = "assets/characters/woodcutter.png",
+
     textureType = "animation",
     rows = 4,
     maxColumns = 4,
