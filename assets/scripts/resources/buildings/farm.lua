@@ -1,5 +1,4 @@
 farm = {
-
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_farm",

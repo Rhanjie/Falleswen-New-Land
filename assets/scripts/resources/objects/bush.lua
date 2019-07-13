@@ -1,5 +1,4 @@
 bush = {
-
     colorVariation = {35, 35, 35},
     textureType = "single",
     useShadow = true,

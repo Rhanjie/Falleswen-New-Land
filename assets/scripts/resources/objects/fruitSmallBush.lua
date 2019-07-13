@@ -1,5 +1,4 @@
 fruitSmallBush = {
-
     centerPosition = true,
 
     config = {

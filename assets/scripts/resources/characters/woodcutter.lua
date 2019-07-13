@@ -1,5 +1,4 @@
 woodcutter = {
-
     textureType = "animation",
     rows = 4,
     maxColumns = 4,

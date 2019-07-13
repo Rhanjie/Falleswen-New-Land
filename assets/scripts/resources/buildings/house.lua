@@ -1,5 +1,4 @@
 house = {
-
     textureType = "multi",
     rows = 1,
     maxColumns = 2,

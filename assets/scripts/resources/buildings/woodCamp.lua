@@ -1,5 +1,4 @@
 woodCamp = {
-
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_woodcamp",

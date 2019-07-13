@@ -1,5 +1,4 @@
 cityHall = {
-
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_cityhall",

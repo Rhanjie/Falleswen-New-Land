@@ -1,5 +1,4 @@
 farmland = {
-
     textureType = "multi",
     iconTexture = "icon_farmland",
     rows = 1,

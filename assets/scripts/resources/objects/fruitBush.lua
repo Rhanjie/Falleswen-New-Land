@@ -1,5 +1,4 @@
 fruitBush = {
-
     colorVariation = {35, 35, 35},
     useShadow = true,
 
