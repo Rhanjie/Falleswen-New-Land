@@ -197,6 +197,9 @@ bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
     float secondY = second->getLowestTile()->getPosition().y + second->getLowestTile()->getHeight() * 3;
 
     if (firstY == secondY && first->tiledSize == second->tiledSize) {
+        if (dynamic_cast<Human*>(first) != nullptr && dynamic_cast<Human*>(second) != nullptr)
+            return first->getPosition().y < second->getPosition().y;
+
         if (dynamic_cast<Human*>(first) != nullptr)
             return true;
 
