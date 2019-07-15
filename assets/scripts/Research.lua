@@ -1,5 +1,6 @@
 research = {
     stone_tools = {
+        textureName = "research_1",
         name = "Stone Tools",
         description = "Better workers' performance",
         type = "BOTH",
@@ -12,6 +13,7 @@ research = {
     },
 
     cultivation = {
+        textureName = "research_2",
         name = "Cultivation",
         description = "New building - farms",
         type = "SUMMER",
@@ -26,6 +28,7 @@ research = {
     },
 
     fertilizer = {
+        textureName = "research_2",
         name = "Fertilizer",
         description = "Farms are 20% more efficient",
         type = "SUMMER",
@@ -39,6 +42,7 @@ research = {
     },
 
     fire = {
+        textureName = "research_3",
         name = "Fire",
         description = "Survive the winter",
         type = "WINTER",
@@ -52,6 +56,7 @@ research = {
     },
 
     storing_up = {
+        textureName = "research_3",
         name = "Storing Up",
         description = "Reduce the speed of consuming food",
         type = "WINTER",
@@ -66,6 +71,7 @@ research = {
     },
 
     antiquity = {
+        textureName = "research_1",
         name = "Antiquity",
         description = "New age - new buildings appearance",
         type = "BOTH",
@@ -79,6 +85,7 @@ research = {
     },
 
     currency = {
+        textureName = "research_1",
         name = "Currency",
         description = "Discover money and the way of trading using currency",
         type = "BOTH",
@@ -88,7 +95,7 @@ research = {
             print("\"Currency\" activated!")
 
             -- playerData.addMaterial("money")
-            playerData.money = 1000
+            playerData:addMoney(100)
         end
     }
 }

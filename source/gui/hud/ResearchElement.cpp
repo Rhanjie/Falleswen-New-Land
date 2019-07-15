@@ -12,17 +12,13 @@ ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWi
 }
 
 void ResearchElement::loadFromLua(sol::table& data) {
-    if (data["name"] != sol::nil)
-        name = data["name"];
+    name = data["name"];
+    desc = data["description"];
 
-    if (data["description"] != sol::nil)
-        desc = data["description"];
+    if (data["textureName"] != sol::nil)
+        texture = &ResourceManager::getTexture(data["textureName"]);
 
-    if (data["texture"] != sol::nil)
-        texture = &ResourceManager::getTexture(data["texture"]);
-
-    if (data["effect"] != sol::nil)
-        effectFunction = data["effect"];
+    effectFunction = data["effect"];
 }
 
 void ResearchElement::update(float scrollValue) {
