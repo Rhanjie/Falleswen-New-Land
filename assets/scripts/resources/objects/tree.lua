@@ -3,6 +3,7 @@ tree = {
     textureType = "multi",
     rows = 4,
     maxColumns = 1,
+    positionDiffY = 6,
 
     objectType = "plant",
     growMinTime = 10,
