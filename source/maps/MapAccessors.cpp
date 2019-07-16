@@ -27,6 +27,7 @@ MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
         return nullptr;
 
     MapTile& tile = tiles[index];
+    position.y -= tile.getHeight();
 
     sf::Vector2f fixedPos = position;
     if (tile.getSprite().getGlobalBounds().contains(position)) {

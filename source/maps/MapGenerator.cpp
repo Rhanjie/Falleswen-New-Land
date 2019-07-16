@@ -18,8 +18,7 @@ void Map::generate() {
 
     Noise noise;
 
-    ///główne ustawienie zróżnicowania terenu, domyślnie jest 1.0f
-    if      (type == "CONTINENTS")  noise.setFrequency(0.5f);
+    if      (type == "CONTINENTS")  noise.setFrequency(0.6f);
     else if (type == "LAKES")       noise.setFrequency(1);
     else if (type == "ISLANDS")     noise.setFrequency(0.7f);
     else if (type == "ARCHIPELAGO") noise.setFrequency(1);
@@ -27,93 +26,27 @@ void Map::generate() {
     float posX, posY, step = 50.f, height;
     sf::Vector3f minTerrainHeight;
     sf::Vector2f waterHeight;
-    int tileHeight = 0;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            /**
-             * w większości im mniejszy krok, tym większe zróżnicowanie terenu
-             * np. stały ląd ma większy krok, niż archipelag
-             * albo wyspy na dużej mapie mają większy krok, niż na małej mapie, bo wyszedłby archipelag ;)
-             **/
-            if (size == "SMALL") {
-                if      (type == "CONTINENTS")  step = 30.f;
-                else if (type == "LAKES")       step = 15.f;
-                else if (type == "ISLANDS")     step = 13.5f;
-                else if (type == "ARCHIPELAGO") step = 8.5f;
-            }
-
-            else if (size == "MEDIUM") {
-                if      (type == "CONTINENTS")  step = 50.f;
-                else if (type == "LAKES")       step = 25.f;
-                else if (type == "ISLANDS")     step = 20.f;
-                else if (type == "ARCHIPELAGO") step = 15.5f;
-            }
-
-            else if (size == "BIG") {
-                if      (type == "CONTINENTS")  step = 50.f;
-                else if (type == "LAKES")       step = 35.5f;
-                else if (type == "ISLANDS")     step = 20.f;
-                else if (type == "ARCHIPELAGO") step = 19.5f;
-            }
-
-            else if (size == "HUGE") {
-                if      (type == "CONTINENTS")  step = 90.f;
-                else if (type == "LAKES")       step = 50.f;
-                else if (type == "ISLANDS")     step = 35.f;
-                else if (type == "ARCHIPELAGO") step = 25.f;
-            }
-
+            if      (type == "CONTINENTS")  step = 40.f;
+            else if (type == "LAKES")       step = 30.f;
+            else if (type == "ISLANDS")     step = 30.f;
+            else if (type == "ARCHIPELAGO") step = 30.f;
             else step = 50.f;
 
             posX = (float)x / step;
             posY = (float)y / step;
             height = noise.getValue(posX, posY);
 
-            //height to wysokość terenu, i tak na stałym lądzie woda jest bardzo nisko (15% max wysokości),
-            //ale już na wyspiarskim woda jest wysoko (50-60% max wysokości)
-            if (type == "CONTINENTS") {
-                if      (height <= 0.15f)   id = "water";
-                else if (height <= 0.25f)   id = "sand";
-                else if (height <= 0.55f)   id = "dirt";
-                else                        id = "grass";
+            if      (height <= 0.25f)   id = "water";
+            else if (height <= 0.35f)   id = "sand";
+            else if (height <= 0.40f)   id = "dirt";
+            else                        id = "grass";
 
-                minTerrainHeight = sf::Vector3f(0.25f, 0.55f, 0.7f);
-                waterHeight = sf::Vector2f(0.08f, 0.13f);
-            }
-            else if (type == "LAKES") {
-                if      (height <= 0.35f)   id = "water";
-                else if (height <= 0.55f)   id = "sand";
-                else if (height <= 0.65f)   id = "dirt";
-                else                        id = "grass";
+            minTerrainHeight = sf::Vector3f(0.25f, 0.35f, 0.40f);
+            waterHeight = sf::Vector2f(0.15f, 0.25f);
 
-                minTerrainHeight = sf::Vector3f(0.55f, 0.65f, 0.85f);
-                waterHeight = sf::Vector2f(0.15f, 0.30f);
-            }
-            else if (type == "ISLANDS") {
-                if      (height <= 0.50f)   id = "water";
-                else if (height <= 0.65f)   id ="sand";
-                else                        id = "grass";
-
-                minTerrainHeight = sf::Vector3f(0.65f, 0.85f, 1.0f);
-                waterHeight = sf::Vector2f(0.30f, 0.45f);
-            }
-            else if (type == "ARCHIPELAGO") {
-                if      (height <= 0.60f)   id = "water";
-                else if (height <= 0.75f)   id = "sand";
-                else                        id = "grass";
-
-                minTerrainHeight = sf::Vector3f(0.75f, 1.0f, 1.0f);
-                waterHeight = sf::Vector2f(0.40f, 0.55f);
-            }
-            else {
-                id = "grass";
-
-                minTerrainHeight = sf::Vector3f(1.0f, 1.0f, 1.0f);
-                waterHeight = sf::Vector2f(0.0f, 1.0f);
-
-                Logger::error("Unknown type of map terrain (style)");
-            }
 
             pos = Camera::getIsoPosition(sf::Vector2i(x,y));
 
@@ -150,15 +83,11 @@ void Map::generate() {
                 }
             }
 
+            float newHeight = 0;
             if (id != "water" && height >= minTerrainHeight.x) {
-                if (height <= minTerrainHeight.y) tileHeight = 1;
-                else if (height <= minTerrainHeight.z) tileHeight = 2;
-                else tileHeight = 3;
-
-                pos.y -= tileHeight * 3;
-                colorsInt[0] += 20 + (tileHeight-1) * 15;
+                newHeight = ((height - minTerrainHeight.x) * 100) + randInt(-1, 1);
+                colorsInt[0] += 50 - (int)newHeight;
             }
-            else tileHeight = 0;
 
             if (colorsInt[0] < 0) colorsInt[0] = 0;
             if (colorsInt[1] < 0) colorsInt[1] = 0;
@@ -189,7 +118,7 @@ void Map::generate() {
             }
 
             tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
-                    pos, this, colorsInt, colorsVarInt, isSynchronized, tileHeight));
+                    pos, this, colorsInt, colorsVarInt, isSynchronized, newHeight));
         }
     }
 
@@ -205,7 +134,7 @@ void Map::generatePlants() {
 
     std::string id;
     std::string type;
-    sf::Vector2f pos = sf::Vector2f(0, 0);
+    sf::Vector2f pos;
 
     unsigned short los;
     unsigned short probability[3];
@@ -224,7 +153,7 @@ void Map::generatePlants() {
             type = (*selTiles.begin())->getType();
 
             if (type == "water") continue;
-            pos.y -= ((*selTiles.begin())->getHeight() - 1) * 3;
+            pos.y -= ((*selTiles.begin())->getHeight());
 
             /** Flowers and details **/
             id = "";

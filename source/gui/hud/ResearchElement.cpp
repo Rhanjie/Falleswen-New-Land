@@ -27,7 +27,7 @@ void ResearchElement::update(float scrollValue) {
     //TODO: Get content size when research tree was based on grid system
     sf::Rect fixedRect = rect;
     //fixedRect.top += (zoom - 0.5) * 100;
-    fixedRect.left += scrollValue * 200;
+    fixedRect.left += scrollValue * 500;
 
     if(UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::HOVERED)
         tree->setChosenElement(this);

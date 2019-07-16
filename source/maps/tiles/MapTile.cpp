@@ -3,7 +3,7 @@
 #include "../Map.h"
 
 MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-                 int colorBase[3], int colorVar[3], bool synchronized, int height)
+                 int colorBase[3], int colorVar[3], bool synchronized, float height)
         : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
@@ -85,12 +85,15 @@ bool MapTile::getBuildBlock() {
     return buildBlock;
 }
 
-int MapTile::getHeight() {
+float MapTile::getHeight() {
     return height;
 }
 
 void MapTile::setHeight(int height) {
+    sprite.move(0, this->height);
+
     this->height = height;
+    sprite.move(0, -this->height);
 }
 
 MapObject *MapTile::getObjectOnTile() {

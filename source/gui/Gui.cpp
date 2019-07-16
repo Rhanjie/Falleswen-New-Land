@@ -317,9 +317,10 @@ void UIDraw(sf::RenderTarget &render_target) {
     DrawWindow(render_target, &state->desktop);
 
 	for (UIWindow *window : state->windows) {
-		
-		//glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
+	    glEnable(GL_SCISSOR_TEST);
+		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
         DrawWindow(render_target, window);
+        glDisable(GL_SCISSOR_TEST);
 	}
 
     DrawWindow(render_target, &state->overlay);

@@ -11,7 +11,7 @@ public:
     enum State {NotCollision, Collision};
 
     MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
+            int colorBase[3], int colorVar[3], bool synchronized, float height = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
@@ -25,7 +25,7 @@ public:
     Animation* getAnimation();
     bool getBuildBlock();
 
-    int getHeight();
+    float getHeight();
     void setHeight(int height);
 
     void setDefaultColor();
@@ -52,7 +52,7 @@ protected:
 
     bool synchronized = false;
     bool buildBlock = false;
-    int height = 0;
+    float height = 0;
 
     void loadLuaValues(const ExTexture &texture) override;
 };

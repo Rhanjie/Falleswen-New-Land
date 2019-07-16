@@ -15,7 +15,6 @@ tree = {
     movingBlock = true,
 
     useShadow = true,
-
     shadowX = -8,
     shadowY = -10,
     shadowScale = 1,
