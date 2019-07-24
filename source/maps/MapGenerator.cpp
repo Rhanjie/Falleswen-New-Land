@@ -85,7 +85,7 @@ void Map::generate() {
 
             float newHeight = 0;
             if (id != "water" && height >= minTerrainHeight.x) {
-                newHeight = ((height - minTerrainHeight.x) * 100) + randInt(-1, 1);
+                newHeight = ((height - minTerrainHeight.x) * 80) + randInt(-2, 2);
                 colorsInt[0] += 50 - (int)newHeight;
             }
 

@@ -6,13 +6,38 @@
 /**
  * Get the map tile index from the given screen position (in px)
  * @param sf::Vector2f position
- * @return unsigned
+ * @return unsigned int
  */
 unsigned int Map::getTileIndex(sf::Vector2f position) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(position);
     tiledPosition.x -= 1;
 
-    return (unsigned int)(tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+    int index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+
+    if (index < 0)
+        index = 0;
+
+    if (index >= tiles.size())
+        index = (int)(tiles.size() - 1);
+
+    float height = tiles[index].getHeight();
+    //position.x += height / 2;
+    position.y += height;
+
+    tiledPosition = Camera::getMapPosition(position);
+    tiledPosition.x -= 1;
+
+    index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+
+    if (index < 0)
+        index = 0;
+
+    if (index >= tiles.size())
+        index = (int)(tiles.size() - 1);
+
+    //std::cout << "| " << tiles[index].getHeight() << std::endl;
+
+    return (unsigned int)index;
 }
 
 /**
@@ -27,7 +52,7 @@ MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
         return nullptr;
 
     MapTile& tile = tiles[index];
-    position.y -= tile.getHeight();
+    //position.y -= tile.getHeight();
 
     sf::Vector2f fixedPos = position;
     if (tile.getSprite().getGlobalBounds().contains(position)) {
@@ -211,7 +236,7 @@ MapTile* Map::getLowestTile() {
  * @param sf::Vector2f position
  * @return std::string
  */
-std::string Map::getObjectId(sf::Vector2f position) {
+std::string Map::getObjectIdFromAll(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
@@ -228,11 +253,32 @@ std::string Map::getObjectId(sf::Vector2f position) {
 }
 
 /**
+ * Get the map object id from the given screen position
+ * @param sf::Vector2f position
+ * @return std::string
+ */
+std::string Map::getObjectId(sf::Vector2f position) {
+    for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
+        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel(
+                    (unsigned int)(position.x - (*object)->getPosition().x),
+                    (unsigned int)(position.y - (*object)->getPosition().y));
+
+            if (color.a != 0)
+                return (*object)->getUniqueId();
+        }
+    }
+
+    return "";
+}
+
+/**
  * Get the map object from the given screen position
  * @param sf::Vector2f position
  * @return MapObject*
  */
-MapObject *Map::getObject(sf::Vector2f position) {
+MapObject *Map::getObjectFromAll(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if (object->second == nullptr)
             continue;
@@ -256,7 +302,7 @@ MapObject *Map::getObject(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapObject*
  */
-MapObject *Map::getVisibleObject(sf::Vector2f position) {
+MapObject *Map::getObject(sf::Vector2f position) {
     if (needUpdate)
         return nullptr;
 
@@ -359,9 +405,6 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
         if (data["positionDiffY"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
-
-    //TODO: Change getHeight() method
-    position.y -= tile->getHeight() * 3;
 
     MapObject* object = tile->getObjectOnTile();
     if (object != nullptr) {

@@ -57,12 +57,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
             sf::Vector2f(view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
                          view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
-    if (firstIndex < 0)
-        firstIndex = 0;
-
-    if (lastIndex >= tiles.size())
-        lastIndex = (int)tiles.size() - 1;
-
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition()))
             tiles[i].update();
@@ -105,8 +99,13 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  */
 void Map::render(sf::RenderWindow &window) {
     for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition()))
+        if (this->isObjectVisible(tiles[i].getPosition())) {
             window.draw(tiles[i]);
+
+            MapObject* object = tiles[i].getObjectOnTile();
+            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+                window.draw(*object);
+        }
     }
 
     for (auto &detail : details) {
@@ -114,10 +113,11 @@ void Map::render(sf::RenderWindow &window) {
             window.draw(detail);
     }
 
-    for (auto &object : drawable) {
-        if (object != nullptr)
+    /*for (auto &object : drawable) {
+        if (object != nullptr) {
             window.draw(*object);
-    }
+        }
+    }*/
 
     window.draw(mapInteraction.getChosenObject());
 }

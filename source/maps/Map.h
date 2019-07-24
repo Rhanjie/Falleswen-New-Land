@@ -61,8 +61,9 @@ public:
     void setTile(const std::string newId, unsigned int index);
 
     std::string getObjectId(sf::Vector2f position);
+    std::string getObjectIdFromAll(sf::Vector2f position);
     MapObject* getObject(sf::Vector2f position);
-    MapObject* getVisibleObject(sf::Vector2f position);
+    MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
     MapObject* getChosenObject();
 

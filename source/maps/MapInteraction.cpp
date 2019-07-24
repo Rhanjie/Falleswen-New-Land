@@ -20,7 +20,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     this->setNeighboringTiles(position);
-    map->setChosenObject(map->getVisibleObject(position));
+    map->setChosenObject(map->getObject(position));
 
     if (map->getChosenObject() != nullptr) {
         map->getChosenObject()->saveCurrentColor();
@@ -152,6 +152,8 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
 
             auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
             map->getChosenTiles()->emplace_back(map->getTile(isoPosition));
+            if (map->getChosenTiles()->back() != nullptr)
+                std::cout << map->getChosenTiles()->back()->getHeight() << std::endl;
         }
     }
 }
