@@ -108,16 +108,18 @@ void Map::render(sf::RenderWindow &window) {
         }
     }
 
+    //TODO: Sort humans
+    for (auto &[id, human] : player->humans) {
+        if (this->isObjectVisible(human->getPosition(), human->getSize())) {
+            window.draw(*human);
+        }
+    }
+
+    //TODO: Sort details objects
     for (auto &detail : details) {
         if (isObjectVisible(detail.getPosition()))
             window.draw(detail);
     }
-
-    /*for (auto &object : drawable) {
-        if (object != nullptr) {
-            window.draw(*object);
-        }
-    }*/
 
     window.draw(mapInteraction.getChosenObject());
 }

@@ -78,8 +78,9 @@ void Pathfinder::exploreNeighbors(int index) {
     tile->addNewPathfind(id);
     tile->setNodeState(id, Node::ClosedList);
 
-    sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
-    std::vector<sf::Vector2i> neighborPositions {
+    //sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
+    sf::Vector2i position = map->getMapCoordsFromIndex(tile->getIndex());
+    std::vector<sf::Vector2i> neighboringPositions {
             sf::Vector2i(position.x + 1, position.y),
             sf::Vector2i(position.x - 1, position.y),
             sf::Vector2i(position.x, position.y + 1),
@@ -93,10 +94,12 @@ void Pathfinder::exploreNeighbors(int index) {
 
     int i = 0;
     int currentCost = 0;
-    for (auto &neighborPosition : neighborPositions) {
-        if (neighborPosition.x >= 0 && neighborPosition.x < map->getMapSize().x &&
-            neighborPosition.y >= 0 && neighborPosition.y < map->getMapSize().y) {
-            MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
+    for (auto &neighboringPosition : neighboringPositions) {
+        if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
+                neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
+
+            unsigned int index = map->getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = map->getTile(index);
 
             currentCost = cost;
             if (i >= 4) {
