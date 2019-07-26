@@ -52,6 +52,10 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 
             else tile->getSprite().setColor(sf::Color::Yellow);
         }
+
+        else {
+            canBuild = false;
+        }
     }
 
     auto lowestTile = map->getLowestTile();
@@ -139,21 +143,39 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     }
 
     //Or (ceil(WH / 2.0f) - 1)
+
+    MapTile* firstTile = map->getTile(position, true);
+    map->getChosenTiles()->emplace_back(firstTile);
+
+    if (firstTile == nullptr)
+        return;
+
+    unsigned int index = firstTile->getIndex();
+    unsigned int newIndex = 0;
+
+    //TODO: Add it
     double centeringX = floor(tiledWidth  / 2.0f);
     double centeringY = floor(tiledHeight / 2.0f);
     for(int y = 0; y < tiledHeight; y++) {
         for(int x = 0; x < tiledWidth; x++) {
-            auto tilePosition = Camera::getMapPosition(position);
+            if (x == 0 && y == 0)
+                continue;
 
-            if (!chosenId.empty()) {
-                tilePosition.x += (int)(x + (1 - tiledWidth ) + centeringX);
-                tilePosition.y += (int)(y + (1 - tiledHeight) + centeringY);
-            }
+            newIndex = index;
+            newIndex += x + map->getMapSize().x * y;
 
-            auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
-            map->getChosenTiles()->emplace_back(map->getTile(isoPosition));
-            if (map->getChosenTiles()->back() != nullptr)
-                std::cout << map->getChosenTiles()->back()->getHeight() << std::endl;
+            MapTile* nextTile = map->getTile(newIndex);
+
+            if (nextTile == nullptr)
+                return;
+
+            if (find(map->getChosenTiles()->begin(), map->getChosenTiles()->end(), nextTile) == map->getChosenTiles()->end())
+                map->getChosenTiles()->emplace_back(nextTile);
+
+            //auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
+            //map->getChosenTiles()->emplace_back(map->getTile(isoPosition, true));
+            //if (map->getChosenTiles()->back() != nullptr)
+                //std::cout << map->getChosenTiles()->back()->getHeight() << std::endl;
         }
     }
 }

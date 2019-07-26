@@ -21,6 +21,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
         index = (int)(tiles.size() - 1);
 
     float height = tiles[index].getHeight();
+    //float height = heights[index];
     //position.x += height / 2;
     position.y += height;
 
@@ -46,27 +47,38 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
-    unsigned int index = this->getTileIndex(position);
+    //unsigned int index = this->getTileIndex(position);
 
-    if (index >= tiles.size())
-        return nullptr;
+    //if (index >= tiles.size())
+        //return nullptr;
 
-    MapTile& tile = tiles[index];
+    //MapTile& tile = tiles[index];
     //position.y -= tile.getHeight();
 
     sf::Vector2f fixedPos = position;
-    if (tile.getSprite().getGlobalBounds().contains(position)) {
-        if (inaccurate) {
-            fixedPos.x -= tile.getSprite().getPosition().x;
-            fixedPos.y -= tile.getSprite().getPosition().y;
+    //position.y -= 20;
+    for (int i = lastIndex; i >= firstIndex; i--) {
+        if (tiles[i].getSprite().getGlobalBounds().contains(position)) {
+            if (inaccurate) {
+                /*fixedPos.x -= tiles[i].getSprite().getPosition().x;
+                fixedPos.y -= tiles[i].getSprite().getPosition().y;
 
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return &tile;
+                if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                    fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                    return &tile;
+                }*/
+
+                sf::Image image = tiles[i].getSprite().getTexture()->copyToImage();
+                sf::Color color = image.getPixel(
+                        (unsigned int)(position.x - tiles[i].getPosition().x),
+                        (unsigned int)(position.y - tiles[i].getPosition().y));
+
+                if (((int)color.a) != 0)
+                    return &tiles[i];
             }
-        }
 
-        else return &tile;
+            else return &tiles[i];
+        }
     }
 
     return nullptr;
@@ -147,7 +159,7 @@ void Map::setChosenTile(const std::string newId) {
                 isSynchronized = data["synchronizedAnim"];
         }
 
-        tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tile = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tile.saveCurrentColor();
 
         needUpdate = true;
@@ -214,7 +226,7 @@ void Map::setTile(const std::string newId, unsigned int index) {
                 isSynchronized = data["synchronizedAnim"];
         }
 
-        tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tiles[index] = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tiles[index].saveCurrentColor();
 
         needUpdate = true;

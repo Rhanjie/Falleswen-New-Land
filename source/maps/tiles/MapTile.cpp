@@ -2,12 +2,13 @@
 #include "../objects/MapObject.h"
 #include "../Map.h"
 
-MapTile::MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
+MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
                  int colorBase[3], int colorVar[3], bool synchronized, float height)
         : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
     sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
 
+    this->index = index;
     this->synchronized = synchronized;
 
     if (colorVar[0]) col.r += (rand()%colorVar[0]/2) - colorVar[0]/2;
@@ -39,6 +40,7 @@ MapTile::~MapTile() {
 
 MapTile::MapTile(const MapTile &mapTile)
     : MapRenderedObject(mapTile){
+    index           = mapTile.index;
     type            = mapTile.type;
     sprite          = mapTile.sprite;
     synchronized    = mapTile.synchronized;
@@ -89,7 +91,7 @@ float MapTile::getHeight() {
     return height;
 }
 
-void MapTile::setHeight(int height) {
+void MapTile::setHeight(float height) {
     sprite.move(0, this->height);
 
     this->height = height;
@@ -166,4 +168,8 @@ MapTile* MapTile::getParent(const std::string &id) {
 
 void MapTile::setDefaultColor() {
     this->setColor((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
+}
+
+unsigned int MapTile::getIndex() {
+    return index;
 }

@@ -86,6 +86,7 @@ void Map::generate() {
             float newHeight = 0;
             if (id != "water" && height >= minTerrainHeight.x) {
                 newHeight = ((height - minTerrainHeight.x) * 80) + randInt(-2, 2);
+                //newHeight = 100; //32 * n
                 colorsInt[0] += 50 - (int)newHeight;
             }
 
@@ -117,8 +118,9 @@ void Map::generate() {
                 }
             }
 
-            tiles.emplace_back(MapTile(id, ResourceManager::getTexture(id),
+            tiles.emplace_back(MapTile((int)tiles.size(), id, ResourceManager::getTexture(id),
                     pos, this, colorsInt, colorsVarInt, isSynchronized, newHeight));
+            heights.emplace_back(newHeight);
         }
     }
 

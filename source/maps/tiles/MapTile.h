@@ -10,7 +10,7 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
+    MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
             int colorBase[3], int colorVar[3], bool synchronized, float height = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
@@ -19,6 +19,8 @@ public:
 
     void update() override;
 
+    unsigned int getIndex();
+
     MapObject *getObjectOnTile();
     void setObjectOnTile(MapObject *object);
 
@@ -26,7 +28,7 @@ public:
     bool getBuildBlock();
 
     float getHeight();
-    void setHeight(int height);
+    void setHeight(float height);
 
     void setDefaultColor();
 
@@ -53,6 +55,7 @@ protected:
     bool synchronized = false;
     bool buildBlock = false;
     float height = 0;
+    unsigned int index = 0;
 
     void loadLuaValues(const ExTexture &texture) override;
 };

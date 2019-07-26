@@ -81,9 +81,11 @@ public:
 
 private:
     std::vector<MapTile> tiles;
+    std::vector<float> heights;
     std::map<std::string, MapObject*> objects;
     std::vector<MapObject*> drawable;
     std::vector<MapObject> details;
+    //std::vector<MapTile*> drawableTiles;
 
     MapInteraction mapInteraction;
     PlayerData* player;
