@@ -152,6 +152,7 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
 
     unsigned int index = firstTile->getIndex();
     unsigned int newIndex = 0;
+    sf::Vector2i newPosition;
 
     //TODO: Add it
     double centeringX = floor(tiledWidth  / 2.0f);
@@ -161,9 +162,11 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
             if (x == 0 && y == 0)
                 continue;
 
-            newIndex = index;
-            newIndex += x + map->getMapSize().x * y;
+            newPosition = map->getMapCoordsFromIndex(index);
+            newPosition.x += x;
+            newPosition.y += y;
 
+            newIndex = map->getIndexFromMapCoords(newPosition);
             MapTile* nextTile = map->getTile(newIndex);
 
             if (nextTile == nullptr)
@@ -171,11 +174,6 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
 
             if (find(map->getChosenTiles()->begin(), map->getChosenTiles()->end(), nextTile) == map->getChosenTiles()->end())
                 map->getChosenTiles()->emplace_back(nextTile);
-
-            //auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
-            //map->getChosenTiles()->emplace_back(map->getTile(isoPosition, true));
-            //if (map->getChosenTiles()->back() != nullptr)
-                //std::cout << map->getChosenTiles()->back()->getHeight() << std::endl;
         }
     }
 }

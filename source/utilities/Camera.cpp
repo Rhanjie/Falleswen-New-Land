@@ -7,7 +7,7 @@ void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
         if (event.mouseWheel.delta == 1 && view.getSize().x > 600 && view.getSize().y > 350)
             view.zoom(0.9f);
-        if (event.mouseWheel.delta == -1 && view.getSize().x < 6000 && view.getSize().y < 3500)
+        if (event.mouseWheel.delta == -1 && view.getSize().x < 1800 && view.getSize().y < 1050)
             view.zoom(1.1f);
     }
 }
@@ -45,6 +45,7 @@ sf::View &Camera::getView() {
     return view;
 }
 
+//TODO: Deprecated method
 sf::Vector2f Camera::getIsoPosition(sf::Vector2i mapPosition) {
     return sf::Vector2f(
             (mapPosition.x - mapPosition.y) * (float)Map::TILE_WIDTH  / 2,
@@ -52,6 +53,7 @@ sf::Vector2f Camera::getIsoPosition(sf::Vector2i mapPosition) {
     );
 }
 
+//TODO: Deprecated method
 sf::Vector2i Camera::getMapPosition(sf::Vector2f isoPosition) {
     return sf::Vector2i(
             (int)((isoPosition.x / (Map::TILE_WIDTH  / 2) + (isoPosition.y / (Map::TILE_HEIGHT / 2)) + 1) / 2),

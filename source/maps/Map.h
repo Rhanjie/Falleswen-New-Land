@@ -78,6 +78,8 @@ public:
     PlayerData* getPlayer();
     Hud* getHud();
     sf::Vector2i getMapSize();
+    sf::Vector2i getMapCoordsFromIndex(unsigned int index);
+    unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
 private:
     std::vector<MapTile> tiles;

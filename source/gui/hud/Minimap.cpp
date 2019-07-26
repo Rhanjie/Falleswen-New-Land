@@ -72,7 +72,6 @@ void Minimap::scale(float scale) {
 
     sprite.scale(scale, scale);
 
-    //TODO: Set offset if are gaps between minimap and hud border
     auto mWidth  = (unsigned int)(round((double)hudSize.x / sprite.getScale().x));
     auto mHeight = (unsigned int)(round((double)hudSize.y / sprite.getScale().y));
 
@@ -87,7 +86,6 @@ void Minimap::scale(float scale) {
     }
 
     sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
-    
     textureRect = (sf::FloatRect)sf::IntRect(0, 0, mWidth, mHeight);
 
     this->setMinimapSize(sf::Vector2u(mWidth, mHeight));

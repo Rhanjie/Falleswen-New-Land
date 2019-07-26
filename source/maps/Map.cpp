@@ -214,7 +214,7 @@ void Map::interact(PlayerData& owner) {
         if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
             for (auto tileUnder : chosenObject->getTilesUnder()) {
                 if (tileUnder != nullptr) {
-                    auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+                    auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
 
                     hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getType());
                 }
@@ -233,7 +233,7 @@ void Map::interact(PlayerData& owner) {
 
         for (auto tileUnder : chosenTiles) {
             if (tileUnder != nullptr) {
-                auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+                auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
 
                 if (building != nullptr)
                      hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());

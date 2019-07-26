@@ -36,8 +36,6 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
     if (index >= tiles.size())
         index = (int)(tiles.size() - 1);
 
-    //std::cout << "| " << tiles[index].getHeight() << std::endl;
-
     return (unsigned int)index;
 }
 
@@ -494,4 +492,14 @@ PlayerData *Map::getPlayer() {
 
 Hud *Map::getHud() {
     return hud;
+}
+
+sf::Vector2i Map::getMapCoordsFromIndex(unsigned int index) {
+    return sf::Vector2i(
+            index % this->getMapSize().x,
+            index / this->getMapSize().x);
+}
+
+unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
+    return (unsigned int) (position.x + this->getMapSize().x * position.y);
 }
