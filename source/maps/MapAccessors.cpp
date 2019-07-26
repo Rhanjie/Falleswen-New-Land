@@ -379,6 +379,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
             position.x -= (int)data["positionDiffX"];
     }
 
+    float averageHeight = 0;
     for (auto &tile : chosenTiles) {
         MapObject* object = tile->getObjectOnTile();
 
@@ -389,7 +390,18 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         }
 
         tile->setObjectOnTile(nullptr);
+
+        averageHeight += tile->getHeight();
     }
+
+    position.y += this->getLowestTile()->getHeight();
+
+    averageHeight /= chosenTiles.size();
+    for (auto &tile : chosenTiles) {
+        tile->setHeight(averageHeight);
+    }
+
+    position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, chosenTiles, &owner);
