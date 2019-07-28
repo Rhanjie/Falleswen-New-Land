@@ -12,10 +12,11 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     normalView = window->getDefaultView();
 
-    UICreateState();
-
-    UILoadFont("assets/fonts/Inconsolata-Regular.ttf");
-	UISetProjection(1366, 768);
+    UIInitialize(1366, 768, "assets/fonts/Inconsolata-Regular.ttf");
+    //UICreateState();
+    //
+    //UILoadFont("assets/fonts/Inconsolata-Regular.ttf");
+	//UISetProjection(1366, 768);
 }
 
 void StageGameplay::start() {
@@ -97,6 +98,8 @@ void StageGameplay::serve(GameManager &gameManager) {
         float deltaTime = DeltaTime::getDt();
 
         this->updatePauseMenu(gameManager);
+
+        UIUpdate(window, sf::seconds(DeltaTime::get().getDt()));
 
 		/* IMGUI */
 		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));

@@ -37,7 +37,6 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
 void GameManager::runGame() {
     while(window.isOpen()) {
-		UIUpdate(window);
 		if (stage) {
 			stage->pollEvent(*this);
 			stage->serve(*this);

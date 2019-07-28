@@ -4,7 +4,11 @@
 #include <vector>
 #include <string>
 #include <SFML/Graphics.hpp>
+
 #include "../utilities/graphics/ResourceManager.h"
+#include "murmur.h"
+
+typedef uint32_t UIUniqueID;
 
 struct UIBatch {
     sf::FloatRect clipRect;
@@ -32,6 +36,16 @@ struct UIInputMouse {
 struct UIInputOutput {
 	UIInputMouse mouse;
 	bool captured;
+
+    char input_chars;
+    bool navigation_keys[4];
+    bool cut, paste, copy;
+
+    enum
+    {
+        NAV_LEFT,
+        NAV_RIGHT
+    };
 };
 
 enum UIWindowStyle {
@@ -50,6 +64,7 @@ struct UIWindow {
 	bool show;
 
     bool is_dragging;
+    float cursor_offset;
 };
 
 enum UIThemeColors {
@@ -83,6 +98,17 @@ struct UIState {
 	sf::Vector2f viewport;
 
 	bool capture_input_next_frame;
+
+    std::string *editor_buffer;
+    float scroll_offset;
+    uint32_t textbox_cursor_beg_pos;
+    uint32_t textbox_cursor_end_pos;
+    bool is_dragging;
+    
+    UIUniqueID hot, active;
+    UIUniqueID hovered;
+
+    float time;
 };
 
 enum UIAlign
@@ -91,12 +117,10 @@ enum UIAlign
     UIAlign_Center
 };
 
-void registerGuiElements();
-
-UIState *UICreateState();
-
 UIState *UIGetState();
 UIInputOutput *UIGetIO();
+
+UIState *UIInitialize(int screen_width, int screen_height, const std::string &font_path);
 
 void UISetProjection(int width, int height);
 void UIProcessEvent(const sf::Event &event);
@@ -106,20 +130,18 @@ bool UILoadFont(const std::string &path);
 UITheme *UIPushTheme();
 void UIPopTheme();
 
+void UISetDefaultTheme(void);
 void UISetTheme(const UITheme &theme);
 UITheme UICreateDefaultTheme();
 
 float UIGetTextMetrics(const std::string &string);
 
 void UIDraw(sf::RenderTarget &render_target);
-void UIUpdate(const sf::Window &window);
+void UIUpdate(const sf::Window &window, float dt);
 
 /*Widgets*/
-namespace UI {
-    void GetWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
-
-    UIWindow *GetOverlay();
-}
+void UICreateWindow(float x, float y, float width, float height, const std::string &name, uint32_t style, UIWindow **window);
+UIWindow *UIGetOverlay();
 
 void UIToggleWindow(UIWindow *window);
 
@@ -138,7 +160,10 @@ void UIRawImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
 
 void UISlider(UIWindow *window, float *value, float view_size, float contet_size);
-void UITextBox(UIWindow *window, const sf::FloatRect &rect, std::string &buffer); //TODO(Arc)
+void UITextBox(UIWindow *window, const sf::FloatRect &rect, const std::string &label, std::string &buffer); //TODO(Arc)
+
+void UISlider_(UIWindow *window, const sf::FloatRect &position, const std::string &label, float *value);
+void UICheckbox(UIWindow *window, const sf::FloatRect &position, const std::string &label, bool *value);
 
 /*Layout*/
 enum UILayoutType {
@@ -165,5 +190,6 @@ sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &for
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color = sf::Color::White);
 
 void UISeparator(UIWindow *window, UILayout *layout);
+void registerGuiElements();
 
 #endif //gui_H
