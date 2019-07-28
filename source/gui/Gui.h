@@ -6,7 +6,6 @@
 #include <SFML/Graphics.hpp>
 
 #include "../utilities/graphics/ResourceManager.h"
-#include "murmur.h"
 
 typedef uint32_t UIUniqueID;
 
@@ -130,7 +129,7 @@ bool UILoadFont(const std::string &path);
 UITheme *UIPushTheme();
 void UIPopTheme();
 
-void UISetDefaultTheme(void);
+void UISetDefaultTheme();
 void UISetTheme(const UITheme &theme);
 UITheme UICreateDefaultTheme();
 
@@ -154,7 +153,7 @@ sf::FloatRect UIWindowGetCenter(UIWindow *window, const sf::Vector2f &size, floa
 
 enum ButtonState {DEFAULT, HOVERED, CLICKED};
 ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label,
-              const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
+              const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr, bool displayLabel = true);
 sf::FloatRect UIRawLabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIRawImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect = nullptr, sf::Color color = sf::Color::White);
 void UIRect(UIWindow *window, const sf::FloatRect &rect, const sf::Color &color = sf::Color::White);
@@ -185,7 +184,7 @@ UILayout UIInitLayout(const sf::Vector2f &at, UILayoutType type = UILayout_Horiz
 void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size);
 
 ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
-              const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr);
+              const sf::Texture *texture = nullptr, const std::string *tooltip = nullptr, bool displayLabel = true);
 sf::FloatRect UILabel(UIWindow *window, UILayout *layout, const std::string &format, UIAlign align = UIAlign_Left, ...);
 void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const sf::Texture &texture, sf::Color color = sf::Color::White);
 

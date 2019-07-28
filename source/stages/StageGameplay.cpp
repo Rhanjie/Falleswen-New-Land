@@ -1,9 +1,5 @@
-	#include "StageGameplay.h"
-
+#include "StageGameplay.h"
 #include "../GameManager.h"
-
-#include <imgui.h>
-#include <imgui-SFML.h>
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
@@ -47,7 +43,6 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-		ImGui::SFML::ProcessEvent(event);
 		UIProcessEvent(event);
 		hud.processEvent(event);
 
@@ -99,10 +94,10 @@ void StageGameplay::serve(GameManager &gameManager) {
 
         this->updatePauseMenu(gameManager);
 
-        UIUpdate(window, sf::seconds(DeltaTime::get().getDt()));
+        UIUpdate(*window, sf::seconds(DeltaTime::get().getDt()).asSeconds());
 
-		/* IMGUI */
-		ImGui::SFML::Update(*window, sf::seconds(DeltaTime::get().getDt()));
+        //TODO: Test gui elements
+		GuiTest();
 
 		/* UPDATE GAME */
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -128,8 +123,6 @@ void StageGameplay::serve(GameManager &gameManager) {
         window->draw(hud);
 
 		UIDraw(*window);
-
-		ImGui::SFML::Render(*window);
 
         window->display();
     }
@@ -177,30 +170,6 @@ void StageGameplay::drawCameraRegion() {
 
         window->draw(shape);
     }
-}
-
-void StageGameplay::drawEditor() {
-	DeltaTime &dt = DeltaTime::get();
-	ImGui::Begin("Debug");
-	ImGui::Text("Performance:");
-	ImGui::Text("FPS %i", dt.getFps());
-	ImGui::Text("DT %f", dt.getDt());
-
-	ImGui::Spacing();
-	ImGui::Separator();
-	ImGui::Spacing();
-
-	ImGui::Text("Camera");
-	if (ImGui::Checkbox("Enable Debug Camera", &debug.enableDebugCamera)) {
-		if (debug.enableDebugCamera)
-			debug.camera = camera;
-	}
-
-	if (ImGui::Checkbox("Culling", &debug.culling)) {
-		//TODO: Finish it
-	}
-
-	ImGui::End();
 }
 
 void StageGameplay::updatePauseMenu(GameManager &gameManager) {

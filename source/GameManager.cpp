@@ -3,9 +3,6 @@
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
 
-#include <imgui.h>
-#include <imgui-SFML.h>
-
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
@@ -30,9 +27,8 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 #else
 	this->switchToMenu();
 #endif
-    Logger::info("Window was created!");
 
-	ImGui::SFML::Init(window);
+    Logger::info("Window was created!");
 }
 
 void GameManager::runGame() {

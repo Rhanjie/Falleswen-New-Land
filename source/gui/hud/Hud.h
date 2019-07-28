@@ -5,6 +5,7 @@
 #include "Minimap.h"
 #include "Icon.h"
 #include "../../maps/objects/buildings/MapBuilding.h"
+#include "../../shared.h"
 
 #include "../Gui.h"
 #include "../gui_layout.h"
@@ -88,5 +89,7 @@ private:
 };
 
 static float value = 0.0f;
+
+void GuiTest();
 
 #endif //IZOGAME_HUD_H

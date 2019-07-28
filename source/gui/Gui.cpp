@@ -7,7 +7,7 @@
 
 #include <assert.h>
 
-#include "shared.h"
+#include "../shared.h"
 
 #define	ROTL32(x,y)	rotl32(x,y)
 
@@ -18,18 +18,17 @@ static sf::Vector2f GetRelativeCursorPosition(UIWindow *window)
 {
     UIInputOutput *input = UIGetIO();
     sf::Vector2f position = input->mouse.position;
-    position -= rectPos(window->rect);
+    if (window != nullptr)
+        position -= rectPos(window->rect);
     return position;
 }
 
-static bool IsMouseInsideRect(UIWindow *window, const sf::FloatRect &position)
-{
+static bool IsMouseInsideRect(UIWindow *window, const sf::FloatRect &position) {
     sf::Vector2f cursor_pos = GetRelativeCursorPosition(window);
     return position.contains(cursor_pos);
 }
 
-static bool ShouldBeSkipped(UIWindow *window)
-{
+static bool ShouldBeSkipped(UIWindow *window) {
     UIState *state = UIGetState();
 
     if (!window) {
@@ -39,50 +38,44 @@ static bool ShouldBeSkipped(UIWindow *window)
     return !window->show;
 }
 
-static void SetActive(UIWindow *window, UIUniqueID id = 0)
-{
+static void SetActive(UIWindow *window, UIUniqueID id = 0) {
     UIState *state = UIGetState();
     state->active = id;
 }
 
-static bool IsActive(UIWindow *window, UIUniqueID id)
-{
+static bool IsActive(UIWindow *window, UIUniqueID id) {
     UIState *state = UIGetState();
     return state->active == id;
 }
 
-static bool  IsLocked(UIWindow *window, UIUniqueID id)
-{
+static bool  IsLocked(UIWindow *window, UIUniqueID id) {
     UIState *state = UIGetState();
     return state->hot == id;
 }
 
-static void LockWidget(UIWindow *window, UIUniqueID id)
-{
+static void LockWidget(UIWindow *window, UIUniqueID id) {
     UIState *state = UIGetState();
     state->hot = id;
 }
 
-static void UnlockWidget(UIWindow *window)
-{
+static void UnlockWidget(UIWindow *window) {
     UIState *state = UIGetState();
     state->hot = 0;
 }
 
-static UIUniqueID GetUniqueID(const std::string &label)
-{
-    uint32_t result = 0;
-    MurmurHash3_x86_32(label.c_str(), label.size(), 0, &result);
+static UIUniqueID GetUniqueID(const std::string &label) {
+    size_t result = 0;
+    static std::hash <std::string> hashMachine;
+    result = hashMachine(label);
 
     return (UIUniqueID)result;
 }
 
-static bool MouseButtonWentDown(void)
-{
+static bool MouseButtonWentDown() {
     return UIGetIO()->mouse.pressed[0];
 }
 
-static bool MouseButtonWentUp(void)
+static bool MouseButtonWentUp()
 {
     return UIGetIO()->mouse.released[0];
 }
@@ -229,7 +222,7 @@ void UIPopTheme() {
     state->theme_stack = {};
 }
 
-void UISetDefaultTheme(void)
+void UISetDefaultTheme()
 {
     UISetTheme(UICreateDefaultTheme());
 }
@@ -484,8 +477,10 @@ void UIUpdate(const sf::Window &window, float dt) {
 		io->captured = true;
 
 	state->capture_input_next_frame = false;
-    state->active = 0;
+    if(state->active || state->hot)
+        CaptureInput();
 
+    state->active = 0;
     state->time += dt;
 }
 
@@ -618,39 +613,35 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
 	return result;
 }
 #else
-ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip) {
+ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip, bool displayLabel) {
     UIState *state = UIGetState();
+    if (!window) {
+        window = &state->desktop;
+    }
 
     ButtonState result = ButtonState::DEFAULT;
     UIUniqueID id = GetUniqueID(label);
-    if (IsLocked(window, id))
-    {
-        if (MouseButtonWentUp())
-        {
-            if(IsMouseInsideRect(window, position))
-            {
+    if (IsLocked(window, id)) {
+        if (MouseButtonWentUp()) {
+            if (IsMouseInsideRect(window, position)) {
                 result = ButtonState::CLICKED;
             }
 
             UnlockWidget(window);
         }
-    }
-    else
-    {
-        if(IsLocked(window, 0))
-        {
-            if (IsMouseInsideRect(window, position))
-            {
+    } else {
+        if (IsLocked(window, 0)) {
+            if (IsMouseInsideRect(window, position)) {
                 // DrawTooltip()
                 if (tooltip) {
                     UIInputOutput *input = &state->input;
                     float screen_width = state->viewport.x;
                     float text_width = UIGetTextMetrics(*tooltip);
-                
+
                     sf::Vector2f offset_from_cursor = sf::Vector2f(13.0f, 13.0f);
                     sf::Vector2f position = input->mouse.position + offset_from_cursor;
                     position.x = fminf(position.x, screen_width - text_width);
-                
+
                     sf::FloatRect background = Rect(position.x, position.y, text_width, 15.0f);
                     UIRect(&state->overlay, background, sf::Color(0, 0, 0, 255));
 
@@ -658,14 +649,13 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
                     theme->colors[UIColor_Text] = sf::Color::White;
                     UIRawLabel(&state->overlay, position, *tooltip);
                     UIPopTheme();
-                }              
+                }
                 //
 
                 result = ButtonState::HOVERED;
 
                 SetActive(window, id);
-                if (MouseButtonWentDown())
-                {
+                if (MouseButtonWentDown()) {
                     LockWidget(window, id);
                 }
             }
@@ -673,18 +663,26 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
     }
 
     //
+    UITheme *theme = &state->theme;
+
     sf::Color color = sf::Color::White;
-    if (IsActive(window, id))
-    {
-        color = sf::Color::Green;
+    if (!texture) {
+        color = theme->colors[UIColor_Button];
     }
 
-    if (IsLocked(window, id))
-    {
-        color = sf::Color::Blue;
+    //
+    if (IsActive(window, id)) {
+        color = theme->colors[UIColor_ButtonHovered];
     }
 
-    UIRect(window, position, color);
+    if (IsLocked(window, id)) {
+        color = theme->colors[UIColor_ButtonPressed];
+    }
+
+    if(texture)
+        UIRawImage(window, position, *texture, nullptr, color);
+
+    else UIRect(window, position, color);
 
     //TODO(Arc): UICenteredLabel()
     //
@@ -693,50 +691,51 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
         UITheme *theme = &state->theme;
         unsigned int character_size = 13;
 
-        sf::Text text;
-        text.setFont(state->font);
-        text.setString(label);
-        text.setCharacterSize(character_size);
-        text.setFillColor(theme->colors[UIColor_Text]);
-        text.setPosition(
-            (button_rect.left + button_rect.width / 2.0f) - text.getLocalBounds().width / 2.0f,
-            (button_rect.top + button_rect.height / 2.0f) - text.getLocalBounds().height);
+        if (displayLabel) {
+            sf::Text text;
+            text.setFont(state->font);
+            text.setString(label);
+            text.setCharacterSize(character_size);
+            text.setFillColor(theme->colors[UIColor_Text]);
+            text.setPosition(
+                    (button_rect.left + button_rect.width / 2.0f) - text.getLocalBounds().width / 2.0f,
+                    (button_rect.top + button_rect.height / 2.0f) - text.getLocalBounds().height);
 
-        PushTextSlow(&window->draw_list, text);
+            PushTextSlow(&window->draw_list, text);
+        }
     }
 
     return result;
 }
 #endif
 sf::FloatRect UIRawLabel(UIWindow *window, const sf::Vector2f &position, const std::string &format, UIAlign align, ...) {
-	UIState *state = UIGetState();
+    UIState *state = UIGetState();
 
     unsigned int character_size = UIGetState()->theme.character_size;
 
-	if (!window) {
-		window = &state->desktop;
-	}
+    if (!window) {
+        window = &state->desktop;
+    }
 
-	UITheme *theme = &state->theme;
+    UITheme *theme = &state->theme;
 
-	sf::Text text;
-	text.setFillColor(theme->colors[UIColor_Text]);
-	text.setFont(state->font);
+    sf::Text text;
+    text.setFillColor(theme->colors[UIColor_Text]);
+    text.setFont(state->font);
     text.setCharacterSize(character_size);
     text.setString(format);
 
     sf::FloatRect bounds = text.getLocalBounds();
     if (align == UIAlign_Center) {
-        text.setPosition(window->rect.left + (window->rect.width / 2.0f - bounds.width / 2.0f), window->rect.top + position.y);
-    }
-    else
-    {
+        text.setPosition(window->rect.left + (window->rect.width / 2.0f - bounds.width / 2.0f),
+                         window->rect.top + position.y);
+    } else {
         text.setPosition(window->rect.left + position.x, window->rect.top + position.y);
     }
 
     PushTextSlow(&window->draw_list, text);
 
-	return text.getLocalBounds();
+    return text.getLocalBounds();
 }
 
 void UIRawImage(UIWindow *window, const sf::FloatRect &rect, const sf::Texture &texture, const sf::FloatRect *texture_rect, sf::Color color) {
@@ -895,9 +894,9 @@ void UIAdvanceLayout(UILayout *layout, const sf::Vector2f &size) {
 }
 
 ButtonState UIButton(UIWindow *window, const sf::Vector2f &size, UILayout *layout, const std::string &label,
-              const sf::Texture *texture, const std::string *tooltip) {
+              const sf::Texture *texture, const std::string *tooltip, bool displayLabel) {
     ButtonState result = UIRawButton(window, sf::FloatRect(sf::Vector2f(layout->at.x, layout->at.y), size),
-                           label, texture, tooltip);
+                           label, texture, tooltip, displayLabel);
 
     UIAdvanceLayout(layout, size);
     return result;
@@ -1029,7 +1028,7 @@ static void EditorGetCursorRegion(uint32_t *min, uint32_t *max)
     }
 }
 
-static std::string EditorGetString(void)
+static std::string EditorGetString()
 {
     std::string result;
 
@@ -1045,7 +1044,7 @@ static std::string EditorGetString(void)
     return result;
 }
 
-static int EditorClearSelection(void)
+static int EditorClearSelection()
 {
     UIState *state = UIGetState();
     if(state->editor_buffer)
@@ -1177,7 +1176,7 @@ void UITextBox(UIWindow *window, const sf::FloatRect &position, const std::strin
             state->textbox_cursor_end_pos = TextBoxPickCursorIndex(window, position, buffer, state->theme.character_size);
         }
 
-        // Cut/Paste/Copy
+        /*// Cut/Paste/Copy
         if (UIGetIO()->cut)
         {
             sf::Clipboard::setString(EditorGetString());
@@ -1192,7 +1191,7 @@ void UITextBox(UIWindow *window, const sf::FloatRect &position, const std::strin
         if (UIGetIO()->paste)
         {
             EditorInsert(sf::Clipboard::getString());
-        }
+        }*/
     }
 
     UIRect(window, position, color);
@@ -1225,7 +1224,11 @@ void UITextBox(UIWindow *window, const sf::FloatRect &position, const std::strin
         }
     }
 
+    //TODO: Temporary way
+    UITheme *theme = UIPushTheme();
+    theme->colors[UIColor_Text] = sf::Color::Black;
     UIRawLabel(window, rectPos(position), buffer);
+    UIPopTheme();
 }
 
 void UISlider_(UIWindow *window, const sf::FloatRect &position, const std::string &label, float *value)

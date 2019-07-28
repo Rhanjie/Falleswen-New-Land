@@ -41,7 +41,6 @@ private:
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
 
-	void drawEditor();
 	void drawCameraRegion();
 	void updateCamera();
     void updatePauseMenu(GameManager &gameManager);

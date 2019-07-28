@@ -33,10 +33,10 @@ void ResearchElement::update(float scrollValue) {
     //fixedRect.top += (zoom - 0.5) * 100;
     fixedRect.left += scrollValue * 200;
 
-    if(UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::HOVERED)
+    if(UIRawButton(window, fixedRect, "Research_" + name, &ResourceManager::getTexture("research"), nullptr, false) == ButtonState::HOVERED)
         tree->setChosenElement(this);
 
-    else if(UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr) == ButtonState::CLICKED)
+    else if(UIRawButton(window, fixedRect, "Research_" + name, &ResourceManager::getTexture("research"), nullptr, false) == ButtonState::CLICKED)
         this->activate();
 
     sf::Color color = sf::Color(255, 255, 255, 30);
