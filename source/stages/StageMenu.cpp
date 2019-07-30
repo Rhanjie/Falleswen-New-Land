@@ -3,12 +3,10 @@
 #include "../GameManager.h"
 
 StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
-	this->start();
+    font.loadFromFile("assets/fonts/VT323-Regular.ttf");
 }
 
 void StageMenu::start() {
-	font.loadFromFile("assets/fonts/VT323-Regular.ttf");
-
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
 	Logger::debug("Stage changed to menu!");

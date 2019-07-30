@@ -326,7 +326,11 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         MapObject* object = tile->getObjectOnTile();
 
         if (object != nullptr) {
-            objects.erase(object->getUniqueId());
+            if (object == chosenObject)
+                chosenObject = nullptr;
+
+            std::string temp = object->getUniqueId();
+            objects.erase(temp);
             delete object;
             needUpdate = true;
         }

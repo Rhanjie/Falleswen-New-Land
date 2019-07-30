@@ -41,6 +41,8 @@ MapObject::~MapObject() {
 
     if (!isDeleted)
         this->onDestroy();
+
+    delete shadow;
 }
 
 void MapObject::onDestroy() {

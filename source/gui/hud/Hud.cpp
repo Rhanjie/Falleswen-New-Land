@@ -25,6 +25,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     unlocked_items.clear();
     pushBuildMenuItem("cityHall", "icon_cityhall");
 
+    menuButtonStatus = NONE;
     debugMode = true;
 }
 
