@@ -614,6 +614,9 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
 }
 #else
 ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip, bool displayLabel) {
+    if(ShouldBeSkipped(window))
+        return ButtonState::DEFAULT;
+
     UIState *state = UIGetState();
     if (!window) {
         window = &state->desktop;
