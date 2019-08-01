@@ -1,6 +1,7 @@
 #include "MapTile.h"
 #include "../objects/MapObject.h"
 #include "../Map.h"
+#include "../objects/people/Human.h"
 
 MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
                  int colorBase[3], int colorVar[3], bool synchronized, float height)
@@ -172,4 +173,19 @@ void MapTile::setDefaultColor() {
 
 unsigned int MapTile::getIndex() {
     return index;
+}
+
+void MapTile::addHuman(std::string id, Human *human) {
+    humans[id] = human;
+}
+
+void MapTile::removeHuman(std::string id) {
+    humans.erase(id);
+}
+
+Human *MapTile::getHuman(std::string id) {
+    if (humans.find(id) == humans.end())
+        return nullptr;
+
+    return humans[id];
 }

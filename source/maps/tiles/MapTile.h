@@ -6,6 +6,7 @@
 #include "../../utilities/graphics/Animation.h"
 
 class MapObject;
+class Human;
 class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
@@ -21,8 +22,12 @@ public:
 
     unsigned int getIndex();
 
-    MapObject *getObjectOnTile();
+    MapObject* getObjectOnTile();
     void setObjectOnTile(MapObject *object);
+
+    void addHuman(std::string id, Human* human);
+    void removeHuman(std::string id);
+    Human* getHuman(std::string id);
 
     Animation* getAnimation();
     bool getBuildBlock();
@@ -41,12 +46,14 @@ public:
     void setParent(const std::string &id, MapTile* newParent);
     MapTile* getParent(const std::string &id);
 
+    std::map<std::string, Human*>humans;
+
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
-    std::string objectId;
     MapObject* object = nullptr;
+    //std::map<std::string, Human*>humans;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;

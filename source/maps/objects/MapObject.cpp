@@ -10,7 +10,6 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->textureSize = sf::Vector2i(texture.getWFrame(), texture.getHFrame());
     this->tilesUnder = tilesUnder;
 
-    //TODO: What the fuck is with this if
     if (registerOnTile) {
         for (auto tile : this->tilesUnder) {
             tile->setObjectOnTile(this);

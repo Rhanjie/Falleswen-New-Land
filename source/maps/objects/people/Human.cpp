@@ -90,7 +90,13 @@ void Human::move(sf::Vector2f offset) {
 
     sprite.move(offset);
 
-    positionOnTile = Camera::getMapPosition(sprite.getPosition());
+    MapTile* tile = mapHandle->getTile(this->getCenterPosition(), false);
+    if(tile != nullptr && tile != tilesUnder[0]) {
+        tilesUnder[0]->removeHuman(uniqueId);
+        tilesUnder.clear();
+        tilesUnder.emplace_back(tile);
+        tile->addHuman(uniqueId, this);
+    }
 }
 
 sf::Vector2i Human::getTiledPosition() {
