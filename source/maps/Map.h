@@ -45,8 +45,6 @@ public:
 
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
-
-    void sortObjects();
     void interact(PlayerData& owner);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
@@ -85,8 +83,6 @@ private:
     std::vector<MapTile> tiles;
     std::vector<float> heights;
     std::map<std::string, MapObject*> objects;
-    std::vector<MapObject*> drawable;
-    //std::vector<MapTile*> drawableTiles;
 
     MapInteraction mapInteraction;
     PlayerData* player;
@@ -94,8 +90,6 @@ private:
 
     int firstIndex = 0;
     int lastIndex = 0;
-    sf::Vector2i firstPos;
-    sf::Vector2i lastPos;
 
     std::vector<MapTile*>chosenTiles;
     MapObject* chosenObject = nullptr;
@@ -105,9 +99,7 @@ private:
     std::string numOfResources = "LITTLE";
     int sizeX = 35, sizeY = 35;
 
-    sf::Clock clock;
     int objectIndex = 0;
-    bool needUpdate = false;
     sf::Vector2f viewableArea, viewableAreaSize;
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,

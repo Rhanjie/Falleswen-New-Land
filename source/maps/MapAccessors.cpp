@@ -151,8 +151,6 @@ void Map::setChosenTile(const std::string newId) {
 
         tile = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tile.saveCurrentColor();
-
-        needUpdate = true;
     }
 }
 
@@ -218,8 +216,6 @@ void Map::setTile(const std::string newId, unsigned int index) {
 
         tiles[index] = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tiles[index].saveCurrentColor();
-
-        needUpdate = true;
     }
 }
 
@@ -260,7 +256,7 @@ std::string Map::getObjectIdFromAll(sf::Vector2f position) {
  * @return std::string
  */
 std::string Map::getObjectId(sf::Vector2f position) {
-    for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
+    /*for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
         if ((*object)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
             sf::Color color = image.getPixel(
@@ -270,7 +266,7 @@ std::string Map::getObjectId(sf::Vector2f position) {
             if (color.a != 0)
                 return (*object)->getUniqueId();
         }
-    }
+    }*/
 
     return "";
 }
@@ -305,10 +301,7 @@ MapObject *Map::getObjectFromAll(sf::Vector2f position) {
  * @return MapObject*
  */
 MapObject *Map::getObject(sf::Vector2f position) {
-    if (needUpdate)
-        return nullptr;
-
-    for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
+    /*for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
         if (*object == nullptr || dynamic_cast<Human*>(*object) != nullptr)
             continue;
 
@@ -326,7 +319,7 @@ MapObject *Map::getObject(sf::Vector2f position) {
                     return *object;
             }
         }
-    }
+    }*/
 
     return nullptr;
 }
@@ -378,7 +371,6 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         if (object != nullptr) {
             objects.erase(object->getUniqueId());
             delete object;
-            needUpdate = true;
         }
 
         tile->setObjectOnTile(nullptr);
@@ -425,7 +417,6 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
         objects.erase(object->getUniqueId());
 
         tile->setObjectOnTile(nullptr);
-        needUpdate = true;
     }
 
     std::vector<MapTile*>tiles;
@@ -449,7 +440,6 @@ void Map::removeSelectedObject() {
     objects.erase(id);
 
     chosenObject = nullptr;
-    needUpdate = true;
 }
 
 /**
@@ -463,8 +453,6 @@ void Map::removeObject(const std::string &id) {
 
         delete objects[id];
         objects.erase(id);
-
-        needUpdate = true;
     }
 }
 

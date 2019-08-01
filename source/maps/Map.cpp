@@ -29,16 +29,13 @@ void Map::setOptions(const std::string &size, const std::string &type, const std
     }
 
     /** [RESET ZONE] **/
-    drawable.clear();
     chosenTiles.clear();
     chosenObject = nullptr;
 
-    needUpdate = true;
     mapInteraction.setChosenObject("");
     player->reset();
 
     this->generate();
-    this->sortObjects();
 }
 
 /**
@@ -62,35 +59,12 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
             tiles[i].update();
     }
 
-    for (auto &sprite : objects)
-        (sprite.second)->update();
+    for (auto& [id, object] : objects)
+        object->update();
 
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-
-    if (clock.getElapsedTime() >= sf::seconds(0.05) || needUpdate) {
-        if (needUpdate)
-            needUpdate = false;
-
-        drawable.clear();
-        for (int i = firstIndex; i < lastIndex; i++) {
-            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr) {
-                if (find(drawable.begin(), drawable.end(), tiles[i].getObjectOnTile()) == drawable.end())
-                    drawable.emplace_back(tiles[i].getObjectOnTile());
-            }
-        }
-
-        //TODO: Add getHumans() method
-        for (auto &human : player->humans) {
-            if (this->isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) {
-                drawable.emplace_back(human.second);
-            }
-        }
-
-        this->sortObjects();
-        clock.restart();
-    }
 }
 
 /**
@@ -169,13 +143,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         objects[uniqueId]->init();
     }
-}
-
-/**
- * Sort all visible objects on the map (only visible)
- */
-void Map::sortObjects() {
-    std::sort(drawable.begin(), drawable.end(), MapObject::isHigherThanFirst);
 }
 
 /**
