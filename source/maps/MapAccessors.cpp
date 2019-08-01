@@ -45,16 +45,8 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
-    //unsigned int index = this->getTileIndex(position);
-
-    //if (index >= tiles.size())
-        //return nullptr;
-
-    //MapTile& tile = tiles[index];
-    //position.y -= tile.getHeight();
-
     sf::Vector2f fixedPos = position;
-    //position.y -= 20;
+
     for (int i = lastIndex; i >= firstIndex; i--) {
         if (tiles[i].getSprite().getGlobalBounds().contains(position)) {
             if (inaccurate) {

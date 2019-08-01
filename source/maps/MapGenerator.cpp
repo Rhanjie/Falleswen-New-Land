@@ -131,7 +131,6 @@ void Map::generatePlants() {
         delete object.second;
 
     objects.clear();
-    details.clear();
 
     std::string id;
     std::string type;
@@ -176,8 +175,10 @@ void Map::generatePlants() {
                     }
                 }
 
-                details.emplace_back(MapObject(id, uniqueId, ResourceManager::getTexture(id),
-                        pos, this, selTiles, false, isSynchronized));
+                objects.insert(std::make_pair(uniqueId, new MapObject(id, uniqueId,
+                        ResourceManager::getTexture(id), pos, this, selTiles, isSynchronized)));
+
+                objects[uniqueId]->init();
             }
 
             /** Objects and plants **/

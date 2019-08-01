@@ -117,7 +117,6 @@ void StageMenu::setMapConfiguration() {
 }
 
 int StageMenu::pushMenuElement(sf::String string, int element_selection, int max, int characterSize) {
-	sf::Text text;
 	text.setOutlineThickness(4.0f);
 	text.setCharacterSize(characterSize);
 	text.setFont(font);

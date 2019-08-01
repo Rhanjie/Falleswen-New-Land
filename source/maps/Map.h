@@ -86,15 +86,14 @@ private:
     std::vector<float> heights;
     std::map<std::string, MapObject*> objects;
     std::vector<MapObject*> drawable;
-    std::vector<MapObject> details;
     //std::vector<MapTile*> drawableTiles;
 
     MapInteraction mapInteraction;
     PlayerData* player;
     Hud* hud;
 
-    int firstIndex;
-    int lastIndex;
+    int firstIndex = 0;
+    int lastIndex = 0;
     sf::Vector2i firstPos;
     sf::Vector2i lastPos;
 

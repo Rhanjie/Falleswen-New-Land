@@ -116,10 +116,10 @@ void Map::render(sf::RenderWindow &window) {
     }
 
     //TODO: Sort details objects
-    for (auto &detail : details) {
+    /*for (auto &detail : details) {
         if (isObjectVisible(detail.getPosition()))
             window.draw(detail);
-    }
+    }*/
 
     window.draw(mapInteraction.getChosenObject());
 }
@@ -175,7 +175,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         }
 
         objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
-                ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
+                ResourceManager::getTexture(typeId), position, this, tilesUnder, isSynchronized)));
 
         objects[uniqueId]->init();
     }
