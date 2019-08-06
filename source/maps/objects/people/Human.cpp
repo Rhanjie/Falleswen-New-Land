@@ -51,6 +51,10 @@ void Human::registerForLua() {
 }
 
 Human::~Human() {
+    //TODO: Sometimes crash
+    tilesUnder[0]->removeHuman(this);
+    tilesUnder.clear();
+
     delete animation;
 }
 
@@ -83,20 +87,23 @@ void Human::setAnimation(const std::string &id) {
     animation->set(id);
 }
 
+void Human::setTileUnderFeet(MapTile *tile) {
+    if(tile != nullptr && tile != tilesUnder[0]) {
+        tilesUnder[0]->removeHuman(this);
+        tilesUnder.clear();
+        tilesUnder.emplace_back(tile);
+        tilesUnder[0]->addHuman(this);
+
+        //tilesUnder[0]->setColor(randInt(50, 200), randInt(50, 200), randInt(50, 200));
+    }
+}
+
 void Human::move(sf::Vector2f offset) {
     if ((offset.x < 0.0f && sprite.getScale().x == 1.0f) ||
         (offset.x > 0.0f && sprite.getScale().x == -1.0f))
         sprite.scale(-1.0f, 1.0f);
 
     sprite.move(offset);
-
-    MapTile* tile = mapHandle->getTile(this->getCenterPosition(), false);
-    if(tile != nullptr && tile != tilesUnder[0]) {
-        tilesUnder[0]->removeHuman(uniqueId);
-        tilesUnder.clear();
-        tilesUnder.emplace_back(tile);
-        tile->addHuman(uniqueId, this);
-    }
 }
 
 sf::Vector2i Human::getTiledPosition() {

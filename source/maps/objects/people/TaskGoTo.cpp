@@ -95,6 +95,14 @@ void TaskGoTo::executeTask() {
             (executor->getPosition().y > currentTile->getCenterPosition().y && executor->getPosition().y - executorSpeed < currentTile->getCenterPosition().y))
             executor->setPosition(sf::Vector2f(executor->getPosition().x, currentTile->getCenterPosition().y));
 
+        if (executor->getLowestTile() != currentTile && !path.empty()) {
+            sf::Vector2f executorPos = executor->getPosition();
+            executorPos += sf::Vector2f(-5, 5);
+
+            if (executor->getMapHandle()->ifTileIsOnThePos(executorPos, currentTile, true))
+                executor->setTileUnderFeet(currentTile);
+        }
+
         //TODO: Slightly randomize workers' path
         if (executor->getPosition() == currentTile->getCenterPosition()) {
         //if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {

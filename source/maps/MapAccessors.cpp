@@ -48,27 +48,8 @@ MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
     sf::Vector2f fixedPos = position;
 
     for (int i = lastIndex; i >= firstIndex; i--) {
-        if (tiles[i].getSprite().getGlobalBounds().contains(position)) {
-            if (inaccurate) {
-                /*fixedPos.x -= tiles[i].getSprite().getPosition().x;
-                fixedPos.y -= tiles[i].getSprite().getPosition().y;
-
-                if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                    fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                    return &tile;
-                }*/
-
-                sf::Image image = tiles[i].getSprite().getTexture()->copyToImage();
-                sf::Color color = image.getPixel(
-                        (unsigned int)(position.x - tiles[i].getPosition().x),
-                        (unsigned int)(position.y - tiles[i].getPosition().y));
-
-                if (((int)color.a) != 0)
-                    return &tiles[i];
-            }
-
-            else return &tiles[i];
-        }
+        if (this->ifTileIsOnThePos(position, &tiles[i], inaccurate))
+            return &tiles[i];
     }
 
     return nullptr;
@@ -84,6 +65,32 @@ MapTile* Map::getTile(unsigned int index) {
         return &tiles[index];
 
     return nullptr;
+}
+
+bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, bool inaccurate) {
+    if (tile->getSprite().getGlobalBounds().contains(position)) {
+        if (inaccurate) {
+            /*fixedPos.x -= tiles[i].getSprite().getPosition().x;
+            fixedPos.y -= tiles[i].getSprite().getPosition().y;
+
+            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
+                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
+                return &tile;
+            }*/
+
+            sf::Image image = tile->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel(
+                    (unsigned int)(position.x - tile->getPosition().x),
+                    (unsigned int)(position.y - tile->getPosition().y));
+
+            if (((int)color.a) != 0)
+                return true;
+        }
+
+        else return true;
+    }
+
+    return false;
 }
 
 /**
@@ -301,25 +308,29 @@ MapObject *Map::getObjectFromAll(sf::Vector2f position) {
  * @return MapObject*
  */
 MapObject *Map::getObject(sf::Vector2f position) {
-    /*for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
-        if (*object == nullptr || dynamic_cast<Human*>(*object) != nullptr)
+    for (int i = lastIndex; i >= firstIndex; i--) {
+        MapObject* object = tiles[i].getObjectOnTile();
+
+        if (object == nullptr)
             continue;
 
-        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
-            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
-            sf::FloatRect rect = (*object)->getSprite().getLocalBounds();
+        if (this->isObjectVisible(object->getPosition())) {
+            if (object->getSprite().getGlobalBounds().contains(position)) {
+                sf::Image image = object->getSprite().getTexture()->copyToImage();
+                sf::FloatRect rect = object->getSprite().getLocalBounds();
 
-            if ((unsigned int)(position.x - (*object)->getPosition().x) <= rect.width - 1 &&
-                (unsigned int)(position.y - (*object)->getPosition().y) <= rect.height - 1) {
-                sf::Color color = image.getPixel(
-                        (unsigned int) (position.x - (*object)->getPosition().x),
-                        (unsigned int) (position.y - (*object)->getPosition().y));
+                if ((unsigned int) (position.x - object->getPosition().x) <= rect.width - 1 &&
+                    (unsigned int) (position.y - object->getPosition().y) <= rect.height - 1) {
+                    sf::Color color = image.getPixel(
+                            (unsigned int) (position.x - object->getPosition().x),
+                            (unsigned int) (position.y - object->getPosition().y));
 
-                if (color.a != 0)
-                    return *object;
+                    if (color.a != 0)
+                        return object;
+                }
             }
         }
-    }*/
+    }
 
     return nullptr;
 }

@@ -55,8 +55,17 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
                          view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
     for (int i = firstIndex; i < lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition()))
+        if (this->isObjectVisible(tiles[i].getPosition())) {
             tiles[i].update();
+
+            /*MapObject* object = tiles[i].getObjectOnTile();
+            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+                object->update();
+
+            for (auto& [id, human] : tiles[i].humans)
+                window.draw(*human);
+            */
+        }
     }
 
     for (auto& [id, object] : objects)
@@ -76,7 +85,7 @@ void Map::render(sf::RenderWindow &window) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
             window.draw(tiles[i]);
 
-            for (auto& [id, human] : tiles[i].humans)
+            for (auto& human : tiles[i].getHumans())
                 window.draw(*human);
 
             MapObject* object = tiles[i].getObjectOnTile();

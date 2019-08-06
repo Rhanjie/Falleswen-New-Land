@@ -25,9 +25,8 @@ public:
     MapObject* getObjectOnTile();
     void setObjectOnTile(MapObject *object);
 
-    void addHuman(std::string id, Human* human);
-    void removeHuman(std::string id);
-    Human* getHuman(std::string id);
+    void addHuman(Human* human);
+    void removeHuman(Human *human);
 
     Animation* getAnimation();
     bool getBuildBlock();
@@ -46,14 +45,14 @@ public:
     void setParent(const std::string &id, MapTile* newParent);
     MapTile* getParent(const std::string &id);
 
-    std::map<std::string, Human*>humans;
+    std::vector<Human*>& getHumans();
 
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
     MapObject* object = nullptr;
-    //std::map<std::string, Human*>humans;
+    std::vector<Human*> humans;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;

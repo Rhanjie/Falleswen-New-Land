@@ -52,6 +52,7 @@ public:
     unsigned int getTileIndex(sf::Vector2f position);
     MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
     MapTile* getTile(unsigned int index);
+    bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, bool inaccurate = false);
     MapTile* getLowestTile();
     std::vector<MapTile*>* getChosenTiles();
 

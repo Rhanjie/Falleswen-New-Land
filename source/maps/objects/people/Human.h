@@ -35,6 +35,7 @@ public:
     void setAnimation(const std::string& id);
 
     void move(sf::Vector2f offset);
+    void setTileUnderFeet(MapTile* tile);
     sf::Vector2i getTiledPosition();
     sf::Vector2f getPosition() const override;
     void setPosition(sf::Vector2f newPosition) override;

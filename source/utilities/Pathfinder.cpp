@@ -86,10 +86,10 @@ void Pathfinder::exploreNeighbors(int index) {
             sf::Vector2i(position.x, position.y + 1),
             sf::Vector2i(position.x, position.y - 1),
 
-            sf::Vector2i(position.x + 1, position.y - 1),
+            /*sf::Vector2i(position.x + 1, position.y - 1),
             sf::Vector2i(position.x + 1, position.y + 1),
             sf::Vector2i(position.x - 1, position.y - 1),
-            sf::Vector2i(position.x - 1, position.y + 1),
+            sf::Vector2i(position.x - 1, position.y + 1),*/
     };
 
     int i = 0;

@@ -80,6 +80,11 @@ void MapTile::registerForLua() {
 void MapTile::update() {
     MapRenderedObject::update();
 
+    /*std::sort(humans.begin(), humans.end(),
+            [](std::pair<std::string, Human*> a, std::pair<std::string, Human*> b) {
+        return a.second->getCenterPosition().y < b.second->getCenterPosition().y;
+    });*/
+
     if (animation != nullptr)
         animation->play();
 }
@@ -175,17 +180,17 @@ unsigned int MapTile::getIndex() {
     return index;
 }
 
-void MapTile::addHuman(std::string id, Human *human) {
-    humans[id] = human;
+void MapTile::addHuman(Human *human) {
+    if (std::find(humans.begin(), humans.end(), human) == std::end(humans))
+        humans.emplace_back(human);
 }
 
-void MapTile::removeHuman(std::string id) {
-    humans.erase(id);
+void MapTile::removeHuman(Human *human) {
+    auto it = std::find(humans.begin(), humans.end(), human);
+    if (it != std::end(humans))
+        humans.erase(it);
 }
 
-Human *MapTile::getHuman(std::string id) {
-    if (humans.find(id) == humans.end())
-        return nullptr;
-
-    return humans[id];
+std::vector<Human*>& MapTile::getHumans() {
+    return humans;
 }
