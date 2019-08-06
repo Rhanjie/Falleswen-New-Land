@@ -80,10 +80,11 @@ void MapTile::registerForLua() {
 void MapTile::update() {
     MapRenderedObject::update();
 
-    /*std::sort(humans.begin(), humans.end(),
-            [](std::pair<std::string, Human*> a, std::pair<std::string, Human*> b) {
-        return a.second->getCenterPosition().y < b.second->getCenterPosition().y;
-    });*/
+    if (humans.size() > 1) {
+        std::sort(humans.begin(), humans.end(), [](Human *first, Human *second) {
+            return first->getPosition().y < second->getPosition().y;
+        });
+    }
 
     if (animation != nullptr)
         animation->play();
