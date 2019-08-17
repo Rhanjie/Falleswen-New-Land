@@ -97,36 +97,31 @@ void TaskGoTo::executeTask() {
 
         if (executor->getLowestTile() != currentTile && !path.empty()) {
             sf::Vector2f executorPos = executor->getPosition();
-            executorPos += sf::Vector2f(-5, 5);
+            //executorPos += sf::Vector2f(-5, -5);
 
-            if (executor->getMapHandle()->ifTileIsOnThePos(executorPos, currentTile, true))
+            if (executor->getMapHandle()->ifTileIsOnThePos(executorPos, currentTile, Map::SURFACE))
                 executor->setTileUnderFeet(currentTile);
         }
 
         //TODO: Slightly randomize workers' path
         if (executor->getPosition() == currentTile->getCenterPosition()) {
-        //if (Camera::getMapPosition(executor->getPosition()) == Camera::getMapPosition(currentTile->getCenterPosition())) {
-            //if (rand() % 100 < (int)probability) {
-                path.erase(path.end() - 1);
+            path.erase(path.end() - 1);
 
-                probability = 0;
+            probability = 0;
 
-                if (path.empty()) {
-                    status = FINISHED;
-                    return;
-                }
+            if (path.empty()) {
+                status = FINISHED;
+                return;
+            }
 
-                currentTile = path.back();
-                if (currentTile == nullptr) {
-                    status = FINISHED;
-                    return;
-                }
+            currentTile = path.back();
+            if (currentTile == nullptr) {
+                status = FINISHED;
+                return;
+            }
 
-                if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
-                    this->findNewPath(executor->getPosition(), newPosition);
-            //}
-
-            //else probability += 50 * DeltaTime::getDt();
+            if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
+                this->findNewPath(executor->getPosition(), newPosition);
         }
     }
 
@@ -196,7 +191,7 @@ sf::Vector2f TaskGoTo::findClosestObject(const std::string &id, int steps) {
 
 MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id) {
     sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(tiledPosition.x, tiledPosition.y));
-    MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position);
+    MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position, Map::RECT);
 
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();

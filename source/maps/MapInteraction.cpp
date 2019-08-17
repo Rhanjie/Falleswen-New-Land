@@ -144,7 +144,7 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
 
     //Or (ceil(WH / 2.0f) - 1)
 
-    MapTile* firstTile = map->getTile(position, true);
+    MapTile* firstTile = map->getTile(position, Map::WHOLE);
     map->getChosenTiles()->emplace_back(firstTile);
 
     if (firstTile == nullptr)

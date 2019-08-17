@@ -4,10 +4,10 @@ woodcutter = {
     maxColumns = 4,
     animations = {
         idle = {0, 2, 0.5},
-        walk = {1, 4, 0.2},
+        walk = {1, 4, 0.25},
         walkWithStuff = {2, 4, 0.25},
         gather = {3, 2, 0.5}
     },
     health = 10,
-    speed = 45
+    speed = 35
 }

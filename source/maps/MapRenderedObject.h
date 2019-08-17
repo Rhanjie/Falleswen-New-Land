@@ -24,7 +24,7 @@ public:
     virtual sf::Vector2f getPosition() const;
     virtual void setPosition(sf::Vector2f newPosition);
 
-    sf::Vector2f getCenterPosition() const;
+    virtual sf::Vector2f getCenterPosition() const;
     sf::Vector2i getSize() const;
 
     virtual void update(){};

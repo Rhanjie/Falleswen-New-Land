@@ -44,11 +44,11 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
-MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
+MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) {
     sf::Vector2f fixedPos = position;
 
     for (int i = lastIndex; i >= firstIndex; i--) {
-        if (this->ifTileIsOnThePos(position, &tiles[i], inaccurate))
+        if (this->ifTileIsOnThePos(position, &tiles[i], checkType))
             return &tiles[i];
     }
 
@@ -67,27 +67,32 @@ MapTile* Map::getTile(unsigned int index) {
     return nullptr;
 }
 
-bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, bool inaccurate) {
+bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType checkType) {
     if (tile->getSprite().getGlobalBounds().contains(position)) {
-        if (inaccurate) {
-            /*fixedPos.x -= tiles[i].getSprite().getPosition().x;
-            fixedPos.y -= tiles[i].getSprite().getPosition().y;
-
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return &tile;
-            }*/
-
-            sf::Image image = tile->getSprite().getTexture()->copyToImage();
-            sf::Color color = image.getPixel(
-                    (unsigned int)(position.x - tile->getPosition().x),
-                    (unsigned int)(position.y - tile->getPosition().y));
-
-            if (((int)color.a) != 0)
+        switch(checkType) {
+            case RECT:
                 return true;
-        }
 
-        else return true;
+            case WHOLE: {
+                sf::Image image = tile->getSprite().getTexture()->copyToImage();
+                sf::Color color = image.getPixel(
+                        (unsigned int) (position.x - tile->getPosition().x),
+                        (unsigned int) (position.y - tile->getPosition().y));
+
+                return ((int) color.a != 0);
+            }
+
+            case SURFACE: {
+                sf::Vector2f fixedPos = position;
+                fixedPos.x -= tile->getSprite().getPosition().x;
+                fixedPos.y -= tile->getSprite().getPosition().y;
+
+                return (fixedPos.x + fixedPos.y * 2 >= 32 &&
+                        fixedPos.x - fixedPos.y * 2 <= 32 &&
+                        fixedPos.y * 2 - fixedPos.x <= 32 &&
+                        fixedPos.y * 2 + fixedPos.x <= 96);
+            }
+        }
     }
 
     return false;
@@ -405,7 +410,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
 }
 
 MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner, sf::Vector2f position) {
-    MapTile* tile = this->getTile(position);
+    MapTile* tile = this->getTile(position, Map::WHOLE);
 
     if (tile == nullptr)
         return nullptr;

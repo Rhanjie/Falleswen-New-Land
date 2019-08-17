@@ -33,6 +33,7 @@ public:
 
     float getHeight();
     void setHeight(float height);
+    sf::Vector2f getCenterPosition() const override;
 
     void setDefaultColor();
 

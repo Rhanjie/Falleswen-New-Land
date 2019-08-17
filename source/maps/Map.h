@@ -9,15 +9,11 @@
 #include "../players/PlayerData.h"
 
 #include "MapInteraction.h"
-
 #include "tiles/MapTile.h"
-
 #include "objects/MapObject.h"
 #include "objects/MapGrowablePlant.h"
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
-
-#define SOL_CHECK_ARGUMENTS
 
 class Hud;
 class Map {
@@ -25,6 +21,7 @@ public:
     enum Size{SMALL, MEDIUM, BIG, HUGE};
     enum Type{CONTINENTS, LAKES, ISLANDS, DESERT};
     enum ResourcesNum{LITTLE, NORMAL, RICH};
+    enum CheckType{RECT, WHOLE, SURFACE};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
     Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud);
@@ -39,9 +36,9 @@ public:
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
-    MapTile* getTile(sf::Vector2f position, bool inaccurate = false);
+    MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
-    bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, bool inaccurate = false);
+    bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
     MapTile* getLowestTile();
     std::vector<MapTile*>* getChosenTiles();
 

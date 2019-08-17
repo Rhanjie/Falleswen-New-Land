@@ -195,3 +195,9 @@ void MapTile::removeHuman(Human *human) {
 std::vector<Human*>& MapTile::getHumans() {
     return humans;
 }
+
+sf::Vector2f MapTile::getCenterPosition() const {
+    return sf::Vector2f(
+            sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
+            sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 10);
+}
