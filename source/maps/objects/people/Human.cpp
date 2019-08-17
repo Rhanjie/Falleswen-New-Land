@@ -26,8 +26,9 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     //this->sprite.setColor(this->owner->getColor());
 
     this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->setNewTileUnderFeet();
     this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
+
+    this->setTileUnderFeet(tilesUnder[0]);
 }
 
 void Human::registerForLua() {
@@ -59,9 +60,6 @@ Human::~Human() {
 }
 
 void Human::update() {
-    if (lastTiledPosition != Camera::getMapPosition(this->getPosition()))
-        this->setNewTileUnderFeet();
-
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();
@@ -93,6 +91,8 @@ void Human::setTileUnderFeet(MapTile *tile) {
         tilesUnder.clear();
         tilesUnder.emplace_back(tile);
         tilesUnder[0]->addHuman(this);
+
+        lastTiledPosition = mapHandle->getMapCoordsFromIndex(tile->getIndex());
 
         //tilesUnder[0]->setColor(randInt(50, 200), randInt(50, 200), randInt(50, 200));
     }
@@ -137,20 +137,6 @@ bool Human::isIdle() {
 
 std::shared_ptr<Task> Human::getCurrentTask() {
     return currentTask;
-}
-
-void Human::setNewTileUnderFeet() {
-    unsigned int index = mapHandle->getTileIndex(this->getPosition());
-    MapTile* tile = mapHandle->getTile(index);
-
-    if (tile != nullptr) {
-        this->tilesUnder.clear();
-        this->tilesUnder.emplace_back(tile);
-
-        lastTiledPosition = Camera::getMapPosition(this->getPosition());
-    }
-
-    else this->setPosition(tilesUnder[0]->getPosition());
 }
 
 void Human::defineTaskGather(const std::string &id, TaskGather& task) {

@@ -8,7 +8,7 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map, &hud)
-    , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
+    , map(Map::SMALL, Map::ISLANDS, Map::LITTLE, &player, &hud) {
 
     normalView = window->getDefaultView();
 
@@ -39,7 +39,7 @@ void StageGameplay::exit() {
 }
 
 void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
-    map.setOptions(gameplayOptions.mapSize, gameplayOptions.terrainType, gameplayOptions.numOfResources);
+    map.setOptions(gameplayOptions.mapSize, gameplayOptions.terrainType, gameplayOptions.resourcesNum);
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {

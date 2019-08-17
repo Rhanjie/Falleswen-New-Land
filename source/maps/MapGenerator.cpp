@@ -17,36 +17,96 @@ void Map::generate() {
     int colorsVarInt[3];
 
     Noise noise;
+    float step = 50.f;
 
-    if      (type == "CONTINENTS")  noise.setFrequency(0.6f);
-    else if (type == "LAKES")       noise.setFrequency(1);
-    else if (type == "ISLANDS")     noise.setFrequency(0.7f);
-    else if (type == "ARCHIPELAGO") noise.setFrequency(1);
+    std::vector<MapTile> tempTiles;
 
-    float posX, posY, step = 50.f, height;
-    sf::Vector3f minTerrainHeight;
+    switch(type) {
+        case Map::CONTINENTS:
+            noise.setFrequency(0.7f);
+            noise.setOctaves(15);
+            noise.setPersistence(0.5);
+            step = 30.f;
+            break;
+        case Map::LAKES:
+            noise.setFrequency(1.0f);
+            noise.setOctaves(15);
+            noise.setPersistence(0.5);
+            step = 20.f;
+            break;
+
+        case Map::ISLANDS:
+            noise.setFrequency(0.9f);
+            noise.setOctaves(15);
+            noise.setPersistence(0.5);
+            step = 40.f;
+            break;
+
+        case Map::DESERT:
+            noise.setFrequency(1);
+            noise.setOctaves(15);
+            noise.setPersistence(0.5);
+            step = 30.f;
+            break;
+    }
+
+    float posX;
+    float posY;
+    float height;
+    float minHeight;
     sf::Vector2f waterHeight;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            if      (type == "CONTINENTS")  step = 40.f;
-            else if (type == "LAKES")       step = 30.f;
-            else if (type == "ISLANDS")     step = 30.f;
-            else if (type == "ARCHIPELAGO") step = 30.f;
-            else step = 50.f;
-
             posX = (float)x / step;
             posY = (float)y / step;
             height = noise.getValue(posX, posY);
 
-            if      (height <= 0.25f)   id = "water";
-            else if (height <= 0.35f)   id = "sand";
-            else if (height <= 0.40f)   id = "dirt";
-            else                        id = "grass";
+            switch(type) {
+                case Map::CONTINENTS:
+                    minHeight = 0.45f;
 
-            minTerrainHeight = sf::Vector3f(0.25f, 0.35f, 0.40f);
-            waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    if      (height <= minHeight)   id = "water";
+                    else if (height <= 0.55f)       id = "sand";
+                    else if (height <= 0.60f)       id = "dirt";
+                    else                            id = "grass";
 
+                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    break;
+
+                case Map::LAKES:
+                    minHeight = 0.35f;
+
+                    if      (height <= minHeight)   id = "water";
+                    else if (height <= 0.45f)       id = "sand";
+                    else if (height <= 0.50f)       id = "dirt";
+                    else                            id = "grass";
+
+                    waterHeight = sf::Vector2f(0.15f, 0.35f);
+                    break;
+
+                case Map::ISLANDS:
+                    minHeight = 0.55f;
+
+                    if      (height <= minHeight)   id = "water";
+                    else if (height <= 0.65f)       id = "sand";
+                    else if (height <= 0.67f)       id = "dirt";
+                    else                            id = "grass";
+
+                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    break;
+
+                case Map::DESERT:
+                    minHeight = 0.25f;
+
+                    if      (height <= minHeight)   id = "water";
+                    else if (height <= 0.32f)       id = "grass";
+                    else if (height <= 0.37f)       id = "dirt";
+                    else                            id = "sand";
+
+                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    break;
+            }
 
             pos = Camera::getIsoPosition(sf::Vector2i(x,y));
 
@@ -68,11 +128,13 @@ void Map::generate() {
                                 colorsInt[1] -= 15;
                                 colorsInt[2] -= 15;
                             }
+
                             if (height <= waterHeight.x / 2) {
                                 colorsInt[0] -= 15;
                                 colorsInt[1] -= 15;
                                 colorsInt[2] -= 15;
                             }
+
                             if (height >= waterHeight.y) {
                                 colorsInt[0] += 25;
                                 colorsInt[1] += 25;
@@ -84,8 +146,8 @@ void Map::generate() {
             }
 
             float newHeight = 0;
-            if (id != "water" && height >= minTerrainHeight.x) {
-                newHeight = ((height - minTerrainHeight.x) * 80) + randInt(-2, 2);
+            if (id != "water" && height >= minHeight) {
+                newHeight = ((height - minHeight) * 80) + randInt(-2, 2);
                 colorsInt[0] += 50 - (int)newHeight;
             }
 
@@ -140,7 +202,6 @@ void Map::generatePlants() {
     unsigned short probability[3];
 
     int index = 0;
-    int tileHeight = 0;
 
     std::vector<MapTile*>selTiles;
 
@@ -150,9 +211,11 @@ void Map::generatePlants() {
 
             selTiles.clear();
             selTiles.emplace_back(&tiles[index++]);
-            type = (*selTiles.begin())->getType();
 
-            if (type == "water") continue;
+            if (selTiles.front()->getBuildBlock())
+                continue;
+
+            type = selTiles.front()->getType();
             pos.y -= ((*selTiles.begin())->getHeight());
 
             /** Flowers and details **/
@@ -184,7 +247,7 @@ void Map::generatePlants() {
             /** Objects and plants **/
             id = "";
 
-            if (numOfResources == "LITTLE") {
+            if (resourcesNum == LITTLE) {
                 if (type == "grass") {
                     probability[0] = 5;
                     probability[1] = 2;
@@ -196,10 +259,10 @@ void Map::generatePlants() {
                 } else if (type == "sand") {
                     probability[0] = 0;
                     probability[1] = 0;
-                    probability[2] = 1;
+                    probability[2] = 0;
                 }
             }
-            else if (numOfResources == "MEDIUM") {
+            else if (resourcesNum == NORMAL) {
                 if (type == "grass") {
                     probability[0] = 20;
                     probability[1] = 5;
@@ -207,14 +270,14 @@ void Map::generatePlants() {
                 } else if (type == "dirt") {
                     probability[0] = 0;
                     probability[1] = 10;
-                    probability[2] = 10;
+                    probability[2] = 2;
                 } else if (type == "sand") {
                     probability[0] = 0;
                     probability[1] = 0;
-                    probability[2] = 5;
+                    probability[2] = 0;
                 }
             }
-            else if (numOfResources == "HIGH") {
+            else if (resourcesNum == RICH) {
                 if (type == "grass") {
                     probability[0] = 40;
                     probability[1] = 10;
@@ -222,27 +285,23 @@ void Map::generatePlants() {
                 } else if (type == "dirt") {
                     probability[0] = 0;
                     probability[1] = 20;
-                    probability[2] = 20;
+                    probability[2] = 5;
                 } else if (type == "sand") {
                     probability[0] = 0;
                     probability[1] = 0;
-                    probability[2] = 10;
+                    probability[2] = 0;
                 }
-            }
-            else {
-                Logger::error("Unknown number of resources");
-                probability[0] = probability[1] = probability[2] = 0;
             }
 
             los = (unsigned short)randInt(100);
 
-            if (los <= probability[0])
+            if (los < probability[0])
                 id = "tree";
 
-            else if (los <= probability[0]+probability[1])
+            else if (los < probability[0] + probability[1])
                 id = (randInt(100) <= 50) ? "bush" : "fruitBush";
 
-            else if (los <= probability[0]+probability[1]+probability[2])
+            else if (los <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
 
             if (!id.empty()) {

@@ -19,27 +19,16 @@
 
 #define SOL_CHECK_ARGUMENTS
 
-#define MAP_SIZE_SMALL "SMALL"
-#define MAP_SIZE_MEDIUM "MEDIUM"
-#define MAP_SIZE_BIG "BIG"
-#define MAP_SIZE_HUGE "HUGE"
-
-#define MAP_CONTINENTS "CONTINENTS"
-#define MAP_LAKES "LAKES"
-#define MAP_ISLANDS "ISLANDS"
-#define MAP_ARCHIPELAGO "ARCHIPELAGO"
-
-#define MAP_RESOURCES_LITTLE "LITTLE"
-#define MAP_RESOURCES_MEDIUM "MEDIUM"
-#define MAP_RESOURCES_HIGH "HIGH"
-
 class Hud;
 class Map {
 public:
+    enum Size{SMALL, MEDIUM, BIG, HUGE};
+    enum Type{CONTINENTS, LAKES, ISLANDS, DESERT};
+    enum ResourcesNum{LITTLE, NORMAL, RICH};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud);
-    void setOptions(const std::string& size, const std::string& type, const std::string& numOfResources);
+    Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud);
+    void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();
 
@@ -95,9 +84,9 @@ private:
     std::vector<MapTile*>chosenTiles;
     MapObject* chosenObject = nullptr;
 
-    std::string size = "SMALL";
-    std::string type = "ISLANDS";
-    std::string numOfResources = "LITTLE";
+    Size size = SMALL;
+    Type type = CONTINENTS;
+    ResourcesNum resourcesNum = LITTLE;
     int sizeX = 35, sizeY = 35;
 
     int objectIndex = 0;

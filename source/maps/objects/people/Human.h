@@ -69,7 +69,6 @@ private:
     int health = 100;
     float speed = 50;
 
-    void setNewTileUnderFeet();
     void loadLuaValues(const ExTexture &texture) override;
 };
 

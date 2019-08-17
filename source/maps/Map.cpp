@@ -5,28 +5,23 @@
  * Loading map assets
  */
 
-Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
+Map::Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
 
-    this->setOptions(size, type, numOfResources);
+    this->setOptions(size, type, resourcesNum);
 }
 
-void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
+void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
     this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    this->numOfResources = numOfResources;  //LITTLE, MEDIUM, HIGH
+    this->resourcesNum = resourcesNum;  //LITTLE, MEDIUM, HIGH
 
-    if      (this->size == "SMALL")     sizeX = sizeY = 35;
-    else if (this->size == "MEDIUM")    sizeX = sizeY = 80;
-    else if (this->size == "BIG")       sizeX = sizeY = 150;
-    else if (this->size == "HUGE")      sizeX = sizeY = 300;
-
-    else {
-        Logger::error("Unknown map size");
-        sizeX = sizeY = 35;
-    }
+    if      (this->size == SMALL)   sizeX = sizeY = 35;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 80;
+    else if (this->size == BIG)     sizeX = sizeY = 150;
+    else if (this->size == HUGE)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
     chosenTiles.clear();
@@ -148,7 +143,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         }
 
         objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
-                ResourceManager::getTexture(typeId), position, this, tilesUnder, isSynchronized)));
+                ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
 
         objects[uniqueId]->init();
     }
