@@ -304,6 +304,11 @@ void Map::generatePlants() {
             else if (los <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
 
+            if (this->type == Map::DESERT) {
+                if (type == "sand" && randInt(100) > 95)
+                    id = "cactus";
+            }
+
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);
 

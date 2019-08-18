@@ -18,5 +18,5 @@ tree = {
     useShadow = true,
     shadowX = -8,
     shadowY = -10,
-    shadowScale = 1,
+    shadowScale = 1.5,
 }

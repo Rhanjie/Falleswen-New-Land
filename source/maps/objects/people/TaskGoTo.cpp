@@ -95,12 +95,14 @@ void TaskGoTo::executeTask() {
             (executor->getPosition().y > currentTile->getCenterPosition().y && executor->getPosition().y - executorSpeed < currentTile->getCenterPosition().y))
             executor->setPosition(sf::Vector2f(executor->getPosition().x, currentTile->getCenterPosition().y));
 
-        if (executor->getLowestTile() != currentTile && !path.empty()) {
-            sf::Vector2f executorPos = executor->getPosition();
-            //executorPos += sf::Vector2f(-5, -5);
+        MapTile* tileUnderFeet = executor->getLowestTile();
+        if (tileUnderFeet != currentTile && !path.empty()) {
+            //TODO: Smoothly correct worker's Y position
+            if (executor->getMapHandle()->ifTileIsOnThePos(executor->getPosition(), currentTile, Map::SURFACE)) {
+                executor->move(sf::Vector2f(0.f, tileUnderFeet->getHeight() - currentTile->getHeight()));
 
-            if (executor->getMapHandle()->ifTileIsOnThePos(executorPos, currentTile, Map::SURFACE))
                 executor->setTileUnderFeet(currentTile);
+            }
         }
 
         //TODO: Slightly randomize workers' path
@@ -137,7 +139,7 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
 
     Map *map = executor->getOwner()->getMapHandle();
     std::string uniqueId = executor->getName() + std::to_string(start.x) + std::to_string(start.y) +
-                           std::to_string(rand()%1000) + std::to_string(target.x) + std::to_string(target.y);
+                           std::to_string(randInt(1000)) + std::to_string(target.x) + std::to_string(target.y);
 
     pathfinder = new Pathfinder(uniqueId, *map);
 
