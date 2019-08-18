@@ -221,7 +221,7 @@ void Map::generatePlants() {
             /** Flowers and details **/
             id = "";
             los = (unsigned short)randInt(100);
-            if (los <= 5) id = "flowers" + std::to_string(randInt(1,6));
+            if (type == "grass" && los <= 5) id = "flowers" + std::to_string(randInt(1,6));
 
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);
@@ -239,7 +239,7 @@ void Map::generatePlants() {
                 }
 
                 objects.insert(std::make_pair(uniqueId, new MapObject(id, uniqueId,
-                        ResourceManager::getTexture(id), pos, this, selTiles, isSynchronized)));
+                        ResourceManager::getTexture(id), pos, this, selTiles, true, isSynchronized)));
 
                 objects[uniqueId]->init();
             }
