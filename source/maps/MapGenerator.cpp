@@ -9,12 +9,12 @@ void Map::generate() {
     tiles.clear();
 
     std::string id;
-    sf::Vector2f pos = sf::Vector2f(0, 0);
+    sf::Vector2f position;
 
-    sol::table colors;
-    sol::table colorsVar;
-    int colorsInt[3];
-    int colorsVarInt[3];
+    sol::table rawColor;
+    sol::table rawColorVar;
+    ExColor mainColor;
+    ExColor colorScatter;
 
     Noise noise;
     float step = 50.f;
@@ -71,7 +71,7 @@ void Map::generate() {
                     else if (height <= 0.60f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::LAKES:
@@ -82,7 +82,7 @@ void Map::generate() {
                     else if (height <= 0.50f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.15f, 0.35f);
+                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::ISLANDS:
@@ -93,7 +93,7 @@ void Map::generate() {
                     else if (height <= 0.67f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::DESERT:
@@ -104,43 +104,23 @@ void Map::generate() {
                     else if (height <= 0.37f)       id = "dirt";
                     else                            id = "sand";
 
-                    waterHeight = sf::Vector2f(0.15f, 0.25f);
+                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
             }
 
-            pos = Camera::getIsoPosition(sf::Vector2i(x,y));
+            position = Camera::getIsoPosition(sf::Vector2i(x,y));
 
             sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
             if (lua[id] != sol::nil) {
                 sol::table data = lua[id];
 
                 if (data["colorBase"] != sol::nil) {
-                    colors = data["colorBase"];
+                    rawColor = data["colorBase"];
 
-                    if (colors != sol::nil) {
-                        for (unsigned int i = 0; i < colors.size() && i < 3; i++) {
-                            colorsInt[i] = colors[i + 1];
-                        }
-
-                        if (id == "water") {
-                            if (height <= waterHeight.x) {
-                                colorsInt[0] -= 15;
-                                colorsInt[1] -= 15;
-                                colorsInt[2] -= 15;
-                            }
-
-                            if (height <= waterHeight.x / 2) {
-                                colorsInt[0] -= 15;
-                                colorsInt[1] -= 15;
-                                colorsInt[2] -= 15;
-                            }
-
-                            if (height >= waterHeight.y) {
-                                colorsInt[0] += 25;
-                                colorsInt[1] += 25;
-                                colorsInt[2] += 25;
-                            }
-                        }
+                    if (rawColor != sol::nil && rawColor.size() == 3) {
+                        mainColor.r = rawColor[1];
+                        mainColor.g = rawColor[2];
+                        mainColor.b = rawColor[3];
                     }
                 }
             }
@@ -148,28 +128,26 @@ void Map::generate() {
             float newHeight = 0;
             if (id != "water" && height >= minHeight) {
                 newHeight = ((height - minHeight) * 80) + randInt(-2, 2);
-                colorsInt[0] += 50 - (int)newHeight;
+                mainColor.r += 50 - (int)newHeight;
             }
 
-            if (colorsInt[0] < 0) colorsInt[0] = 0;
-            if (colorsInt[1] < 0) colorsInt[1] = 0;
-            if (colorsInt[2] < 0) colorsInt[2] = 0;
-
-            if (colorsInt[0] > 255) colorsInt[0] = 255;
-            if (colorsInt[1] > 255) colorsInt[1] = 255;
-            if (colorsInt[2] > 255) colorsInt[2] = 255;
+            if (id == "water") {
+                mainColor.r -= 100 - (height * 220) + randInt(-2, 2);
+                mainColor.g -= 100 - (height * 220) + randInt(-2, 2);;
+                mainColor.b -= 100 - (height * 220) + randInt(-2, 2);;
+            }
 
             bool isSynchronized = false;
             if (lua[id] != sol::nil) {
                 sol::table data = lua[id];
 
                 if (data["colorVariation"] != sol::nil) {
-                    colorsVar = data["colorVariation"];
+                    rawColorVar = data["colorVariation"];
 
-                    if (colorsVar != sol::nil) {
-                        for (unsigned int i = 0; i < colorsVar.size() && i < 3; i++) {
-                            colorsVarInt[i] = colorsVar[i + 1];
-                        }
+                    if (rawColorVar != sol::nil && rawColorVar.size() == 3) {
+                        colorScatter.r = rawColorVar[1];
+                        colorScatter.g = rawColorVar[2];
+                        colorScatter.b = rawColorVar[3];
                     }
                 }
 
@@ -180,14 +158,14 @@ void Map::generate() {
             }
 
             tiles.emplace_back(MapTile((int)tiles.size(), id, ResourceManager::getTexture(id),
-                    pos, this, colorsInt, colorsVarInt, isSynchronized, newHeight));
-            heights.emplace_back(newHeight);
+                    position, this, mainColor.getColor(), colorScatter.getColor(), isSynchronized, newHeight));
         }
     }
 
     this->generatePlants();
 }
 
+//TODO: Refactor this method
 void Map::generatePlants() {
     for (auto& object : objects)
         delete object.second;
@@ -304,6 +282,7 @@ void Map::generatePlants() {
             else if (los <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
 
+            //TODO: Improve code below
             if (this->type == Map::DESERT) {
                 if (type == "sand" && randInt(100) > 95)
                     id = "cactus";

@@ -12,7 +12,7 @@ public:
     enum State {NotCollision, Collision};
 
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            int colorBase[3], int colorVar[3], bool synchronized, float height = 0);
+            sf::Color colorBase, sf::Color colorVar, bool synchronized, float height = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 

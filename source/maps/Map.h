@@ -5,6 +5,7 @@
 #include "../utilities/Logger.h"
 #include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/graphics/ExColor.h"
 
 #include "../players/PlayerData.h"
 
@@ -68,7 +69,6 @@ public:
 
 private:
     std::vector<MapTile> tiles;
-    std::vector<float> heights;
     std::map<std::string, MapObject*> objects;
 
     MapInteraction mapInteraction;

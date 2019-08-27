@@ -4,19 +4,18 @@
 #include "../objects/people/Human.h"
 
 MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-                 int colorBase[3], int colorVar[3], bool synchronized, float height)
+                 sf::Color colorBase, sf::Color colorVar, bool synchronized, float height)
         : MapRenderedObject(type, texture, position, mapHandle) {
     this->loadLuaValues(texture);
-    sf::Color col(colorBase[0], colorBase[1], colorBase[2]);
-
     this->index = index;
     this->synchronized = synchronized;
 
-    if (colorVar[0]) col.r += (rand()%colorVar[0]/2) - colorVar[0]/2;
-    if (colorVar[1]) col.g += (rand()%colorVar[1]/2) - colorVar[1]/2;
-    if (colorVar[2]) col.b += (rand()%colorVar[2]/2) - colorVar[2]/2;
+    ExColor color(colorBase);
+    color.r += randInt(-colorVar.r / 2, colorVar.r / 2);
+    color.g += randInt(-colorVar.g / 2, colorVar.g / 2);
+    color.b += randInt(-colorVar.b / 2, colorVar.b / 2);
 
-    this->getSprite().setColor(col);
+    this->getSprite().setColor(color.getColor());
     this->setHeight(height);
 
     if (texture.getType() == "animation") {

@@ -1,6 +1,6 @@
 water = {
     colorBase = {116, 247, 250},
-    colorVariation = {30, 30, 30},
+    colorVariation = {0, 0, 0},
     positionDiffY = 3,
     textureType = "animation",
     synchronizedAnim = true,

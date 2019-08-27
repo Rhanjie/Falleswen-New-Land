@@ -102,7 +102,7 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
  * Change selected map tile
  * @param const std::string newId
  */
-void Map::setChosenTile(const std::string newId) {
+/*void Map::setChosenTile(const std::string newId) {
     if (chosenTiles[0] == nullptr)
         return;
 
@@ -164,14 +164,14 @@ void Map::setChosenTile(const std::string newId) {
         tile = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tile.saveCurrentColor();
     }
-}
+}*/
 
 /**
  * Change map tile from the given index
  * @param const std::string newId
  * @param unsigned int index
  */
-void Map::setTile(const std::string newId, unsigned int index) {
+/*void Map::setTile(const std::string newId, unsigned int index) {
     if (index >= tiles.size())
         return;
 
@@ -229,7 +229,7 @@ void Map::setTile(const std::string newId, unsigned int index) {
         tiles[index] = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tiles[index].saveCurrentColor();
     }
-}
+}*/
 
 std::vector<MapTile*> *Map::getChosenTiles() {
     return &chosenTiles;
