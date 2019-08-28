@@ -9,7 +9,7 @@ class Minimap {
 public:
     void generateImage(Map& map, sf::Vector2u windowSize);
     void setPixel(unsigned int x, unsigned int y, sf::Color color);
-    void clearPixel(unsigned int x, unsigned int y, const std::string& id);
+    void clearPixel(unsigned int x, unsigned int y, MapTile* tile);
     void setAlpha(unsigned int alpha);
 
     void scale(float scale);

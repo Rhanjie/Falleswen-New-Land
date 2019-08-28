@@ -179,7 +179,7 @@ void Map::interact(PlayerData& owner) {
                 if (tileUnder != nullptr) {
                     auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
 
-                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getType());
+                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder);
                 }
             }
 

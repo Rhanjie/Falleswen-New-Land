@@ -10,7 +10,7 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
             tile = map.getTile(y * mapSize.x + x);
 
             if (tile != nullptr) {
-                this->clearPixel(x, y, tile->getType());
+                this->clearPixel(x, y, tile);
 
                 if (tile->getObjectOnTile() != nullptr)
                     image.setPixel(x, y, sf::Color(0, 150, 0, alpha));
@@ -37,18 +37,15 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
     sprite.setTexture(texture, true);
 }
 
-void Minimap::clearPixel(unsigned int x, unsigned int y, const std::string &id) {
-    if (id == "grass")
-        image.setPixel(x, y, sf::Color(0, (sf::Uint8)randInt(210, 255), 0, alpha));
+void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
+    sf::Color color = tile->getSprite().getColor();
+    color.a = alpha;
 
-    else if (id == "sand")
-        image.setPixel(x, y, sf::Color((sf::Uint8)randInt(200, 255), (sf::Uint8)randInt(200, 255), 0, alpha));
+    if (tile->getType() == "water") {
+        color -= sf::Color(100, 100, 30, 0);
+    }
 
-    else if (id == "dirt")
-        image.setPixel(x, y, sf::Color((sf::Uint8)randInt(130, 170), (sf::Uint8)randInt(70, 85), (sf::Uint8)randInt(20, 40), alpha));
-
-    else if (id == "water")
-        image.setPixel(x, y, sf::Color(0, 0, (sf::Uint8)randInt(200, 255), alpha));
+    image.setPixel(x, y, color);
 
     texture.loadFromImage(image);
     sprite.setTexture(texture, true);
