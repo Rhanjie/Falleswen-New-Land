@@ -15,9 +15,11 @@ void Map::generate() {
     sol::table rawColorVar;
     ExColor mainColor;
     ExColor colorScatter;
-
     Noise noise;
+
     float step = 50.f;
+    float height = 0.f;
+    float minHeight = 0.f;
 
     std::vector<MapTile> tempTiles;
 
@@ -50,17 +52,9 @@ void Map::generate() {
             break;
     }
 
-    float posX;
-    float posY;
-    float height;
-    float minHeight;
-    sf::Vector2f waterHeight;
-
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            posX = (float)x / step;
-            posY = (float)y / step;
-            height = noise.getValue(posX, posY);
+            height = noise.getValue(x / step, y / step);
 
             switch(type) {
                 case Map::CONTINENTS:
@@ -71,7 +65,6 @@ void Map::generate() {
                     else if (height <= 0.60f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::LAKES:
@@ -82,7 +75,6 @@ void Map::generate() {
                     else if (height <= 0.50f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::ISLANDS:
@@ -93,7 +85,6 @@ void Map::generate() {
                     else if (height <= 0.67f)       id = "dirt";
                     else                            id = "grass";
 
-                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
 
                 case Map::DESERT:
@@ -104,11 +95,12 @@ void Map::generate() {
                     else if (height <= 0.37f)       id = "dirt";
                     else                            id = "sand";
 
-                    waterHeight = sf::Vector2f(0.0f, minHeight);
                     break;
             }
 
             position = Camera::getIsoPosition(sf::Vector2i(x,y));
+            mainColor.setColor(sf::Color::Black);
+            colorScatter.setColor(sf::Color::Black);
 
             sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
             if (lua[id] != sol::nil) {
@@ -125,16 +117,16 @@ void Map::generate() {
                 }
             }
 
-            float newHeight = 0;
+            float newHeight = 0.f;
             if (id != "water" && height >= minHeight) {
                 newHeight = ((height - minHeight) * 80) + randInt(-2, 2);
                 mainColor.r += 50 - (int)newHeight;
             }
 
-            if (id == "water") {
+            else if (id == "water") {
                 mainColor.r -= 100 - (height * 220) + randInt(-2, 2);
-                mainColor.g -= 100 - (height * 220) + randInt(-2, 2);;
-                mainColor.b -= 100 - (height * 220) + randInt(-2, 2);;
+                mainColor.g -= 100 - (height * 220) + randInt(-2, 2);
+                mainColor.b -= 100 - (height * 220) + randInt(-2, 2);
             }
 
             bool isSynchronized = false;

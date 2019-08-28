@@ -14,6 +14,7 @@ public:
 
     explicit ExColor(sf::Color color = sf::Color());
     sf::Color getColor();
+    void setColor(sf::Color color);
 
 private:
     void setInRange();
