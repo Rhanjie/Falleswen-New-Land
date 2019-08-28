@@ -4,7 +4,7 @@ water = {
     textureType = "animation",
     synchronizedAnim = true,
     rows = 1,
-    maxColumns = 5,
-    animations = {idle = {0, 5, 0.7}},
+    maxColumns = 4,
+    animations = {idle = {0, 4, 0.8}},
     buildBlock = true
 }

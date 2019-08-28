@@ -166,36 +166,36 @@ void Map::generatePlants() {
 
     std::string id;
     std::string type;
-    sf::Vector2f pos;
+    sf::Vector2f position;
 
-    unsigned short los;
+    unsigned short random;
     unsigned short probability[3];
 
     int index = 0;
 
-    std::vector<MapTile*>selTiles;
+    std::vector<MapTile*>tileVector;
+    MapTile* tile;
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
-            pos = Camera::getIsoPosition(sf::Vector2i(x+1, y));
+            position = Camera::getIsoPosition(sf::Vector2i(x+1, y));
 
-            selTiles.clear();
-            selTiles.emplace_back(&tiles[index++]);
-
-            if (selTiles.front()->getBuildBlock())
+            tile = &tiles[index++];
+            if (tile->getBuildBlock())
                 continue;
 
-            type = selTiles.front()->getType();
-            pos.y -= ((*selTiles.begin())->getHeight());
+            type = tile->getType();
+            position.y -= tile->getHeight();
 
             /** Flowers and details **/
             id = "";
-            los = (unsigned short)randInt(100);
-            if (type == "grass" && los <= 5) id = "flowers" + std::to_string(randInt(1,6));
+            random = (unsigned short) randInt(100);
+
+            if (type == "grass" && random <= 5)
+                id = "flowers" + std::to_string(randInt(1,6));
 
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);
-
                 sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
                 bool isSynchronized = false;
@@ -208,8 +208,10 @@ void Map::generatePlants() {
                     }
                 }
 
+                tileVector.clear();
+                tileVector.emplace_back(tile);
                 objects.insert(std::make_pair(uniqueId, new MapObject(id, uniqueId,
-                        ResourceManager::getTexture(id), pos, this, selTiles, true, isSynchronized)));
+                        ResourceManager::getTexture(id), position, this, tileVector, true, isSynchronized)));
 
                 objects[uniqueId]->init();
             }
@@ -217,73 +219,83 @@ void Map::generatePlants() {
             /** Objects and plants **/
             id = "";
 
-            if (resourcesNum == LITTLE) {
-                if (type == "grass") {
-                    probability[0] = 5;
-                    probability[1] = 2;
-                    probability[2] = 2;
-                } else if (type == "dirt") {
-                    probability[0] = 0;
-                    probability[1] = 5;
-                    probability[2] = 5;
-                } else if (type == "sand") {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 0;
+            switch (resourcesNum) {
+                case LITTLE: {
+                    if (type == "grass") {
+                        probability[0] = 5;
+                        probability[1] = 2;
+                        probability[2] = 2;
+                    } else if (type == "dirt") {
+                        probability[0] = 0;
+                        probability[1] = 5;
+                        probability[2] = 5;
+                    } else if (type == "sand") {
+                        probability[0] = 0;
+                        probability[1] = 0;
+                        probability[2] = 0;
+                    }
+
+                    break;
                 }
-            }
-            else if (resourcesNum == NORMAL) {
-                if (type == "grass") {
-                    probability[0] = 20;
-                    probability[1] = 5;
-                    probability[2] = 5;
-                } else if (type == "dirt") {
-                    probability[0] = 0;
-                    probability[1] = 10;
-                    probability[2] = 2;
-                } else if (type == "sand") {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 0;
+
+                case NORMAL: {
+                    if (type == "grass") {
+                        probability[0] = 20;
+                        probability[1] = 5;
+                        probability[2] = 5;
+                    } else if (type == "dirt") {
+                        probability[0] = 0;
+                        probability[1] = 10;
+                        probability[2] = 2;
+                    } else if (type == "sand") {
+                        probability[0] = 0;
+                        probability[1] = 0;
+                        probability[2] = 0;
+                    }
+
+                    break;
                 }
-            }
-            else if (resourcesNum == RICH) {
-                if (type == "grass") {
-                    probability[0] = 40;
-                    probability[1] = 10;
-                    probability[2] = 10;
-                } else if (type == "dirt") {
-                    probability[0] = 0;
-                    probability[1] = 20;
-                    probability[2] = 5;
-                } else if (type == "sand") {
-                    probability[0] = 0;
-                    probability[1] = 0;
-                    probability[2] = 0;
+
+                case RICH: {
+                    if (type == "grass") {
+                        probability[0] = 40;
+                        probability[1] = 10;
+                        probability[2] = 10;
+                    } else if (type == "dirt") {
+                        probability[0] = 0;
+                        probability[1] = 20;
+                        probability[2] = 5;
+                    } else if (type == "sand") {
+                        probability[0] = 0;
+                        probability[1] = 0;
+                        probability[2] = 0;
+                    }
+
+                    break;
                 }
             }
 
-            los = (unsigned short)randInt(100);
-
-            if (los < probability[0])
+            random = (unsigned short) randInt(100);
+            if (random < probability[0])
                 id = "tree";
 
-            else if (los < probability[0] + probability[1])
+            else if (random < probability[0] + probability[1])
                 id = (randInt(100) <= 50) ? "bush" : "fruitBush";
 
-            else if (los <= probability[0] + probability[1] + probability[2])
+            else if (random <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
 
-            //TODO: Improve code below
             if (this->type == Map::DESERT) {
-                if (type == "sand" && randInt(100) > 95)
+                if (type == "sand" && randInt(100) < 5)
                     id = "cactus";
             }
 
             if (!id.empty()) {
                 std::string uniqueId = id + std::to_string(objectIndex++);
 
-                this->choiceGoodObjectType(id, uniqueId, pos, selTiles, nullptr);
+                tileVector.clear();
+                tileVector.emplace_back(tile);
+                this->choiceGoodObjectType(id, uniqueId, position, tileVector, nullptr);
             }
         }
     }
