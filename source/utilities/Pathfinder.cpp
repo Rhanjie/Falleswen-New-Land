@@ -78,19 +78,35 @@ void Pathfinder::exploreNeighbors(int index) {
     tile->addNewPathfind(id);
     tile->setNodeState(id, Node::ClosedList);
 
-    sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
-    std::vector<sf::Vector2i> neighborPositions {
+    //sf::Vector2i position = Camera::getMapPosition(tile->getCenterPosition());
+    sf::Vector2i position = map->getMapCoordsFromIndex(tile->getIndex());
+    std::vector<sf::Vector2i> neighboringPositions {
             sf::Vector2i(position.x + 1, position.y),
             sf::Vector2i(position.x - 1, position.y),
             sf::Vector2i(position.x, position.y + 1),
             sf::Vector2i(position.x, position.y - 1),
+
+            /*sf::Vector2i(position.x + 1, position.y - 1),
+            sf::Vector2i(position.x + 1, position.y + 1),
+            sf::Vector2i(position.x - 1, position.y - 1),
+            sf::Vector2i(position.x - 1, position.y + 1),*/
     };
 
+    int i = 0;
+    int currentCost = 0;
+    for (auto &neighboringPosition : neighboringPositions) {
+        if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
+                neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
 
-    for (auto &neighborPosition : neighborPositions) {
-        if (neighborPosition.x >= 0 && neighborPosition.x < map->getMapSize().x &&
-            neighborPosition.y >= 0 && neighborPosition.y < map->getMapSize().y) {
-            MapTile *neighbor = map->getTile(Camera::getIsoPosition(neighborPosition));
+            unsigned int index = map->getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = map->getTile(index);
+
+            currentCost = cost;
+            if (i >= 4) {
+                currentCost = diagonalCost;
+
+                //TODO: check if obstacle has no side gaps (like walls)
+            }
 
             if (neighbor != nullptr) {
                 if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
@@ -100,7 +116,7 @@ void Pathfinder::exploreNeighbors(int index) {
                             neighbor->addNewPathfind(id);
                             openList.back()->setNodeState(id, Node::OpenList);
 
-                            openList.back()->getNode(id)->setMovementCost(cost);
+                            openList.back()->getNode(id)->setMovementCost(currentCost);
                             openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
                             openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
                             openList.back()->setParent(id, closedList.back());
@@ -164,9 +180,6 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
 
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
-
-            /**Debug**/
-            //tile->getSprite().setColor(sf::Color::Red);
 
             tile = tile->getParent(id);
         }

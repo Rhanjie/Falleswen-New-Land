@@ -2,6 +2,7 @@
 #define IZOGAME_STAGEMENU_H
 
 #include "Stage.h"
+#include "../maps/Map.h"
 
 class StageMenu: public Stage {
 public:
@@ -21,9 +22,9 @@ private:
 	bool left_pressed = false;
 
 	// Map Configuration
-	std::string mapSize = "SMALL";
-	std::string terrainType = "ISLANDS";
-	std::string numOfResources = "LITTLE";
+	std::pair<std::string, Map::Size> mapSize = std::make_pair("SMALL", Map::SMALL);
+    std::pair<std::string, Map::Type> terrainType = std::make_pair("ISLANDS", Map::ISLANDS);
+    std::pair<std::string, Map::ResourcesNum> resourcesNum = std::make_pair("LITTLE", Map::LITTLE);
 
 	int mapSizeSelection = 0;
 	int terrainTypeSelection = 0;

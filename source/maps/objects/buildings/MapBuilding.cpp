@@ -109,40 +109,26 @@ int MapBuilding::getHp() {
 }
 
 void MapBuilding::loadLuaValues(const ExTexture &texture) {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    if ((*lua)[type] == sol::nil) {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[type] == sol::nil) {
         Logger::warning("Building's data from lua not found!");
 
         return;
     }
 
-    sol::table data = (*lua)[type];
+    sol::table data = lua[type];
 
-    if (data["name"] != sol::nil)
-        name = data["name"];
-
-    if (data["description"] != sol::nil)
-        desc = data["description"];
-
-    if (data["hp"] != sol::nil)
-        hp = data["hp"];
-
-    if (data["workerType"] != sol::nil)
-        workerType = data["workerType"];
+    name        = data["name"];
+    desc        = data["description"];
+    hp          = data.get_or("hp", 10);
+    workerType  = data["workerType"];
 
     //TODO: Load entrance tile's index
 
-    if (data["init"] != sol::nil)
-        initFunction = data["init"];
-
-    if (data["update"] != sol::nil)
-        updateFunction = data["update"];
-
-    if (data["drawUi"] != sol::nil)
-        drawUiFunction = data["drawUi"];
-
-    if (data["onDestroy"] != sol::nil)
-        onDestroyFunction = data["onDestroy"];
+    initFunction        = data["init"];
+    updateFunction      = data["update"];
+    drawUiFunction      = data["drawUi"];
+    onDestroyFunction   = data["onDestroy"];
 }
 
 MapTile *MapBuilding::getEntranceTile() {

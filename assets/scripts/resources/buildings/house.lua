@@ -1,5 +1,4 @@
 house = {
-    texture = "assets/buildings/house.png",
     textureType = "multi",
     rows = 1,
     maxColumns = 2,

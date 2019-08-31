@@ -5,40 +5,32 @@
  * Loading map assets
  */
 
-Map::Map(const std::string& size, const std::string& type, const std::string& numOfResources, PlayerData* player, Hud* hud)
+Map::Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
 
-    this->setOptions(size, type, numOfResources);
+    this->setOptions(size, type, resourcesNum);
 }
 
-void Map::setOptions(const std::string &size, const std::string &type, const std::string& numOfResources) {
+void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
     this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    this->numOfResources = numOfResources;  //LITTLE, MEDIUM, HIGH
+    this->resourcesNum = resourcesNum;  //LITTLE, MEDIUM, HIGH
 
-    if      (this->size == "SMALL")     sizeX = sizeY = 35;
-    else if (this->size == "MEDIUM")    sizeX = sizeY = 80;
-    else if (this->size == "BIG")       sizeX = sizeY = 150;
-    else if (this->size == "HUGE")      sizeX = sizeY = 300;
-
-    else {
-        Logger::error("Unknown map size");
-        sizeX = sizeY = 35;
-    }
+    if      (this->size == SMALL)   sizeX = sizeY = 35;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 80;
+    else if (this->size == BIG)     sizeX = sizeY = 150;
+    else if (this->size == HUGE)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
-    drawable.clear();
     chosenTiles.clear();
     chosenObject = nullptr;
 
-    needUpdate = true;
     mapInteraction.setChosenObject("");
     player->reset();
 
     this->generate();
-    this->sortObjects();
 }
 
 /**
@@ -57,46 +49,26 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
             sf::Vector2f(view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
                          view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
-    if (firstIndex < 0)
-        firstIndex = 0;
-
-    if (lastIndex >= tiles.size())
-        lastIndex = (int)tiles.size() - 1;
-
     for (int i = firstIndex; i < lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition()))
+        if (this->isObjectVisible(tiles[i].getPosition())) {
             tiles[i].update();
+
+            /*MapObject* object = tiles[i].getObjectOnTile();
+            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+                object->update();
+
+            for (auto& [id, human] : tiles[i].humans)
+                window.draw(*human);
+            */
+        }
     }
 
-    for (auto &sprite : objects)
-        (sprite.second)->update();
+    for (auto& [id, object] : objects)
+        object->update();
 
     // we can store pointer to sf::View inside the Map class instead of this variables
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
-
-    if (clock.getElapsedTime() >= sf::seconds(0.05) || needUpdate) {
-        if (needUpdate)
-            needUpdate = false;
-
-        drawable.clear();
-        for (int i = firstIndex; i < lastIndex; i++) {
-            if (this->isObjectVisible(tiles[i].getPosition()) && tiles[i].getObjectOnTile() != nullptr) {
-                if (find(drawable.begin(), drawable.end(), tiles[i].getObjectOnTile()) == drawable.end())
-                    drawable.emplace_back(tiles[i].getObjectOnTile());
-            }
-        }
-
-        //TODO: Add getHumans() method
-        for (auto &human : player->humans) {
-            if (this->isObjectVisible((human.second)->getPosition(), (human.second)->getSize())) {
-                drawable.emplace_back(human.second);
-            }
-        }
-
-        this->sortObjects();
-        clock.restart();
-    }
 }
 
 /**
@@ -105,18 +77,16 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  */
 void Map::render(sf::RenderWindow &window) {
     for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition()))
+        if (this->isObjectVisible(tiles[i].getPosition())) {
             window.draw(tiles[i]);
-    }
 
-    for (auto &detail : details) {
-        if (isObjectVisible(detail.getPosition()))
-            window.draw(detail);
-    }
+            for (auto& human : tiles[i].getHumans())
+                window.draw(*human);
 
-    for (auto &object : drawable) {
-        if (object != nullptr)
-            window.draw(*object);
+            MapObject* object = tiles[i].getObjectOnTile();
+            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+                window.draw(*object);
+        }
     }
 
     window.draw(mapInteraction.getChosenObject());
@@ -180,13 +150,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 }
 
 /**
- * Sort all visible objects on the map (only visible)
- */
-void Map::sortObjects() {
-    std::sort(drawable.begin(), drawable.end(), MapObject::isHigherThanFirst);
-}
-
-/**
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
@@ -214,9 +177,9 @@ void Map::interact(PlayerData& owner) {
         if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
             for (auto tileUnder : chosenObject->getTilesUnder()) {
                 if (tileUnder != nullptr) {
-                    auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+                    auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
 
-                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder->getType());
+                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder);
                 }
             }
 
@@ -233,7 +196,7 @@ void Map::interact(PlayerData& owner) {
 
         for (auto tileUnder : chosenTiles) {
             if (tileUnder != nullptr) {
-                auto tilePosition = Camera::getMapPosition(sf::Vector2f(tileUnder->getPosition()));
+                auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
 
                 if (building != nullptr)
                      hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());

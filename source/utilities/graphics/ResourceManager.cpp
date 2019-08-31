@@ -19,7 +19,37 @@ void ResourceManager::loadAll() {
     textures["delete"] = auxiliaryTexture;
     Logger::debug("Texture [delete] loaded!");
 
-    luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
+    this->findAndLoadPngFiles();
+    this->findAndLoadLuaFiles();
+
+    Logger::info("All textures are loaded");
+}
+
+void ResourceManager::findAndLoadPngFiles() {
+    ExTexture* auxiliaryTexture = nullptr;
+
+    for (const auto& entry : fs::recursive_directory_iterator("assets")) {
+        std::string file = entry.path().filename().string();
+
+        if (entry.path().string().find("script") != std::string::npos ||
+            file.find("no_check") != std::string::npos)
+            continue;
+
+        if (file.find(".png") != std::string::npos) {
+            file.erase(file.end() - 4, file.end());
+
+            auxiliaryTexture = new ExTexture();
+            auxiliaryTexture->loadFromFile(entry.path().string());
+            auxiliaryTexture->init();
+
+            textures[file] = auxiliaryTexture;
+            Logger::debug("Texture [" + file + "] loaded!");
+        }
+    }
+}
+
+void ResourceManager::findAndLoadLuaFiles() {
+    ExTexture* auxiliaryTexture = nullptr;
 
     for (const auto& entry : fs::recursive_directory_iterator("assets/scripts/resources")) {
         std::string file = entry.path().filename().string();
@@ -35,60 +65,63 @@ void ResourceManager::loadAll() {
                 sol::object rawValue = rawPair.second;
             }
 
-            if (luaHandle[file]["texture"] != sol::nil) {
-                auxiliaryTexture = new ExTexture();
-                auxiliaryTexture->loadFromFile(luaHandle[file]["texture"]);
-                auxiliaryTexture->init();
+            std::string customTextureName = luaHandle[file]["customTextureName"];
+            if (textures.find(file) == textures.end() && textures.find(customTextureName) == textures.end()) {
+                Logger::warning("Found resource script but without texture! ID: '" + file + "'");
+                continue;
+            }
 
-                std::string type = "single";
-                if (luaHandle[file]["textureType"] != sol::nil)
-                    type = luaHandle[file]["textureType"];
+            if (textures.find(customTextureName) != textures.end()) {
+                if (customTextureName.empty())
+                    continue;
 
-                if (type == "multi" || type == "animation") {
-                    unsigned int rows = 1;
-                    unsigned int cols = 1;
-
-                    if (luaHandle[file]["rows"] != sol::nil)
-                        rows = luaHandle[file]["rows"];
-
-                    if (luaHandle[file]["maxColumns"] != sol::nil)
-                        cols = luaHandle[file]["maxColumns"];
-
-                    unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
-                    unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
-
-                    auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
-
-                    multiSprite[file] = new ManySprites(*auxiliaryTexture);
-                    Logger::debug("Multi texture [" + file + "] loaded!");
-                }
-
+                auxiliaryTexture = textures[customTextureName];
                 textures[file] = auxiliaryTexture;
+            }
+
+            else auxiliaryTexture = textures[file];
+
+            std::string type = "single";
+            if (luaHandle[file]["textureType"] != sol::nil)
+                type = luaHandle[file]["textureType"];
+
+            if (type == "multi" || type == "animation") {
+                unsigned int rows = 1;
+                unsigned int cols = 1;
+
+                if (luaHandle[file]["rows"] != sol::nil)
+                    rows = luaHandle[file]["rows"];
+
+                if (luaHandle[file]["maxColumns"] != sol::nil)
+                    cols = luaHandle[file]["maxColumns"];
+
+                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
+                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
+
+                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
+
+                multiSprite[file] = new ManySprites(*auxiliaryTexture);
+                Logger::debug("Multi texture [" + file + "] loaded!");
+            }
+
+            if (textures.find(file) == textures.end())
                 Logger::debug("Texture [" + file + "] loaded!");
 
-                if (type == "animation") {
-                    bool temp = luaHandle[file]["synchronizedAnim"];
-                    if (temp && luaHandle[file]["animations"] != sol::nil) {
-                        syncAnimations[file] = new Animation(*textures[file]);
-                        Logger::debug("SyncAnimation [" + file + "] loaded!");
+            textures[file] = auxiliaryTexture;
 
-                        syncAnimations[file]->loadAnimationsFromLua(file);
-                    }
-                }
+            if (type == "animation") {
+                bool temp = luaHandle[file]["synchronizedAnim"];
+                if (temp && luaHandle[file]["animations"] != sol::nil) {
+                    syncAnimations[file] = new Animation(*textures[file]);
+                    Logger::debug("SyncAnimation [" + file + "] loaded!");
 
-                if (luaHandle[file]["shadowTexture"] != sol::nil) {
-                    auxiliaryTexture = new ExTexture();
-                    auxiliaryTexture->loadFromFile(luaHandle[file]["shadowTexture"]);
-                    auxiliaryTexture->init();
-                    textures[file + "_shadow"] = auxiliaryTexture;
-                    Logger::debug("Texture [" + file + "_shadow] loaded!");
+                    syncAnimations[file]->loadAnimationsFromLua(file);
                 }
             }
         }
     }
-
-    Logger::info("All textures are loaded");
 }
+
 
 ExTexture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
@@ -170,6 +203,8 @@ void ResourceManager::registerForLua() {
 
 //TODO: Find better way
 void ResourceManager::registerAllParametersForLua() {
+    luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
+
     ResourceManager::registerForLua();
     ExTexture::registerForLua();
 

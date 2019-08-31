@@ -1,5 +1,4 @@
 farmer = {
-    texture = "assets/characters/farmer.png",
     textureType = "animation",
     rows = 4,
     maxColumns = 4,

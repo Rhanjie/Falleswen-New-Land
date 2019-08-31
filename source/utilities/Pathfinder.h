@@ -42,6 +42,7 @@ private:
     MapTile* target = nullptr;
 
     int cost = 10;
+    int diagonalCost = 14;
     int maxCost = 10000;
     std::string id = "";
 

@@ -6,13 +6,37 @@
 /**
  * Get the map tile index from the given screen position (in px)
  * @param sf::Vector2f position
- * @return unsigned
+ * @return unsigned int
  */
 unsigned int Map::getTileIndex(sf::Vector2f position) {
     sf::Vector2i tiledPosition = Camera::getMapPosition(position);
     tiledPosition.x -= 1;
 
-    return (unsigned int)(tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+    int index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+
+    if (index < 0)
+        index = 0;
+
+    if (index >= tiles.size())
+        index = (int)(tiles.size() - 1);
+
+    float height = tiles[index].getHeight();
+    //float height = heights[index];
+    //position.x += height / 2;
+    position.y += height;
+
+    tiledPosition = Camera::getMapPosition(position);
+    tiledPosition.x -= 1;
+
+    index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
+
+    if (index < 0)
+        index = 0;
+
+    if (index >= tiles.size())
+        index = (int)(tiles.size() - 1);
+
+    return (unsigned int)index;
 }
 
 /**
@@ -20,27 +44,12 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
-MapTile* Map::getTile(sf::Vector2f position, bool inaccurate) {
-    unsigned int index = this->getTileIndex(position);
-
-    if (index >= tiles.size())
-        return nullptr;
-
-    MapTile& tile = tiles[index];
-
+MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) {
     sf::Vector2f fixedPos = position;
-    if (tile.getSprite().getGlobalBounds().contains(position)) {
-        if (inaccurate) {
-            fixedPos.x -= tile.getSprite().getPosition().x;
-            fixedPos.y -= tile.getSprite().getPosition().y;
 
-            if (fixedPos.x + fixedPos.y * 2 >= 32 && fixedPos.x - fixedPos.y * 2 <= 32 &&
-                fixedPos.y * 2 - fixedPos.x <= 32 && fixedPos.y * 2 + fixedPos.x <= 96) {
-                return &tile;
-            }
-        }
-
-        else return &tile;
+    for (int i = lastIndex; i >= firstIndex; i--) {
+        if (this->ifTileIsOnThePos(position, &tiles[i], checkType))
+            return &tiles[i];
     }
 
     return nullptr;
@@ -58,11 +67,42 @@ MapTile* Map::getTile(unsigned int index) {
     return nullptr;
 }
 
+bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType checkType) {
+    if (tile->getSprite().getGlobalBounds().contains(position)) {
+        switch(checkType) {
+            case RECT:
+                return true;
+
+            case WHOLE: {
+                sf::Image image = tile->getSprite().getTexture()->copyToImage();
+                sf::Color color = image.getPixel(
+                        (unsigned int) (position.x - tile->getPosition().x),
+                        (unsigned int) (position.y - tile->getPosition().y));
+
+                return ((int) color.a != 0);
+            }
+
+            case SURFACE: {
+                sf::Vector2f fixedPos = position;
+                fixedPos.x -= tile->getSprite().getPosition().x;
+                fixedPos.y -= tile->getSprite().getPosition().y;
+
+                return (fixedPos.x + fixedPos.y * 2 >= 32 &&
+                        fixedPos.x - fixedPos.y * 2 <= 32 &&
+                        fixedPos.y * 2 - fixedPos.x <= 32 &&
+                        fixedPos.y * 2 + fixedPos.x <= 96);
+            }
+        }
+    }
+
+    return false;
+}
+
 /**
  * Change selected map tile
  * @param const std::string newId
  */
-void Map::setChosenTile(const std::string newId) {
+/*void Map::setChosenTile(const std::string newId) {
     if (chosenTiles[0] == nullptr)
         return;
 
@@ -121,19 +161,17 @@ void Map::setChosenTile(const std::string newId) {
                 isSynchronized = data["synchronizedAnim"];
         }
 
-        tile = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tile = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tile.saveCurrentColor();
-
-        needUpdate = true;
     }
-}
+}*/
 
 /**
  * Change map tile from the given index
  * @param const std::string newId
  * @param unsigned int index
  */
-void Map::setTile(const std::string newId, unsigned int index) {
+/*void Map::setTile(const std::string newId, unsigned int index) {
     if (index >= tiles.size())
         return;
 
@@ -188,12 +226,10 @@ void Map::setTile(const std::string newId, unsigned int index) {
                 isSynchronized = data["synchronizedAnim"];
         }
 
-        tiles[index] = MapTile(newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
+        tiles[index] = MapTile(index, newId, ResourceManager::getTexture(newId), position, this, colorsInt, colorsVarInt, isSynchronized);
         tiles[index].saveCurrentColor();
-
-        needUpdate = true;
     }
-}
+}*/
 
 std::vector<MapTile*> *Map::getChosenTiles() {
     return &chosenTiles;
@@ -210,7 +246,7 @@ MapTile* Map::getLowestTile() {
  * @param sf::Vector2f position
  * @return std::string
  */
-std::string Map::getObjectId(sf::Vector2f position) {
+std::string Map::getObjectIdFromAll(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if ((object->second)->getSprite().getGlobalBounds().contains(position)) {
             sf::Image image = (object->second)->getSprite().getTexture()->copyToImage();
@@ -227,11 +263,32 @@ std::string Map::getObjectId(sf::Vector2f position) {
 }
 
 /**
+ * Get the map object id from the given screen position
+ * @param sf::Vector2f position
+ * @return std::string
+ */
+std::string Map::getObjectId(sf::Vector2f position) {
+    /*for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
+        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
+            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
+            sf::Color color = image.getPixel(
+                    (unsigned int)(position.x - (*object)->getPosition().x),
+                    (unsigned int)(position.y - (*object)->getPosition().y));
+
+            if (color.a != 0)
+                return (*object)->getUniqueId();
+        }
+    }*/
+
+    return "";
+}
+
+/**
  * Get the map object from the given screen position
  * @param sf::Vector2f position
  * @return MapObject*
  */
-MapObject *Map::getObject(sf::Vector2f position) {
+MapObject *Map::getObjectFromAll(sf::Vector2f position) {
     for(auto object = objects.rbegin(); object != objects.rend(); object++) {
         if (object->second == nullptr)
             continue;
@@ -255,26 +312,27 @@ MapObject *Map::getObject(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapObject*
  */
-MapObject *Map::getVisibleObject(sf::Vector2f position) {
-    if (needUpdate)
-        return nullptr;
+MapObject *Map::getObject(sf::Vector2f position) {
+    for (int i = lastIndex; i >= firstIndex; i--) {
+        MapObject* object = tiles[i].getObjectOnTile();
 
-    for(auto object = drawable.rbegin(); object != drawable.rend(); object++) {
-        if (*object == nullptr || dynamic_cast<Human*>(*object) != nullptr)
+        if (object == nullptr)
             continue;
 
-        if ((*object)->getSprite().getGlobalBounds().contains(position)) {
-            sf::Image image = (*object)->getSprite().getTexture()->copyToImage();
-            sf::FloatRect rect = (*object)->getSprite().getLocalBounds();
+        if (this->isObjectVisible(object->getPosition())) {
+            if (object->getSprite().getGlobalBounds().contains(position)) {
+                sf::Image image = object->getSprite().getTexture()->copyToImage();
+                sf::FloatRect rect = object->getSprite().getLocalBounds();
 
-            if ((unsigned int)(position.x - (*object)->getPosition().x) <= rect.width - 1 &&
-                (unsigned int)(position.y - (*object)->getPosition().y) <= rect.height - 1) {
-                sf::Color color = image.getPixel(
-                        (unsigned int) (position.x - (*object)->getPosition().x),
-                        (unsigned int) (position.y - (*object)->getPosition().y));
+                if ((unsigned int) (position.x - object->getPosition().x) <= rect.width - 1 &&
+                    (unsigned int) (position.y - object->getPosition().y) <= rect.height - 1) {
+                    sf::Color color = image.getPixel(
+                            (unsigned int) (position.x - object->getPosition().x),
+                            (unsigned int) (position.y - object->getPosition().y));
 
-                if (color.a != 0)
-                    return *object;
+                    if (color.a != 0)
+                        return object;
+                }
             }
         }
     }
@@ -322,17 +380,28 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
             position.x -= (int)data["positionDiffX"];
     }
 
+    float averageHeight = 0;
     for (auto &tile : chosenTiles) {
         MapObject* object = tile->getObjectOnTile();
 
         if (object != nullptr) {
             objects.erase(object->getUniqueId());
             delete object;
-            needUpdate = true;
         }
 
         tile->setObjectOnTile(nullptr);
+
+        averageHeight += tile->getHeight();
     }
+
+    position.y += this->getLowestTile()->getHeight();
+
+    averageHeight /= chosenTiles.size();
+    for (auto &tile : chosenTiles) {
+        tile->setHeight(averageHeight);
+    }
+
+    position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, chosenTiles, &owner);
@@ -341,7 +410,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
 }
 
 MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner, sf::Vector2f position) {
-    MapTile* tile = this->getTile(position);
+    MapTile* tile = this->getTile(position, Map::WHOLE);
 
     if (tile == nullptr)
         return nullptr;
@@ -359,15 +428,11 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
             position.x -= (int)data["positionDiffX"];
     }
 
-    //TODO: Change getHeight() method
-    position.y -= tile->getHeight() * 3;
-
     MapObject* object = tile->getObjectOnTile();
     if (object != nullptr) {
         objects.erase(object->getUniqueId());
 
         tile->setObjectOnTile(nullptr);
-        needUpdate = true;
     }
 
     std::vector<MapTile*>tiles;
@@ -391,7 +456,6 @@ void Map::removeSelectedObject() {
     objects.erase(id);
 
     chosenObject = nullptr;
-    needUpdate = true;
 }
 
 /**
@@ -405,8 +469,6 @@ void Map::removeObject(const std::string &id) {
 
         delete objects[id];
         objects.erase(id);
-
-        needUpdate = true;
     }
 }
 
@@ -438,4 +500,14 @@ PlayerData *Map::getPlayer() {
 
 Hud *Map::getHud() {
     return hud;
+}
+
+sf::Vector2i Map::getMapCoordsFromIndex(unsigned int index) {
+    return sf::Vector2i(
+            index % this->getMapSize().x,
+            index / this->getMapSize().x);
+}
+
+unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
+    return (unsigned int) (position.x + this->getMapSize().x * position.y);
 }

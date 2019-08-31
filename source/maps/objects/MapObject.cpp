@@ -11,8 +11,9 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
     this->tilesUnder = tilesUnder;
 
     if (registerOnTile) {
-        for (auto tile : this->tilesUnder)
+        for (auto tile : this->tilesUnder) {
             tile->setObjectOnTile(this);
+        }
     }
 
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
@@ -125,55 +126,29 @@ std::vector<MapTile*> MapObject::getTilesUnder() {
 }
 
 void MapObject::loadLuaValues(const ExTexture &texture) {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-    if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapObject's data from lua not found!");
-
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    if (lua[type] == sol::nil)
         return;
-    }
 
-    sol::table data = (*lua)[type];
+    sol::table data = lua[type];
 
-    if (data["movingBlock"] != sol::nil)
-        movingBlock = data["movingBlock"];
+    movingBlock     = data.get_or("movingBlock", false);
+    buildBlock      = data.get_or("buildBlock", false);
+    tiledSize.x     = data.get_or("tileWidth", 1);
+    tiledSize.x     = data.get_or("tileHeight", 1);
+    centerPosition  = data.get_or("centerPos", false);
 
-    if (data["buildBlock"] != sol::nil)
-        buildBlock = data["buildBlock"];
+    initFunction        = data["init"];
+    updateFunction      = data["update"];
+    drawUiFunction      = data["drawUi"];
+    onDestroyFunction   = data["onDestroy"];
 
-    if (data["tileWidth"] != sol::nil)
-        tiledSize.x = data["tileWidth"];
+    if (data.get_or("useShadow", false) == true) {
+        float shadowX = sprite.getPosition().x + data.get_or("shadowX", 0);
+        float shadowY = sprite.getPosition().y + data.get_or("shadowY", 0);
+        float shadowScale = data.get_or("shadowScale", 0);
 
-    if (data["tileHeight"] != sol::nil)
-        tiledSize.y = data["tileHeight"];
-
-    if (data["centerPos"] != sol::nil)
-        centerPosition = data["centerPos"];
-
-    if (data["init"] != sol::nil)
-        initFunction = data["init"];
-
-    if (data["update"] != sol::nil)
-        updateFunction = data["update"];
-
-    if (data["drawUi"] != sol::nil)
-        drawUiFunction = data["drawUi"];
-
-    if (data["onDestroy"] != sol::nil)
-        onDestroyFunction = data["onDestroy"];
-
-    //TODO: Change shadow system
-    if (data["useShadow"] != sol::nil && data["useShadow"] == true) {
-        if (data["shadowX"] != sol::nil && data["shadowY"] != sol::nil) {
-            float shadowScale = 0;
-
-            if (data["shadowScale"] != sol::nil) {
-                shadowScale = data["shadowScale"];
-            }
-
-            shadow = new Shadow(ResourceManager::getTexture(type + "_shadow"), sf::Vector2f(
-                    sprite.getPosition().x + (int)data["shadowX"],
-                    sprite.getPosition().y + (int)data["shadowY"]), this->getMapHandle(), shadowScale);
-        }
+        shadow = new Shadow(sf::Vector2f(shadowX, shadowY), this->getMapHandle(), shadowScale);
     }
 
     if (data["colorVariation"] != sol::nil) {
@@ -205,33 +180,13 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void MapObject::drawUI(UIWindow *window, UILayout *layout) {
     if (drawUiFunction) {
-        auto result = drawUiFunction(*this);
+        auto result = drawUiFunction(*this, window, layout);
 
         if (!result.valid()) {
             sol::error err = result;
             Logger::error(err.what());
         }
     }
-}
-
-//TODO: Improve sort method
-bool MapObject::isHigherThanFirst(MapObject *first, MapObject *second) {
-    if (first->getLowestTile() == nullptr || second->getLowestTile() == nullptr)
-        return false;
-
-    float firstY = first->getLowestTile()->getPosition().y + first->getLowestTile()->getHeight() * 3;
-    float secondY = second->getLowestTile()->getPosition().y + second->getLowestTile()->getHeight() * 3;
-
-    if (firstY == secondY && first->tiledSize == second->tiledSize) {
-        if (dynamic_cast<Human*>(first) != nullptr)
-            return true;
-
-        if (dynamic_cast<Human*>(second) != nullptr)
-            return false;
-    }
-
-    return ((firstY < secondY) || (firstY == secondY &&
-           (first->tiledSize.x > second->tiledSize.x || first->tiledSize.y > second->tiledSize.y)));
 }
 
 MapTile *MapObject::getLowestTile() {

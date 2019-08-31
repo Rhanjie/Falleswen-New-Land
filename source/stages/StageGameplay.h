@@ -12,9 +12,9 @@
 #include "../gui/hud/MessageLog.h"
 
 struct GameplayOptions{
-    std::string mapSize;
-    std::string terrainType;
-    std::string numOfResources;
+    Map::Size mapSize;
+    Map::Type terrainType;
+    Map::ResourcesNum resourcesNum;
 };
 
 class StageGameplay: public Stage {
