@@ -77,7 +77,7 @@ protected:
     int maxPeople = 5;
 
     float normalMultiplier = 4;
-    float winterMultiplier = 0.2;
+    float winterMultiplier = 0.2f;
 
     std::map<std::string, ModifiableData>buildingsData;
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;

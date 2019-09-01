@@ -116,7 +116,7 @@ void Map::setChosenTile(const std::string newId) {
         }
 
         bool isSynchronized = false;
-        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+        if (data["textureType"] != sol::nil && data["textureType"] == (const char *)"animation") {
             if (data["synchronizedAnim"] != sol::nil)
                 isSynchronized = data["synchronizedAnim"];
         }
@@ -183,7 +183,7 @@ void Map::setTile(const std::string newId, unsigned int index) {
         }
 
         bool isSynchronized = false;
-        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+        if (data["textureType"] != sol::nil && data["textureType"] == (const char *)"animation") {
             if (data["synchronizedAnim"] != sol::nil)
                 isSynchronized = data["synchronizedAnim"];
         }

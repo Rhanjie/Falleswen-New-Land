@@ -310,7 +310,7 @@ void Hud::DrawBuildWindow() {
     /*BUILD GRID, FOR DEBUG PURPOSES*/
     {   
         int max_row_count = 4;
-        max_row_count = std::min<float>(max_row_count, unlocked_items.size());
+        max_row_count = std::min<int>(max_row_count, unlocked_items.size());
 
         float spacing = 5.0f;
 

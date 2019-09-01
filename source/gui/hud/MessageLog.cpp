@@ -37,7 +37,7 @@ void MessageLog::pushMessage(const char *format, ...) {
         messageQueue.erase(messageQueue.begin());
     }
 
-    if (messageQueue.size() > maxMessagCount) {
+    if (messageQueue.size() > (size_t)maxMessagCount) {
         scroll_value = 1.0f;
     }
 

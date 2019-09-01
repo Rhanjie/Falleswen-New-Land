@@ -935,7 +935,7 @@ static float TextBoxFindCursorPosition(const std::string &buffer, int index, uns
     float result = 0.0f;
 
     sf::Uint32 prev_char = 0;
-    for (size_t character_index = 0; character_index < index && character_index < buffer.size(); character_index++)
+    for (int character_index = 0; character_index < index && character_index < buffer.size(); character_index++)
     {
         sf::Uint32 codepoint = buffer[character_index];
         sf::Glyph glyph = font->getGlyph(codepoint, character_size, false, 0.0f);
@@ -957,7 +957,7 @@ static int TextBoxPickCursorIndex(UIWindow *window, const sf::FloatRect &positio
     float x = 0.0f;
     sf::Uint32 prev_char = 0;
 
-    int character_index = 0;
+    size_t character_index = 0;
     for (character_index = 0; character_index < buffer.size(); character_index++)
     {
         sf::Uint32 codepoint = buffer[character_index];
@@ -1006,7 +1006,7 @@ static void EditorSetCursorPosition(int position)
     UIState *state = UIGetState();
     if(state->editor_buffer)
     {
-        position = CLAMP(position, 0, state->editor_buffer->size()); // EditorClampPosition
+        position = CLAMP((size_t)position, 0, state->editor_buffer->size()); // EditorClampPosition
         state->textbox_cursor_beg_pos = state->textbox_cursor_end_pos = position;
     }
 }
@@ -1017,7 +1017,7 @@ static void EditorMoveCursor(int offset)
     if (state->editor_buffer)
     {
         int position = state->textbox_cursor_beg_pos + offset;
-        state->textbox_cursor_end_pos = state->textbox_cursor_beg_pos = CLAMP(position, 0, state->editor_buffer->size()); // EditorClampPosition
+        state->textbox_cursor_end_pos = state->textbox_cursor_beg_pos = CLAMP((size_t)position, 0, state->editor_buffer->size()); // EditorClampPosition
     }
 }
 
