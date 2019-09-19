@@ -107,6 +107,12 @@ struct UIState {
     UIUniqueID hot, active;
     UIUniqueID hovered;
 
+    bool want_capture_text_input;
+    bool want_capture_mouse;
+
+    bool capture_text_input_next_frame;
+    bool capture_mouse_input_next_frame;
+
     float time;
 };
 
@@ -120,6 +126,9 @@ UIState *UIGetState();
 UIInputOutput *UIGetIO();
 
 UIState *UIInitialize(int screen_width, int screen_height, const std::string &font_path);
+
+bool UIShouldDiscardTextInput(void);
+bool UIShouldDiscardMouseInput(void);
 
 void UISetProjection(int width, int height);
 void UIProcessEvent(const sf::Event &event);
@@ -191,4 +200,6 @@ void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const
 void UISeparator(UIWindow *window, UILayout *layout);
 void registerGuiElements();
 
+bool UIWantCaptureTextInput(void);
+bool UIWantCaptureMouse(void);
 #endif //gui_H

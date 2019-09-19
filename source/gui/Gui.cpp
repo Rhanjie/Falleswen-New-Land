@@ -14,6 +14,16 @@
 static UIState *_internal = 0;
 
 //
+static bool CaptureMouse(void)
+{
+    return UIGetState()->want_capture_mouse = true;
+}
+
+static bool CaptureTextInput(void)
+{
+    return UIGetState()->want_capture_text_input = true;
+}
+
 static sf::Vector2f GetRelativeCursorPosition(UIWindow *window)
 {
     UIInputOutput *input = UIGetIO();
@@ -422,6 +432,12 @@ static void DrawWindow(sf::RenderTarget &render_target, UIWindow *window) {
     glDisable(GL_SCISSOR_TEST);
 
     draw_list->batches.clear();
+
+    bool is_transparent = window->style == UIWindow_NoBackground || window->color == sf::Color::Transparent;
+    if ( !is_transparent && window->rect.contains(UIGetIO()->mouse.position))
+    {
+        CaptureMouse();
+    }
 }
 
 static void UpdateWindow(UIWindow *window) {
@@ -473,12 +489,18 @@ void UIUpdate(const sf::Window &window, float dt) {
         UpdateWindow(currentWindow);
 	}
 
-	if (state->capture_input_next_frame)
-		io->captured = true;
+	//if (state->capture_input_next_frame || state->active || state->hot)
+    //{
+	//	io->captured = true;
+    //}
+    //
+	//state->capture_input_next_frame = false;
 
-	state->capture_input_next_frame = false;
-    if(state->active || state->hot)
-        CaptureInput();
+    state->want_capture_text_input = state->capture_text_input_next_frame;
+    state->capture_text_input_next_frame = false;
+
+    state->want_capture_mouse = state->capture_mouse_input_next_frame;
+    state->capture_mouse_input_next_frame = false;
 
     state->active = 0;
     state->time += dt;
@@ -616,6 +638,8 @@ ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const s
 ButtonState UIRawButton(UIWindow *window, const sf::FloatRect &position, const std::string &label, const sf::Texture *texture, const std::string *tooltip, bool displayLabel) {
     if(ShouldBeSkipped(window))
         return ButtonState::DEFAULT;
+
+    if(IsMouseInsideRect(window, position)) CaptureMouse();
 
     UIState *state = UIGetState();
     if (!window) {
@@ -1085,7 +1109,7 @@ void UITextBox(UIWindow *window, const sf::FloatRect &position, const std::strin
     UIState *state = UIGetState();
     
     if (ShouldBeSkipped(window))
-        return;
+        return;   
 
     UIUniqueID id = GetUniqueID(label);
     if (IsLocked(window, id))
@@ -1112,13 +1136,14 @@ void UITextBox(UIWindow *window, const sf::FloatRect &position, const std::strin
 
     sf::Color color = sf::Color::White;
     if (IsActive(window, id))
-    {
+    {     
         color = sf::Color(240, 240, 240, 255);
     }
 
     bool locked = IsLocked(window, id);
     if (locked)
     {
+        CaptureTextInput();
         color = sf::Color(200, 200, 200, 255);
 
         // Typing
@@ -1306,7 +1331,6 @@ void UISlider_(UIWindow *window, const sf::FloatRect &position, const std::strin
     }
 
     char value_str[64] = {};
-    sprintf(value_str, " %.2f", *value);
 
     UIRect(window, position, sf::Color::White);
     UIRect(window, thumb, thumb_color);
@@ -1401,4 +1425,14 @@ void registerGuiElements() {
 
     lua.set_function("UIInitLayout", UIInitLayout);
     lua.set_function("UIWindowGetCenter", UIWindowGetCenter);
+}
+
+bool UIWantCaptureTextInput(void)
+{
+    return UIGetState()->want_capture_text_input;
+}
+
+bool UIWantCaptureMouse(void)
+{
+    return UIGetState()->want_capture_mouse;
 }

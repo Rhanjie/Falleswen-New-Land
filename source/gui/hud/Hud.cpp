@@ -105,6 +105,7 @@ void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBui
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
+    printf("%i\n", UIGetIO()->captured);
     return UIGetIO()->captured;
 }
 

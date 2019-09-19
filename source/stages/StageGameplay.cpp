@@ -36,6 +36,9 @@ void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
+    printf("WantToCaptureTextInput: %i   ", UIWantCaptureTextInput());
+    printf("WantToCaptureMouse: %i\n", UIWantCaptureMouse());
+
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
