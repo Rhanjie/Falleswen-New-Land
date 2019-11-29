@@ -2,7 +2,6 @@
 
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
-
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
@@ -27,7 +26,6 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 #else
 	this->switchToMenu();
 #endif
-
     Logger::info("Window was created!");
 }
 

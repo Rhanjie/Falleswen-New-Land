@@ -44,7 +44,6 @@ void Logger::error(const std::string& message, bool newLine) {
     Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
 }
 
-
 /**
  * Display the message using parameters given by methods above
  * @param const std::string& prefix

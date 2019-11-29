@@ -34,15 +34,8 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 
-# filesystem
+# Filesystem
 target_link_libraries(${EXECUTABLE_NAME} stdc++fs)
-
-# LUA
-include_directories(${LUA_ROOT})
-target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
-
-# Sol2 Library
-include_directories(${SOL2_ROOT})
 
 # SFML
 include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
@@ -55,3 +48,13 @@ endif()
 # OpenGL
 find_package(OpenGL REQUIRED)
 target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
+
+# LUA
+find_package(Lua51 REQUIRED)
+target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+
+# Sol2 Library
+include_directories(${SOL2_ROOT})
+
+# -ldl library
+target_link_libraries(${EXECUTABLE_NAME} ${CMAKE_DL_LIBS})

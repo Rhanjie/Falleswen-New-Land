@@ -1,6 +1,5 @@
 #include "StageGameplay.h"
 #include "../GameManager.h"
-
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map, &hud)
@@ -122,7 +121,6 @@ void StageGameplay::serve(GameManager &gameManager) {
         window->draw(hud);
 
 		UIDraw(*window);
-
         window->display();
     }
 }
@@ -170,7 +168,6 @@ void StageGameplay::drawCameraRegion() {
         window->draw(shape);
     }
 }
-
 void StageGameplay::updatePauseMenu(GameManager &gameManager) {
     switch (hud.getMenuButtonStatus()) {
         case Hud::SAVE:
