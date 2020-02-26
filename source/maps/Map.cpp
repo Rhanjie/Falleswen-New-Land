@@ -149,28 +149,27 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     }
 }
 
+void Map::activeBuildingMode(PlayerData &owner) {
+    if (buildingModeActivated)
+        return;
+
+    buildingModeActivated = true;
+}
+
 /**
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
+    if (!buildingModeActivated)
+        return;
+
     hud->setTargetInfo("", "");
 
     std::string name = "";
     MapObject* object = nullptr;
 
-    if (mapInteraction.getChosenID().empty()) {
-        if (chosenObject != nullptr) {
-            auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if ( building != nullptr) {
-                 hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
-            }
-
-            else hud->setTargetInfo(chosenObject->getType(), "");
-        }
-
-        else if(chosenTiles[0] != nullptr)
-            hud->setTargetInfo(chosenTiles[0]->getType(), "");
-    }
+    if (mapInteraction.getChosenID().empty())
+        this->openObjectInfo();
 
     //TODO: Improve deleting objects
     else if (mapInteraction.getChosenID() == "delete") {
@@ -212,4 +211,24 @@ void Map::interact(PlayerData& owner) {
             owner.registerBuilding(building);
         }
     }
+
+    buildingModeActivated = false;
+}
+
+bool Map::isBuildingModeActivated() {
+    return buildingModeActivated;
+}
+
+void Map::openObjectInfo() {
+    if (chosenObject != nullptr) {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        if (building != nullptr) {
+            hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
+        }
+
+        else hud->setTargetInfo(chosenObject->getType(), "");
+    }
+
+    else if(chosenTiles[0] != nullptr)
+        hud->setTargetInfo(chosenTiles[0]->getType(), "");
 }

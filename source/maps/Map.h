@@ -32,6 +32,8 @@ public:
 
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
+
+    void activeBuildingMode(PlayerData& owner);
     void interact(PlayerData& owner);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
@@ -43,8 +45,8 @@ public:
     MapTile* getLowestTile();
     std::vector<MapTile*>* getChosenTiles();
 
-    void setChosenTile(std::string newId);
-    void setTile(const std::string newId, unsigned int index);
+    //void setChosenTile(std::string newId);
+    //void setTile(const std::string newId, unsigned int index);
 
     std::string getObjectId(sf::Vector2f position);
     std::string getObjectIdFromAll(sf::Vector2f position);
@@ -67,6 +69,9 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
+    bool isBuildingModeActivated();
+
+
 private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
@@ -86,8 +91,12 @@ private:
     ResourcesNum resourcesNum = LITTLE;
     int sizeX = 35, sizeY = 35;
 
+    bool buildingModeActivated = false;
+
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    void openObjectInfo();
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
