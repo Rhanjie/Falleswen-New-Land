@@ -6,11 +6,6 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     , map("SMALL", "ISLANDS", "LITTLE", &player, &hud) {
 
     normalView = window->getDefaultView();
-
-    int width = (int)ceil(window->getSize().x);
-    int height = (int)ceil(window->getSize().y);
-
-    UIInitialize(width, height, "assets/fonts/Inconsolata-Regular.ttf");
 }
 
 void StageGameplay::start() {
@@ -25,7 +20,9 @@ void StageGameplay::start() {
 	camera.getView().setSize(newWidth, newHeight);
 	debug.camera = camera;
 
-	hud.init(map, window->getSize(), player);
+    UIInitialize(newWidth, newHeight, "assets/fonts/Inconsolata-Regular.ttf");
+    hud.init(map, window->getSize(), player);
+
     map.getInteraction().setChosenObject("cityHall");
 
     Logger::debug("Stage changed to gameplay!");
