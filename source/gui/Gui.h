@@ -127,8 +127,8 @@ UIInputOutput *UIGetIO();
 
 UIState *UIInitialize(int screen_width, int screen_height, const std::string &font_path);
 
-bool UIShouldDiscardTextInput(void);
-bool UIShouldDiscardMouseInput(void);
+bool UIShouldDiscardTextInput();
+bool UIShouldDiscardMouseInput();
 
 void UISetProjection(int width, int height);
 void UIProcessEvent(const sf::Event &event);
@@ -200,6 +200,6 @@ void UIImage(UIWindow *window, UILayout *layout, const sf::Vector2f &size, const
 void UISeparator(UIWindow *window, UILayout *layout);
 void registerGuiElements();
 
-bool UIWantCaptureTextInput(void);
-bool UIWantCaptureMouse(void);
+bool UIWantCaptureTextInput();
+bool UIWantCaptureMouse();
 #endif //gui_H

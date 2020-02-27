@@ -2,13 +2,14 @@
 
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
+
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
     Logger::setDebugMode(true);
 
     ResourceManager::getInstance().loadAll();
 
     settings.antialiasingLevel = 8;
-    window.create(sf::VideoMode(w, h), title, sf::Style::Close, settings);
+    window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
     window.setFramerateLimit(120);
 
 	menu     = new StageMenu(&window);

@@ -51,7 +51,13 @@ target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
 
 # LUA
 find_package(Lua51 REQUIRED)
-target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+if(LUA_FOUND)
+    include_directories(${LUA_INCLUDE_DIR})
+    target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+else()
+    include_directories(${LUA_ROOT})
+    target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+endif()
 
 # Sol2 Library
 include_directories(${SOL2_ROOT})

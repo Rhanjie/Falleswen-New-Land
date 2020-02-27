@@ -7,20 +7,25 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 
     normalView = window->getDefaultView();
 
-    UIInitialize(1366, 768, "assets/fonts/Inconsolata-Regular.ttf");
+    int width = (int)ceil(window->getSize().x);
+    int height = (int)ceil(window->getSize().y);
+
+    UIInitialize(width, height, "assets/fonts/Inconsolata-Regular.ttf");
 }
 
 void StageGameplay::start() {
 	this->resetGameState();
 
-	normalView.setSize(sf::Vector2f(window->getSize()));
-    normalView.setCenter(window->getSize().x / 2, window->getSize().y / 2);
+    unsigned int newWidth = window->getSize().x;
+    unsigned int newHeight = window->getSize().y;
 
-	camera.getView().setSize(sf::Vector2f(window->getSize()));
+	normalView.setSize(newWidth, newHeight);
+    normalView.setCenter(newWidth / 2, newHeight / 2);
+
+	camera.getView().setSize(newWidth, newHeight);
 	debug.camera = camera;
 
 	hud.init(map, window->getSize(), player);
-
     map.getInteraction().setChosenObject("cityHall");
 
     Logger::debug("Stage changed to gameplay!");
@@ -35,14 +40,13 @@ void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
-    printf("WantToCaptureTextInput: %i   ", UIWantCaptureTextInput());
-    printf("WantToCaptureMouse: %i\n", UIWantCaptureMouse());
-
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
 		UIProcessEvent(event);
-		hud.processEvent(event);
+
+		if (!UIWantCaptureTextInput())
+		    hud.processEvent(event);
 
         if (event.type == sf::Event::Closed)
             window->close();
@@ -54,22 +58,31 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             isActive = true;
 
         if (event.type == sf::Event::Resized) {
-            normalView.setSize(event.size.width, event.size.height);
-            normalView.setCenter(event.size.width / 2, event.size.height / 2);
+            unsigned int newWidth = event.size.width;
+            unsigned int newHeight = event.size.height;
 
-            camera.getView().setSize(event.size.width, event.size.height);
-            hud.updateSize(sf::Vector2u(event.size.width, event.size.height));
+            normalView.setSize(newWidth, newHeight);
+            normalView.setCenter(newWidth / 2, newHeight / 2);
+
+            UISetProjection(newWidth, newHeight);
+
+            camera.getView().setSize(newWidth, newHeight);
+            hud.updateSize(sf::Vector2u(newWidth, newHeight));
         }
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-			if (hud.interact(map, windowMousePosition) == false) {
+            bool isHudInteracted = hud.interact(map, windowMousePosition);
+            if (UIWantCaptureTextInput() || UIWantCaptureMouse())
+                return;
+
+			if (isHudInteracted == false) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
 
             if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                if (hud.interact(map, windowMousePosition) == false)
+                if (isHudInteracted == false)
                     map.interact(player);
             }
 
@@ -138,10 +151,12 @@ void StageGameplay::updateCamera() {
     if (debug.enableDebugCamera) {
         window->setView(debug.camera.getView());
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
-            camera.handleInput(fixedMousePosition);
+        if (!UIWantCaptureTextInput()) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
+                camera.handleInput(fixedMousePosition);
 
-        else debug.camera.handleInput(fixedMousePosition);
+            else debug.camera.handleInput(fixedMousePosition);
+        }
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getView().getCenter()));
@@ -149,7 +164,9 @@ void StageGameplay::updateCamera() {
 
     else {
         window->setView(camera.getView());
-        camera.handleInput(fixedMousePosition);
+        if (!UIWantCaptureTextInput()) {
+            camera.handleInput(fixedMousePosition);
+        }
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));

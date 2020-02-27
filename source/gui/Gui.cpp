@@ -14,12 +14,12 @@
 static UIState *_internal = 0;
 
 //
-static bool CaptureMouse(void)
+static bool CaptureMouse()
 {
     return UIGetState()->want_capture_mouse = true;
 }
 
-static bool CaptureTextInput(void)
+static bool CaptureTextInput()
 {
     return UIGetState()->want_capture_text_input = true;
 }
@@ -1427,12 +1427,12 @@ void registerGuiElements() {
     lua.set_function("UIWindowGetCenter", UIWindowGetCenter);
 }
 
-bool UIWantCaptureTextInput(void)
+bool UIWantCaptureTextInput()
 {
     return UIGetState()->want_capture_text_input;
 }
 
-bool UIWantCaptureMouse(void)
+bool UIWantCaptureMouse()
 {
     return UIGetState()->want_capture_mouse;
 }

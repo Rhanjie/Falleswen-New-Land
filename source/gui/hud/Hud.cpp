@@ -1,16 +1,12 @@
 #include "Hud.h"
 
-#define NOT_IMPLEMENTED assert(0)
-
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     UIFree();
-
-	uint32_t width = 1366, height = 768;
 
     this->SetupDefaultTheme();
 
     memset(&win_layout, 0, sizeof(win_layout));
-    this->SetupLayout((float)width, (float)height);
+    this->SetupLayout(windowSize.x, windowSize.y);
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
     minimap.setMinimapSize(minimap_size);
@@ -105,7 +101,6 @@ void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBui
 }
 
 bool Hud::interact(Map& map, sf::Vector2f mousePosition) {
-    printf("%i\n", UIGetIO()->captured);
     return UIGetIO()->captured;
 }
 
@@ -127,12 +122,12 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UICreateWindow(0.0f, 0.0f, width, 25.0f, "Toolbar", 0, &win_layout.toolbar);
+        UICreateWindow(0.0f, -2.0f, width, 27.0f, "Toolbar", 0, &win_layout.toolbar);
 
         UIPopTheme();
     }
 
-    UICreateWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
+    UICreateWindow(37.0f, height - 282.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
     //UIWindowHide(win_layout.map);r
 
     UICreateWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
@@ -217,8 +212,9 @@ void Hud::DrawToolbarWndow() {
     }
 
     {
-        sf::Vector2f button_size = vec2(90.0f, 19.0f);
-        UILayout layout = UIInitLayout(vec2(985.0f, 3.0f), UILayout_Horizontal);
+        sf::Vector2f button_size = vec2(100.0f, 20.0f);
+        sf::Vector2f position = vec2(window->rect.width - 4 * button_size.x - 20, 3.0f);
+        UILayout layout = UIInitLayout(position, UILayout_Horizontal);
 
         if (playerData->getCityHall() != nullptr) {
             if (UIButton(window, button_size, &layout, "Map [M]") == ButtonState::CLICKED) {
@@ -380,7 +376,8 @@ void Hud::DrawPauseWindow() {
     sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
     sf::Vector2f button_size = vec2(window->rect.width * 0.70f, 25.0f);
 
-    UILayout layout = UIInitLayout(vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
+    sf::Vector2f position = vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f);
+    UILayout layout = UIInitLayout(position, UILayout_Vertical);
 
     menuButtonStatus = NONE;
     if (UIButton(window, button_size, &layout, "Save") == ButtonState::CLICKED) {
@@ -510,8 +507,8 @@ void GuiTest() {
     if (!initialized) {
         initialized = 1;
 
-        UICreateWindow(900.0f, 25.0f, 300.0f, 500.0f, "Window", 0, &windows[0]);
-        UICreateWindow(5.0f, 5.0f, 600.0f, 400.0f, "Window", 0, &windows[1]);
+        UICreateWindow(900.0f, 30.0f, 300.0f, 500.0f, "Window", 0, &windows[0]);
+        UICreateWindow(5.0f, 30.0f, 600.0f, 400.0f, "Window", 0, &windows[1]);
     }
 
     float width = 300.0f - 10.0f;
