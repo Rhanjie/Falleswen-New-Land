@@ -20,7 +20,7 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
     }
 
     this->setNeighboringTiles(position);
-    map->setChosenObject(map->getVisibleObject(position));
+    map->setChosenObject(map->getObject(position));
 
     if (map->getChosenObject() != nullptr) {
         map->getChosenObject()->saveCurrentColor();
@@ -51,6 +51,10 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
             }
 
             else tile->getSprite().setColor(sf::Color::Yellow);
+        }
+
+        else {
+            canBuild = false;
         }
     }
 
@@ -139,19 +143,37 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     }
 
     //Or (ceil(WH / 2.0f) - 1)
+
+    MapTile* firstTile = map->getTile(position, Map::WHOLE);
+    map->getChosenTiles()->emplace_back(firstTile);
+
+    if (firstTile == nullptr)
+        return;
+
+    unsigned int index = firstTile->getIndex();
+    unsigned int newIndex = 0;
+    sf::Vector2i newPosition;
+
+    //TODO: Add it
     double centeringX = floor(tiledWidth  / 2.0f);
     double centeringY = floor(tiledHeight / 2.0f);
     for(int y = 0; y < tiledHeight; y++) {
         for(int x = 0; x < tiledWidth; x++) {
-            auto tilePosition = Camera::getMapPosition(position);
+            if (x == 0 && y == 0)
+                continue;
 
-            if (!chosenId.empty()) {
-                tilePosition.x += (int)(x + (1 - tiledWidth ) + centeringX);
-                tilePosition.y += (int)(y + (1 - tiledHeight) + centeringY);
-            }
+            newPosition = map->getMapCoordsFromIndex(index);
+            newPosition.x += x;
+            newPosition.y += y;
 
-            auto isoPosition = sf::Vector2f(Camera::getIsoPosition(tilePosition));
-            map->getChosenTiles()->emplace_back(map->getTile(isoPosition));
+            newIndex = map->getIndexFromMapCoords(newPosition);
+            MapTile* nextTile = map->getTile(newIndex);
+
+            if (nextTile == nullptr)
+                return;
+
+            if (find(map->getChosenTiles()->begin(), map->getChosenTiles()->end(), nextTile) == map->getChosenTiles()->end())
+                map->getChosenTiles()->emplace_back(nextTile);
         }
     }
 }

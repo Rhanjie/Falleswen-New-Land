@@ -22,6 +22,7 @@ public:
     static void registerForLua();
     sol::state* getLuaHandle();
 
+
     void loadAll();
 
 private:
@@ -33,6 +34,9 @@ private:
 
     ResourceManager() = default;
     void registerAllParametersForLua();
+
+    void findAndLoadPngFiles();
+    void findAndLoadLuaFiles();
 };
 
 #endif //IZOGAME_RESOURCEMANAGER_H

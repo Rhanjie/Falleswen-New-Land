@@ -1,5 +1,4 @@
 farmland = {
-    texture = "assets/plants/farmland.png",
     textureType = "multi",
     iconTexture = "icon_farmland",
     rows = 1,

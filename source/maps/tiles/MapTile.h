@@ -6,12 +6,13 @@
 #include "../../utilities/graphics/Animation.h"
 
 class MapObject;
+class Human;
 class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            int colorBase[3], int colorVar[3], bool synchronized, int height = 0);
+    MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
+            sf::Color colorBase, sf::Color colorVar, bool synchronized, float height = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
@@ -19,14 +20,20 @@ public:
 
     void update() override;
 
-    MapObject *getObjectOnTile();
+    unsigned int getIndex();
+
+    MapObject* getObjectOnTile();
     void setObjectOnTile(MapObject *object);
+
+    void addHuman(Human* human);
+    void removeHuman(Human *human);
 
     Animation* getAnimation();
     bool getBuildBlock();
 
-    int getHeight();
-    void setHeight(int height);
+    float getHeight();
+    void setHeight(float height);
+    sf::Vector2f getCenterPosition() const override;
 
     void setDefaultColor();
 
@@ -39,12 +46,14 @@ public:
     void setParent(const std::string &id, MapTile* newParent);
     MapTile* getParent(const std::string &id);
 
+    std::vector<Human*>& getHumans();
+
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
-    std::string objectId;
     MapObject* object = nullptr;
+    std::vector<Human*> humans;
 
     State state = State::NotCollision;
     Animation* animation = nullptr;
@@ -52,7 +61,8 @@ protected:
 
     bool synchronized = false;
     bool buildBlock = false;
-    int height = 0;
+    float height = 0;
+    unsigned int index = 0;
 
     void loadLuaValues(const ExTexture &texture) override;
 };

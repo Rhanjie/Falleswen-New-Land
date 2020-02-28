@@ -29,10 +29,10 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, event.size.width, event.size.height)));
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
-		    GameplayOptions options;
-		    options.mapSize         = mapSize;
-		    options.terrainType     = terrainType;
-		    options.numOfResources  = numOfResources;
+		    GameplayOptions options = {};
+		    options.mapSize         = mapSize.second;
+		    options.terrainType     = terrainType.second;
+		    options.resourcesNum    = resourcesNum.second;
 
 			gameManager.switchToGameplay(options);
 		}
@@ -89,33 +89,32 @@ void StageMenu::serve(GameManager &gameManager) {
 }
 
 void StageMenu::setMapConfiguration() {
-	std::string mapSizeStrings[4] = {
-        "SMALL",
-        "MEDIUM",
-        "BIG",
-        "HUGE"
+	std::pair<std::string, Map::Size> mapSizeElements[4] = {
+	        std::make_pair("SMALL", Map::SMALL),
+	        std::make_pair("MEDIUM", Map::MEDIUM),
+	        std::make_pair("BIG", Map::BIG),
+	        std::make_pair("HUGE", Map::HUGE),
     };
 
-    std::string terrainTypeStrings[4] = {
-        "CONTINENTS",
-        "LAKES",
-        "ISLANDS",
-        "ARCHIPELAGO"
+    std::pair<std::string, Map::Type> terrainTypeElements[4] = {
+            std::make_pair("CONTINENTS", Map::CONTINENTS),
+            std::make_pair("LAKES", Map::LAKES),
+            std::make_pair("ISLANDS", Map::ISLANDS),
+            std::make_pair("DESERT", Map::DESERT)
     };
 
-    std::string numberOfResources[3] = {
-            "LITTLE",
-            "MEDIUM",
-            "HIGH"
+    std::pair<std::string, Map::ResourcesNum> ResNumberElements[3] = {
+            std::make_pair("LITTLE", Map::LITTLE),
+            std::make_pair("NORMAL", Map::NORMAL),
+            std::make_pair("RICH", Map::RICH)
     };
 
-    mapSize = mapSizeStrings[mapSizeSelection];
-    terrainType = terrainTypeStrings[terrainTypeSelection];
-    numOfResources = numberOfResources[numOfResSelection];
+    mapSize = mapSizeElements[mapSizeSelection];
+    terrainType = terrainTypeElements[terrainTypeSelection];
+    resourcesNum = ResNumberElements[numOfResSelection];
 }
 
 int StageMenu::pushMenuElement(sf::String string, int element_selection, int max, int characterSize) {
-	sf::Text text;
 	text.setOutlineThickness(4.0f);
 	text.setCharacterSize(characterSize);
 	text.setFont(font);
@@ -164,9 +163,9 @@ void StageMenu::drawMenu() {
 	text_y_offset += 40.0f;
 
 	// Configuration
-	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize, mapSizeSelection, 4);
-	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType, terrainTypeSelection, 4);
-    numOfResSelection = pushMenuElement("NUMBER OF RESOURCES: " + numOfResources, numOfResSelection, 3);
+	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize.first, mapSizeSelection, 4);
+	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType.first, terrainTypeSelection, 4);
+    numOfResSelection = pushMenuElement("NUMBER OF RESOURCES: " + resourcesNum.first, numOfResSelection, 3);
 	text_y_offset += 150.0f;
 
 	// ...

@@ -1,5 +1,4 @@
 farm = {
-    texture = "assets/buildings/farm.png",
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_farm",

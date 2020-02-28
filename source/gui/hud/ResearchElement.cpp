@@ -12,17 +12,13 @@ ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWi
 }
 
 void ResearchElement::loadFromLua(sol::table& data) {
-    if (data["name"] != sol::nil)
-        name = data["name"];
+    name = data["name"];
+    desc = data["description"];
 
-    if (data["description"] != sol::nil)
-        desc = data["description"];
+    if (data["textureName"] != sol::nil)
+        texture = &ResourceManager::getTexture(data["textureName"]);
 
-    if (data["texture"] != sol::nil)
-        texture = &ResourceManager::getTexture(data["texture"]);
-
-    if (data["effect"] != sol::nil)
-        effectFunction = data["effect"];
+    effectFunction = data["effect"];
 }
 
 void ResearchElement::update(float scrollValue) {
@@ -31,7 +27,7 @@ void ResearchElement::update(float scrollValue) {
     //TODO: Get content size when research tree was based on grid system
     sf::Rect fixedRect = rect;
     //fixedRect.top += (zoom - 0.5) * 100;
-    fixedRect.left += scrollValue * 200;
+    fixedRect.left += scrollValue * 500;
 
     ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
             &ResourceManager::getTexture("research"), nullptr, false);
@@ -40,6 +36,14 @@ void ResearchElement::update(float scrollValue) {
 
     else if(state == ButtonState::CLICKED)
         this->activate();
+
+        case ButtonState::CLICKED:
+            this->activate();
+            break;
+
+        default:
+            break;
+    }
 
     sf::Color color = sf::Color(255, 255, 255, 30);
     if (isActive)

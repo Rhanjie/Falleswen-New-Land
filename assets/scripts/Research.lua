@@ -1,9 +1,10 @@
 research = {
     stone_tools = {
+        textureName = "research_1",
         name = "Stone Tools",
         description = "Better workers' performance",
         type = "BOTH",
-        texture = "research_1",
+
         effect = function(playerData)
             print("\"" .. research.stone_tools.name .. "\" activated!")
 
@@ -12,10 +13,11 @@ research = {
     },
 
     cultivation = {
+        textureName = "research_2",
         name = "Cultivation",
         description = "New building - farms",
         type = "SUMMER",
-        texture = "research_2",
+
         parents = {"stone_tools"},
         effect = function(playerData)
             print("\"Cultivation\" activated!")
@@ -26,10 +28,11 @@ research = {
     },
 
     fertilizer = {
+        textureName = "research_2",
         name = "Fertilizer",
         description = "Farms are 20% more efficient",
         type = "SUMMER",
-        texture = "research_2",
+
         parents = {"cultivation"},
         effect = function(playerData)
             print("\"Fertilizer\" activated!")
@@ -39,10 +42,11 @@ research = {
     },
 
     fire = {
+        textureName = "research_3",
         name = "Fire",
         description = "Survive the winter",
         type = "WINTER",
-        texture = "research_3",
+
         parents = {"stone_tools"},
         effect = function(playerData)
             print("\"Fire\" activated!")
@@ -52,10 +56,11 @@ research = {
     },
 
     storing_up = {
+        textureName = "research_3",
         name = "Storing Up",
         description = "Reduce the speed of consuming food",
         type = "WINTER",
-        texture = "research_3",
+
         parents = {"fire"},
         effect = function(playerData)
             print("\"Storing Up\" activated!")
@@ -66,10 +71,11 @@ research = {
     },
 
     antiquity = {
+        textureName = "research_1",
         name = "Antiquity",
         description = "New age - new buildings appearance",
         type = "BOTH",
-        texture = "research_1",
+
         parents = {"storing_up", "fertilizer"},
         effect = function(playerData)
             print("\"Antiquity\" activated!")
@@ -79,16 +85,17 @@ research = {
     },
 
     currency = {
+        textureName = "research_1",
         name = "Currency",
         description = "Discover money and the way of trading using currency",
         type = "BOTH",
-        texture = "research_1",
+
         parents = {"antiquity"},
         effect = function(playerData)
             print("\"Currency\" activated!")
 
             -- playerData.addMaterial("money")
-            playerData.money = 1000
+            playerData:addMoney(100)
         end
     }
 }

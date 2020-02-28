@@ -64,25 +64,15 @@ void MapRenderedObject::resetColor() {
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
-    sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
-    //TODO: Improve shadow system
-    if (type == "shadow")
+    if (type == "shadow" || lua[type] == sol::nil)
         return;
 
-    if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapRenderedObject's data from lua not found! " + type);
+    sol::table data = lua[type];
 
-        return;
-    }
-
-    sol::table data = (*lua)[type];
-
-    if (data["positionDiffY"] != sol::nil)
-        positionDiff.y = (float)data["positionDiffY"];
-
-    if (data["positionDiffX"] != sol::nil)
-        positionDiff.x = (float)data["positionDiffX"];
+    positionDiff.x = data.get_or("positionDiffX", 0);
+    positionDiff.y = data.get_or("positionDiffY", 0);
 
     sprite.move(positionDiff);
 }

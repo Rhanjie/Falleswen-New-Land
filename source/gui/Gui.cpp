@@ -463,10 +463,10 @@ void UIDraw(sf::RenderTarget &render_target) {
 
     glEnable(GL_SCISSOR_TEST);
 	for (UIWindow *window : state->windows) {
-		
+	    glEnable(GL_SCISSOR_TEST);
 		glScissor((GLint)window->rect.left, (GLint)(viewport.y - (window->rect.height + window->rect.top)), (GLsizei)window->rect.width, (GLsizei)window->rect.height);
-        
         DrawWindow(render_target, window);
+        glDisable(GL_SCISSOR_TEST);
 	}
     glDisable(GL_SCISSOR_TEST);
 
