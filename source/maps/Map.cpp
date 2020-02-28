@@ -51,22 +51,16 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
-            tiles[i].update();
-
-            /*MapObject* object = tiles[i].getObjectOnTile();
-            if (object!= nullptr && object->getLowestTile() == &tiles[i])
-                object->update();
-
-            for (auto& [id, human] : tiles[i].humans)
-                window.draw(*human);
-            */
+            tiles[i].update(true);
         }
     }
 
-    for (auto& [id, object] : objects)
-        object->update();
+    for (auto& [id, object] : objects) {
+        bool exactUpdate = this->isObjectVisible(object->getPosition());
 
-    // we can store pointer to sf::View inside the Map class instead of this variables
+        object->update(exactUpdate);
+    }
+
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 }
@@ -84,7 +78,7 @@ void Map::render(sf::RenderWindow &window) {
                 window.draw(*human);
 
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+            if (object != nullptr && object->getLowestTile() == &tiles[i])
                 window.draw(*object);
         }
     }
@@ -149,28 +143,27 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     }
 }
 
+void Map::activeBuildingMode(PlayerData &owner) {
+    if (buildingModeActivated)
+        return;
+
+    buildingModeActivated = true;
+}
+
 /**
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
+    if (!buildingModeActivated)
+        return;
+
     hud->setTargetInfo("", "");
 
     std::string name = "";
     MapObject* object = nullptr;
 
-    if (mapInteraction.getChosenID().empty()) {
-        if (chosenObject != nullptr) {
-            auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if ( building != nullptr) {
-                 hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
-            }
-
-            else hud->setTargetInfo(chosenObject->getType(), "");
-        }
-
-        else if(chosenTiles[0] != nullptr)
-            hud->setTargetInfo(chosenTiles[0]->getType(), "");
-    }
+    if (mapInteraction.getChosenID().empty())
+        this->openObjectInfo();
 
     //TODO: Improve deleting objects
     else if (mapInteraction.getChosenID() == "delete") {
@@ -212,4 +205,24 @@ void Map::interact(PlayerData& owner) {
             owner.registerBuilding(building);
         }
     }
+
+    buildingModeActivated = false;
+}
+
+bool Map::isBuildingModeActivated() {
+    return buildingModeActivated;
+}
+
+void Map::openObjectInfo() {
+    if (chosenObject != nullptr) {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        if (building != nullptr) {
+            hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
+        }
+
+        else hud->setTargetInfo(chosenObject->getType(), "");
+    }
+
+    else if(chosenTiles[0] != nullptr)
+        hud->setTargetInfo(chosenTiles[0]->getType(), "");
 }

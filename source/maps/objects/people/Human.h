@@ -19,7 +19,7 @@ public:
           std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~Human();
 
-    void update() override;
+    void update(bool exactUpdate) override;
     static void registerForLua();
 
     void defineTaskGoTo(const std::string &id, TaskGoTo& task);

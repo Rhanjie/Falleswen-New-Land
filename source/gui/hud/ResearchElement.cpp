@@ -37,14 +37,6 @@ void ResearchElement::update(float scrollValue) {
     else if(state == ButtonState::CLICKED)
         this->activate();
 
-        case ButtonState::CLICKED:
-            this->activate();
-            break;
-
-        default:
-            break;
-    }
-
     sf::Color color = sf::Color(255, 255, 255, 30);
     if (isActive)
         color = sf::Color(255, 255, 255, 255);

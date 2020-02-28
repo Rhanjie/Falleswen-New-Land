@@ -127,12 +127,10 @@ void Hud::SetupLayout(float width, float height) {
         UIPopTheme();
     }
 
-    UICreateWindow(37.0f, height - 282.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
-    //UIWindowHide(win_layout.map);r
-
+    UICreateWindow(37.0f, height - 281.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
     UICreateWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
-    UICreateWindow(width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
+    UICreateWindow(width / 2.0f - 542.0f / 2.0f, height - 161.0f - 18.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
     UIWindowHide(win_layout.selection);
 
     {
@@ -269,7 +267,7 @@ void Hud::DrawBuildWindow() {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
 
-        if (UIRawButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
+        if (UIRawButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y - 1, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
             UIToggleWindow(window);
         }
 

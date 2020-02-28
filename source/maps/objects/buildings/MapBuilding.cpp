@@ -49,9 +49,9 @@ void MapBuilding::init() {
     else Logger::warning("Not found method body in lua script");
 }
 
-void MapBuilding::update() {
+void MapBuilding::update(bool exactUpdate) {
     if (worker != nullptr)
-        worker->update();
+        worker->update(exactUpdate);
 
     if (updateFunction) {
         auto result = updateFunction(*this, worker, owner);
@@ -64,7 +64,7 @@ void MapBuilding::update() {
 
     else Logger::warning("Not found method body in lua script");
 
-    if (animation != nullptr)
+    if (exactUpdate && animation != nullptr)
         animation->play();
 }
 

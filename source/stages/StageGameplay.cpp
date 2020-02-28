@@ -78,20 +78,29 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
 
-            if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
-                if (isHudInteracted == false)
-                    map.interact(player);
-            }
-
-            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Right)
-                map.getInteraction().setChosenObject("");
-
-            if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Right) {
-                MapObject *object = map.getChosenObject();
-                if (object) {
-                    map.getInteraction().setChosenObject(object->getType());
+			if (event.type == sf::Event::MouseButtonPressed) {
+                if (event.mouseButton.button == sf::Mouse::Left) {
+                    if (hud.interact(map, windowMousePosition) == false)
+                        map.activeBuildingMode(player);
                 }
+
+                if (event.mouseButton.button == sf::Mouse::Right)
+                    map.getInteraction().setChosenObject("");
             }
+
+			if (event.type == sf::Event::MouseButtonReleased) {
+                if (event.mouseButton.button == sf::Mouse::Left) {
+                    if (hud.interact(map, windowMousePosition) == false)
+                        map.interact(player);
+                }
+
+                if (event.mouseButton.button == sf::Mouse::Right) {
+                    MapObject *object = map.getChosenObject();
+                    if (object) {
+                        map.getInteraction().setChosenObject(object->getType());
+                    }
+                }
+			}
         }
     }
 }
@@ -105,7 +114,7 @@ void StageGameplay::serve(GameManager &gameManager) {
         UIUpdate(*window, sf::seconds(DeltaTime::get().getDt()).asSeconds());
 
         //TODO: Test gui elements
-		GuiTest();
+		//GuiTest();
 
 		/* UPDATE GAME */
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
