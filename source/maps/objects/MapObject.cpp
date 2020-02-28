@@ -42,6 +42,8 @@ MapObject::~MapObject() {
 
     if (!isDeleted)
         this->onDestroy();
+
+    delete shadow;
 }
 
 void MapObject::onDestroy() {
@@ -164,10 +166,11 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
 void MapObject::setShadowAlpha(sf::Uint8 alpha) {
     if (shadow != nullptr) {
-        sf::Color newColor = shadow->getSprite().getColor();
+        //TODO: Problem with this method. Sigsegv
+        /*sf::Color newColor = shadow->getSprite().getColor();
         newColor.a = alpha;
 
-        shadow->getSprite().setColor(newColor);
+        shadow->getSprite().setColor(newColor);*/
     }
 }
 

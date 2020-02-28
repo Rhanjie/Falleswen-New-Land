@@ -59,8 +59,13 @@ void PlayerData::setInitialResources() {
 }
 
 void PlayerData::update() {
-    for(auto building : buildings)
-        building->update();
+    for(auto building : buildings) {
+        if (building != nullptr)
+            building->update();
+
+        //TODO: Delete it when will be fixed
+        else Logger::error("Building is nullptr! Report it to RhAnjiE");
+    }
 }
 
 void PlayerData::draw(sf::RenderTarget &target, sf::RenderStates states) const {

@@ -156,7 +156,7 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
         }
 
         bool isSynchronized = false;
-        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+        if (data["textureType"] != sol::nil && data["textureType"] == (const char *)"animation") {
             if (data["synchronizedAnim"] != sol::nil)
                 isSynchronized = data["synchronizedAnim"];
         }
@@ -221,7 +221,7 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
         }
 
         bool isSynchronized = false;
-        if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+        if (data["textureType"] != sol::nil && data["textureType"] == (const char *)"animation") {
             if (data["synchronizedAnim"] != sol::nil)
                 isSynchronized = data["synchronizedAnim"];
         }
@@ -385,7 +385,11 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         MapObject* object = tile->getObjectOnTile();
 
         if (object != nullptr) {
-            objects.erase(object->getUniqueId());
+            if (object == chosenObject)
+                chosenObject = nullptr;
+
+            std::string temp = object->getUniqueId();
+            objects.erase(temp);
             delete object;
         }
 

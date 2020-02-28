@@ -52,7 +52,7 @@ cityHall = {
 
         layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left
 
-        if UIButton(window, size, layout, "Add Money", nil, nil) == 2 then
+        if UIButton(window, size, layout, "Add Money", nil, nil, true) == 2 then
             owner:addMoney(100)
         end
     end,

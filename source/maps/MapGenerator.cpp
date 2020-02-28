@@ -202,7 +202,7 @@ void Map::generatePlants() {
                 if (lua[id] != sol::nil) {
                     sol::table data = lua[id];
 
-                    if (data["textureType"] != sol::nil && data["textureType"] == "animation") {
+                    if (data["textureType"] != sol::nil && data["textureType"] == (const char *)"animation") {
                         if (data["synchronizedAnim"] != sol::nil)
                             isSynchronized = data["synchronizedAnim"];
                     }
