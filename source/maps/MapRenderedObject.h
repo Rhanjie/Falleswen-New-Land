@@ -27,7 +27,7 @@ public:
     virtual sf::Vector2f getCenterPosition() const;
     sf::Vector2i getSize() const;
 
-    virtual void update(){};
+    virtual void update(bool exactUpdate){};
 
     void setColor(int r, int g, int b);
     void saveCurrentColor();

@@ -61,7 +61,7 @@ void PlayerData::setInitialResources() {
 void PlayerData::update() {
     for(auto building : buildings) {
         if (building != nullptr)
-            building->update();
+            building->update(true);
 
         //TODO: Delete it when will be fixed
         else Logger::error("Building is nullptr! Report it to RhAnjiE");

@@ -150,7 +150,7 @@ farm = {
 
         layout.at.y = layout.at.y + 5
 
-        if UIButton(window, size, layout, "Add 50 food", nil, nil, false) == 2 then
+        if UIButton(window, size, layout, "Add 50 food", nil, nil, true) == 2 then
             owner:addResource("food", 50)
         end
     end,

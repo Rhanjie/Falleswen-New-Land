@@ -18,7 +18,7 @@ public:
 
     static void registerForLua();
 
-    void update() override;
+    void update(bool exactUpdate) override;
 
     unsigned int getIndex();
 

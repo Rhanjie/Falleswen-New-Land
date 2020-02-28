@@ -51,22 +51,16 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
-            tiles[i].update();
-
-            /*MapObject* object = tiles[i].getObjectOnTile();
-            if (object!= nullptr && object->getLowestTile() == &tiles[i])
-                object->update();
-
-            for (auto& [id, human] : tiles[i].humans)
-                window.draw(*human);
-            */
+            tiles[i].update(true);
         }
     }
 
-    for (auto& [id, object] : objects)
-        object->update();
+    for (auto& [id, object] : objects) {
+        bool exactUpdate = this->isObjectVisible(object->getPosition());
 
-    // we can store pointer to sf::View inside the Map class instead of this variables
+        object->update(exactUpdate);
+    }
+
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 }
@@ -84,7 +78,7 @@ void Map::render(sf::RenderWindow &window) {
                 window.draw(*human);
 
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object!= nullptr && object->getLowestTile() == &tiles[i])
+            if (object != nullptr && object->getLowestTile() == &tiles[i])
                 window.draw(*object);
         }
     }

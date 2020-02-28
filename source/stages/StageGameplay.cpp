@@ -114,7 +114,7 @@ void StageGameplay::serve(GameManager &gameManager) {
         UIUpdate(*window, sf::seconds(DeltaTime::get().getDt()).asSeconds());
 
         //TODO: Test gui elements
-		GuiTest();
+		//GuiTest();
 
 		/* UPDATE GAME */
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());

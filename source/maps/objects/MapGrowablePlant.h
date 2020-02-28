@@ -10,7 +10,7 @@ public:
                 Map* mapHandle, std::vector<MapTile*> &tilesUnder);
     ~MapGrowablePlant() override;
 
-    void update() override;
+    void update(bool exactUpdate) override;
 
     sf::Vector2f getPosition() const override;
 
