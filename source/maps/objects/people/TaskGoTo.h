@@ -4,6 +4,7 @@
 #include "Task.h"
 //#include "../../utilities/Camera.h"
 #include "../../../utilities/Pathfinder.h"
+#include <thread>
 
 class Human;
 class TaskGoTo: public Task {
@@ -29,6 +30,7 @@ private:
     Pathfinder *pathfinder = nullptr;
     MapTile *currentTile = nullptr;
 
+    bool startedFinding = false;
     float probability = 0;
     bool found = false;
     int range = 1;

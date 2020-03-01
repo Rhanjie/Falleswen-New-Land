@@ -35,8 +35,13 @@ void TaskGoTo::start() {
     if (status != UNFINISHED)
         return;
 
-    if (pathfinder == nullptr) {
+    if (pathfinder == nullptr && !startedFinding) {
+        startedFinding = true;
+
         this->findNewPath(executor->getPosition(), newPosition);
+
+        std::thread findPathThread(&Pathfinder::execute, pathfinder);
+        findPathThread.detach();
 
         executor->setAnimation("idle");
     }
@@ -130,7 +135,7 @@ void TaskGoTo::executeTask() {
     else if (pathfinder->getStatus() == Pathfinder::NoPath)
         status = BROKEN;
 
-    else pathfinder->update();
+    //else pathfinder->update();
 }
 
 void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
