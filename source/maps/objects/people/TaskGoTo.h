@@ -30,7 +30,9 @@ private:
     Pathfinder *pathfinder = nullptr;
     MapTile *currentTile = nullptr;
 
-    bool startedFinding = false;
+    MapObject *previousObject = nullptr;
+    MapObject *targetObject = nullptr;
+
     float probability = 0;
     bool found = false;
     int range = 1;

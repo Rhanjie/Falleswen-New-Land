@@ -72,17 +72,15 @@ woodCamp = {
             worker:finishCurrentTask()
         end )
 
+        bringPlanks:setBehaviourIfSuccess(function()
+            owner:addResource("wood", 10)
+            worker:finishCurrentTask()
+        end)
+
         bringPlanks:setBehaviourIfFail(function()
         worker:wait(2)
         worker:resetCurrentTask()
         end )
-
-        bringPlanksFail = function()
-            owner:addResource("wood", 10)
-            worker:finishCurrentTask()
-        end
-
-        bringPlanks:setBehaviourIfSuccess(bringPlanksFail)
 
         worker:defineTaskGoTo("backToWork", backToWork)
         worker:defineTaskGoTo("findTree", findTree)

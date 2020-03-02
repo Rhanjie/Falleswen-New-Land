@@ -132,6 +132,10 @@ PlayerData *Human::getOwner() {
     return owner;
 }
 
+MapBuilding *Human::getBuilding() {
+    return building;
+}
+
 bool Human::isIdle() {
     return currentTask == nullptr;
 }

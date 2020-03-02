@@ -40,6 +40,7 @@ public:
     sf::Vector2f getPosition() const override;
     void setPosition(sf::Vector2f newPosition) override;
 
+    MapBuilding* getBuilding();
     PlayerData* getOwner();
     std::string getName();
     float getSpeed();
@@ -58,14 +59,12 @@ private:
 
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
-    //TODO: Scriptable test
     std::map<std::string, std::shared_ptr<Task>>definedTasks;
     std::shared_ptr<Task> currentTask = nullptr;
     //sol::state luaHandle;
     float timer = 0;
     float timeToWait = 0;
 
-    //TODO: Add names list
     int health = 100;
     float speed = 50;
 

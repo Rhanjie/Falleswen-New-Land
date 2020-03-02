@@ -35,9 +35,7 @@ void TaskGoTo::start() {
     if (status != UNFINISHED)
         return;
 
-    if (pathfinder == nullptr && !startedFinding) {
-        startedFinding = true;
-
+    if (pathfinder == nullptr) {
         this->findNewPath(executor->getPosition(), newPosition);
 
         std::thread findPathThread(&Pathfinder::execute, pathfinder);
@@ -127,8 +125,14 @@ void TaskGoTo::executeTask() {
                 return;
             }
 
-            if (currentTile->getObjectOnTile() != nullptr && currentTile->getObjectOnTile()->getMovingBlock())
+            MapObject* objectOnTile = currentTile->getObjectOnTile();
+            if (objectOnTile != nullptr && objectOnTile != previousObject
+             && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
                 this->findNewPath(executor->getPosition(), newPosition);
+
+                std::thread findPathThread(&Pathfinder::execute, pathfinder);
+                findPathThread.detach();
+            }
         }
     }
 
@@ -139,8 +143,8 @@ void TaskGoTo::executeTask() {
 }
 
 void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
-    delete pathfinder;
     unsigned int index = 0;
+    MapTile* tile = nullptr;
 
     Map *map = executor->getOwner()->getMapHandle();
     std::string uniqueId = executor->getName() + std::to_string(start.x) + std::to_string(start.y) +
@@ -149,11 +153,15 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     pathfinder = new Pathfinder(uniqueId, *map);
 
     index = map->getTileIndex(start);
-    pathfinder->setStart(*map->getTile(index));
+    tile = map->getTile(index);
+    pathfinder->setStart(*tile);
+    previousObject = tile->getObjectOnTile();
 
     index = map->getTileIndex(target);
-    pathfinder->setTarget(*map->getTile(index));
+    tile = map->getTile(index);
+    pathfinder->setTarget(*tile);
     pathfinder->setRange(10000);
+    targetObject = tile->getObjectOnTile();
 
     executor->setAnimation("idle");
     found = false;

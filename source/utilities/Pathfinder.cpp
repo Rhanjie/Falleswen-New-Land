@@ -51,6 +51,8 @@ void Pathfinder::execute() {
             break;
         }
 
+        this->exploreNeighbors(index);
+
         if (!closedList.empty()) {
             if (countTotalCost(closedList.back()) >= maxCost) {
                 status = Pathfinder::NoPath;
@@ -63,8 +65,6 @@ void Pathfinder::execute() {
                 return;
             }
         }
-
-        this->exploreNeighbors(index);
     }
 }
 
@@ -95,8 +95,8 @@ void Pathfinder::exploreNeighbors(int index) {
         if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
                 neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
 
-            unsigned int index = map->getIndexFromMapCoords(neighboringPosition);
-            MapTile *neighbor = map->getTile(index);
+            unsigned int neighborIndex = map->getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = map->getTile(neighborIndex);
 
             currentCost = cost;
             if (i >= 4) {
