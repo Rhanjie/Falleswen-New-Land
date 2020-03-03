@@ -29,6 +29,8 @@ private:
     int woodCost = 0;
     int stoneCost = 0;
 
+    bool isClicked = false;
+
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();
     bool checkRequiredResources(PlayerData& owner, bool takeIt = false);

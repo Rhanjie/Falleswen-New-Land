@@ -76,17 +76,17 @@ void MapTile::registerForLua() {
     );
 }
 
-void MapTile::update() {
-    MapRenderedObject::update();
+void MapTile::update(bool exactUpdate) {
+    if (exactUpdate) {
+        if (humans.size() > 1) {
+            std::sort(humans.begin(), humans.end(), [](Human *first, Human *second) {
+                return first->getPosition().y < second->getPosition().y;
+            });
+        }
 
-    if (humans.size() > 1) {
-        std::sort(humans.begin(), humans.end(), [](Human *first, Human *second) {
-            return first->getPosition().y < second->getPosition().y;
-        });
+        if (animation != nullptr)
+            animation->play();
     }
-
-    if (animation != nullptr)
-        animation->play();
 }
 
 bool MapTile::getBuildBlock() {

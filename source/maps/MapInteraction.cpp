@@ -82,8 +82,6 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
 }
 
 MapObject* MapInteraction::buildObject(PlayerData& owner) {
-    //TODO: Costs&stuff
-
     if (canBuild && this->checkRequiredResources(owner, true)) {
         auto object = map->setObject(chosenId, owner);
         

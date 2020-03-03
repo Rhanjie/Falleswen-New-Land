@@ -12,8 +12,8 @@ MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &u
 
 MapGrowablePlant::~MapGrowablePlant() = default;
 
-void MapGrowablePlant::update() {
-    MapObject::update();
+void MapGrowablePlant::update(bool exactUpdate) {
+    MapObject::update(exactUpdate);
 
     if (currentLevel < maxLevel) {
         timer += 1 * DeltaTime::getDt();
@@ -25,9 +25,11 @@ void MapGrowablePlant::update() {
         }
     }
 
-    rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
-    if (currentLevel > 1 || currentLevel == maxLevel)
-        sprite.setRotation((float) sin(rotation) * rotationPower);
+    if (exactUpdate) {
+        rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
+        if (currentLevel > 1 || currentLevel == maxLevel)
+            sprite.setRotation((float) sin(rotation) * rotationPower);
+    }
 }
 
 sf::Vector2f MapGrowablePlant::getPosition() const {

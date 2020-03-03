@@ -15,7 +15,7 @@ public:
     ~MapObject();
 
     virtual void init();
-    void update() override;
+    void update(bool exactUpdate) override;
     virtual void drawUI(UIWindow *window, UILayout *layout);
 
     static void registerForLua();

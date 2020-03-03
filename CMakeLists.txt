@@ -17,7 +17,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GCC_COVERAGE_COMPILE_FLAGS}" )
 file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*"
     "${DIR_SOURCE}/utilities/*"
-    "${DIR_SOURCE}/utilities/imgui/*"
     "${DIR_SOURCE}/utilities/graphics/*"
     "${DIR_SOURCE}/stages/*"
     "${DIR_SOURCE}/maps/*"
@@ -36,15 +35,8 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 
-# filesystem
+# Filesystem
 target_link_libraries(${EXECUTABLE_NAME} stdc++fs)
-
-# LUA
-include_directories(${LUA_ROOT})
-target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
-
-# Sol2 Library
-include_directories(${SOL2_ROOT})
 
 # SFML
 include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
@@ -58,8 +50,18 @@ endif()
 find_package(OpenGL REQUIRED)
 target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
 
-# ImGUI
-include_directories(${IMGUI_ROOT})
-file(GLOB IMGUI_LIBRARIES "${IMGUI_ROOT}/*")
-#target_link_libraries(${EXECUTABLE_NAME} ${IMGUI_LIBRARIES})
+# LUA
+find_package(Lua51 REQUIRED)
+if(LUA_FOUND)
+    include_directories(${LUA_INCLUDE_DIR})
+    target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+else()
+    include_directories(${LUA_ROOT})
+    target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})
+endif()
 
+# Sol2 Library
+include_directories(${SOL2_ROOT})
+
+# -ldl library
+target_link_libraries(${EXECUTABLE_NAME} ${CMAKE_DL_LIBS})

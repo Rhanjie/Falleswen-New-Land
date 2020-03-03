@@ -29,20 +29,13 @@ void ResearchElement::update(float scrollValue) {
     //fixedRect.top += (zoom - 0.5) * 100;
     fixedRect.left += scrollValue * 500;
 
-    ButtonState state = UIRawButton(window, fixedRect, "", &ResourceManager::getTexture("research"), nullptr);
+    ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
+            &ResourceManager::getTexture("research"), nullptr, false);
+    if(state == ButtonState::HOVERED)
+        tree->setChosenElement(this);
 
-    switch(state) {
-        case ButtonState::HOVERED:
-            tree->setChosenElement(this);
-            break;
-
-        case ButtonState::CLICKED:
-            this->activate();
-            break;
-
-        default:
-            break;
-    }
+    else if(state == ButtonState::CLICKED)
+        this->activate();
 
     sf::Color color = sf::Color(255, 255, 255, 30);
     if (isActive)

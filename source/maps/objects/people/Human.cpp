@@ -59,7 +59,7 @@ Human::~Human() {
     delete animation;
 }
 
-void Human::update() {
+void Human::update(bool exactUpdate) {
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();
@@ -78,7 +78,8 @@ void Human::update() {
         else this->animation->set("idle");
     }
 
-    animation->play();
+    if (exactUpdate)
+        animation->play();
 }
 
 void Human::setAnimation(const std::string &id) {

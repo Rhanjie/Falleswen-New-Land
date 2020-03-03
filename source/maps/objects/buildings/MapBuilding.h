@@ -13,7 +13,7 @@ public:
     ~MapBuilding() override;
 
     void init() override;
-    void update() override;
+    void update(bool exactUpdate) override;
     void drawUI(UIWindow *window, UILayout *layout) override;
 
     static void registerForLua();

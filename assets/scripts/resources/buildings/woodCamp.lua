@@ -119,7 +119,7 @@ woodCamp = {
 
         layout.at.y = layout.at.y + 5
 
-        if UIButton(window, size, layout, "Add 50 stone", nil, nil) == 2 then
+        if UIButton(window, size, layout, "Add 50 stone", nil, nil, true) == 2 then
             owner:addResource("stone", 50)
         end
     end,

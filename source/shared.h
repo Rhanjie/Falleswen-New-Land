@@ -38,3 +38,5 @@ inline sf::FloatRect Rect(const sf::Vector2f &position, const sf::Vector2f &size
 }
 
 bool testOverlap(const sf::FloatRect &a, const sf::FloatRect &b);
+
+float RandomFloatNormalized();

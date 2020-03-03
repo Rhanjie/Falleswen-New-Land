@@ -1,16 +1,12 @@
 #include "Hud.h"
 
-#define NOT_IMPLEMENTED assert(0)
-
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     UIFree();
-
-	uint32_t width = 1366, height = 768;
 
     this->SetupDefaultTheme();
 
     memset(&win_layout, 0, sizeof(win_layout));
-    this->SetupLayout((float)width, (float)height);
+    this->SetupLayout(windowSize.x, windowSize.y);
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
     minimap.setMinimapSize(minimap_size);
@@ -25,6 +21,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
     unlocked_items.clear();
     pushBuildMenuItem("cityHall", "icon_cityhall");
 
+    menuButtonStatus = NONE;
     debugMode = true;
 }
 
@@ -125,23 +122,21 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::GetWindow(0.0f, 0.0f, width, 25.0f, "Toolbar", 0, &win_layout.toolbar);
+        UICreateWindow(0.0f, -2.0f, width, 27.0f, "Toolbar", 0, &win_layout.toolbar);
 
         UIPopTheme();
     }
 
-    UI::GetWindow(37.0f, 486.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
-    //UIWindowHide(win_layout.map);r
+    UICreateWindow(37.0f, height - 281.0f, 227.0f, 227.0f, "Map", 0, &win_layout.map);
+    UICreateWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
 
-    UI::GetWindow(37.0f, height - 37.0f - 18.0f, 227.0f, 37.0f, "Time", 0, &win_layout.time);
-
-    UI::GetWindow(width / 2.0f - 542.0f / 2.0f, 586.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
+    UICreateWindow(width / 2.0f - 542.0f / 2.0f, height - 161.0f - 18.0f, 542.0f, 161.0f, "Selection", UIWindow_CloseButton, &win_layout.selection);
     UIWindowHide(win_layout.selection);
 
     {
         sf::Vector2f window_size = vec2(256.0f, 275.0f), offset = vec2(34.0f, 37.0f);
         
-        UI::GetWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
+        UICreateWindow(width - window_size.x - offset.x, height - window_size.y - offset.y, window_size.x, window_size.x, "Build", 0, &win_layout.build);
         //UIWindowHide(win_layout.build);
     }
 
@@ -149,11 +144,11 @@ void Hud::SetupLayout(float width, float height) {
         sf::Vector2f size = vec2(250.0f, 138.0f);
         sf::Vector2f position = vec2(width / 2.0f - size.x / 2.0f, height / 2.0f - size.y / 2.0f);
 
-        UI::GetWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
+        UICreateWindow(position.x, position.y, size.x, size.y, "Pause Menu", UIWindow_CloseButton, &win_layout.pause);
         UIWindowHide(win_layout.pause);
     }
 
-    UI::GetWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", 0, &win_layout.log);
+    UICreateWindow(1000.0f, 39.0f, 336.0f, 143.0f, "Message Log", 0, &win_layout.log);
     UIWindowHide(win_layout.log);
 
     {
@@ -163,7 +158,7 @@ void Hud::SetupLayout(float width, float height) {
         sf::Vector2f size = vec2((float)width * 0.75f, (float)height * 0.75f);
         sf::Vector2f position = vec2((float)width / 2.0f - size.x / 2.0f, (float)height / 2.0f - size.y / 2.0f);
 
-        UI::GetWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &win_layout.research);
+        UICreateWindow(position.x, position.y, size.x, size.y, "Research", UIWindow_CloseButton, &win_layout.research);
         UIWindowHide(win_layout.research);
 
         UIPopTheme();
@@ -173,7 +168,7 @@ void Hud::SetupLayout(float width, float height) {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Window] = sf::Color(45, 45, 45);
 
-        UI::GetWindow(0.0f, 25.0f, 250.0f, 400.0f, "Debug Menu", 0, &win_layout.debug);
+        UICreateWindow(0.0f, 25.0f, 250.0f, 400.0f, "Debug Menu", 0, &win_layout.debug);
         win_layout.debug->show = false;
 
         UIPopTheme();
@@ -215,8 +210,9 @@ void Hud::DrawToolbarWndow() {
     }
 
     {
-        sf::Vector2f button_size = vec2(90.0f, 19.0f);
-        UILayout layout = UIInitLayout(vec2(985.0f, 3.0f), UILayout_Horizontal);
+        sf::Vector2f button_size = vec2(100.0f, 20.0f);
+        sf::Vector2f position = vec2(window->rect.width - 4 * button_size.x - 20, 3.0f);
+        UILayout layout = UIInitLayout(position, UILayout_Horizontal);
 
         if (playerData->getCityHall() != nullptr) {
             if (UIButton(window, button_size, &layout, "Map [M]") == ButtonState::CLICKED) {
@@ -271,7 +267,7 @@ void Hud::DrawBuildWindow() {
         UITheme *theme = UIPushTheme();
         theme->colors[UIColor_Button] = sf::Color(45, 45, 45, 200);
 
-        if (UIRawButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
+        if (UIRawButton(nullptr, Rect(window_pos.x, window_pos.y + window_size.y - 1, window_size.x, 37.0f), "Build [B]") == ButtonState::CLICKED) {
             UIToggleWindow(window);
         }
 
@@ -309,7 +305,7 @@ void Hud::DrawBuildWindow() {
     /*BUILD GRID, FOR DEBUG PURPOSES*/
     {   
         int max_row_count = 4;
-        max_row_count = std::min<float>(max_row_count, unlocked_items.size());
+        max_row_count = std::min<int>(max_row_count, unlocked_items.size());
 
         float spacing = 5.0f;
 
@@ -325,7 +321,7 @@ void Hud::DrawBuildWindow() {
         for (const BuildMenuItem &item : unlocked_items) {
             std::string tooltip = item.name;
 
-            if (UIButton(window, button_size, &layout, std::string(), &item.texture, &tooltip) == ButtonState::CLICKED) {
+            if (UIButton(window, button_size, &layout, item.name + std::to_string(count), &item.texture, &tooltip, false) == ButtonState::CLICKED) {
                 map->getInteraction().setChosenObject(item.name);
             }
 
@@ -378,7 +374,8 @@ void Hud::DrawPauseWindow() {
     sf::Vector2f window_size = vec2(window->rect.width, window->rect.height);
     sf::Vector2f button_size = vec2(window->rect.width * 0.70f, 25.0f);
 
-    UILayout layout = UIInitLayout(vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f), UILayout_Vertical);
+    sf::Vector2f position = vec2(window_size.x / 2.0f - button_size.x / 2.0f, 10.0f);
+    UILayout layout = UIInitLayout(position, UILayout_Vertical);
 
     menuButtonStatus = NONE;
     if (UIButton(window, button_size, &layout, "Save") == ButtonState::CLICKED) {
@@ -482,7 +479,7 @@ void Hud::DrawDebugWindow() {
 }
 
 void Hud::DrawOverlay() {
-    UIWindow *window = UI::GetOverlay();
+    UIWindow *window = UIGetOverlay();
 
     if (!UIGetIO()->captured) {
         MapObject *object = map->getChosenObject();
@@ -500,4 +497,60 @@ void Hud::TestUI() {
 
 bool Hud::isEnableDebugCamera() {
     return enableDebugCamera;
+}
+
+void GuiTest() {
+    static bool initialized = false;
+    static UIWindow *windows[2] = {};
+    if (!initialized) {
+        initialized = 1;
+
+        UICreateWindow(900.0f, 30.0f, 300.0f, 500.0f, "Window", 0, &windows[0]);
+        UICreateWindow(5.0f, 30.0f, 600.0f, 400.0f, "Window", 0, &windows[1]);
+    }
+
+    float width = 300.0f - 10.0f;
+    float height = 20.0f;
+
+    const int max_slider_count = 10;
+    static float values[max_slider_count] = {};
+
+    float y = 80.0f;
+
+    static float slider_count_value = 0;
+    UISlider_(windows[0], sf::FloatRect(5.0f, y, width, 15.0f), "Slider Count", &slider_count_value);
+    y += height;
+
+    int slider_count = (int) ((float) max_slider_count * slider_count_value);
+#if 1
+    for (int slider_index = 0; slider_index < slider_count; slider_index++, y += height) {
+        const std::string &label = "Slider " + std::to_string(slider_index);
+        UISlider_(windows[0], sf::FloatRect(5.0f, y, 200.0f, 15.0f), label, &values[slider_index]);
+    }
+#endif
+    std::string tooltip = "Lorem ipsum dolor sit amet, consectetur";
+    if (UIRawButton(windows[0], sf::FloatRect(5.0f, 5.0f, width, 15.0f), "Reset", 0, &tooltip) ==
+        ButtonState::CLICKED) {
+        for (int slider_index = 0; slider_index < slider_count; slider_index++, y += 20.0f) {
+            values[slider_index] = 0.0f;
+        }
+    }
+    if (UIRawButton(windows[0], sf::FloatRect(5.0f, 25.0f, width, 15.0f), "Randomize", 0) == ButtonState::CLICKED) {
+        for (int slider_index = 0; slider_index < slider_count; slider_index++, y += 20.0f) {
+            values[slider_index] = RandomFloatNormalized();
+        }
+    }
+
+    static float test_value = 0.0f;
+    //UISlider_(state->windows[1], sf::FloatRect(5.0f, 5.0f, 100.0f, 15.0f), "Slider Count", &test_value);
+
+    static std::string text_buffers[2];
+    UITextBox(windows[1], sf::FloatRect(5.0f, 5.0f, 450.0f, 15.0f), "TextBox1", text_buffers[0]);
+    UITextBox(windows[1], sf::FloatRect(5.0f, 25.0f, 450.0f, 15.0f), "TextBox2", text_buffers[1]);
+
+    static bool checkboxes[2] = {};
+    UICheckbox(windows[1], sf::FloatRect(5.0f, 70.0f, 10.0f, 10.0f), "Checkbox1", &checkboxes[0]);
+    UICheckbox(windows[1], sf::FloatRect(5.0f, 95.0f, 10.0f, 10.0f), "Checkbox2", &checkboxes[1]);
+
+    UIRawButton(windows[1], sf::FloatRect(5.0f, 45.0f, 150.0f, 15.0f), "Button1");
 }

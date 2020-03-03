@@ -42,6 +42,8 @@ MapObject::~MapObject() {
 
     if (!isDeleted)
         this->onDestroy();
+
+    delete shadow;
 }
 
 void MapObject::onDestroy() {
@@ -93,9 +95,7 @@ void MapObject::setCenteredPosition(sf::Vector2f position, bool centered) {
     this->setPosition(sf::Vector2f(newX, newY + yAdjustment));
 }
 
-void MapObject::update() {
-    MapRenderedObject::update();
-
+void MapObject::update(bool exactUpdate) {
     if (updateFunction) {
         auto result = updateFunction(*this);
 
@@ -105,7 +105,7 @@ void MapObject::update() {
         }
     }
 
-    if (animation != nullptr)
+    if (exactUpdate && animation != nullptr)
         animation->play();
 }
 
@@ -164,10 +164,11 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
 void MapObject::setShadowAlpha(sf::Uint8 alpha) {
     if (shadow != nullptr) {
-        sf::Color newColor = shadow->getSprite().getColor();
+        //TODO: Problem with this method. Sigsegv
+        /*sf::Color newColor = shadow->getSprite().getColor();
         newColor.a = alpha;
 
-        shadow->getSprite().setColor(newColor);
+        shadow->getSprite().setColor(newColor);*/
     }
 }
 

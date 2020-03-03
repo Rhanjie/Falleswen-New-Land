@@ -12,7 +12,7 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
-    Logger::debug("Texture [default] loaded!");
+    Logger::debug("Texture [defaulERt] loaded!");
 
     auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/delete.png");

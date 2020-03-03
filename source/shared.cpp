@@ -13,3 +13,7 @@ bool testOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
         (a_half.x + b_half.x) - fabsf(distance.x) > 0.0f &&
         (a_half.y + b_half.y) - fabsf(distance.y) > 0.0f;
 }
+
+float RandomFloatNormalized() {
+    return (float)rand() / (float)RAND_MAX;
+}
