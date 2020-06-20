@@ -1,0 +1,3 @@
+set(SFML_ROOT /usr/include/SFML)
+set(LUA_ROOT /usr/include/lua5.1)
+set(SOL2_ROOT ~/Downloads/sol2/include)
