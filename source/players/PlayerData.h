@@ -1,5 +1,5 @@
-#ifndef IZOGAME_PLAYERDATA_H
-#define IZOGAME_PLAYERDATA_H
+#ifndef FALLESWEN_PLAYERDATA_H
+#define FALLESWEN_PLAYERDATA_H
 
 #include <SFML/Graphics.hpp>
 #include "../maps/objects/people/Human.h"
@@ -83,4 +83,4 @@ protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const;
 };
 
-#endif //IZOGAME_PLAYERDATA_H
+#endif //FALLESWEN_PLAYERDATA_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_STAGE_H
-#define IZOGAME_STAGE_H
+#ifndef FALLESWEN_STAGE_H
+#define FALLESWEN_STAGE_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../utilities/Logger.h"
@@ -23,4 +23,4 @@ protected:
     explicit Stage(sf::RenderWindow* window);
 };
 
-#endif //IZOGAME_STAGE_H
+#endif //FALLESWEN_STAGE_H

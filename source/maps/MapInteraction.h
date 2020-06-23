@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPINTERACTION_H
-#define IZOGAME_MAPINTERACTION_H
+#ifndef FALLESWEN_MAPINTERACTION_H
+#define FALLESWEN_MAPINTERACTION_H
 
 #include <SFML/Graphics.hpp>
 
@@ -13,6 +13,9 @@ public:
     void selectTileAndObject(Map* map, sf::Vector2f position);
     void setChosenObject(const std::string& id);
     MapObject* buildObject(PlayerData& owner);
+
+    void setSelectionMode(bool isSet);
+    bool isSelectionMode();
 
     std::string getChosenID();
     sf::Sprite &getChosenObject();
@@ -29,6 +32,7 @@ private:
     int woodCost = 0;
     int stoneCost = 0;
 
+    bool selectionMode = false;
     bool isClicked = false;
 
     void setNeighboringTiles(sf::Vector2f position);
@@ -37,4 +41,4 @@ private:
 
 };
 
-#endif //IZOGAME_MAPINTERACTION_H
+#endif //FALLESWEN_MAPINTERACTION_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_GAMEMANAGER_H
-#define IZOGAME_GAMEMANAGER_H
+#ifndef FALLESWEN_GAMEMANAGER_H
+#define FALLESWEN_GAMEMANAGER_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "utilities/Logger.h"
@@ -34,4 +34,4 @@ private:
 	Stage *stage            = nullptr;
 };
 
-#endif //IZOGAME_GAMEMANAGER_H
+#endif //FALLESWEN_GAMEMANAGER_H

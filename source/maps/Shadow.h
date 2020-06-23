@@ -1,5 +1,5 @@
-#ifndef IZOGAME_SHADOW_H
-#define IZOGAME_SHADOW_H
+#ifndef FALLESWEN_SHADOW_H
+#define FALLESWEN_SHADOW_H
 
 
 #include "../utilities/graphics/ExTexture.h"
@@ -11,4 +11,4 @@ public:
 };
 
 
-#endif //IZOGAME_SHADOW_H
+#endif //FALLESWEN_SHADOW_H

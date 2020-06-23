@@ -1,5 +1,5 @@
-#ifndef IZOGAME_TASK_H
-#define IZOGAME_TASK_H
+#ifndef FALLESWEN_TASK_H
+#define FALLESWEN_TASK_H
 
 #include <SFML/Graphics.hpp>
 #include "../../../../utilities/graphics/Animation.h"
@@ -46,4 +46,4 @@ protected:
     virtual void reset();
 };
 
-#endif //IZOGAME_TASK_H
+#endif //FALLESWEN_TASK_H

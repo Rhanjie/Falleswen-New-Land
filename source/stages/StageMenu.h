@@ -1,5 +1,5 @@
-#ifndef IZOGAME_STAGEMENU_H
-#define IZOGAME_STAGEMENU_H
+#ifndef FALLESWEN_STAGEMENU_H
+#define FALLESWEN_STAGEMENU_H
 
 #include "Stage.h"
 #include "../maps/Map.h"
@@ -44,4 +44,4 @@ private:
 	void drawMenu();
 };
 
-#endif //IZOGAME_STAGEMENU_H
+#endif //FALLESWEN_STAGEMENU_H

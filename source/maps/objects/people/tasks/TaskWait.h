@@ -1,5 +1,5 @@
-#ifndef IZOGAME_TASKWAIT_H
-#define IZOGAME_TASKWAIT_H
+#ifndef FALLESWEN_TASKWAIT_H
+#define FALLESWEN_TASKWAIT_H
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
@@ -21,4 +21,4 @@ private:
     void reset() override;
 };
 
-#endif //IZOGAME_TASKWAIT_H
+#endif //FALLESWEN_TASKWAIT_H

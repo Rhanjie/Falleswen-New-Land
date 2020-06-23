@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPTILE_H
-#define IZOGAME_MAPTILE_H
+#ifndef FALLESWEN_MAPTILE_H
+#define FALLESWEN_MAPTILE_H
 
 #include "../MapRenderedObject.h"
 #include "../../utilities/pathfinding/Node.h"
@@ -67,4 +67,4 @@ protected:
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_MAPTILE_H
+#endif //FALLESWEN_MAPTILE_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_HUD_H
-#define IZOGAME_HUD_H
+#ifndef FALLESWEN_HUD_H
+#define FALLESWEN_HUD_H
 
 #include <SFML/Graphics.hpp>
 #include "Minimap.h"
@@ -92,4 +92,4 @@ static float value = 0.0f;
 
 void GuiTest();
 
-#endif //IZOGAME_HUD_H
+#endif //FALLESWEN_HUD_H

@@ -74,30 +74,44 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             if (UIWantCaptureTextInput() || UIWantCaptureMouse())
                 return;
 
-			if (isHudInteracted == false) {
+			if (!isHudInteracted) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
 
+			MapInteraction& interaction = map.getInteraction();
+
 			if (event.type == sf::Event::MouseButtonPressed) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (hud.interact(map, windowMousePosition) == false)
-                        map.activeBuildingMode(player);
+                    if (!hud.interact(map, windowMousePosition)) {
+                        if (interaction.getChosenID() == "") {
+                            //TODO: Add cursor selection
+
+                            interaction.setSelectionMode(true);
+                        }
+                    }
                 }
 
                 if (event.mouseButton.button == sf::Mouse::Right)
-                    map.getInteraction().setChosenObject("");
+                    interaction.setChosenObject("");
             }
 
 			if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (hud.interact(map, windowMousePosition) == false)
+                    if (interaction.isSelectionMode()) {
+                        //TODO: Add cursor selection
+
+                        interaction.setSelectionMode(false);
+                    }
+
+                    else if (!hud.interact(map, windowMousePosition)) {
                         map.interact(player);
+                    }
                 }
 
                 if (event.mouseButton.button == sf::Mouse::Right) {
                     MapObject *object = map.getChosenObject();
                     if (object) {
-                        map.getInteraction().setChosenObject(object->getType());
+                        interaction.setChosenObject(object->getType());
                     }
                 }
 			}

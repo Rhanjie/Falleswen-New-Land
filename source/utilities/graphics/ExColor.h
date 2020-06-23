@@ -1,5 +1,5 @@
-#ifndef IZOGAME_EXCOLOR_H
-#define IZOGAME_EXCOLOR_H
+#ifndef FALLESWEN_EXCOLOR_H
+#define FALLESWEN_EXCOLOR_H
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -20,4 +20,4 @@ private:
     void setInRange();
 };
 
-#endif //IZOGAME_EXCOLOR_H
+#endif //FALLESWEN_EXCOLOR_H

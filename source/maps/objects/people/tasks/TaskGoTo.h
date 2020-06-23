@@ -1,5 +1,5 @@
-#ifndef IZOGAME_TASKGOTO_H
-#define IZOGAME_TASKGOTO_H
+#ifndef FALLESWEN_TASKGOTO_H
+#define FALLESWEN_TASKGOTO_H
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
@@ -45,4 +45,4 @@ private:
     void reset() override;
 };
 
-#endif //IZOGAME_TASKGOTO_H
+#endif //FALLESWEN_TASKGOTO_H

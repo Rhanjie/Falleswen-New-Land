@@ -115,6 +115,14 @@ void MapInteraction::setChosenObject(const std::string& id) {
     }
 }
 
+void MapInteraction::setSelectionMode(bool isSet) {
+    selectionMode = isSet;
+}
+
+bool MapInteraction::isSelectionMode() {
+    return selectionMode;
+}
+
 std::string MapInteraction::getChosenID() {
     return chosenId;
 }

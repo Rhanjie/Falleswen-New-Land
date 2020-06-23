@@ -143,18 +143,11 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     }
 }
 
-void Map::activeBuildingMode(PlayerData &owner) {
-    if (buildingModeActivated)
-        return;
-
-    buildingModeActivated = true;
-}
-
 /**
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
-    if (!buildingModeActivated)
+    if (mapInteraction.isSelectionMode())
         return;
 
     hud->setTargetInfo("", "");
@@ -177,8 +170,9 @@ void Map::interact(PlayerData& owner) {
             }
 
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if ( building != nullptr)
-                 owner.deleteBuilding(building);
+            if  (building != nullptr) {
+                owner.deleteBuilding(building);
+            }
 
             this->removeSelectedObject();
         }
@@ -205,12 +199,6 @@ void Map::interact(PlayerData& owner) {
             owner.registerBuilding(building);
         }
     }
-
-    buildingModeActivated = false;
-}
-
-bool Map::isBuildingModeActivated() {
-    return buildingModeActivated;
 }
 
 void Map::openObjectInfo() {

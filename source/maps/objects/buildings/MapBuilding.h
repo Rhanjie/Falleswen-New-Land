@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAP_BUILDING_H
-#define IZOGAME_MAP_BUILDING_H
+#ifndef FALLESWEN_MAP_BUILDING_H
+#define FALLESWEN_MAP_BUILDING_H
 
 #include "cmath"
 #include <SFML/Graphics.hpp>
@@ -60,4 +60,4 @@ protected:
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_MAP_BUILDING_H
+#endif //FALLESWEN_MAP_BUILDING_H

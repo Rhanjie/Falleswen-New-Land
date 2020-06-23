@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPPLANT_H
-#define IZOGAME_MAPPLANT_H
+#ifndef FALLESWEN_MAPPLANT_H
+#define FALLESWEN_MAPPLANT_H
 
 #include <SFML/Graphics.hpp>
 #include "../MapRenderedObject.h"
@@ -68,4 +68,4 @@ protected:
 };
 
 
-#endif //IZOGAME_MAPPLANT_H
+#endif //FALLESWEN_MAPPLANT_H

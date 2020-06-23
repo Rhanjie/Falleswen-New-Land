@@ -1,5 +1,5 @@
-#ifndef IZOGAME_EXTENSIONS_H
-#define IZOGAME_EXTENSIONS_H
+#ifndef FALLESWEN_EXTENSIONS_H
+#define FALLESWEN_EXTENSIONS_H
 
 #include <iostream>
 #include <chrono>
@@ -19,4 +19,4 @@ float vectorLength(sf::Vector2f vec);
 sf::Vector2f normalize(sf::Vector2f vec);
 sf::FloatRect maintainAspectRatio(sf::Vector2f windowSize, sf::Vector2f renderSize);
 
-#endif //IZOGAME_EXTENSIONS_H
+#endif //FALLESWEN_EXTENSIONS_H

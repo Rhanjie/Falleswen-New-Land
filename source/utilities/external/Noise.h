@@ -1,5 +1,5 @@
-#ifndef IZOGAME_NOISE_H
-#define IZOGAME_NOISE_H
+#ifndef FALLESWEN_NOISE_H
+#define FALLESWEN_NOISE_H
 
 // Simplex noise SFML implementation - https://github.com/PawelWorwa/SimplexNoise
 
@@ -36,4 +36,4 @@ public:
     float getValue(float xPos, float yPos);
 };
 
-#endif //IZOGAME_NOISE_H
+#endif //FALLESWEN_NOISE_H

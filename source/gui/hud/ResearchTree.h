@@ -1,5 +1,5 @@
-#ifndef IZOGAME_RESEARCHTREE_H
-#define IZOGAME_RESEARCHTREE_H
+#ifndef FALLESWEN_RESEARCHTREE_H
+#define FALLESWEN_RESEARCHTREE_H
 
 #include <sol.hpp>
 #include "ResearchElement.h"
@@ -31,4 +31,4 @@ private:
     void updateAllPositions(ResearchElement* element);
 };
 
-#endif //IZOGAME_RESEARCHTREE_H
+#endif //FALLESWEN_RESEARCHTREE_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_HUMAN_H
-#define IZOGAME_HUMAN_H
+#ifndef FALLESWEN_HUMAN_H
+#define FALLESWEN_HUMAN_H
 
 #include <SFML/Graphics.hpp>
 #include "../../../utilities/graphics/Animation.h"
@@ -71,4 +71,4 @@ private:
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_HUMAN_H
+#endif //FALLESWEN_HUMAN_H

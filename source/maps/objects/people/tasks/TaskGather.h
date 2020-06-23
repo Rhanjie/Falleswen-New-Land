@@ -1,5 +1,5 @@
-#ifndef IZOGAME_TASKGATHER_H
-#define IZOGAME_TASKGATHER_H
+#ifndef FALLESWEN_TASKGATHER_H
+#define FALLESWEN_TASKGATHER_H
 
 #include "Task.h"
 #include "../../MapObject.h"
@@ -28,4 +28,4 @@ private:
     void reset() override;
 };
 
-#endif //IZOGAME_TASKGATHER_H
+#endif //FALLESWEN_TASKGATHER_H

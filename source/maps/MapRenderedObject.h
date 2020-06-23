@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPRENDEREDOBJECT_H
-#define IZOGAME_MAPRENDEREDOBJECT_H
+#ifndef FALLESWEN_MAPRENDEREDOBJECT_H
+#define FALLESWEN_MAPRENDEREDOBJECT_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -51,4 +51,4 @@ protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
-#endif //IZOGAME_MAPRENDEREDOBJECT_H
+#endif //FALLESWEN_MAPRENDEREDOBJECT_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_STAGEGAMEPLAY_H
-#define IZOGAME_STAGEGAMEPLAY_H
+#ifndef FALLESWEN_STAGEGAMEPLAY_H
+#define FALLESWEN_STAGEGAMEPLAY_H
 
 #include "Stage.h"
 #include "StageMenu.h"
@@ -53,4 +53,4 @@ private:
 	} debug;
 };
 
-#endif //IZOGAME_STAGEGAMEPLAY_H
+#endif //FALLESWEN_STAGEGAMEPLAY_H

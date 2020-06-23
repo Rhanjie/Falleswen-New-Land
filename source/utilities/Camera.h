@@ -1,5 +1,5 @@
-#ifndef IZOGAME_CAMERA_H
-#define IZOGAME_CAMERA_H
+#ifndef FALLESWEN_CAMERA_H
+#define FALLESWEN_CAMERA_H
 
 #include <SFML/Graphics.hpp>
 #include "DeltaTime.h"
@@ -21,4 +21,4 @@ private:
     float speed = 800;
 };
 
-#endif //IZOGAME_CAMERA_H
+#endif //FALLESWEN_CAMERA_H

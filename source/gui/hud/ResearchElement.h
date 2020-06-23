@@ -1,5 +1,5 @@
-#ifndef IZOGAME_RESEARCHELEMENT_H
-#define IZOGAME_RESEARCHELEMENT_H
+#ifndef FALLESWEN_RESEARCHELEMENT_H
+#define FALLESWEN_RESEARCHELEMENT_H
 
 #include <SFML/Graphics.hpp>
 
@@ -57,4 +57,4 @@ private:
     void doEffect();
 };
 
-#endif //IZOGAME_RESEARCHELEMENT_H
+#endif //FALLESWEN_RESEARCHELEMENT_H
