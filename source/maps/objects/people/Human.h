@@ -4,9 +4,9 @@
 #include <SFML/Graphics.hpp>
 #include "../../../utilities/graphics/Animation.h"
 #include "../../MapRenderedObject.h"
-#include "TaskGoTo.h"
-#include "TaskGather.h"
-#include "TaskWait.h"
+#include "tasks/TaskGoTo.h"
+#include "tasks/TaskGather.h"
+#include "tasks/TaskWait.h"
 //#include "../../utilities/Camera.h"
 
 class MapBuilding;

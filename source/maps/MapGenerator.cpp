@@ -1,6 +1,6 @@
 #include <cmath>
 #include "Map.h"
-#include "../utilities/Noise.h"
+#include "../utilities/external/Noise.h"
 
 /**
  * Generating tiles on the map

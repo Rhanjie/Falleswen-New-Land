@@ -2,7 +2,7 @@
 #define ASTARALGORITHM_PATHFINDER_H
 
 //#include "../maps/Map.h"
-#include "../maps/tiles/MapTile.h"
+#include "../../maps/tiles/MapTile.h"
 #include <cmath>
 #include <iostream>
 #include <limits.h>

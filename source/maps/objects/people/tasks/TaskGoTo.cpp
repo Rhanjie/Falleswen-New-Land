@@ -1,6 +1,6 @@
 #include "TaskGoTo.h"
-#include "Human.h"
-#include "../../../utilities/Camera.h"
+#include "../Human.h"
+#include "../../../../utilities/Camera.h"
 
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId)
         : Task(id, executor, animationId) {

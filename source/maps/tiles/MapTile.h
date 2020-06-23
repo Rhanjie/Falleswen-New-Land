@@ -2,7 +2,7 @@
 #define IZOGAME_MAPTILE_H
 
 #include "../MapRenderedObject.h"
-#include "../../utilities/Node.h"
+#include "../../utilities/pathfinding/Node.h"
 #include "../../utilities/graphics/Animation.h"
 
 class MapObject;

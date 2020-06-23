@@ -1,5 +1,5 @@
 #include "Task.h"
-#include "Human.h"
+#include "../Human.h"
 
 Task::Task(const std::string& id, Human* executor, const std::string& animationId) {
     this->id = id;

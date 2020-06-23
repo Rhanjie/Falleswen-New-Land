@@ -319,7 +319,7 @@ MapObject *Map::getObject(sf::Vector2f position) {
         if (object == nullptr)
             continue;
 
-        if (this->isObjectVisible(object->getPosition())) {
+        if (this->isObjectVisible(object->getPosition())) { //TODO: Sigsegv
             if (object->getSprite().getGlobalBounds().contains(position)) {
                 sf::Image image = object->getSprite().getTexture()->copyToImage();
                 sf::FloatRect rect = object->getSprite().getLocalBounds();

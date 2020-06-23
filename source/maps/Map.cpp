@@ -92,10 +92,10 @@ void Map::render(sf::RenderWindow &window) {
  * @return true|false
  */
 bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x / 2 - objSize.x - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x / 2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y / 2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y / 2 + 100);
 }
 
 /**

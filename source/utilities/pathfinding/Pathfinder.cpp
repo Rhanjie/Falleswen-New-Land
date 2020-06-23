@@ -1,5 +1,5 @@
 #include "Pathfinder.h"
-#include "../maps/Map.h"
+#include "../../maps/Map.h"
 
 Pathfinder::Pathfinder(const std::string &id, Map &map) {
     this->id = id;
