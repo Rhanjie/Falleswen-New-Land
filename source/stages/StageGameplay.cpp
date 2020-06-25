@@ -70,15 +70,16 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
+            MapInteraction& interaction = map.getInteraction();
+
             bool isHudInteracted = hud.interact(map, windowMousePosition);
-            if (UIWantCaptureTextInput() || UIWantCaptureMouse())
+            if (!interaction.isSelectionMode() && (UIWantCaptureTextInput() || UIWantCaptureMouse())) {
                 return;
+            }
 
 			if (!isHudInteracted) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
-
-			MapInteraction& interaction = map.getInteraction();
 
 			if (event.type == sf::Event::MouseButtonPressed) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
@@ -152,7 +153,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     map.update(fixedMousePosition, camera.getView());
     hud.update(deltaTime);
 
-    GuiTest();
+    //GuiTest();
 }
 
 void StageGameplay::renderSection() {
