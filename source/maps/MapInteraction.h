@@ -15,7 +15,12 @@ public:
     MapObject* buildObject(PlayerData& owner);
 
     void setSelectionMode(bool isSet);
-    bool isSelectionMode();
+    bool isSelectionMode() const;
+
+    void setStartMousePosition(sf::Vector2f position);
+    void setSecondMousePosition(sf::Vector2f position);
+
+    void renderSelectionRect(sf::RenderTarget& target);
 
     std::string getChosenID();
     sf::Sprite &getChosenObject();
@@ -32,13 +37,17 @@ private:
     int woodCost = 0;
     int stoneCost = 0;
 
+    sf::RectangleShape selectionShape;
+
+    sf::Vector2f startMousePos;
+    sf::Vector2f secondMousePos;
+
     bool selectionMode = false;
     bool isClicked = false;
 
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();
     bool checkRequiredResources(PlayerData& owner, bool takeIt = false);
-
 };
 
 #endif //FALLESWEN_MAPINTERACTION_H

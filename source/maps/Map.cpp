@@ -84,6 +84,10 @@ void Map::render(sf::RenderWindow &window) {
     }
 
     window.draw(mapInteraction.getChosenObject());
+
+    if (mapInteraction.isSelectionMode()) {
+        mapInteraction.renderSelectionRect(window);
+    }
 }
 
 /**

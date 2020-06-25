@@ -5,6 +5,8 @@
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
+
+    selectionShape.setFillColor(sf::Color(0, 0, 100, 100));
 }
 
 void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
@@ -119,8 +121,25 @@ void MapInteraction::setSelectionMode(bool isSet) {
     selectionMode = isSet;
 }
 
-bool MapInteraction::isSelectionMode() {
+bool MapInteraction::isSelectionMode() const {
     return selectionMode;
+}
+
+void MapInteraction::setStartMousePosition(sf::Vector2f position) {
+    startMousePos = position;
+}
+
+void MapInteraction::setSecondMousePosition(sf::Vector2f position) {
+    secondMousePos = position;
+}
+
+void MapInteraction::renderSelectionRect(sf::RenderTarget& target) {
+    sf::Vector2f size = secondMousePos - startMousePos;
+
+    selectionShape.setPosition(startMousePos);
+    selectionShape.setSize(size);
+
+    target.draw(selectionShape);
 }
 
 std::string MapInteraction::getChosenID() {
