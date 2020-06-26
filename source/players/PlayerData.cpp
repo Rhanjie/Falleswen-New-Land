@@ -236,6 +236,7 @@ void PlayerData::addBasicBuildings() {
 
     this->addNewBuilding("house");
     this->addNewBuilding("woodCamp");
+    this->addNewBuilding("barracks");
 }
 
 void PlayerData::modifyFoodConsuming(int percent) {

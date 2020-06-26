@@ -125,6 +125,10 @@ bool MapInteraction::isSelectionMode() const {
     return selectionMode;
 }
 
+bool MapInteraction::isMouseMoved() const {
+    return startMousePos != secondMousePos;
+}
+
 void MapInteraction::setStartMousePosition(sf::Vector2f position) {
     startMousePos = position;
 }

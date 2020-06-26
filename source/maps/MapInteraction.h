@@ -16,6 +16,7 @@ public:
 
     void setSelectionMode(bool isSet);
     bool isSelectionMode() const;
+    bool isMouseMoved() const;
 
     void setStartMousePosition(sf::Vector2f position);
     void setSecondMousePosition(sf::Vector2f position);

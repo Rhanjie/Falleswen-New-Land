@@ -36,7 +36,7 @@ public:
     MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
-    bool isEnableDebugCamera();
+    bool isEnableDebugCamera() const;
 
     UIWindow *GetMessageLogWindow();
 private:

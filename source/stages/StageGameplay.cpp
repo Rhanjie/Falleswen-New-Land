@@ -101,13 +101,15 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 			if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (interaction.isSelectionMode()) {
+                    if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
                         //TODO: Get the units under selection
 
                         interaction.setSelectionMode(false);
                     }
 
                     else if (!hud.interact(map, windowMousePosition)) {
+                        interaction.setSelectionMode(false);
+
                         map.interact(player);
                     }
                 }

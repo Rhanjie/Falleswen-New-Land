@@ -338,6 +338,8 @@ void Hud::DrawBuildWindow() {
 void Hud::DrawTimeWindow() {
     UIWindow *window = win_layout.time;
 
+    //TODO: Add time
+
     UIRawLabel(window, vec2(0.0f, 10.0f), "5 AD July, 8:53 AM (SUMMER)", UIAlign_Center);
 }
 
@@ -397,7 +399,7 @@ void Hud::DrawPauseWindow() {
 
 void Hud::DrawResearchWindow() {
     UIWindow *window = win_layout.research;
-    sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
+    //sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
 
     UITheme *theme = UIPushTheme();
     theme->character_size = 15;
@@ -495,7 +497,7 @@ void Hud::TestUI() {
 
 }
 
-bool Hud::isEnableDebugCamera() {
+bool Hud::isEnableDebugCamera() const {
     return enableDebugCamera;
 }
 
