@@ -21,6 +21,7 @@ public:
     void setStartMousePosition(sf::Vector2f position);
     void setSecondMousePosition(sf::Vector2f position);
 
+    sf::FloatRect getRect();
     void renderSelectionRect(sf::RenderTarget& target);
 
     std::string getChosenID();

@@ -151,9 +151,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
-    if (mapInteraction.isSelectionMode())
-        return;
-
     hud->setTargetInfo("", "");
 
     std::string name = "";

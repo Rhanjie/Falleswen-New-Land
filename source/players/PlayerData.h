@@ -61,6 +61,11 @@ public:
     Map* getMapHandle();
     MessageLog &getMessageLog();
 
+    std::map<std::string, Human*> &getChosenWarriors();
+    void chooseWarriorsUnderSelection(sf::FloatRect rect);
+    void clearChosenWarriors();
+    void giveGoToOrder(MapTile* tile);
+
 protected:
     MessageLog messageLog;
     std::vector<MapBuilding*>buildings;
@@ -73,6 +78,8 @@ protected:
 
     std::map<std::string, Human*>humans;
     std::map<std::string, Human*>warriors;
+
+    std::map<std::string, Human*>chosenWarriors;
 
     std::map<std::string, int>resources;
     int money = 0;

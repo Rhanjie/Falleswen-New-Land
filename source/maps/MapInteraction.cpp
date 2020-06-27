@@ -137,6 +137,10 @@ void MapInteraction::setSecondMousePosition(sf::Vector2f position) {
     secondMousePos = position;
 }
 
+sf::FloatRect MapInteraction::getRect() {
+    return sf::FloatRect(startMousePos, secondMousePos);
+}
+
 void MapInteraction::renderSelectionRect(sf::RenderTarget& target) {
     sf::Vector2f size = secondMousePos - startMousePos;
 

@@ -209,6 +209,37 @@ MessageLog &PlayerData::getMessageLog() {
     return messageLog;
 }
 
+std::map<std::string, Human*> &PlayerData::getChosenWarriors() {
+    return chosenWarriors;
+}
+
+void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
+    chosenWarriors.clear();
+
+    for (auto const& [id, warrior] : warriors) {
+        std::cout << rect.left << " , " << rect.top << " : " << warrior->getPosition().x << " , " << warrior->getPosition().y << std::endl;
+
+        if (rect.contains(warrior->getPosition())) {
+            chosenWarriors[id] = warrior;
+        }
+    }
+}
+
+void PlayerData::clearChosenWarriors() {
+    chosenWarriors.clear();
+}
+
+void PlayerData::giveGoToOrder(MapTile *tile) {
+    for (auto const& [id, warrior] : chosenWarriors) {
+        warrior->resetCurrentTask();
+
+        TaskGoTo* goToOrder = new TaskGoTo("Going to barracks", warrior, tile->getCenterPosition(), "walk");
+
+        warrior->defineTaskGoTo("goToOrder", *goToOrder);
+        warrior->changeTask("goToOrder");;
+    }
+}
+
 void PlayerData::levelUpBuildings(const std::string &type) {
     if (type.empty()) {
         for(auto& [id, data] : buildingsData) {

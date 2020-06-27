@@ -60,8 +60,6 @@ Human::~Human() {
 }
 
 void Human::update(bool exactUpdate) {
-    std::cout << this->uniqueId << std::endl;
-
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();

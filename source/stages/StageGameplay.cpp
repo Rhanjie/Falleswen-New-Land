@@ -96,22 +96,33 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                 if (event.mouseButton.button == sf::Mouse::Right) {
                     interaction.setSelectionMode(false);
                     interaction.setChosenObject("");
+                    player.clearChosenWarriors();
                 }
             }
 
 			if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
                     if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
-                        //TODO: Get the units under selection
+                        sf::FloatRect rect = interaction.getRect();
 
+                        player.chooseWarriorsUnderSelection(rect);
                         interaction.setSelectionMode(false);
+                        std::cout << "test: " << std::endl;
+                    }
+
+                    else if (!player.getChosenWarriors().empty()) {
+                        std::cout << "ILOSC: " << player.getChosenWarriors().size() << std::endl;
+
+                        MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
+
+                        player.giveGoToOrder(clickedTile);
                     }
 
                     else if (!hud.interact(map, windowMousePosition)) {
-                        interaction.setSelectionMode(false);
-
                         map.interact(player);
                     }
+
+                    interaction.setSelectionMode(false);
                 }
 
                 if (event.mouseButton.button == sf::Mouse::Right) {
