@@ -60,6 +60,8 @@ Human::~Human() {
 }
 
 void Human::update(bool exactUpdate) {
+    std::cout << this->uniqueId << std::endl;
+
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();
@@ -124,7 +126,7 @@ std::string Human::getName() {
     return name;
 }
 
-float Human::getSpeed() {
+float Human::getSpeed() const {
     return speed;
 }
 
@@ -211,9 +213,12 @@ void Human::loadLuaValues(const ExTexture &texture) {
 
     if (data["speed"] != sol::nil)
         speed = data["speed"];
+
+    if (data["targetable"] != sol::nil)
+        targetable = data["targetable"];
 }
 
-bool Human::isWaiting() {
+bool Human::isWaiting() const {
     return (timeToWait != 0);
 }
 

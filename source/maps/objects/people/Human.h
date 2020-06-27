@@ -17,7 +17,7 @@ class Human: public MapObject {
 public:
     Human(const std::string &type, const std::string &uniqueId, Map* mapHandle, MapBuilding* building,
           std::vector<MapTile*> &tilesUnder, PlayerData* owner);
-    ~Human();
+    ~Human() override;
 
     void update(bool exactUpdate) override;
     static void registerForLua();
@@ -43,12 +43,12 @@ public:
     MapBuilding* getBuilding();
     PlayerData* getOwner();
     std::string getName();
-    float getSpeed();
+    float getSpeed() const;
 
     void wait(float seconds);
 
     bool isIdle();
-    bool isWaiting();
+    bool isWaiting() const;
 
 private:
     Animation* animation;
@@ -65,6 +65,7 @@ private:
     float timer = 0;
     float timeToWait = 0;
 
+    bool targetable = false;
     int health = 100;
     float speed = 50;
 

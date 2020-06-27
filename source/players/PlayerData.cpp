@@ -25,6 +25,7 @@ void PlayerData::registerForLua() {
             "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
             "levelUpBuildings", &PlayerData::levelUpBuildings,
+            "addWarrior", &PlayerData::addWarrior,
 
             "getResource", &PlayerData::getResource,
             "addResource", &PlayerData::addResource,
@@ -65,6 +66,15 @@ void PlayerData::update() {
 
         //TODO: Delete it when will be fixed
         else Logger::error("Building is nullptr! Report it to RhAnjiE");
+    }
+
+    for (auto const& [id, warrior] : warriors) {
+        if(warrior != nullptr) {
+            warrior->update(true);
+        }
+
+        //TODO: Delete it when will be fixed
+        else Logger::error("Warrior is nullptr! Report it to RhAnjiE");
     }
 }
 
@@ -114,6 +124,21 @@ void PlayerData::addHuman(const std::string& id, Human* human) {
 void PlayerData::removeHuman(const std::string& id) {
     if (humans.find(id) != humans.end())
         humans.erase(id);
+}
+
+void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
+    std::string uniqueId = type + "_" + std::to_string(counter++);
+
+    std::vector<MapTile*> tilesUnder = building->getTilesUnder();
+
+    Human* unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
+    TaskGoTo* goToBarracks = new TaskGoTo("Going to barracks", unit, tilesUnder[0]->getCenterPosition(), "walk");
+
+    unit->defineTaskGoTo("goToBarracks", *goToBarracks);
+    unit->changeTask("goToBarracks");
+    warriors[uniqueId] = unit;
+
+    std::cout << "Dodano wojownika!\n";
 }
 
 void PlayerData::addMoney(int money) {

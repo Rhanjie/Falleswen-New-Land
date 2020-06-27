@@ -205,6 +205,7 @@ void MapBuilding::setName(const std::string& name) {
 Human* MapBuilding::createWorker() {
     if (worker != nullptr) {
         owner->removeHuman(worker->getUniqueId());
+
         delete worker;
     }
 
