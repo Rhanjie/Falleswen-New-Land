@@ -217,8 +217,6 @@ void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
     chosenWarriors.clear();
 
     for (auto const& [id, warrior] : warriors) {
-        std::cout << rect.left << " , " << rect.top << " : " << warrior->getPosition().x << " , " << warrior->getPosition().y << std::endl;
-
         if (rect.contains(warrior->getPosition())) {
             chosenWarriors[id] = warrior;
         }
