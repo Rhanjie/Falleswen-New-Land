@@ -132,13 +132,20 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     std::vector<MapTile*> tilesUnder = building->getTilesUnder();
 
     Human* unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
-    TaskGoTo* goToBarracks = new TaskGoTo("Going to barracks", unit, tilesUnder[0]->getCenterPosition(), "walk");
+    TaskGoTo* marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getCenterPosition(), "walk");
 
-    unit->defineTaskGoTo("goToBarracks", *goToBarracks);
-    unit->changeTask("goToBarracks");
+    marchOrder->setBehaviourIfSuccess([&unit]() {
+        unit->finishCurrentTask();
+    });
+
+    marchOrder->setBehaviourIfFail([&unit]() {
+        unit->finishCurrentTask();
+    });
+
+    unit->defineTaskGoTo("marchOrder", *marchOrder);
+    unit->changeTask("marchOrder");
+
     warriors[uniqueId] = unit;
-
-    std::cout << "Dodano wojownika!\n";
 }
 
 void PlayerData::addMoney(int money) {
@@ -214,27 +221,32 @@ std::map<std::string, Human*> &PlayerData::getChosenWarriors() {
 }
 
 void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
-    chosenWarriors.clear();
+    this->clearChosenWarriors();
 
     for (auto const& [id, warrior] : warriors) {
         if (rect.contains(warrior->getPosition())) {
+            warrior->setColor(255, 0, 0);
+
             chosenWarriors[id] = warrior;
         }
     }
 }
 
 void PlayerData::clearChosenWarriors() {
+    for (auto const& [id, warrior] : warriors) {
+        warrior->setColor(255, 255, 255);
+    }
+
     chosenWarriors.clear();
 }
 
 void PlayerData::giveGoToOrder(MapTile *tile) {
     for (auto const& [id, warrior] : chosenWarriors) {
-        warrior->resetCurrentTask();
+        auto task = warrior->getTask("marchOrder");
+        auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
 
-        TaskGoTo* goToOrder = new TaskGoTo("Going to barracks", warrior, tile->getCenterPosition(), "walk");
-
-        warrior->defineTaskGoTo("goToOrder", *goToOrder);
-        warrior->changeTask("goToOrder");;
+        marchTask->setPosition(tile->getCenterPosition());
+        warrior->changeTask("marchOrder");
     }
 }
 

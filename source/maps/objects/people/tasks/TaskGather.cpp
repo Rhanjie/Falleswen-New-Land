@@ -56,11 +56,11 @@ void TaskGather::executeTask() {
     }
 }
 
-void TaskGather::reset() {
+void TaskGather::forceFinish() {
     timer = 0;
     target = nullptr;
 
-    Task::reset();
+    Task::forceFinish();
 }
 
 MapObject *TaskGather::getTarget() {

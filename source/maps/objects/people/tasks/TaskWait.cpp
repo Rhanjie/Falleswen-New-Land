@@ -24,8 +24,8 @@ void TaskWait::executeTask() {
     }
 }
 
-void TaskWait::reset() {
+void TaskWait::forceFinish() {
     timer = 0;
 
-    Task::reset();
+    Task::forceFinish();
 }

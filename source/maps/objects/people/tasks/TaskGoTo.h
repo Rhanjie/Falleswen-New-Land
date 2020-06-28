@@ -21,6 +21,8 @@ public:
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);
 
+    void forceFinish() override;
+
 private:
     std::string targetId = "";
     sf::Vector2f newPosition;
@@ -41,8 +43,6 @@ private:
     void findNewPath(sf::Vector2f start, sf::Vector2f target);
 
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
-
-    void reset() override;
 };
 
 #endif //FALLESWEN_TASKGOTO_H

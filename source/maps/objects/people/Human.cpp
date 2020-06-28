@@ -64,7 +64,7 @@ void Human::update(bool exactUpdate) {
         if (currentTask != nullptr)
             currentTask->executeTask();
 
-        else this->animation->set("idle");
+        else this->setAnimation("idle");
     }
 
     else {
@@ -75,7 +75,7 @@ void Human::update(bool exactUpdate) {
             timeToWait = 0;
         }
 
-        else this->animation->set("idle");
+        else this->setAnimation("idle");
     }
 
     if (exactUpdate)
@@ -83,7 +83,9 @@ void Human::update(bool exactUpdate) {
 }
 
 void Human::setAnimation(const std::string &id) {
-    animation->set(id);
+    if (animation != nullptr && animation->getCurrAnimName() != id) {
+        animation->set(id);
+    }
 }
 
 void Human::setTileUnderFeet(MapTile *tile) {
@@ -165,6 +167,8 @@ void Human::defineTaskGoTo(const std::string &id, TaskGoTo &task) {
 void Human::changeTask(const std::string &id) {
     std::shared_ptr<Task> task = this->getTask(id);
 
+    //currentTask->forceFinish();
+
     if (task != nullptr) {
         currentTask = task;
         currentTask->start();
@@ -180,6 +184,8 @@ void Human::resetCurrentTask() {
 
 void Human::finishCurrentTask() {
     currentTask = nullptr;
+
+    setAnimation("idle");
 }
 
 std::shared_ptr<Task> Human::getTask(const std::string &id) {

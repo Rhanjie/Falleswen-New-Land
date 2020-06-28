@@ -29,6 +29,7 @@ public:
     void setMultiplier(float multiplier);
 
     bool finishTask();
+    virtual void forceFinish();
 
 protected:
     std::string id;
@@ -42,8 +43,6 @@ protected:
 
     bool executedFinishCode = false;
     Status status = UNFINISHED;
-
-    virtual void reset();
 };
 
 #endif //FALLESWEN_TASK_H

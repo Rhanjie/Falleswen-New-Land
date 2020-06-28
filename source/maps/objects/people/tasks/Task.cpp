@@ -20,7 +20,7 @@ void Task::registerForLua() {
 }
 
 void Task::start() {
-    this->reset();
+    this->forceFinish();
 }
 
 void Task::executeTask() {
@@ -30,7 +30,7 @@ void Task::executeTask() {
     executor->setAnimation(animationId);
 }
 
-void Task::reset() {
+void Task::forceFinish() {
     status = UNFINISHED;
     executedFinishCode = false;
 }

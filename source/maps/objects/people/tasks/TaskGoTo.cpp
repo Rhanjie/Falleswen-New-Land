@@ -29,11 +29,9 @@ void TaskGoTo::registerForLua() {
 void TaskGoTo::start() {
     Task::start();
 
-    if (!targetId.empty())
+    if (!targetId.empty()) {
         this->newPosition = this->findClosestObject(targetId, range);
-
-    if (status != UNFINISHED)
-        return;
+    }
 
     if (pathfinder == nullptr) {
         this->findNewPath(executor->getPosition(), newPosition);
@@ -218,7 +216,7 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     return nullptr;
 }
 
-void TaskGoTo::reset() {
+void TaskGoTo::forceFinish() {
     path.clear();
 
     pathfinder = nullptr;
@@ -228,7 +226,7 @@ void TaskGoTo::reset() {
     probability = 0;
     found = false;
 
-    Task::reset();
+    Task::forceFinish();
 }
 
 void TaskGoTo::setPosition(sf::Vector2f newPosition) {

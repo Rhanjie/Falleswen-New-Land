@@ -13,12 +13,12 @@ public:
     void start() override;
     void executeTask() override;
 
+    void forceFinish() override;
+
 private:
     float timer = 0;
 
     float timeToEnd = 0;
-
-    void reset() override;
 };
 
 #endif //FALLESWEN_TASKWAIT_H

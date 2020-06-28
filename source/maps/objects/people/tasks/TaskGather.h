@@ -16,6 +16,8 @@ public:
 
     static void registerForLua();
 
+    void forceFinish() override;
+
 private:
     //TODO: Fix clock
     double timer = 0;
@@ -24,8 +26,6 @@ private:
 
     std::string targetType = "";
     MapObject* target = nullptr;
-
-    void reset() override;
 };
 
 #endif //FALLESWEN_TASKGATHER_H

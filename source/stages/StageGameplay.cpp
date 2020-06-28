@@ -107,12 +107,9 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
                         player.chooseWarriorsUnderSelection(rect);
                         interaction.setSelectionMode(false);
-                        std::cout << "test: " << std::endl;
                     }
 
                     else if (!player.getChosenWarriors().empty()) {
-                        std::cout << "ILOSC: " << player.getChosenWarriors().size() << std::endl;
-
                         MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
 
                         player.giveGoToOrder(clickedTile);
