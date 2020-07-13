@@ -131,14 +131,14 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
 
     std::vector<MapTile*> tilesUnder = building->getTilesUnder();
 
-    Human* unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
-    TaskGoTo* marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getCenterPosition(), "walk");
+    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
+    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getCenterPosition(), "walk");
 
-    marchOrder->setBehaviourIfSuccess([&unit]() {
+    marchOrder->setBehaviourIfSuccess([unit]() {
         unit->finishCurrentTask();
     });
 
-    marchOrder->setBehaviourIfFail([&unit]() {
+    marchOrder->setBehaviourIfFail([unit]() {
         unit->finishCurrentTask();
     });
 
@@ -164,15 +164,15 @@ sf::Color PlayerData::getColor() {
     return color;
 }
 
-int PlayerData::getMoney() {
+int PlayerData::getMoney() const {
     return money;
 }
 
-int PlayerData::getPeople() {
+int PlayerData::getPeople() const {
     return people;
 }
 
-int PlayerData::getMaxPeople() {
+int PlayerData::getMaxPeople() const {
     return maxPeople;
 }
 
@@ -240,14 +240,43 @@ void PlayerData::clearChosenWarriors() {
     chosenWarriors.clear();
 }
 
-void PlayerData::giveGoToOrder(MapTile *tile) {
+bool PlayerData::giveGoToOrder(MapTile *tile) {
+    if (tile == nullptr) {
+        return false;
+    }
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr && object->getMovingBlock()) {
+        return false;
+    }
+
+    if (chosenWarriors.empty()) {
+        return false;
+    }
+
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
         auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
 
-        marchTask->setPosition(tile->getCenterPosition());
+        MapTile* newTile;
+        sf::Vector2f randomizePosition;
+
+        do {
+            randomizePosition = tile->getCenterPosition();
+            randomizePosition.x += float(rand() % 200 - 100) / 10.f;
+            randomizePosition.y += float(rand() % 100 - 50) / 10.f;
+
+            newTile = mapHandle->getTile(randomizePosition, Map::CheckType::WHOLE);
+            if (newTile != nullptr) {
+                object = newTile->getObjectOnTile();
+            }
+        } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
+
+        marchTask->setPosition(randomizePosition);
         warrior->changeTask("marchOrder");
     }
+
+    return true;
 }
 
 void PlayerData::levelUpBuildings(const std::string &type) {

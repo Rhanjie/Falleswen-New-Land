@@ -52,8 +52,9 @@ void TaskGoTo::start() {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (pathfinder == nullptr || status != UNFINISHED)
+    if (pathfinder == nullptr || status != UNFINISHED) {
         return;
+    }
 
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
@@ -73,28 +74,9 @@ void TaskGoTo::executeTask() {
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
-        sf::Vector2f moveOffset = sf::Vector2f(0, 0);
+        sf::Vector2f tilePoint = (path.size() == 1) ? newPosition : currentTile->getCenterPosition();
 
-        if (executor->getPosition().x < currentTile->getCenterPosition().x)
-            moveOffset.x = executorSpeed;
-        else if (executor->getPosition().x > currentTile->getCenterPosition().x)
-            moveOffset.x = -executorSpeed;
-
-        if (executor->getPosition().y < currentTile->getCenterPosition().y)
-            moveOffset.y = executorSpeed / 2;
-        else if (executor->getPosition().y > currentTile->getCenterPosition().y)
-            moveOffset.y = -executorSpeed / 2;
-
-        if (moveOffset != sf::Vector2f(0, 0))
-            executor->move(moveOffset);
-
-        if ((executor->getPosition().x < currentTile->getCenterPosition().x && executor->getPosition().x + executorSpeed > currentTile->getCenterPosition().x) ||
-            (executor->getPosition().x > currentTile->getCenterPosition().x && executor->getPosition().x - executorSpeed < currentTile->getCenterPosition().x))
-            executor->setPosition(sf::Vector2f(currentTile->getCenterPosition().x, executor->getPosition().y));
-
-        if ((executor->getPosition().y < currentTile->getCenterPosition().y && executor->getPosition().y + executorSpeed > currentTile->getCenterPosition().y) ||
-            (executor->getPosition().y > currentTile->getCenterPosition().y && executor->getPosition().y - executorSpeed < currentTile->getCenterPosition().y))
-            executor->setPosition(sf::Vector2f(executor->getPosition().x, currentTile->getCenterPosition().y));
+        this->moveToPosition(tilePoint);
 
         MapTile* tileUnderFeet = executor->getLowestTile();
         if (tileUnderFeet != currentTile && !path.empty()) {
@@ -107,19 +89,21 @@ void TaskGoTo::executeTask() {
         }
 
         //TODO: Slightly randomize workers' path
-        if (executor->getPosition() == currentTile->getCenterPosition()) {
+        if (executor->getPosition() == tilePoint) {
             path.erase(path.end() - 1);
 
             probability = 0;
 
             if (path.empty()) {
                 status = FINISHED;
+
                 return;
             }
 
             currentTile = path.back();
             if (currentTile == nullptr) {
                 status = FINISHED;
+
                 return;
             }
 
@@ -138,6 +122,50 @@ void TaskGoTo::executeTask() {
         status = BROKEN;
 
     //else pathfinder->update();
+}
+
+void TaskGoTo::moveToPosition(sf::Vector2f position) {
+    sf::Vector2f moveOffset = sf::Vector2f(0, 0);
+
+    if (executor->getPosition().x < position.x) {
+        moveOffset.x = executorSpeed;
+    }
+
+    else if (executor->getPosition().x > position.x) {
+        moveOffset.x = -executorSpeed;
+    }
+
+    if (executor->getPosition().y < position.y) {
+        moveOffset.y = executorSpeed / 2;
+    }
+
+    else if (executor->getPosition().y > position.y) {
+        moveOffset.y = -executorSpeed / 2;
+    }
+
+    if (moveOffset != sf::Vector2f(0, 0)) {
+        executor->move(moveOffset);
+    }
+
+    this->eliminateSpeedInccuracy(position);
+}
+
+void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f position) {
+    sf::Vector2f fixedPosition = executor->getPosition();
+
+    if ((executor->getPosition().x < position.x && executor->getPosition().x + executorSpeed > position.x) ||
+        (executor->getPosition().x > position.x && executor->getPosition().x - executorSpeed < position.x)) {
+        fixedPosition.x = position.x;
+    }
+
+    if ((executor->getPosition().y < position.y && executor->getPosition().y + executorSpeed > position.y) ||
+        (executor->getPosition().y > position.y && executor->getPosition().y - executorSpeed < position.y)) {
+        fixedPosition.y = position.y;
+    }
+
+    if (executor->getPosition() != fixedPosition) {
+        executor->setPosition(fixedPosition);
+    }
 }
 
 void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
@@ -214,6 +242,19 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     }
 
     return nullptr;
+}
+
+void TaskGoTo::reset() {
+    path.clear();
+
+    pathfinder = nullptr;
+    currentTile = nullptr;
+
+    executorSpeed = 0.0f;
+    probability = 0;
+    found = false;
+
+    Task::reset();
 }
 
 void TaskGoTo::forceFinish() {

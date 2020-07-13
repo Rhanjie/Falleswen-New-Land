@@ -60,6 +60,11 @@ Human::~Human() {
 }
 
 void Human::update(bool exactUpdate) {
+    /*if (currentTask == nullptr) {
+        std::cout << "Activity: Idle, Animation: " << animation->getCurrAnimName() << std::endl;
+    }
+    else std::cout << "Activity: " << this->currentTask->getId() << ", Animation: " << animation->getCurrAnimName() << std::endl;*/
+
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();
@@ -167,8 +172,6 @@ void Human::defineTaskGoTo(const std::string &id, TaskGoTo &task) {
 void Human::changeTask(const std::string &id) {
     std::shared_ptr<Task> task = this->getTask(id);
 
-    //currentTask->forceFinish();
-
     if (task != nullptr) {
         currentTask = task;
         currentTask->start();
@@ -178,14 +181,18 @@ void Human::changeTask(const std::string &id) {
 }
 
 void Human::resetCurrentTask() {
-    if (currentTask != nullptr)
+    if (currentTask != nullptr) {
         currentTask->start();
+    }
 }
 
 void Human::finishCurrentTask() {
-    currentTask = nullptr;
+    if (currentTask != nullptr) {
+        currentTask->forceFinish();
+        currentTask = nullptr;
+    }
 
-    setAnimation("idle");
+    this->setAnimation("idle");
 }
 
 std::shared_ptr<Task> Human::getTask(const std::string &id) {

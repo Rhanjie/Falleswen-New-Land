@@ -29,6 +29,8 @@ public:
     void setMultiplier(float multiplier);
 
     bool finishTask();
+
+    virtual void reset();
     virtual void forceFinish();
 
 protected:

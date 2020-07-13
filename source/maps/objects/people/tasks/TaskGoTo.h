@@ -21,6 +21,7 @@ public:
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);
 
+    void reset() override;
     void forceFinish() override;
 
 private:
@@ -38,6 +39,9 @@ private:
     float probability = 0;
     bool found = false;
     int range = 1;
+
+    void moveToPosition(sf::Vector2f position);
+    void eliminateSpeedInccuracy(sf::Vector2f position);
 
     sf::Vector2f findClosestObject(const std::string& id, int steps);
     void findNewPath(sf::Vector2f start, sf::Vector2f target);

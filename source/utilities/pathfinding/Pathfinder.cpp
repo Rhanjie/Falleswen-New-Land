@@ -131,13 +131,24 @@ int Pathfinder::countTotalCost(MapTile* tile) {
     difference.y = abs(difference.y) * cost;
 
     int heuristic = difference.x + difference.y;
-    if (tile->getNode(id)->getParent() != nullptr)
-        tile->getNode(id)->setMovementCost(tile->getNode(id)->getParent()->getMovementCost() + cost);
-    else tile->getNode(id)->setMovementCost(cost);
 
-    tile->getNode(id)->setHeuristicCost(heuristic);
+    Node* node = tile->getNode(id);
+    if (node == nullptr) {
+        Logger::debug("The node not found");
 
-    return heuristic + tile->getNode(id)->getMovementCost();
+        this->status = Status::NoPath;
+
+        return heuristic;
+    }
+
+    Node* parent = node->getParent();
+    if (parent != nullptr)
+        node->setMovementCost(parent->getMovementCost() + cost);
+    else node->setMovementCost(cost);
+
+    node->setHeuristicCost(heuristic);
+
+    return heuristic + node->getMovementCost();
 }
 
 int Pathfinder::findLowestScoreIndex() {

@@ -53,9 +53,9 @@ public:
     void addNewBuilding(const std::string& type);
 
     sf::Color getColor();
-    int getMoney();
-    int getPeople();
-    int getMaxPeople();
+    int getMoney() const;
+    int getPeople() const;
+    int getMaxPeople() const;
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
@@ -64,7 +64,7 @@ public:
     std::map<std::string, Human*> &getChosenWarriors();
     void chooseWarriorsUnderSelection(sf::FloatRect rect);
     void clearChosenWarriors();
-    void giveGoToOrder(MapTile* tile);
+    bool giveGoToOrder(MapTile* tile);
 
 protected:
     MessageLog messageLog;

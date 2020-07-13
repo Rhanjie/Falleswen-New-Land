@@ -20,7 +20,7 @@ void Task::registerForLua() {
 }
 
 void Task::start() {
-    this->forceFinish();
+    this->reset();
 }
 
 void Task::executeTask() {
@@ -31,8 +31,8 @@ void Task::executeTask() {
 }
 
 void Task::forceFinish() {
-    status = UNFINISHED;
-    executedFinishCode = false;
+    status = FINISHED;
+    executedFinishCode = true;
 }
 
 std::string Task::getId() {
@@ -49,6 +49,11 @@ void Task::setBehaviourIfSuccess(std::function<void()> ifSuccess) {
 
 void Task::setBehaviourIfFail(std::function<void()> ifFail) {
     this->ifFail = ifFail;
+}
+
+void Task::reset() {
+    status = UNFINISHED;
+    executedFinishCode = false;
 }
 
 bool Task::finishTask() {
