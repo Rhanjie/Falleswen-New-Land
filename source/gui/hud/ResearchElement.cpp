@@ -1,7 +1,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree) {
+ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree) {
     this->id = id;
     this->window = window;
     this->type = Type::SUMMER; //data["type"];
@@ -22,30 +22,30 @@ void ResearchElement::loadFromLua(sol::table& data) {
 }
 
 void ResearchElement::update(float scrollValue) {
-    sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
-
-    //TODO: Get content size when research tree was based on grid system
-    sf::Rect fixedRect = rect;
-    //fixedRect.top += (zoom - 0.5) * 100;
-    fixedRect.left += scrollValue * 500;
-
-    ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
-            &ResourceManager::getTexture("research"), nullptr, false);
-    if(state == ButtonState::HOVERED)
-        tree->setChosenElement(this);
-
-    else if(state == ButtonState::CLICKED)
-        this->activate();
-
-    sf::Color color = sf::Color(255, 255, 255, 30);
-    if (isActive)
-        color = sf::Color(255, 255, 255, 255);
-
-    UIRawImage(window, fixedRect, *texture, nullptr, color);
-    UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
-
-    sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
-    UIRawLabel(window, centerTextPosition, name);
+    //sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
+    //
+    ////TODO: Get content size when research tree was based on grid system
+    //sf::Rect fixedRect = rect;
+    ////fixedRect.top += (zoom - 0.5) * 100;
+    //fixedRect.left += scrollValue * 500;
+    //
+    //ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
+    //        &ResourceManager::getTexture("research"), nullptr, false);
+    //if(state == ButtonState::HOVERED)
+    //    tree->setChosenElement(this);
+    //
+    //else if(state == ButtonState::CLICKED)
+    //    this->activate();
+    //
+    //sf::Color color = sf::Color(255, 255, 255, 30);
+    //if (isActive)
+    //    color = sf::Color(255, 255, 255, 255);
+    //
+    //UIRawImage(window, fixedRect, *texture, nullptr, color);
+    //UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
+    //
+    //sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
+    //UIRawLabel(window, centerTextPosition, name);
 }
 
 //TODO: Improve or change this system

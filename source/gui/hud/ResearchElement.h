@@ -3,8 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../Gui.h"
-#include "../gui_layout.h"
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
 
@@ -12,7 +10,7 @@ class ResearchTree;
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER, BOTH};
-    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree);
+    ResearchElement(const std::string& id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree);
 
     void addParent(ResearchElement* parent);
     void addChildren(ResearchElement* children);
@@ -39,7 +37,7 @@ private:
     std::vector<ResearchElement*>childrens;
 
     ResearchTree* tree;
-    UIWindow *window = nullptr;
+    void *window = nullptr;
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;
     bool isActive = false;

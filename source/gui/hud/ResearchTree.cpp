@@ -1,8 +1,6 @@
 #include "ResearchTree.h"
 
-ResearchTree::ResearchTree(UIWindow *window) {
-    this->window = window;
-
+ResearchTree::ResearchTree(void) {
     this->loadScript();
 }
 
@@ -15,10 +13,10 @@ void ResearchTree::loadScript() {
 
         for(const auto& [rawId, data] : table) {
             std::string id = rawId.as<std::string>();
-            sf::FloatRect rect = sf::FloatRect(30, window->rect.height / 2, elementSize.x, elementSize.y);
+            sf::FloatRect rect = sf::FloatRect(30, 0.0f, elementSize.x, elementSize.y);
 
             sol::table elementData = (*lua)["research"][id];
-            elements[id] = new ResearchElement(id, rect, window, elementData, this);
+            elements[id] = new ResearchElement(id, rect, 0, elementData, this);
         }
 
         for(auto& [id, element] : elements) {

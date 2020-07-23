@@ -7,11 +7,7 @@
 #include "../../maps/objects/buildings/MapBuilding.h"
 #include "../../shared.h"
 
-#include "../Gui.h"
-#include "../gui_layout.h"
 #include "ResearchElement.h"
-
-#include "MessageLog.h"
 #include "ResearchTree.h"
 
 class Map;
@@ -33,12 +29,10 @@ public:
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
-    MenuButtonStatus getMenuButtonStatus();
+    //MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
     bool isEnableDebugCamera();
-
-    UIWindow *GetMessageLogWindow();
 private:
     sf::Vector2u windowSize;
 
@@ -65,31 +59,12 @@ private:
 
     std::vector<BuildMenuItem>unlocked_items;
 
-    struct WindowLayout {
-        UIWindow *toolbar, *map, *time, *selection, *pause, *research, *log, *debug, *build;
+    struct WindowLayout {      
         float resource_bar_width = 0.0f;
     };
 
     WindowLayout win_layout;
-
-    void SetupLayout(float width, float height);
-
-    void DrawToolbarWndow();
-    void DrawSelectionWindow();
-    void DrawTimeWindow();
-    void DrawMinimapWindow();
-    void DrawPauseWindow();
-    void DrawResearchWindow();
-    void DrawDebugWindow();
-    void DrawBuildWindow();
-    void DrawOverlay();
-
-    UIWindow *testWindow;
     void TestUI();
 };
-
-static float value = 0.0f;
-
-void GuiTest();
 
 #endif //IZOGAME_HUD_H

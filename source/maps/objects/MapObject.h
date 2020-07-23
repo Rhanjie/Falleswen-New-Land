@@ -6,8 +6,6 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
-#include "../../gui/Gui.h"
-
 class MapObject: public MapRenderedObject {
 public:
     MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
@@ -16,7 +14,7 @@ public:
 
     virtual void init();
     void update(bool exactUpdate) override;
-    virtual void drawUI(UIWindow *window, UILayout *layout);
+    //virtual void drawUI(UIWindow *window, UILayout *layout);
 
     static void registerForLua();
 

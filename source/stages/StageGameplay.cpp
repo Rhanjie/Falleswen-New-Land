@@ -20,7 +20,6 @@ void StageGameplay::start() {
 	camera.getView().setSize(newWidth, newHeight);
 	debug.camera = camera;
 
-    UIInitialize(newWidth, newHeight, "assets/fonts/Inconsolata-Regular.ttf");
     hud.init(map, window->getSize(), player);
 
     map.getInteraction().setChosenObject("cityHall");
@@ -40,10 +39,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-		UIProcessEvent(event);
-
-		if (!UIWantCaptureTextInput())
-		    hud.processEvent(event);
+		hud.processEvent(event);
 
         if (event.type == sf::Event::Closed)
             window->close();
@@ -61,8 +57,6 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             normalView.setSize(newWidth, newHeight);
             normalView.setCenter(newWidth / 2, newHeight / 2);
 
-            UISetProjection(newWidth, newHeight);
-
             camera.getView().setSize(newWidth, newHeight);
             hud.updateSize(sf::Vector2u(newWidth, newHeight));
         }
@@ -71,9 +65,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
-            if (UIWantCaptureTextInput() || UIWantCaptureMouse())
-                return;
-
+            
 			if (isHudInteracted == false) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
@@ -111,8 +103,6 @@ void StageGameplay::serve(GameManager &gameManager) {
 
         this->updatePauseMenu(gameManager);
 
-        UIUpdate(*window, sf::seconds(DeltaTime::get().getDt()).asSeconds());
-
         //TODO: Test gui elements
 		//GuiTest();
 
@@ -139,7 +129,6 @@ void StageGameplay::serve(GameManager &gameManager) {
         window->setView(normalView);
         window->draw(hud);
 
-		UIDraw(*window);
         window->display();
     }
 }
@@ -157,7 +146,7 @@ void StageGameplay::updateCamera() {
     if (debug.enableDebugCamera) {
         window->setView(debug.camera.getView());
 
-        if (!UIWantCaptureTextInput()) {
+        if (true) {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
                 camera.handleInput(fixedMousePosition);
 
@@ -170,9 +159,7 @@ void StageGameplay::updateCamera() {
 
     else {
         window->setView(camera.getView());
-        if (!UIWantCaptureTextInput()) {
-            camera.handleInput(fixedMousePosition);
-        }
+        camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
@@ -192,20 +179,20 @@ void StageGameplay::drawCameraRegion() {
     }
 }
 void StageGameplay::updatePauseMenu(GameManager &gameManager) {
-    switch (hud.getMenuButtonStatus()) {
-        case Hud::SAVE:
-            //gameManager.save("name")
-            break;
-        case Hud::LOAD:
-            //gameManager.load("name")
-            break;
-        case Hud::MAIN_MENU:
-            gameManager.switchToMenu();
-            break;
-        case Hud::EXIT:
-            window->close();
-            break;
-        default:
-            break;
-    }
+    //switch (hud.getMenuButtonStatus()) {
+    //    case Hud::SAVE:
+    //        //gameManager.save("name")
+    //        break;
+    //    case Hud::LOAD:
+    //        //gameManager.load("name")
+    //        break;
+    //    case Hud::MAIN_MENU:
+    //        gameManager.switchToMenu();
+    //        break;
+    //    case Hud::EXIT:
+    //        window->close();
+    //        break;
+    //    default:
+    //        break;
+    //}
 }

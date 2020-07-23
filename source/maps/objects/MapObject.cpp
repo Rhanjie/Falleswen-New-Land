@@ -179,16 +179,16 @@ void MapObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     MapRenderedObject::draw(target, states);
 }
 
-void MapObject::drawUI(UIWindow *window, UILayout *layout) {
-    if (drawUiFunction) {
-        auto result = drawUiFunction(*this, window, layout);
-
-        if (!result.valid()) {
-            sol::error err = result;
-            Logger::error(err.what());
-        }
-    }
-}
+//void MapObject::drawUI(UIWindow *window, UILayout *layout) {
+//    if (drawUiFunction) {
+//        auto result = drawUiFunction(*this, window, layout);
+//
+//        if (!result.valid()) {
+//            sol::error err = result;
+//            Logger::error(err.what());
+//        }
+//    }
+//}
 
 MapTile *MapObject::getLowestTile() {
     return (!this->getTilesUnder().empty() ? this->getTilesUnder().back() : nullptr);

@@ -3,7 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 #include "../maps/objects/people/Human.h"
-#include "../gui/hud/MessageLog.h"
 
 class MapBuilding;
 class MapCityHall;
@@ -57,12 +56,12 @@ public:
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
-    MessageLog &getMessageLog();
+    //MessageLog &getMessageLog();
 
     //TODO: Add getter
     std::map<std::string, Human*>humans;
 protected:
-    MessageLog messageLog;
+    //MessageLog messageLog;
     std::vector<MapBuilding*>buildings;
     //std::map<std::string, Human*>humans;
     sf::Color color = sf::Color::White;
