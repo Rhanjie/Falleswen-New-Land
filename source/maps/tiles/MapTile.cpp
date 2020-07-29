@@ -11,9 +11,11 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
     this->synchronized = synchronized;
 
     ExColor color(colorBase);
-    color.r += randInt(-colorVar.r / 2, colorVar.r / 2);
-    color.g += randInt(-colorVar.g / 2, colorVar.g / 2);
-    color.b += randInt(-colorVar.b / 2, colorVar.b / 2);
+    color.r += randInt(-colorVar.r / 2, colorVar.r / 2) - (int)(height * 3);
+    color.g += randInt(-colorVar.g / 2, colorVar.g / 2) - (int)(height * 3);
+    color.b += randInt(-colorVar.b / 2, colorVar.b / 2) - (int)(height * 3);
+
+    std::cout << height << std::endl;
 
     this->getSprite().setColor(color.getColor());
     this->setHeight(height);
