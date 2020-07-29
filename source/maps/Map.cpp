@@ -70,16 +70,43 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
+    std::vector<Human*>humansAboveBuilding;
+
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
             window.draw(tiles[i]);
 
-            for (auto& human : tiles[i].getHumans())
-                window.draw(*human);
-
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i])
+            if (object != nullptr && object->getLowestTile() == &tiles[i]) {
+                humansAboveBuilding.clear();
+
+                for (auto& tile : object->getTilesUnder()) {
+                    for (auto &human : tile->getHumans()) {
+                        sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                        auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                        auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                        if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
+                            humansAboveBuilding.emplace_back(human);
+                        }
+
+                        else window.draw(*human);
+                    }
+                }
+
                 window.draw(*object);
+
+                for (auto &human : humansAboveBuilding) {
+                    window.draw(*human);
+                }
+            }
+
+            else if (object == nullptr) {
+                for (auto& human : tiles[i].getHumans()) {
+                    window.draw(*human);
+                }
+            }
         }
     }
 
