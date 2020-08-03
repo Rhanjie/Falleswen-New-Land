@@ -53,6 +53,7 @@ protected:
     Animation* animation = nullptr;
 
     bool isDeleted = false;
+    bool useShadow = false;
 
     sol::protected_function initFunction;
     sol::protected_function updateFunction;

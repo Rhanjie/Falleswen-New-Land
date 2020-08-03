@@ -3,13 +3,18 @@ farmer = {
     rows = 4,
     maxColumns = 6,
     animations = {
-        idle = {0, 3, 1.0},
+        idle = {0, 6, 0.8},
         walk = {1, 6, 0.2},
         walkWithStuff = {2, 6, 0.15},
-        gather = {3, 4, 0.4}
+        gather = {3, 4, 0.2}
     },
 
     targetable = false,
     health = 5,
-    speed = 35
+    speed = 25,
+
+    useShadow = true,
+    shadowScale = 0.5,
+    shadowX = -3,
+    shadowY = -1
 }

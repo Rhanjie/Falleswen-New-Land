@@ -53,6 +53,8 @@ void TaskGather::executeTask() {
         }
 
         else status = BROKEN;
+
+        timer = 0;
     }
 }
 

@@ -60,10 +60,9 @@ Human::~Human() {
 }
 
 void Human::update(bool exactUpdate) {
-    /*if (currentTask == nullptr) {
-        std::cout << "Activity: Idle, Animation: " << animation->getCurrAnimName() << std::endl;
+    if (useShadow) {
+        shadow->setPosition(getPosition());
     }
-    else std::cout << "Activity: " << this->currentTask->getId() << ", Animation: " << animation->getCurrAnimName() << std::endl;*/
 
     if (timeToWait == 0) {
         if (currentTask != nullptr)

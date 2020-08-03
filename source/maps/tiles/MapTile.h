@@ -61,6 +61,9 @@ protected:
 
     bool synchronized = false;
     bool buildBlock = false;
+    bool colorReversed = false;
+
+    float colorMultipler = 1.0f;
     float height = 0;
     unsigned int index = 0;
 

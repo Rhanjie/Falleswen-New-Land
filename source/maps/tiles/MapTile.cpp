@@ -10,10 +10,12 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
     this->index = index;
     this->synchronized = synchronized;
 
+    int colorReversedInt = colorReversed ? -1 : 1;
+
     ExColor color(colorBase);
-    color.r += randInt(-colorVar.r / 2, colorVar.r / 2) - (int)(height * 3);
-    color.g += randInt(-colorVar.g / 2, colorVar.g / 2) - (int)(height * 3);
-    color.b += randInt(-colorVar.b / 2, colorVar.b / 2) - (int)(height * 3);
+    color.r += randInt(-colorVar.r / 2, colorVar.r / 2) - (int)(height * colorMultipler) * colorReversedInt;
+    color.g += randInt(-colorVar.g / 2, colorVar.g / 2) - (int)(height * colorMultipler) * colorReversedInt;
+    color.b += randInt(-colorVar.b / 2, colorVar.b / 2) - (int)(height * colorMultipler) * colorReversedInt;
 
     std::cout << height << std::endl;
 
@@ -121,6 +123,9 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
 
     sol::table data = lua[type];
 
+    colorMultipler = data.get_or("colorHeightMultipler", 1.0f);
+
+    colorReversed = data.get_or("colorReversed", false);
     buildBlock = data.get_or("buildBlock", false);
 
     if (buildBlock)

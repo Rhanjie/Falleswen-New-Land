@@ -1,15 +1,20 @@
 warrior = {
     textureType = "animation",
     rows = 4,
-    maxColumns = 4,
+    maxColumns = 6,
     animations = {
-        idle = {0, 2, 0.5},
-        walk = {1, 4, 0.25},
-        attack_1 = {2, 2, 0.5},
-        attack_2 = {3, 2, 0.5}
+        idle = {0, 3, 1.0},
+        walk = {1, 6, 0.2},
+        walkWithStuff = {2, 6, 0.15},
+        attack = {3, 4, 0.4}
     },
 
     targetable = true,
     health = 50,
-    speed = 50
+    speed = 45,
+
+    useShadow = true,
+    shadowScale = 0.5,
+    shadowX = -3,
+    shadowY = -1
 }
