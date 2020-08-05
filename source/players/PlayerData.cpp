@@ -225,7 +225,7 @@ void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
 
     for (auto const& [id, warrior] : warriors) {
         if (rect.contains(warrior->getPosition())) {
-            warrior->setColor(255, 0, 0);
+            warrior->setColorLua(255, 0, 0);
 
             chosenWarriors[id] = warrior;
         }
@@ -234,7 +234,7 @@ void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
 
 void PlayerData::clearChosenWarriors() {
     for (auto const& [id, warrior] : warriors) {
-        warrior->setColor(255, 255, 255);
+        warrior->setColorLua(255, 255, 255);
     }
 
     chosenWarriors.clear();

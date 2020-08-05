@@ -1,10 +1,7 @@
 #include "ExColor.h"
 
 ExColor::ExColor(sf::Color color) {
-    r = color.r;
-    g = color.g;
-    b = color.b;
-    a = color.a;
+    this->setColor(color);
 }
 
 sf::Color ExColor::getColor() {
@@ -18,6 +15,8 @@ void ExColor::setColor(sf::Color color) {
     g = color.g;
     b = color.b;
     a = color.a;
+
+    this->setInRange();
 }
 
 void ExColor::setInRange() {

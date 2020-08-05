@@ -10,11 +10,6 @@ void Map::generate() {
 
     std::string id;
     sf::Vector2f position;
-
-    sol::table rawColor;
-    sol::table rawColorVar;
-    ExColor mainColor;
-    ExColor colorScatter;
     Noise noise;
 
     float step = 50.f;
@@ -100,58 +95,25 @@ void Map::generate() {
             }
 
             position = Camera::getIsoPosition(sf::Vector2i(x,y));
-            mainColor.setColor(sf::Color::Black);
-            colorScatter.setColor(sf::Color::Black);
-
-            sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
-            if (lua[id] != sol::nil) {
-                sol::table data = lua[id];
-
-                if (data["colorBase"] != sol::nil) {
-                    rawColor = data["colorBase"];
-
-                    if (rawColor != sol::nil && rawColor.size() == 3) {
-                        mainColor.r = rawColor[1];
-                        mainColor.g = rawColor[2];
-                        mainColor.b = rawColor[3];
-                    }
-                }
-            }
 
             float newHeight = 0.f;
+            float heightMultipler = 80;
+
             if (id != "water" && height >= minHeight) {
-                newHeight = ((height - minHeight) * 80) + randInt(-2, 2);
-                mainColor.r += 50 - (int)newHeight;
+                newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/; //500
             }
 
-            else if (id == "water") {
-                mainColor.r -= 100 - (height * 220) + randInt(-2, 2);
-                mainColor.g -= 100 - (height * 220) + randInt(-2, 2);
-                mainColor.b -= 100 - (height * 220) + randInt(-2, 2);
+            tiles.emplace_back(MapTile((int)tiles.size(), id,
+                    ResourceManager::getTexture(id), position, this, newHeight));
+
+            if (id == "water") {
+                auto color = ExColor(tiles.back().getBaseColor());
+                color.r -= 150 - (height * 220) + randInt(-2, 2);
+                color.g -= 100 - (height * 220) + randInt(-2, 2);
+                color.b -= 100 - (height * 220) + randInt(-2, 2);
+
+                tiles.back().setColor(color.getColor());
             }
-
-            bool isSynchronized = false;
-            if (lua[id] != sol::nil) {
-                sol::table data = lua[id];
-
-                if (data["colorVariation"] != sol::nil) {
-                    rawColorVar = data["colorVariation"];
-
-                    if (rawColorVar != sol::nil && rawColorVar.size() == 3) {
-                        colorScatter.r = rawColorVar[1];
-                        colorScatter.g = rawColorVar[2];
-                        colorScatter.b = rawColorVar[3];
-                    }
-                }
-
-                if (data["textureType"] != sol::nil && data.get<std::string>("textureType") == "animation") {
-                    if (data["synchronizedAnim"] != sol::nil)
-                        isSynchronized = data["synchronizedAnim"];
-                }
-            }
-
-            tiles.emplace_back(MapTile((int)tiles.size(), id, ResourceManager::getTexture(id),
-                    position, this, mainColor.getColor(), colorScatter.getColor(), isSynchronized, newHeight));
         }
     }
 

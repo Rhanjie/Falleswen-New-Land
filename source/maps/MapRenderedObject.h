@@ -29,7 +29,8 @@ public:
 
     virtual void update(bool exactUpdate){};
 
-    void setColor(int r, int g, int b);
+    void setColorLua(int r, int g, int b, int a = 255);
+    void setColor(sf::Color color);
     void saveCurrentColor();
     void resetColor();
 

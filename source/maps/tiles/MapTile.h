@@ -11,8 +11,8 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            sf::Color colorBase, sf::Color colorVar, bool synchronized, float height = 0);
+    MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
+            sf::Vector2f position, Map* mapHandle, float height = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
@@ -24,6 +24,8 @@ public:
 
     MapObject* getObjectOnTile();
     void setObjectOnTile(MapObject *object);
+
+    sf::Color getBaseColor();
 
     void addHuman(Human* human);
     void removeHuman(Human *human);
@@ -63,6 +65,7 @@ protected:
     bool buildBlock = false;
     bool colorReversed = false;
 
+    sf::Color colorBase = sf::Color::White;
     float colorMultipler = 1.0f;
     float height = 0;
     unsigned int index = 0;

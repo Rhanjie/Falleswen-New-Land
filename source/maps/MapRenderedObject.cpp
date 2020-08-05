@@ -21,7 +21,7 @@ void MapRenderedObject::registerForLua() {
     lua->new_usertype<MapRenderedObject>(
             "MapRenderedObject", sol::constructors<>(),
             "type", sol::readonly_property(&MapRenderedObject::getType),
-            "setColor", &MapRenderedObject::setColor,
+            "setColor", &MapRenderedObject::setColorLua,
             "red", sol::readonly_property(&MapRenderedObject::getRedColor),
             "green", sol::readonly_property(&MapRenderedObject::getGreenColor),
             "blue", sol::readonly_property(&MapRenderedObject::getBlueColor)
@@ -91,8 +91,13 @@ Map *MapRenderedObject::getMapHandle() {
     return mapHandle;
 }
 
-void MapRenderedObject::setColor(int r, int g, int b) {
-    sprite.setColor(sf::Color(r, g, b));
+void MapRenderedObject::setColorLua(int r, int g, int b, int a) {
+    sprite.setColor(sf::Color(r, g, b, a));
+    this->saveCurrentColor();
+}
+
+void MapRenderedObject::setColor(sf::Color color) {
+    sprite.setColor(color);
     this->saveCurrentColor();
 }
 
