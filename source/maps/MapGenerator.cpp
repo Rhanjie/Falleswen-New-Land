@@ -26,10 +26,10 @@ void Map::generate() {
             step = 50.f;
             break;
         case Map::LAKES:
-            noise.setFrequency(1.0f);
+            noise.setFrequency(0.9f);
             noise.setOctaves(15);
             noise.setPersistence(0.5);
-            step = 25.f;
+            step = 45.f;
             break;
 
         case Map::ISLANDS:
@@ -40,12 +40,14 @@ void Map::generate() {
             break;
 
         case Map::DESERT:
-            noise.setFrequency(1);
+            noise.setFrequency(0.7);
             noise.setOctaves(15);
             noise.setPersistence(0.5);
             step = 30.f;
             break;
     }
+
+    step *= ((float)(size + 2) * 0.5f);
 
     for (int y = 0; y < sizeY; y++) {
         for (int x = 0; x < sizeX; x++) {
@@ -59,7 +61,6 @@ void Map::generate() {
 
                     if      (height <= minHeight)   id = "water";
                     else if (height <= 0.55f)       id = "beach";
-                    else if (height <= 0.56f)       id = "dirt";
                     else                            id = "grass";
 
                     break;
@@ -68,8 +69,7 @@ void Map::generate() {
                     minHeight = 0.35f;
 
                     if      (height <= minHeight)   id = "water";
-                    else if (height <= 0.45f)       id = "beach";
-                    else if (height <= 0.50f)       id = "dirt";
+                    else if (height <= 0.44f)       id = "dirt";
                     else                            id = "grass";
 
                     break;
@@ -97,14 +97,14 @@ void Map::generate() {
             position = Camera::getIsoPosition(sf::Vector2i(x,y));
 
             float newHeight = 0.f;
-            float heightMultipler = 80;
+            float heightMultipler = 350 * ((float)(size + 2) * 0.6f);
 
             if (id != "water" && height >= minHeight) {
                 newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/; //500
             }
 
             tiles.emplace_back(MapTile((int)tiles.size(), id,
-                    ResourceManager::getTexture(id), position, this, newHeight));
+                    ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100));
 
             if (id == "water") {
                 auto color = ExColor(tiles.back().getBaseColor());
@@ -210,7 +210,7 @@ void Map::generatePlants() {
                         probability[0] = 0;
                         probability[1] = 10;
                         probability[2] = 2;
-                    } else if (type == "sand") {
+                    } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
                         probability[1] = 0;
                         probability[2] = 0;
@@ -228,7 +228,7 @@ void Map::generatePlants() {
                         probability[0] = 0;
                         probability[1] = 20;
                         probability[2] = 5;
-                    } else if (type == "sand") {
+                    } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
                         probability[1] = 0;
                         probability[2] = 0;

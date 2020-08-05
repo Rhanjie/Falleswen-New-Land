@@ -12,7 +12,7 @@ public:
     enum State {NotCollision, Collision};
 
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
-            sf::Vector2f position, Map* mapHandle, float height = 0);
+            sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
@@ -68,6 +68,7 @@ protected:
     sf::Color colorBase = sf::Color::White;
     float colorMultipler = 1.0f;
     float height = 0;
+    float heightMultipler = 1;
     unsigned int index = 0;
 
     void loadLuaValues(const ExTexture &texture) override;

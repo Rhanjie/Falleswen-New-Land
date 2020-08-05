@@ -14,13 +14,13 @@ Map::Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hu
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
-    this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
-    this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    this->resourcesNum = resourcesNum;  //LITTLE, MEDIUM, HIGH
+    this->size = size;
+    this->type = type;
+    this->resourcesNum = resourcesNum;
 
-    if      (this->size == SMALL)   sizeX = sizeY = 35;
-    else if (this->size == MEDIUM)  sizeX = sizeY = 80;
-    else if (this->size == BIG)     sizeX = sizeY = 150;
+    if      (this->size == SMALL)   sizeX = sizeY = 70;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 140;
+    else if (this->size == BIG)     sizeX = sizeY = 200;
     else if (this->size == HUGE)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
@@ -42,12 +42,13 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     mapInteraction.selectTileAndObject(this, mousePosition);
 
     //TODO: Improve performance
-    firstIndex = this->getTileIndex(
-            sf::Vector2f(view.getCenter().x + view.getSize().x / 2,
-                         view.getCenter().y - view.getSize().y / 2));
-    lastIndex  = this->getTileIndex(
-            sf::Vector2f(view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
-                         view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
+    firstIndex = this->getTileIndex(sf::Vector2f(
+            view.getCenter().x + view.getSize().x / 2,
+            view.getCenter().y - view.getSize().y / 2));
+
+    lastIndex  = this->getTileIndex(sf::Vector2f(
+            view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
+            view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {

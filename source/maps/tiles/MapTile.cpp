@@ -4,10 +4,11 @@
 #include "../objects/people/Human.h"
 
 MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
-        sf::Vector2f position, Map* mapHandle, float height)
+        sf::Vector2f position, Map* mapHandle, float height, float heightMultipler)
         : MapRenderedObject(type, texture, position, mapHandle) {
 
     this->index = index;
+    this->heightMultipler = heightMultipler;
     this->setHeight(height);
     this->loadLuaValues(texture);
 
@@ -156,10 +157,9 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
     int colorReversedInt = colorReversed ? -1 : 1;
 
     ExColor color(colorBase);
-    std::cout << height << " and " << colorMultipler << std::endl;
-    color.r += randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt;
-    color.g += randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt;
-    color.b += randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt;
+    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
 
     if (color.r < colorMinLimit.r) color.r = colorMinLimit.r;
     if (color.g < colorMinLimit.g) color.g = colorMinLimit.g;
