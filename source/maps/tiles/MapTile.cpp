@@ -156,18 +156,10 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
 
     int colorReversedInt = colorReversed ? -1 : 1;
 
-    ExColor color(colorBase);
+    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
     color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
     color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
     color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-
-    if (color.r < colorMinLimit.r) color.r = colorMinLimit.r;
-    if (color.g < colorMinLimit.g) color.g = colorMinLimit.g;
-    if (color.b < colorMinLimit.b) color.b = colorMinLimit.b;
-
-    if (color.r > colorMaxLimit.r) color.r = colorMaxLimit.r;
-    if (color.g > colorMaxLimit.g) color.g = colorMaxLimit.g;
-    if (color.b > colorMaxLimit.b) color.b = colorMaxLimit.b;
 
     this->setColor(color.getColor());
 }
