@@ -43,7 +43,7 @@ void Map::generate() {
             noise.setFrequency(0.7);
             noise.setOctaves(15);
             noise.setPersistence(0.5);
-            step = 30.f;
+            step = 40.f;
             break;
     }
 
@@ -100,7 +100,7 @@ void Map::generate() {
             float heightMultipler = 350 * ((float)(size + 2) * 0.6f);
 
             if (id != "water" && height >= minHeight) {
-                newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/; //500
+                newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
             }
 
             tiles.emplace_back(MapTile((int)tiles.size(), id,
