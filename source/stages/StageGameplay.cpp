@@ -61,6 +61,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             hud.updateSize(sf::Vector2u(newWidth, newHeight));
         }
 
+        if (hud.ShouldDiscardInput()) { break; }
+
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
@@ -126,8 +128,16 @@ void StageGameplay::serve(GameManager &gameManager) {
 		this->drawCameraRegion();
 
 		/* HUD */
-        window->setView(normalView);
-        window->draw(hud);
+        //window->setView(normalView);
+
+        // update the view to the new size of the window
+        {
+            sf::Vector2f size = (sf::Vector2f)window->getSize();
+            sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
+            window->setView(sf::View(visibleArea));
+        }
+
+        hud.Draw(*window);
 
         window->display();
     }

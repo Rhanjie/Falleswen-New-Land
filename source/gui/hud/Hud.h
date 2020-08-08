@@ -10,11 +10,14 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
+#include "../../UserInterface/UserInterface.h"
+
 class Map;
-class Hud : public sf::Drawable {
+class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
+    ~Hud(void);
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
     void update(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
@@ -33,7 +36,14 @@ public:
 
     Minimap &getMinimap();
     bool isEnableDebugCamera();
+
+    void Draw(sf::RenderTarget &target);
+    int32_t ShouldDiscardInput(void);
 private:
+    sf::FloatRect GetAnchoredPos(float x, float y, float width, float height, int32_t flags);
+
+    Interface::UserInterface GUI;
+    
     sf::Vector2u windowSize;
 
     Minimap minimap;
@@ -46,9 +56,9 @@ private:
     bool debugMode;
     bool enableDebugCamera = false;
 
-    MenuButtonStatus menuButtonStatus = NONE;   
+    sf::Font font;
 
-    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    MenuButtonStatus menuButtonStatus = NONE;
 
     void SetupDefaultTheme();
 
@@ -58,13 +68,6 @@ private:
     };
 
     std::vector<BuildMenuItem>unlocked_items;
-
-    struct WindowLayout {      
-        float resource_bar_width = 0.0f;
-    };
-
-    WindowLayout win_layout;
-    void TestUI();
 };
 
 #endif //IZOGAME_HUD_H

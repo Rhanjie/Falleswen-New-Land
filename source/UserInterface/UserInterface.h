@@ -1,0 +1,72 @@
+#pragma once
+#include "Renderer.h"
+#include "Window.h"
+
+namespace Interface
+{
+    typedef int32_t Hash;
+
+    struct SortBufferEntry
+    {
+        Window *Wnd;
+    };
+
+    class UserInterface
+    {
+        sf::Vector2f CursorPosition;
+
+        static constexpr int32_t MouseButtonCount = 2;
+        int32_t MouseButtonPressed[MouseButtonCount];
+        int32_t MouseButtonDown[MouseButtonCount];
+        sf::Vector2f CursorOffset;
+
+        Hash Focus;
+
+        static constexpr int32_t MaxWindowCount = 32;
+        int32_t WindowCount;
+        Window WindowList[MaxWindowCount];
+        SortBufferEntry SortBuffer[MaxWindowCount];
+        int32_t NextWindowID;
+
+        Window *CurrentWindow;
+
+        const sf::Font *DefaultFont;
+
+        static constexpr int32_t HashStackSize = 16;
+        int32_t HashStackIndex;
+        Hash HashStack[HashStackSize];
+
+        //Window *HoveredWindow;
+        int32_t HoveredWindowID;
+
+        int32_t FindHoveredWindowID(void);
+        void EndFrame(void);
+
+        Window *CreateWindow(sf::FloatRect position, const char *name);
+        void FocusWindow(Window *window);
+        Window *FindWindow(const char *name);
+        void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
+    public:
+        void SetDefaultFont(const sf::Font &font);
+        void Initialize(void);
+        void Free(void);
+
+        void DispatchEvent(const sf::Event &event);
+        void Update(void);
+        void Draw(sf::RenderTarget &target);
+        
+        Hash GetHash(const char *key);
+
+        int32_t BeginWindow(const char *name, sf::FloatRect rect);
+        void EndWindow(void);
+
+        sf::Vector2f GetWindowSize(void);
+
+        int32_t Button(sf::FloatRect position, const char *label);
+
+        void PushID(const char *str);
+        void PopID(void);
+
+        int32_t ShouldDiscardMouseInput();
+    };
+}
