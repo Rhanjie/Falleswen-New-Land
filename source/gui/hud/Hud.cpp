@@ -39,6 +39,19 @@ void Hud::processEvent(const sf::Event &event) {
 
     }
 
+    if (event.type == sf::Event::MouseWheelScrolled)
+    {
+        if(event.mouseWheelScroll.delta > 0.0f)
+        {
+            minimap.scale(1.1f);
+        }
+
+        if(event.mouseWheelScroll.delta < 0.0f)
+        {
+            minimap.scale(0.9f);
+        }
+    }
+
     GUI.DispatchEvent(event);
 }
 
@@ -47,9 +60,11 @@ void Hud::update(float deltaTime) {
 
     if (GUI.BeginWindow("1", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
     {
+        GUI.Image(sf::FloatRect(sf::Vector2f(0.0f, 0.0f), GUI.GetWindowSize()), minimap.getSprite().getTexture());  
         GUI.EndWindow();
     }
 
+#if 0
     if (GUI.BeginWindow("2", sf::FloatRect(95.0f, 45.0f, 85.0f, 85.0f)))
     {
         if (GUI.Button(sf::FloatRect(5.0f, 5.0f, 65.0f, 17.0f), "Button 1"))
@@ -74,21 +89,29 @@ void Hud::update(float deltaTime) {
 
         GUI.EndWindow();
     }
+#endif
 
-    if (GUI.BeginWindow("4", sf::FloatRect(50.0f, 50.0f, 150.0f, 250.0f)))
+    if (GUI.BeginWindow("4", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
     {
-        sf::Vector2f size(GUI.GetWindowSize().x, 17.0f);
-        
-        float y = 0.0f;
-        for (int32_t index = 0; index < unlocked_items.size(); index++)
-        {
-            BuildMenuItem *item = &unlocked_items[index];
-            if (GUI.Button(sf::FloatRect(sf::Vector2f(0.0f, y), size), item->name.c_str()))
-            {
-                map->getInteraction().setChosenObject(item->name);
-            }
+        float window_width = GUI.GetWindowSize().x;
+        scrollValue = GUI.ScrollbarH(sf::FloatRect(0.0f, 51.0f, window_width, 15.0f), "Scroll", 600.0f, window_width, scrollValue);
 
-            y += size.y;
+        float scroll_offset = scrollValue * window_width;
+
+        {
+            sf::FloatRect at = sf::FloatRect(0.0f, 0.0f, 50.0f, 50.0f);
+            at.left -= scroll_offset;
+
+            for (int32_t index = 0; index < unlocked_items.size(); index++)
+            {
+                BuildMenuItem *item = &unlocked_items[index];
+                if (GUI.Button(at, item->name.c_str(), &item->texture))
+                {
+                    map->getInteraction().setChosenObject(item->name);
+                }
+
+                at.left += at.width;
+            }
         }
 
         GUI.EndWindow();

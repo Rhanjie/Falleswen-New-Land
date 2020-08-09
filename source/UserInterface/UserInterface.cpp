@@ -5,6 +5,8 @@ using namespace Interface;
 #include <string.h>
 #include <assert.h>
 
+#include "Rect.cpp"
+
 void UserInterface::SetDefaultFont(const sf::Font& font)
 {
     DefaultFont = &font;
@@ -95,14 +97,14 @@ void UserInterface::EndFrame(void)
 #include "MurmurHash3.h"
 Hash UserInterface::GetHash(const char* key)
 {
-    int32_t seed = 0;
-    if (HashStackIndex > 0)
-    {
-        seed = HashStack[HashStackIndex - 1];
-    }
+    return GetHash(key, strlen(key));
+}
 
+Hash UserInterface::GetHash(const void* data, size_t length)
+{
     Hash result = 0;
-    MurmurHash3_x86_32(key, (int32_t)strlen(key), seed, &result);
+    MurmurHash3_x86_32(data, length,
+        HashStackIndex > 0 ? HashStack[HashStackIndex - 1] : 0, &result);
 
     return result;
 }
@@ -165,8 +167,7 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
     assert(CurrentWindow);
 
     int32_t can_be_hovered =
-        HoveredWindowID == CurrentWindow->ID ||
-        !HoveredWindowID;
+        HoveredWindowID == CurrentWindow->ID;
 
     if (Focus == hash)
     {
@@ -190,7 +191,8 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
             if (MouseButtonPressed[0])
             {               
                 Focus = hash;
-                CursorOffset = CursorPosition - CurrentWindow->GetPosition();
+
+                CursorOffset = (CursorPosition - sf::Vector2f(bounds.left, bounds.top));
             }
         }
     }
@@ -246,7 +248,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
         buffer->AddQuad(rect, border_color, 0);
 
         float x = rect.left + 8.0f;
-        buffer->AddText(CurrentWindow->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
+        //buffer->AddText(CurrentWindow->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
     }
 
     // Border
@@ -284,26 +286,78 @@ sf::Vector2f UserInterface::GetWindowSize(void)
     return result;
 }
 
-int32_t UserInterface::Button(sf::FloatRect position, const char* label)
+void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture)
 {
-    int32_t result = 0;
+    assert(CurrentWindow);
+    
+    Window *window = CurrentWindow;
+    position = window->ClientToScreen(position);
 
+    CommandBuffer *buffer = &window->CmdBuffer;
+    buffer->AddQuad(position, sf::Color::White, texture);
+}
+
+int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)
+{    
     assert(CurrentWindow);
     Window *window = CurrentWindow;
     position = window->ClientToScreen(position);
 
+    int32_t result = 0;
+
     int32_t hovered = 0, pressed = 0;
     ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
     
-    sf::Color color = sf::Color(45, 45, 45);
+    sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
     if(hovered) { color = sf::Color(80, 80, 80); }
     if(pressed) { color = sf::Color(91, 37, 151); };
 
     CommandBuffer *buffer = &window->CmdBuffer;   
-    buffer->AddQuad(position, color, 0);
+    buffer->AddQuad(position, color, texture);
+
+    buffer->PushClipRect(position);
     buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, DefaultFont);
-    
+    buffer->PopClipRect();
+
     return result;
+}
+
+float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float content_size, float view_size, float value)
+{
+    assert(CurrentWindow);
+    Window *window = CurrentWindow;
+    position = window->ClientToScreen(position);
+
+    sf::Color thumb_color = sf::Color::Red;
+    sf::FloatRect thumb_rect = position;
+    if (content_size > view_size)
+    {
+        thumb_rect.width *= (1.0f - ((content_size - view_size) / view_size));
+    }
+
+    float scroll_area = position.width - thumb_rect.width;
+    thumb_rect.left += scroll_area * value;
+
+    int32_t pressed = 0;
+    ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0);
+    if (pressed)
+    {
+        thumb_color = sf::Color::White;
+
+        sf::Vector2f relative = CursorPosition - RectPos(position);
+        value = (relative.x - CursorOffset.x) / scroll_area;
+
+        // clamp
+        value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+
+        //printf("%f\n", CursorOffset.x);
+    }
+
+    CommandBuffer *buffer = &window->CmdBuffer;
+    buffer->AddQuad(position, sf::Color::Blue, 0);
+    buffer->AddQuad(thumb_rect, thumb_color, 0);
+
+    return value;
 }
 
 void UserInterface::PushID(const char* str)

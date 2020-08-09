@@ -56,13 +56,16 @@ namespace Interface
         void Draw(sf::RenderTarget &target);
         
         Hash GetHash(const char *key);
+        Hash GetHash(const void *data, size_t length);
 
         int32_t BeginWindow(const char *name, sf::FloatRect rect);
         void EndWindow(void);
 
         sf::Vector2f GetWindowSize(void);
 
-        int32_t Button(sf::FloatRect position, const char *label);
+        void Image(sf::FloatRect position, const sf::Texture *texture);
+        int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
+        float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
 
         void PushID(const char *str);
         void PopID(void);

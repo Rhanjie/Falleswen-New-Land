@@ -9,6 +9,8 @@ using namespace Interface;
 
 #include <SFML/OpenGL.hpp>
 
+#include "Rect.cpp"
+
 #define PRINT_DEBUG_LOGS
 #ifdef PRINT_DEBUG_LOGS
 #define LOG(Format, ...) printf(Format, __VA_ARGS__)
@@ -149,6 +151,11 @@ void CommandBuffer::AddClipRect(sf::FloatRect bounds)
 
 void CommandBuffer::PushClipRect(sf::FloatRect bounds)
 {
+    if (ClipRectStackIndex > 0)
+    {
+        bounds = IntersectRects(ClipRectStack[ClipRectStackIndex - 1], bounds);
+    }
+
     AddClipRect(bounds);
 
     assert(ClipRectStackIndex < ClipRectStackSize);
@@ -160,13 +167,13 @@ void CommandBuffer::PopClipRect(void)
     assert(ClipRectStackIndex > 0);
 
     sf::FloatRect bounds;
-    if (ClipRectStackIndex == 1)
+    if (ClipRectStackIndex <= 1)
     {
         bounds = sf::FloatRect(0.0f, 0.0f, 5000.0f, 5000.0f);
     }
     else
     {
-        bounds = ClipRectStack[ClipRectStackIndex - 1];
+        bounds = ClipRectStack[ClipRectStackIndex - 2];
     }
 
     ClipRectStackIndex--;
