@@ -17,7 +17,8 @@ class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
-    ~Hud(void);
+    Hud(void);
+
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
     void update(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);

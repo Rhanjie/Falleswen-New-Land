@@ -1,14 +1,14 @@
 #include "Hud.h"
 
-Hud::~Hud(void) {
-    GUI.Free();
+Hud::Hud(void) :
+    GUI(font)
+{
+
 }
 
-void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData) {
+void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
+{
     font.loadFromFile("assets/fonts/Roboto-Light.ttf");
-
-    GUI.Initialize();
-    GUI.SetDefaultFont(font);
 
     this->SetupDefaultTheme();
 

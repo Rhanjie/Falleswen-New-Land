@@ -7,9 +7,15 @@ using namespace Interface;
 
 #include "Rect.cpp"
 
-void UserInterface::SetDefaultFont(const sf::Font& font)
+UserInterface::UserInterface(const sf::Font& font)
 {
+    Initialize();
     DefaultFont = &font;
+}
+
+UserInterface::~UserInterface(void)
+{
+    Free();
 }
 
 void UserInterface::Initialize(void)

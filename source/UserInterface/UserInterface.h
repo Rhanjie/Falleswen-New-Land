@@ -46,10 +46,12 @@ namespace Interface
         void FocusWindow(Window *window);
         Window *FindWindow(const char *name);
         void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
-    public:
-        void SetDefaultFont(const sf::Font &font);
+
         void Initialize(void);
         void Free(void);
+    public:
+        UserInterface(const sf::Font &font);
+        ~UserInterface(void);
 
         void DispatchEvent(const sf::Event &event);
         void Update(void);
