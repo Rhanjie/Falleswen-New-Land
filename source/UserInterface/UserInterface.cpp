@@ -286,7 +286,7 @@ sf::Vector2f UserInterface::GetWindowSize(void)
     return result;
 }
 
-void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture)
+void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color)
 {
     assert(CurrentWindow);
     
@@ -294,7 +294,7 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture)
     position = window->ClientToScreen(position);
 
     CommandBuffer *buffer = &window->CmdBuffer;
-    buffer->AddQuad(position, sf::Color::White, texture);
+    buffer->AddQuad(position, color, texture);
 }
 
 int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)

@@ -58,39 +58,67 @@ void Hud::processEvent(const sf::Event &event) {
 void Hud::update(float deltaTime) {
     GUI.Update();
 
+    // Minimap
     if (GUI.BeginWindow("1", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
     {
         GUI.Image(sf::FloatRect(sf::Vector2f(0.0f, 0.0f), GUI.GetWindowSize()), minimap.getSprite().getTexture());  
         GUI.EndWindow();
     }
 
-#if 0
-    if (GUI.BeginWindow("2", sf::FloatRect(95.0f, 45.0f, 85.0f, 85.0f)))
+    // Research
+    if(GUI.BeginWindow("2", sf::FloatRect(100.0f, 100.0f, 400.0f, 400.0f)))
     {
-        if (GUI.Button(sf::FloatRect(5.0f, 5.0f, 65.0f, 17.0f), "Button 1"))
         {
-
+            float h = 10.0f;
+            float w = GUI.GetWindowSize().x;
+            float y = GUI.GetWindowSize().y - h;
+            researchScroll = GUI.ScrollbarH(sf::FloatRect(0.0f, y, w, h), "Scroll", w + 200.0f, w, researchScroll);
         }
-
-        if (GUI.Button(sf::FloatRect(5.0f, 25.0f, 65.0f, 17.0f), "Button 2"))
+        
+        for (auto const& [index, element] : researchTree->getElements())
         {
-
+            element->update(-researchScroll, GUI);
         }
 
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("3", sf::FloatRect(255.0f, 25.0f, 300.0f, 120.0f)))
+    // Menu
+    if (GUI.BeginWindow("3", sf::FloatRect(250.0f, 15.0f, 120.0f, 64.0f)))
     {
-        if (GUI.Button(sf::FloatRect(25.0f, 25.0f, 50.0f, 50.0f), "Button 1"))
+        float w = GUI.GetWindowSize().x;
+        float h = 16.0f;
+        float y = 0.0f;
+        float advance = h;
+
+        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Return to menu"))
         {
-            
+            menuButtonStatus = MAIN_MENU;
         }
+        y += advance;
+
+        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Exit"))
+        {
+            menuButtonStatus = EXIT;
+        }
+        y += advance;
+
+        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Save"))
+        {
+            menuButtonStatus = SAVE;
+        }
+        y += advance;
+
+        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Load"))
+        {
+            menuButtonStatus = LOAD;
+        }
+        y += advance;
 
         GUI.EndWindow();
     }
-#endif
 
+    // Buildings
     if (GUI.BeginWindow("4", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
     {
         float window_width = GUI.GetWindowSize().x;

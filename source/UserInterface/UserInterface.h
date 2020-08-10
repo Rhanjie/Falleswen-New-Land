@@ -63,7 +63,7 @@ namespace Interface
 
         sf::Vector2f GetWindowSize(void);
 
-        void Image(sf::FloatRect position, const sf::Texture *texture);
+        void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
         int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
 

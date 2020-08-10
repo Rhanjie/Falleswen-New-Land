@@ -5,6 +5,7 @@
 
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
+#include "../../UserInterface/UserInterface.h"
 
 class ResearchTree;
 class ResearchElement {
@@ -18,7 +19,7 @@ public:
     std::vector<ResearchElement*>& getParents();
     std::vector<ResearchElement*>& getChildrens();
 
-    void update(float scrollValue);
+    void update(float scrollValue, Interface::UserInterface &GUI);
     void activate();
 
     void updatePosition();

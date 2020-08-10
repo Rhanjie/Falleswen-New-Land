@@ -21,31 +21,18 @@ void ResearchElement::loadFromLua(sol::table& data) {
     effectFunction = data["effect"];
 }
 
-void ResearchElement::update(float scrollValue) {
-    //sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
-    //
-    ////TODO: Get content size when research tree was based on grid system
-    //sf::Rect fixedRect = rect;
-    ////fixedRect.top += (zoom - 0.5) * 100;
-    //fixedRect.left += scrollValue * 500;
-    //
-    //ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
-    //        &ResourceManager::getTexture("research"), nullptr, false);
-    //if(state == ButtonState::HOVERED)
-    //    tree->setChosenElement(this);
-    //
-    //else if(state == ButtonState::CLICKED)
-    //    this->activate();
-    //
-    //sf::Color color = sf::Color(255, 255, 255, 30);
-    //if (isActive)
-    //    color = sf::Color(255, 255, 255, 255);
-    //
-    //UIRawImage(window, fixedRect, *texture, nullptr, color);
-    //UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
-    //
-    //sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
-    //UIRawLabel(window, centerTextPosition, name);
+void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
+    //TODO: Get content size when research tree was based on grid system
+    sf::Rect fixedRect = rect;
+    fixedRect.top += 115.0f;
+    fixedRect.left += scrollValue * 500;
+
+    if (GUI.Button(fixedRect, name.c_str(), &ResourceManager::getTexture("research")))
+    {
+        activate();
+    }
+
+    GUI.Image(fixedRect, texture, isActive ? sf::Color::White : sf::Color(255, 255, 255, 30));
 }
 
 //TODO: Improve or change this system

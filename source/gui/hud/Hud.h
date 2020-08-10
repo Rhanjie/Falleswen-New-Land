@@ -69,6 +69,7 @@ private:
 
     std::vector<BuildMenuItem>unlocked_items;
     float scrollValue = 0.0f;
+    float researchScroll = 0.0f;
 };
 
 #endif //IZOGAME_HUD_H
