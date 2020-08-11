@@ -58,15 +58,14 @@ void Hud::processEvent(const sf::Event &event) {
 void Hud::update(float deltaTime) {
     GUI.Update();
 
-    // Minimap
-    if (GUI.BeginWindow("1", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
+#if 1
+    if (GUI.BeginWindow("MAP", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
     {
         GUI.Image(sf::FloatRect(sf::Vector2f(0.0f, 0.0f), GUI.GetWindowSize()), minimap.getSprite().getTexture());  
         GUI.EndWindow();
     }
 
-    // Research
-    if(GUI.BeginWindow("2", sf::FloatRect(100.0f, 100.0f, 400.0f, 400.0f)))
+    if(GUI.BeginWindow("RESEARCH", sf::FloatRect(100.0f, 100.0f, 400.0f, 400.0f)))
     {
         {
             float h = 10.0f;
@@ -84,7 +83,7 @@ void Hud::update(float deltaTime) {
     }
 
     // Menu
-    if (GUI.BeginWindow("3", sf::FloatRect(250.0f, 15.0f, 120.0f, 64.0f)))
+    if (GUI.BeginWindow("MENU", sf::FloatRect(250.0f, 15.0f, 120.0f, 64.0f)))
     {
         float w = GUI.GetWindowSize().x;
         float h = 16.0f;
@@ -119,7 +118,7 @@ void Hud::update(float deltaTime) {
     }
 
     // Buildings
-    if (GUI.BeginWindow("4", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
+    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
     {
         float window_width = GUI.GetWindowSize().x;
         scrollValue = GUI.ScrollbarH(sf::FloatRect(0.0f, 51.0f, window_width, 15.0f), "Scroll", 600.0f, window_width, scrollValue);
@@ -144,6 +143,7 @@ void Hud::update(float deltaTime) {
 
         GUI.EndWindow();
     }
+#endif
 }
 
 void Hud::Draw(sf::RenderTarget& target)

@@ -23,8 +23,11 @@ void CommandBuffer::Create(void)
     assert(!Commands);
 
     Size = 0;
-    Capacity = 0x4000;
+    Capacity = 5 * 1024 * 1024;
     Commands = (int8_t *)malloc(Capacity);
+
+    LOG("[INFO]  : CommandBuffer::Create() Size=%iMB\n",
+        Capacity / 1024 / 1024);
 }
 
 void CommandBuffer::Flush(void)
@@ -78,14 +81,13 @@ inline static void DrawClipRect(sf::RenderTarget& target, const RenCommandClipRe
         (GLsizei)bounds.width, (GLsizei)bounds.height);
 }
 
-void CommandBuffer::Draw(sf::RenderTarget& target) const
+void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderCommand* last)
 {
     glEnable(GL_SCISSOR_TEST);
-    
-#if 0
-    for (int32_t index = 0; index < CommandCount; index++)
+
+    RenderCommand *command = first;
+    while (command != last)
     {
-        RenderCommand *command = Commands + index;
         switch (command->Type)
         {
             case RenderCommandType::Quad:
@@ -98,28 +100,6 @@ void CommandBuffer::Draw(sf::RenderTarget& target) const
                 DrawText(target, (RenCommandText *)command);
             } break;
 
-            case RenderCommandType::ClipRect:
-            {
-                DrawClipRect(target, (RenCommandClipRect *)command);
-            } break;
-        }
-    }
-#endif
-    RenderCommand *command = (RenderCommand *)Commands;
-    while (command != (RenderCommand*)(Commands + Size))
-    {
-        switch (command->Type)
-        {
-            case RenderCommandType::Quad:
-            {
-                DrawQuad(target, (RenCommandQuad *)command);
-            } break;
-            
-            case RenderCommandType::Text:
-            {
-                DrawText(target, (RenCommandText *)command);
-            } break;
-            
             case RenderCommandType::ClipRect:
             {
                 DrawClipRect(target, (RenCommandClipRect *)command);
@@ -130,6 +110,11 @@ void CommandBuffer::Draw(sf::RenderTarget& target) const
     }
 
     glDisable(GL_SCISSOR_TEST);
+}
+
+RenderCommand* CommandBuffer::End(void)
+{
+    return (RenderCommand *)(Commands + Size);
 }
 
 #define Push(Type) (RenCommand##Type *)PushCommand(RenderCommandType::Type, sizeof(RenCommand##Type))

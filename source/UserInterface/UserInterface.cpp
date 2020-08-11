@@ -22,15 +22,12 @@ void UserInterface::Initialize(void)
 {
     memset(this, 0, sizeof(UserInterface));
     NextWindowID = 1;
+    CmdBuffer.Create();
 }
 
 void UserInterface::Free(void)
 {
-    for (int32_t index = 0; index < WindowCount; index++)
-    {
-        Window *window = WindowList + index;
-        window->CmdBuffer.Destroy();
-    }
+    CmdBuffer.Destroy();
 }
 
 void UserInterface::DispatchEvent(const sf::Event& event)
@@ -84,7 +81,7 @@ void UserInterface::Draw(sf::RenderTarget& target)
     for (int32_t index = 0; index < WindowCount; index++)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        entry->Wnd->CmdBuffer.Draw(target);
+        CommandBuffer::Draw(target, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
     }
 
     EndFrame();
@@ -92,6 +89,8 @@ void UserInterface::Draw(sf::RenderTarget& target)
 
 void UserInterface::EndFrame(void)
 {
+    CmdBuffer.Flush();
+
     for(int32_t index = 0; index < MouseButtonCount; index++)
     {
         MouseButtonPressed[index] = 0;
@@ -120,7 +119,6 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name)
     assert(WindowCount < MaxWindowCount);
     Window *result = WindowList + WindowCount++;
     result->Name = name;
-    result->CmdBuffer.Create();
     result->OutlineThickness = 2.0f;
     result->TitlebarHeight = 18.0f;
     result->ClientArea = position;
@@ -215,6 +213,9 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
         CurrentWindow = CreateWindow(rect, name);
     }
 
+
+    CurrentWindow->FirstCommand = CmdBuffer.End();
+
     // Focus
     {
         if (MouseButtonPressed[0])
@@ -242,8 +243,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
     }
 
     // Render
-    CommandBuffer *buffer = &CurrentWindow->CmdBuffer;
-    buffer->Flush();
+    CommandBuffer *buffer = &CmdBuffer;
 
     sf::Color border_color = sf::Color(0, 122, 204);
     if(title_bar_pressed) { border_color = sf::Color(129, 68, 192); }
@@ -254,7 +254,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
         buffer->AddQuad(rect, border_color, 0);
 
         float x = rect.left + 8.0f;
-        //buffer->AddText(CurrentWindow->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
+        buffer->AddText(CurrentWindow->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
     }
 
     // Border
@@ -278,7 +278,10 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
 void UserInterface::EndWindow(void)
 {
     assert(CurrentWindow);
-    CurrentWindow->CmdBuffer.PopClipRect();
+
+    CmdBuffer.PopClipRect();
+    CurrentWindow->CmdBufferEnd = CmdBuffer.End();
+
     CurrentWindow = 0;
     
     PopID();
@@ -299,7 +302,7 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
     Window *window = CurrentWindow;
     position = window->ClientToScreen(position);
 
-    CommandBuffer *buffer = &window->CmdBuffer;
+    CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);
 }
 
@@ -318,7 +321,7 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
     if(hovered) { color = sf::Color(80, 80, 80); }
     if(pressed) { color = sf::Color(91, 37, 151); };
 
-    CommandBuffer *buffer = &window->CmdBuffer;   
+    CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);
 
     buffer->PushClipRect(position);
@@ -359,7 +362,7 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
         //printf("%f\n", CursorOffset.x);
     }
 
-    CommandBuffer *buffer = &window->CmdBuffer;
+    CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, sf::Color::Blue, 0);
     buffer->AddQuad(thumb_rect, thumb_color, 0);
 

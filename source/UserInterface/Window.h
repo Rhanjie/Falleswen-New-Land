@@ -11,9 +11,12 @@ namespace Interface
 
         const char *Name;
         sf::FloatRect ClientArea;
-        CommandBuffer CmdBuffer;
+        
+        RenderCommand *FirstCommand;
+        RenderCommand *CmdBufferEnd;
 
         int32_t ID;
+        uint64_t LastFrameActive;
 
         sf::FloatRect GetTitleBarRect(void);
         sf::Vector2f GetPosition(void);

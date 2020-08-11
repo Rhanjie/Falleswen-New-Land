@@ -62,12 +62,12 @@ namespace Interface
         static constexpr int32_t ClipRectStackSize = 8;
         int32_t ClipRectStackIndex;
         sf::FloatRect ClipRectStack[ClipRectStackSize];
-    public:
+
+    public:       
         void Create(void);
         void Destroy(void);
 
         void Flush(void);
-        void Draw(sf::RenderTarget &target) const;
 
         void *PushCommand(RenderCommandType type, size_t size);
 
@@ -77,5 +77,8 @@ namespace Interface
 
         void PushClipRect(sf::FloatRect bounds);
         void PopClipRect(void);
+
+        static void Draw(sf::RenderTarget &target, RenderCommand *first, RenderCommand *last);
+        RenderCommand *End(void);
     };
 }

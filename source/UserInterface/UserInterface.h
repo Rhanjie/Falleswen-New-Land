@@ -22,6 +22,8 @@ namespace Interface
 
         Hash Focus;
 
+        CommandBuffer CmdBuffer;
+
         static constexpr int32_t MaxWindowCount = 32;
         int32_t WindowCount;
         Window WindowList[MaxWindowCount];
