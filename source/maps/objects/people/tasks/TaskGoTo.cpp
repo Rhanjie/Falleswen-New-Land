@@ -234,8 +234,8 @@ unsigned int TaskGoTo::findClosestObject(const std::string &id, int steps) {
 MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id) {
     auto map = executor->getMapHandle();
 
-    int index = map->getIndexFromMapCoords(tiledPosition);
-    MapTile* tile = tile = map->getTile(index);
+    unsigned int checkedIndex = map->getIndexFromMapCoords(tiledPosition);
+    MapTile* tile = tile = map->getTile(checkedIndex);
 
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();

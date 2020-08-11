@@ -24,8 +24,10 @@ void TaskGather::registerForLua() {
 void TaskGather::start() {
     Task::start();
 
-    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+    auto map = executor->getMapHandle();
+
+    unsigned int index = executor->getTileIndex();
+    target = map->getTile(index)->getObjectOnTile();
 
     if (target == nullptr || target->getType() != targetType)
         status = BROKEN;
@@ -42,8 +44,10 @@ void TaskGather::executeTask() {
     timer += 1 * DeltaTime::getDt();
 
     if (timer >= howLong * multiplier) {
-        unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-        target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+        auto map = executor->getMapHandle();
+
+        unsigned int index = executor->getTileIndex();
+        target = map->getTile(index)->getObjectOnTile();
 
         if (target != nullptr) {
             if (remove)
@@ -66,9 +70,11 @@ void TaskGather::forceFinish() {
 }
 
 MapObject *TaskGather::getTarget() {
-    //TODO: Target nullptr if deleted code below
-    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+    //TODO: Target nullptr if code below is deleted
+    auto map = executor->getMapHandle();
+
+    unsigned int index = executor->getTileIndex();
+    target = map->getTile(index)->getObjectOnTile();
 
     return target;
 }

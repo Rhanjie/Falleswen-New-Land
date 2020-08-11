@@ -91,14 +91,14 @@ void Human::setAnimation(const std::string &id) {
 
 void Human::setTileUnderFeet(MapTile *tile) {
     if(tile != nullptr && tile != tilesUnder[0]) {
+        lastTiledPosition = positionOnTile;
+
         tilesUnder[0]->removeHuman(this);
         tilesUnder.clear();
         tilesUnder.emplace_back(tile);
         tilesUnder[0]->addHuman(this);
 
-        lastTiledPosition = mapHandle->getMapCoordsFromIndex(tile->getIndex());
-
-        //tilesUnder[0]->setColor(randInt(50, 200), randInt(50, 200), randInt(50, 200));
+        positionOnTile = mapHandle->getMapCoordsFromIndex(tile->getIndex());
     }
 }
 
@@ -119,8 +119,10 @@ sf::Vector2f Human::getPosition() const {
 }
 
 void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x, newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y);
-    positionOnTile = Camera::getMapPosition(newPosition);
+    sprite.setPosition(
+       newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x,
+       newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y
+    );
 }
 
 std::string Human::getName() {

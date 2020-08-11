@@ -107,9 +107,10 @@ void Pathfinder::exploreNeighbors(int index) {
             }
 
             if (neighbor != nullptr) {
-                bool isTheSameObstacle = neighbor->getObjectOnTile() == tile->getObjectOnTile()
-                        || neighbor->getObjectOnTile() == start->getObjectOnTile()
-                        || neighbor->getObjectOnTile() == target->getObjectOnTile();
+                bool isTheSameObstacle = (
+                    neighbor->getObjectOnTile() == start->getObjectOnTile() ||
+                    neighbor->getObjectOnTile() == target->getObjectOnTile()
+                );
 
                 if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
                     float difference = tile->getHeight() - neighbor->getHeight();

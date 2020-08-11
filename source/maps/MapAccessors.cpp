@@ -21,7 +21,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
         index = (int)(tiles.size() - 1);
 
     float height = tiles[index].getHeight();
-    //position.x += height / 2;
+    position.x += height / 2;
     position.y += height;
 
     tiledPosition = Camera::getMapPosition(position);
