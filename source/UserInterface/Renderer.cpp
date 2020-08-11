@@ -22,15 +22,16 @@ void CommandBuffer::Create(void)
 {
     assert(!Commands);
 
-    CommandCount = 0;
-    Capacity = 2;
-    Commands = (RenderCommand *)malloc(sizeof(RenderCommand) * Capacity);
+    Size = 0;
+    Capacity = 0x4000;
+    Commands = (int8_t *)malloc(Capacity);
 }
 
 void CommandBuffer::Flush(void)
 {
+    Size = 0;
     CommandCount = 0;
-
+    
     assert(ClipRectStackIndex == 0);
 }
 
@@ -81,6 +82,7 @@ void CommandBuffer::Draw(sf::RenderTarget& target) const
 {
     glEnable(GL_SCISSOR_TEST);
     
+#if 0
     for (int32_t index = 0; index < CommandCount; index++)
     {
         RenderCommand *command = Commands + index;
@@ -102,25 +104,45 @@ void CommandBuffer::Draw(sf::RenderTarget& target) const
             } break;
         }
     }
+#endif
+    RenderCommand *command = (RenderCommand *)Commands;
+    while (command != (RenderCommand*)(Commands + Size))
+    {
+        switch (command->Type)
+        {
+            case RenderCommandType::Quad:
+            {
+                DrawQuad(target, (RenCommandQuad *)command);
+            } break;
+            
+            case RenderCommandType::Text:
+            {
+                DrawText(target, (RenCommandText *)command);
+            } break;
+            
+            case RenderCommandType::ClipRect:
+            {
+                DrawClipRect(target, (RenCommandClipRect *)command);
+            } break;
+        }
+
+        command = (RenderCommand *)((int8_t *)command + command->Size);
+    }
 
     glDisable(GL_SCISSOR_TEST);
 }
 
-#define Push(Type) (RenCommand##Type *)PushCommand(RenderCommandType::Type)
+#define Push(Type) (RenCommand##Type *)PushCommand(RenderCommandType::Type, sizeof(RenCommand##Type))
 
-void* CommandBuffer::PushCommand(RenderCommandType type)
+void* CommandBuffer::PushCommand(RenderCommandType type, size_t size)
 {
-    //assert(CommandCount < Capacity);
-    if (CommandCount >= Capacity)
-    {
-        Capacity *= 2;
-        Commands = (RenderCommand *)realloc(Commands, sizeof(RenderCommand) * Capacity);
+    assert(Size + size < Capacity);
 
-        LOG("CommandBuffer realloc, new capacity: %i\n", Capacity);
-    }
+    RenderCommand *result = (RenderCommand *)(Commands + Size);
+    *result = {type, size};
 
-    RenderCommand *result = Commands + CommandCount++;
-    *result = {type};
+    Size += size;
+    CommandCount++;
 
     return result;
 }
@@ -135,12 +157,13 @@ void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Tex
 
 void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font)
 {
-    RenCommandText *command = Push(Text);
+    RenCommandText *command = (RenCommandText *)PushCommand(RenderCommandType::Text, sizeof(RenCommandText) + strlen(text));
     command->Font = font;
     command->FillColor = color;
     command->Position = position;
-    command->Text = text;
     command->CharacterSize = character_size;
+    
+    strcpy(command->Text, text);
 }
 
 void CommandBuffer::AddClipRect(sf::FloatRect bounds)
