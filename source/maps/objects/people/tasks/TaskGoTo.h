@@ -9,7 +9,7 @@
 class Human;
 class TaskGoTo: public Task {
 public:
-    TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, int index, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, const std::string& animationId = "walk");
 
     void start() override;
@@ -17,7 +17,7 @@ public:
 
     static void registerForLua();
 
-    void setPosition(sf::Vector2f newPosition);
+    void setIndex(int index);
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);
 
@@ -26,7 +26,7 @@ public:
 
 private:
     std::string targetId = "";
-    sf::Vector2f newPosition;
+    int index;
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
@@ -43,8 +43,8 @@ private:
     void moveToPosition(sf::Vector2f position);
     void eliminateSpeedInccuracy(sf::Vector2f position);
 
-    sf::Vector2f findClosestObject(const std::string& id, int steps);
-    void findNewPath(sf::Vector2f start, sf::Vector2f target);
+    unsigned int findClosestObject(const std::string& id, int steps);
+    void findNewPath(int start, int target);
 
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
 };

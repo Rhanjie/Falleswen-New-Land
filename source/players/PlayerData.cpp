@@ -132,7 +132,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     std::vector<MapTile*> tilesUnder = building->getTilesUnder();
 
     auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
-    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getCenterPosition(), "walk");
+    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getIndex(), "walk");
 
     marchOrder->setBehaviourIfSuccess([unit]() {
         unit->finishCurrentTask();
@@ -272,7 +272,9 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
             }
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
-        marchTask->setPosition(randomizePosition);
+        int index = mapHandle->getTileIndex(randomizePosition);
+        //marchTask->setPosition(randomizePosition);
+        marchTask->setIndex(index);
         warrior->changeTask("marchOrder");
     }
 

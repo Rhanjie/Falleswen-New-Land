@@ -2,10 +2,10 @@
 #include "../Human.h"
 #include "../../../../utilities/Camera.h"
 
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, sf::Vector2f newPosition, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->setPosition(newPosition);
+    this->setIndex(index);
 }
 
 TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId)
@@ -20,7 +20,7 @@ void TaskGoTo::registerForLua() {
     lua->new_usertype<TaskGoTo>(
             "TaskGoTo", sol::constructors<
                     TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
-                    TaskGoTo(const std::string&, Human*, sf::Vector2f, const std::string&)>(),
+                    TaskGoTo(const std::string&, Human*, int, const std::string&)>(),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
     );
@@ -29,12 +29,14 @@ void TaskGoTo::registerForLua() {
 void TaskGoTo::start() {
     Task::start();
 
+    auto map = executor->getMapHandle();
+
     if (!targetId.empty()) {
-        this->newPosition = this->findClosestObject(targetId, range);
+        this->index = this->findClosestObject(targetId, range);
     }
 
     if (pathfinder == nullptr) {
-        this->findNewPath(executor->getPosition(), newPosition);
+        this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
 
         std::thread findPathThread(&Pathfinder::execute, pathfinder);
         findPathThread.detach();
@@ -42,7 +44,7 @@ void TaskGoTo::start() {
         executor->setAnimation("idle");
     }
 
-    if (sf::Vector2i(executor->getPosition()) == sf::Vector2i(newPosition)) {
+    if (executor->getTileIndex() == index) {
         status = FINISHED;
 
         return;
@@ -74,7 +76,8 @@ void TaskGoTo::executeTask() {
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
-        sf::Vector2f tilePoint = (path.size() == 1) ? newPosition : currentTile->getCenterPosition();
+        //sf::Vector2f tilePoint = (path.size() == 1) ? tilePosition : currentTile->getSurfaceCenter();
+        sf::Vector2f tilePoint = currentTile->getCenterPosition();
 
         this->moveToPosition(tilePoint);
 
@@ -110,7 +113,7 @@ void TaskGoTo::executeTask() {
             MapObject* objectOnTile = currentTile->getObjectOnTile();
             if (objectOnTile != nullptr && objectOnTile != previousObject
              && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
-                this->findNewPath(executor->getPosition(), newPosition);
+                this->findNewPath(executor->getTileIndex(), index);
 
                 std::thread findPathThread(&Pathfinder::execute, pathfinder);
                 findPathThread.detach();
@@ -168,23 +171,21 @@ void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f position) {
     }
 }
 
-void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
+void TaskGoTo::findNewPath(int start, int target) {
     unsigned int index = 0;
     MapTile* tile = nullptr;
 
-    Map *map = executor->getOwner()->getMapHandle();
-    std::string uniqueId = executor->getName() + std::to_string(start.x) + std::to_string(start.y) +
-                           std::to_string(randInt(1000)) + std::to_string(target.x) + std::to_string(target.y);
+    Map *map = executor->getMapHandle();
+    std::string uniqueId = executor->getName() + std::to_string(start) +
+                           std::to_string(randInt(1000)) + std::to_string(target);
 
     pathfinder = new Pathfinder(uniqueId, *map);
 
-    index = map->getTileIndex(start);
-    tile = map->getTile(index);
+    tile = map->getTile(start);
     pathfinder->setStart(*tile);
     previousObject = tile->getObjectOnTile();
 
-    index = map->getTileIndex(target);
-    tile = map->getTile(index);
+    tile = map->getTile(target);
     pathfinder->setTarget(*tile);
     pathfinder->setRange(10000);
     targetObject = tile->getObjectOnTile();
@@ -193,46 +194,48 @@ void TaskGoTo::findNewPath(sf::Vector2f start, sf::Vector2f target) {
     found = false;
 }
 
-sf::Vector2f TaskGoTo::findClosestObject(const std::string &id, int steps) {
-    sf::Vector2i tiledPosition = Camera::getMapPosition(executor->getPosition());
+unsigned int TaskGoTo::findClosestObject(const std::string &id, int steps) {
+    sf::Vector2i tiledPosition = executor->getTiledPosition();
 
     for (int step = 1; step < steps + 1; step++) {
         for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
             MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x - step, y), id);
 
             if (tile != nullptr)
-                return tile->getCenterPosition();
+                return tile->getIndex();
         }
 
         for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
             MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x + step, y), id);
 
             if (tile != nullptr)
-                return tile->getCenterPosition();
+                return tile->getIndex();
         }
 
         for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
             MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y - step), id);
 
             if (tile != nullptr)
-                return tile->getCenterPosition();
+                return tile->getIndex();
         }
 
         for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
             MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y + step), id);
 
             if (tile != nullptr)
-                return tile->getCenterPosition();
+                return tile->getIndex();
         }
     }
 
     status = BROKEN;
-    return executor->getPosition();
+    return executor->getTilesUnder().back()->getIndex();
 }
 
 MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id) {
-    sf::Vector2f position = Camera::getIsoPosition(sf::Vector2i(tiledPosition.x, tiledPosition.y));
-    MapTile* tile = executor->getOwner()->getMapHandle()->getTile(position, Map::RECT);
+    auto map = executor->getMapHandle();
+
+    int index = map->getIndexFromMapCoords(tiledPosition);
+    MapTile* tile = tile = map->getTile(index);
 
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();
@@ -270,9 +273,9 @@ void TaskGoTo::forceFinish() {
     Task::forceFinish();
 }
 
-void TaskGoTo::setPosition(sf::Vector2f newPosition) {
+void TaskGoTo::setIndex(int index) {
     this->targetId = "";
-    this->newPosition = newPosition;
+    this->index = index;
 }
 
 void TaskGoTo::setTargetId(const std::string &targetId) {

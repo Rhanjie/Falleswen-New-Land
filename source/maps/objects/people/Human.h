@@ -44,6 +44,7 @@ public:
     PlayerData* getOwner();
     std::string getName();
     float getSpeed() const;
+    int getTileIndex();
 
     void wait(float seconds);
 

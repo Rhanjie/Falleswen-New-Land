@@ -60,6 +60,7 @@ void MapTile::registerForLua() {
     lua->new_usertype<MapTile>(
             "MapTile", sol::constructors<>(),
             "centerPosition", sol::readonly_property(&MapTile::getCenterPosition),
+            "index", sol::readonly_property(&MapTile::index),
             "setDefaultColor", &MapTile::setDefaultColor,
             sol::base_classes, sol::bases<MapRenderedObject>()
 
@@ -235,9 +236,18 @@ std::vector<Human*>& MapTile::getHumans() {
 }
 
 sf::Vector2f MapTile::getCenterPosition() const {
+    //sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
+    //sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 16);
+
     return sf::Vector2f(
             sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
-            sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 10);
+            sprite.getPosition().y + 16);
+}
+
+sf::Vector2f MapTile::getSurfaceCenter() const {
+    return sf::Vector2f(
+            sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
+            sprite.getPosition().y + 16);
 }
 
 sf::Color MapTile::getBaseColor() {

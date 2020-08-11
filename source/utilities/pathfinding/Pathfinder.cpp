@@ -72,6 +72,7 @@ void Pathfinder::exploreNeighbors(int index) {
     MapTile* tile = *(openList.begin() + index);
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
+
     tile->addNewPathfind(id);
     tile->setNodeState(id, Node::ClosedList);
 
@@ -106,17 +107,25 @@ void Pathfinder::exploreNeighbors(int index) {
             }
 
             if (neighbor != nullptr) {
-                if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
-                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                            openList.push_back(neighbor);
-                            neighbor->addNewPathfind(id);
-                            openList.back()->setNodeState(id, Node::OpenList);
+                bool isTheSameObstacle = neighbor->getObjectOnTile() == tile->getObjectOnTile()
+                        || neighbor->getObjectOnTile() == start->getObjectOnTile()
+                        || neighbor->getObjectOnTile() == target->getObjectOnTile();
 
-                            openList.back()->getNode(id)->setMovementCost(currentCost);
-                            openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
-                            openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
-                            openList.back()->setParent(id, closedList.back());
+                if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
+                    float difference = tile->getHeight() - neighbor->getHeight();
+
+                    if (difference > -15 && difference < 15) {
+                        if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                            if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                                openList.push_back(neighbor);
+                                neighbor->addNewPathfind(id);
+                                openList.back()->setNodeState(id, Node::OpenList);
+
+                                openList.back()->getNode(id)->setMovementCost(currentCost);
+                                openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
+                                openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
+                                openList.back()->setParent(id, closedList.back());
+                            }
                         }
                     }
                 }
@@ -134,7 +143,7 @@ int Pathfinder::countTotalCost(MapTile* tile) {
 
     Node* node = tile->getNode(id);
     if (node == nullptr) {
-        Logger::debug("The node not found");
+        Logger::debug("The node is not found");
 
         this->status = Status::NoPath;
 
@@ -188,7 +197,7 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
 
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
-            //tile->setColor(255, 0, 0);
+            tile->setColorLua(255, 0, 0);
 
             tile = tile->getParent(id);
         }

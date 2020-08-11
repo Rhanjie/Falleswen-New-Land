@@ -21,7 +21,6 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
         index = (int)(tiles.size() - 1);
 
     float height = tiles[index].getHeight();
-    //float height = heights[index];
     //position.x += height / 2;
     position.y += height;
 

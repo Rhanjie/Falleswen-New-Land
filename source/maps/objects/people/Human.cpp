@@ -6,7 +6,7 @@
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
+    : MapObject(type, uniqueId, ResourceManager::getTexture(type), tilesUnder.back()->getCenterPosition(), mapHandle, tilesUnder, false) {
     this->loadLuaValues(ResourceManager::getTexture(type));
 
     this->animation = new Animation(ResourceManager::getTexture(type));
@@ -25,10 +25,7 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->name = names[randInt(10)] + " " + surnames[randInt(10)];
     //this->sprite.setColor(this->owner->getColor());
 
-    this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
-
-    this->setTileUnderFeet(tilesUnder[0]);
+    this->setTileUnderFeet(tilesUnder.back());
 }
 
 void Human::registerForLua() {
@@ -132,6 +129,10 @@ std::string Human::getName() {
 
 float Human::getSpeed() const {
     return speed;
+}
+
+int Human::getTileIndex() {
+    return tilesUnder.back()->getIndex();
 }
 
 PlayerData *Human::getOwner() {
