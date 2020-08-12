@@ -32,6 +32,11 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
         activate();
     }
 
+    if (GUI.IsHovered())
+    {
+        tree->setChosenElement(this);
+    }
+
     GUI.Image(fixedRect, texture, isActive ? sf::Color::White : sf::Color(255, 255, 255, 30));
 }
 

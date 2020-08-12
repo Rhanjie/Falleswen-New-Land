@@ -5,27 +5,21 @@ using namespace Interface;
 #include <string.h>
 #include <assert.h>
 
+#include <stdarg.h>
+
 #include "Rect.cpp"
 
-UserInterface::UserInterface(const sf::Font& font)
-{
-    Initialize();
-    DefaultFont = &font;
-}
-
-UserInterface::~UserInterface(void)
-{
-    Free();
-}
-
-void UserInterface::Initialize(void)
+UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font)
 {
     memset(this, 0, sizeof(UserInterface));
     NextWindowID = 1;
     CmdBuffer.Create();
+
+    DefaultFont = &font;
+    RenderTarget = &target;
 }
 
-void UserInterface::Free(void)
+UserInterface::~UserInterface(void)
 {
     CmdBuffer.Destroy();
 }
@@ -52,6 +46,11 @@ void UserInterface::DispatchEvent(const sf::Event& event)
                 }
             }
         } break;
+
+        case sf::Event::KeyPressed:
+        {
+            PressedKey = event.key.code;
+        } break;
     }
 }
 
@@ -71,17 +70,20 @@ int32_t UserInterface::FindHoveredWindowID(void)
     return result;
 }
 
-void UserInterface::Update(void)
+void UserInterface::Begin(void)
 {
     HoveredWindowID = FindHoveredWindowID();
 }
 
-void UserInterface::Draw(sf::RenderTarget& target)
+void UserInterface::End(void)
 {
     for (int32_t index = 0; index < WindowCount; index++)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        CommandBuffer::Draw(target, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
+        if(entry->Wnd->LastFrameActive == FrameCount)
+        {
+            CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
+        }
     }
 
     EndFrame();
@@ -91,12 +93,16 @@ void UserInterface::EndFrame(void)
 {
     CmdBuffer.Flush();
 
+    PressedKey = sf::Keyboard::Unknown;
     for(int32_t index = 0; index < MouseButtonCount; index++)
     {
         MouseButtonPressed[index] = 0;
     }
 
+    Hovered = 0;
+
     assert(HashStackIndex == 0);
+    FrameCount++;
 }
 
 #include "MurmurHash3.h"
@@ -125,6 +131,8 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name)
     result->ID = NextWindowID++;
     result->SetPosition(sf::Vector2f(position.left, position.top));
 
+    MurmurHash3_x86_32(result->Name, strlen(result->Name), 0, &result->Hash);
+    
     SortBuffer[WindowCount - 1].Wnd = result;
 
     return result;
@@ -168,10 +176,10 @@ Window* UserInterface::FindWindow(const char* name)
 
 void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released)
 {
-    assert(CurrentWindow);
+    assert(Wnd);
 
     int32_t can_be_hovered =
-        HoveredWindowID == CurrentWindow->ID;
+        HoveredWindowID == Wnd->ID;
 
     if (Focus == hash)
     {
@@ -188,9 +196,11 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
     }
     else
     if (Focus == 0 && can_be_hovered)
-    {
+    {   
         if (bounds.contains(CursorPosition))
         {
+            Hovered = hash;
+
             if(hovered) { *hovered = true; }
             if (MouseButtonPressed[0])
             {               
@@ -200,45 +210,45 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
             }
         }
     }
+
+    LastHash = hash;
 }
 
-int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
+int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t flags)
 {
     int32_t result = 0;
 
-    assert(!CurrentWindow);
-    CurrentWindow = FindWindow(name);
-    if (!CurrentWindow)
+    assert(!Wnd);
+    Wnd = FindWindow(name);
+    if (!Wnd)
     {
-        CurrentWindow = CreateWindow(rect, name);
+        Wnd = CreateWindow(rect, name);
     }
 
-
-    CurrentWindow->FirstCommand = CmdBuffer.End();
+    Wnd->FirstCommand = CmdBuffer.End();
+    Wnd->LastFrameActive = FrameCount;
 
     // Focus
+    if (MouseButtonPressed[0])
     {
-        if (MouseButtonPressed[0])
-        {
-            int32_t can_be_hovered = (HoveredWindowID == 0 ||
-                HoveredWindowID == CurrentWindow->ID);
+        int32_t can_be_hovered = (HoveredWindowID == 0 ||
+            HoveredWindowID == Wnd->ID);
 
-            if (CurrentWindow->GetFullBounds().contains(CursorPosition) && can_be_hovered)
-            {
-                FocusWindow(CurrentWindow);
-            }
+        if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered)
+        {
+            FocusWindow(Wnd);
         }
     }
 
     int32_t title_bar_pressed = 0;
 
     {      
-        ButtonBehaviour(GetHash(CurrentWindow->Name), CurrentWindow->GetTitleBarRect(),
+        ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(),
             0, &title_bar_pressed, 0);
 
         if (title_bar_pressed)
         {
-            CurrentWindow->SetPosition(CursorPosition - CursorOffset);
+            Wnd->SetPosition(CursorPosition - CursorOffset);
         }
     }
 
@@ -250,56 +260,84 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect)
 
     // Title
     {
-        sf::FloatRect rect = CurrentWindow->GetTitleBarRect(); 
+        sf::FloatRect rect = Wnd->GetTitleBarRect(); 
         buffer->AddQuad(rect, border_color, 0);
 
         float x = rect.left + 8.0f;
-        buffer->AddText(CurrentWindow->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
+        buffer->AddText(Wnd->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
     }
 
     // Border
     {
         float size = 2.0f;
-        sf::FloatRect rect = CurrentWindow->ClientArea;
+        sf::FloatRect rect = Wnd->ClientArea;
         rect.left -= size; rect.width += size * 2.0f;
         rect.height += size;
 
         buffer->AddQuad(rect, border_color, 0);
     }
 
-    buffer->AddQuad(CurrentWindow->ClientArea, sf::Color(32, 32, 32), 0);
-    buffer->PushClipRect(CurrentWindow->ClientArea);
+    buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
+    buffer->PushClipRect(Wnd->ClientArea);
 
-    PushID(CurrentWindow->Name);
+    PushID(Wnd->Name);
 
     return true;
 }
 
 void UserInterface::EndWindow(void)
 {
-    assert(CurrentWindow);
+    assert(Wnd);
 
     CmdBuffer.PopClipRect();
-    CurrentWindow->CmdBufferEnd = CmdBuffer.End();
-
-    CurrentWindow = 0;
-    
     PopID();
+
+    Wnd->CmdBufferEnd = CmdBuffer.End();
+    Wnd = 0;
 }
 
 sf::Vector2f UserInterface::GetWindowSize(void)
 {
-    assert(CurrentWindow);
-    sf::Vector2f result(CurrentWindow->ClientArea.width,
-        CurrentWindow->ClientArea.height);
+    assert(Wnd);
+    sf::Vector2f result(Wnd->ClientArea.width,
+        Wnd->ClientArea.height);
     return result;
+}
+
+void UserInterface::Text(sf::FloatRect position, const char* text)
+{
+    assert(Wnd);
+
+    Window *window = Wnd;
+    position = window->ClientToScreen(position);
+
+    CommandBuffer *buffer = &CmdBuffer;
+    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, 13, DefaultFont);
+}
+
+void UserInterface::Textf(sf::FloatRect position, const char* format, ...)
+{
+    constexpr int32_t max_length = 256;
+    char text[max_length] = {};
+    assert(strlen(format) < max_length);
+
+    {
+        va_list list;
+        va_start(list, format);
+
+        vsprintf(text, format, list);
+        
+        va_end(list);
+    }
+
+    Text(position, text);
 }
 
 void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color)
 {
-    assert(CurrentWindow);
+    assert(Wnd);
     
-    Window *window = CurrentWindow;
+    Window *window = Wnd;
     position = window->ClientToScreen(position);
 
     CommandBuffer *buffer = &CmdBuffer;
@@ -308,8 +346,8 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
 
 int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)
 {    
-    assert(CurrentWindow);
-    Window *window = CurrentWindow;
+    assert(Wnd);
+    Window *window = Wnd;
     position = window->ClientToScreen(position);
 
     int32_t result = 0;
@@ -333,11 +371,11 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
 
 float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float content_size, float view_size, float value)
 {
-    assert(CurrentWindow);
-    Window *window = CurrentWindow;
+    assert(Wnd);
+    Window *window = Wnd;
     position = window->ClientToScreen(position);
 
-    sf::Color thumb_color = sf::Color::Red;
+    sf::Color thumb_color = sf::Color(104, 104, 104);
     sf::FloatRect thumb_rect = position;
     if (content_size > view_size)
     {
@@ -351,7 +389,7 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
     ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0);
     if (pressed)
     {
-        thumb_color = sf::Color::White;
+        thumb_color = sf::Color(239, 235, 239);
 
         sf::Vector2f relative = CursorPosition - RectPos(position);
         value = (relative.x - CursorOffset.x) / scroll_area;
@@ -363,7 +401,7 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
     }
 
     CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddQuad(position, sf::Color::Blue, 0);
+    buffer->AddQuad(position, sf::Color(62, 62, 62), 0);
     buffer->AddQuad(thumb_rect, thumb_color, 0);
 
     return value;
@@ -384,5 +422,11 @@ void UserInterface::PopID(void)
 int32_t UserInterface::ShouldDiscardMouseInput()
 {
     int32_t result = HoveredWindowID != 0;
+    return result;
+}
+
+int32_t UserInterface::IsHovered(void)
+{
+    int32_t result = LastHash == Hovered;
     return result;
 }

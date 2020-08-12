@@ -3,6 +3,14 @@
 
 namespace Interface
 {
+    enum WindowStyle
+    {
+        Window_Style_Modal             = 1 << 1,
+        Window_Style_Transparent       = 1 << 2,
+        Window_Style_Resizable         = 1 << 3,
+        Window_Style_NoTitlebar        = 1 << 4,
+    };
+
     class Window
     {
     public:
@@ -16,8 +24,10 @@ namespace Interface
         RenderCommand *CmdBufferEnd;
 
         int32_t ID;
-        uint64_t LastFrameActive;
+        int32_t Hash;
 
+        uint64_t LastFrameActive;
+        
         sf::FloatRect GetTitleBarRect(void);
         sf::Vector2f GetPosition(void);
         void SetPosition(sf::Vector2f position);

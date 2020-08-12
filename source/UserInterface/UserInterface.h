@@ -19,9 +19,9 @@ namespace Interface
         int32_t MouseButtonPressed[MouseButtonCount];
         int32_t MouseButtonDown[MouseButtonCount];
         sf::Vector2f CursorOffset;
+        sf::Keyboard::Key PressedKey;
 
         Hash Focus;
-
         CommandBuffer CmdBuffer;
 
         static constexpr int32_t MaxWindowCount = 32;
@@ -30,9 +30,12 @@ namespace Interface
         SortBufferEntry SortBuffer[MaxWindowCount];
         int32_t NextWindowID;
 
-        Window *CurrentWindow;
+        Window *Wnd;
 
+        sf::RenderTarget *RenderTarget;
         const sf::Font *DefaultFont;
+
+        uint64_t FrameCount;
 
         static constexpr int32_t HashStackSize = 16;
         int32_t HashStackIndex;
@@ -40,6 +43,8 @@ namespace Interface
 
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
+        int32_t Hovered;
+        int32_t LastHash;
 
         int32_t FindHoveredWindowID(void);
         void EndFrame(void);
@@ -48,24 +53,24 @@ namespace Interface
         void FocusWindow(Window *window);
         Window *FindWindow(const char *name);
         void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
-
-        void Initialize(void);
-        void Free(void);
     public:
-        UserInterface(const sf::Font &font);
+        UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface(void);
 
         void DispatchEvent(const sf::Event &event);
-        void Update(void);
-        void Draw(sf::RenderTarget &target);
+        void Begin(void);
+        void End(void);
         
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
-        int32_t BeginWindow(const char *name, sf::FloatRect rect);
+        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t flags = 0);
         void EndWindow(void);
 
         sf::Vector2f GetWindowSize(void);
+
+        void Text(sf::FloatRect position, const char *text);
+        void Textf(sf::FloatRect position, const char *format, ...);
 
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
         int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
@@ -75,5 +80,6 @@ namespace Interface
         void PopID(void);
 
         int32_t ShouldDiscardMouseInput();
+        int32_t IsHovered(void);
     };
 }

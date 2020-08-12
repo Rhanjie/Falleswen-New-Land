@@ -17,10 +17,10 @@ class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
-    Hud(void);
+    Hud(sf::RenderTarget &target);
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void update(float DeltaTime);
+    void UpdateAndDraw(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 	//receive the pointers of window, player, buidlings manager
@@ -38,7 +38,6 @@ public:
     Minimap &getMinimap();
     bool isEnableDebugCamera();
 
-    void Draw(sf::RenderTarget &target);
     int32_t ShouldDiscardInput(void);
 private:
     sf::FloatRect GetAnchoredPos(float x, float y, float width, float height, int32_t flags);
@@ -54,7 +53,7 @@ private:
     MapBuilding* target = nullptr;
     ResearchTree* researchTree = nullptr;
 
-    bool debugMode;
+    bool debugMode = 0;
     bool enableDebugCamera = false;
 
     sf::Font font;

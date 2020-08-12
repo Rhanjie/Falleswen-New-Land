@@ -1,7 +1,7 @@
 #include "Hud.h"
 
-Hud::Hud(void) :
-    GUI(font)
+Hud::Hud(sf::RenderTarget &target) :
+    GUI(target, font)
 {
 
 }
@@ -55,8 +55,8 @@ void Hud::processEvent(const sf::Event &event) {
     GUI.DispatchEvent(event);
 }
 
-void Hud::update(float deltaTime) {
-    GUI.Update();
+void Hud::UpdateAndDraw(float deltaTime) {
+    GUI.Begin();
 
 #if 1
     if (GUI.BeginWindow("MAP", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
@@ -65,7 +65,8 @@ void Hud::update(float deltaTime) {
         GUI.EndWindow();
     }
 
-    if(GUI.BeginWindow("RESEARCH", sf::FloatRect(100.0f, 100.0f, 400.0f, 400.0f)))
+    if(GUI.BeginWindow("RESEARCH", sf::FloatRect(100.0f, 100.0f, 400.0f, 279.0f),
+        Interface::Window_Style_Modal))
     {
         {
             float h = 10.0f;
@@ -79,10 +80,21 @@ void Hud::update(float deltaTime) {
             element->update(-researchScroll, GUI);
         }
 
+        {
+            ResearchElement *element = researchTree->getChosenElement();
+            if (element)
+            {
+                GUI.Text(sf::FloatRect(8.0f, 5.0f, 0.0f, 0.0f), element->getDesc().c_str());
+            }
+
+            researchTree->setChosenElement(0);
+        }
+
         GUI.EndWindow();
     }
 
     // Menu
+#if 0
     if (GUI.BeginWindow("MENU", sf::FloatRect(250.0f, 15.0f, 120.0f, 64.0f)))
     {
         float w = GUI.GetWindowSize().x;
@@ -116,17 +128,34 @@ void Hud::update(float deltaTime) {
 
         GUI.EndWindow();
     }
+#endif
+#if 0
+    if (GUI.BeginWindow("RESOURCES", sf::FloatRect(5.0f, 5.0f, 250.0f, 25.0f)))
+    {
+        GUI.Textf(sf::FloatRect(3.0f, 3.0f, 0.0f, 0.0f),
+            "Money %i, Wood %i, Stone %i",
+            playerData->getMoney(),
+            playerData->getResource("wood"),
+            playerData->getResource("stone"));
+
+        GUI.EndWindow();
+    }
+#endif
 
     // Buildings
     if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
     {
-        float window_width = GUI.GetWindowSize().x;
-        scrollValue = GUI.ScrollbarH(sf::FloatRect(0.0f, 51.0f, window_width, 15.0f), "Scroll", 600.0f, window_width, scrollValue);
+        {
+            float h = 10.0f;
+            float w = GUI.GetWindowSize().x;
+            float y = GUI.GetWindowSize().y - h;
+            scrollValue = GUI.ScrollbarH(sf::FloatRect(0.0f, y, w, h), "Scroll", w + 200.0f, w, scrollValue);
+        }
 
-        float scroll_offset = scrollValue * window_width;
+        float scroll_offset = scrollValue * GUI.GetWindowSize().x;
 
         {
-            sf::FloatRect at = sf::FloatRect(0.0f, 0.0f, 50.0f, 50.0f);
+            sf::FloatRect at = sf::FloatRect(0.0f, 0.0f, 55.0f, 55.0f);
             at.left -= scroll_offset;
 
             for (int32_t index = 0; index < unlocked_items.size(); index++)
@@ -144,11 +173,7 @@ void Hud::update(float deltaTime) {
         GUI.EndWindow();
     }
 #endif
-}
-
-void Hud::Draw(sf::RenderTarget& target)
-{
-    GUI.Draw(target);
+    GUI.End();
 }
 
 void Hud::SetupDefaultTheme() {

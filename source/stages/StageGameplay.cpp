@@ -3,7 +3,9 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map, &hud)
-    , map(Map::SMALL, Map::ISLANDS, Map::LITTLE, &player, &hud) {
+    , map(Map::SMALL, Map::ISLANDS, Map::LITTLE, &player, &hud)
+    , hud(*window)
+{
 
     normalView = window->getDefaultView();
 }
@@ -117,7 +119,6 @@ void StageGameplay::serve(GameManager &gameManager) {
 		this->updateCamera();
         player.update();
         map.update(fixedMousePosition, camera.getView());
-        hud.update(deltaTime);
 
 		/* RENDER GAME */
 		window->clear(sf::Color(0, 150, 255));
@@ -137,7 +138,7 @@ void StageGameplay::serve(GameManager &gameManager) {
             window->setView(sf::View(visibleArea));
         }
 
-        hud.Draw(*window);
+        hud.UpdateAndDraw(deltaTime);
 
         window->display();
     }
