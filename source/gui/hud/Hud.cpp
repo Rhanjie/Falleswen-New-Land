@@ -8,7 +8,7 @@ Hud::Hud(sf::RenderTarget &target) :
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
 {
-    font.loadFromFile("assets/fonts/Roboto-Light.ttf");
+    font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 
     this->SetupDefaultTheme();
 

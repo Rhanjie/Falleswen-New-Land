@@ -386,9 +386,12 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
     CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);
 
-    buffer->PushClipRect(position);
-    buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, DefaultFont);
-    buffer->PopClipRect();
+    if(!texture)
+    {
+        buffer->PushClipRect(position);
+        buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, DefaultFont);
+        buffer->PopClipRect();
+    }
 
     return result;
 }
