@@ -27,6 +27,8 @@ static sf::FloatRect StretchRect(sf::FloatRect rect, float amount)
 {
     rect.left -= amount; rect.top -= amount;
     rect.width += amount * 2.0f; rect.height += amount * 2.0f;
+
+    return rect;
 }
 
 static sf::Vector2f RectPos(sf::FloatRect rect)

@@ -19,6 +19,7 @@ namespace Interface
         int32_t MouseButtonPressed[MouseButtonCount];
         int32_t MouseButtonDown[MouseButtonCount];
         sf::Vector2f CursorOffset;
+        sf::Vector2f CursorDelta;
         sf::Keyboard::Key PressedKey;
 
         Hash Focus;

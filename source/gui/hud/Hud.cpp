@@ -32,6 +32,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
+    this->windowSize = windowSize;
 }
 
 void Hud::processEvent(const sf::Event &event) {
@@ -59,91 +60,45 @@ void Hud::UpdateAndDraw(float deltaTime) {
     GUI.Begin();
 
 #if 1
-    if (GUI.BeginWindow("MAP", sf::FloatRect(25.0f, 25.0f, 300.0f, 300.0f)))
+    if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
     {
         GUI.Image(sf::FloatRect(sf::Vector2f(0.0f, 0.0f), GUI.GetWindowSize()), minimap.getSprite().getTexture());  
         GUI.EndWindow();
     }
 
-    if(GUI.BeginWindow("RESEARCH", sf::FloatRect(100.0f, 100.0f, 400.0f, 279.0f),
-        Interface::Window_Style_Modal))
+    if(ResearchWindowEnabled)
     {
+        if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f),
+            (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::Window_Style_Modal))
         {
-            float h = 10.0f;
-            float w = GUI.GetWindowSize().x;
-            float y = GUI.GetWindowSize().y - h;
-            researchScroll = GUI.ScrollbarH(sf::FloatRect(0.0f, y, w, h), "Scroll", w + 200.0f, w, researchScroll);
-        }
-        
-        for (auto const& [index, element] : researchTree->getElements())
-        {
-            element->update(-researchScroll, GUI);
-        }
-
-        {
-            ResearchElement *element = researchTree->getChosenElement();
-            if (element)
             {
-                GUI.Text(sf::FloatRect(8.0f, 5.0f, 0.0f, 0.0f), element->getDesc().c_str());
+                float h = 10.0f;
+                float w = GUI.GetWindowSize().x;
+                float y = GUI.GetWindowSize().y - h;
+                researchScroll = GUI.ScrollbarH(sf::FloatRect(0.0f, y, w, h), "Scroll", 600.0f, w, researchScroll);
+            }
+            
+            for (auto const& [index, element] : researchTree->getElements())
+            {
+                element->update(-researchScroll, GUI);
             }
 
-            researchTree->setChosenElement(0);
-        }
+            {
+                ResearchElement *element = researchTree->getChosenElement();
+                if (element)
+                {
+                    GUI.Text(sf::FloatRect(8.0f, 5.0f, 0.0f, 0.0f), element->getDesc().c_str());
+                }
 
-        GUI.EndWindow();
+                researchTree->setChosenElement(0);
+            }
+
+            GUI.EndWindow();
+        }
     }
-
-    // Menu
-#if 0
-    if (GUI.BeginWindow("MENU", sf::FloatRect(250.0f, 15.0f, 120.0f, 64.0f)))
-    {
-        float w = GUI.GetWindowSize().x;
-        float h = 16.0f;
-        float y = 0.0f;
-        float advance = h;
-
-        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Return to menu"))
-        {
-            menuButtonStatus = MAIN_MENU;
-        }
-        y += advance;
-
-        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Exit"))
-        {
-            menuButtonStatus = EXIT;
-        }
-        y += advance;
-
-        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Save"))
-        {
-            menuButtonStatus = SAVE;
-        }
-        y += advance;
-
-        if (GUI.Button(sf::FloatRect(0.0f, y, w, h), "Load"))
-        {
-            menuButtonStatus = LOAD;
-        }
-        y += advance;
-
-        GUI.EndWindow();
-    }
-#endif
-#if 0
-    if (GUI.BeginWindow("RESOURCES", sf::FloatRect(5.0f, 5.0f, 250.0f, 25.0f)))
-    {
-        GUI.Textf(sf::FloatRect(3.0f, 3.0f, 0.0f, 0.0f),
-            "Money %i, Wood %i, Stone %i",
-            playerData->getMoney(),
-            playerData->getResource("wood"),
-            playerData->getResource("stone"));
-
-        GUI.EndWindow();
-    }
-#endif
 
     // Buildings
-    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(50.0f, 50.0f, 350.0f, 65.0f)))
+    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 350.0f, 65.0f)))
     {
         {
             float h = 10.0f;
@@ -171,6 +126,41 @@ void Hud::UpdateAndDraw(float deltaTime) {
         }
 
         GUI.EndWindow();
+    }
+
+    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::Window_Style_NoTitlebar))
+    {
+        float x = 15.0f;
+        if (GUI.Button(sf::FloatRect(x, 0.0f, 100.0f, 15.0f), "RESEARCH [R]"))
+        {
+            ResearchWindowEnabled = !ResearchWindowEnabled;
+        }
+        x+= 130.0f;
+
+        GUI.Image(sf::FloatRect(x, 0.0f, 20.0f, 20.0f), &ResourceManager::getTexture("iconResourceMoney"));
+        GUI.Textf(sf::FloatRect(x + 25.0f, 0.0f, 0.0f, 0.0f), "%05i", playerData->getMoney());
+        x += 75.0f;
+
+        GUI.Image(sf::FloatRect(x, 0.0f, 20.0f, 20.0f), &ResourceManager::getTexture("iconResourceWood"));
+        GUI.Textf(sf::FloatRect(x + 25.0f, 0.0f, 0.0f, 0.0f), "%05i", playerData->getResource("wood"));
+        x += 75.0f;
+
+        GUI.Image(sf::FloatRect(x, 0.0f, 20.0f, 20.0f), &ResourceManager::getTexture("iconResourceStone"));
+        GUI.Textf(sf::FloatRect(x + 25.0f, 0.0f, 0.0f, 0.0f), "%05i", playerData->getResource("stone"));
+        x += 75.0f;
+
+        GUI.EndWindow();
+    }
+
+    if(target)
+    {
+        if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 70.0f, 300.0f, 65.0f), Interface::Window_Style_Modal))
+        {
+            GUI.Text(sf::FloatRect(5.0f, 5.0f, 0.0f, 0.0f), target->getName().c_str());
+            GUI.Text(sf::FloatRect(10.0f, 24.0f, 0.0f, 0.0f), target->getDesc().c_str());
+            GUI.Image(sf::FloatRect(232.0f, 10.0f, 45.0f, 45.0f), target->getSprite().getTexture());
+            GUI.EndWindow();
+        }
     }
 #endif
     GUI.End();

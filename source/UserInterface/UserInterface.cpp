@@ -30,7 +30,9 @@ void UserInterface::DispatchEvent(const sf::Event& event)
     {
         case sf::Event::MouseMoved:
         {
+            sf::Vector2f prev_position = CursorPosition;
             CursorPosition = sf::Vector2f((float)event.mouseMove.x, (float)event.mouseMove.y);
+            CursorDelta = CursorPosition - prev_position;
         } break;
 
         case sf::Event::MouseButtonPressed:
@@ -93,6 +95,7 @@ void UserInterface::EndFrame(void)
 {
     CmdBuffer.Flush();
 
+    CursorDelta = sf::Vector2f();
     PressedKey = sf::Keyboard::Unknown;
     for(int32_t index = 0; index < MouseButtonCount; index++)
     {
@@ -102,6 +105,7 @@ void UserInterface::EndFrame(void)
     Hovered = 0;
 
     assert(HashStackIndex == 0);
+
     FrameCount++;
 }
 
@@ -216,8 +220,6 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
 
 int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t flags)
 {
-    int32_t result = 0;
-
     assert(!Wnd);
     Wnd = FindWindow(name);
     if (!Wnd)
@@ -225,62 +227,84 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         Wnd = CreateWindow(rect, name);
     }
 
+#if 0
+    if (Wnd->Closed) { Wnd = 0; return 0; }
+#endif
+
     Wnd->FirstCommand = CmdBuffer.End();
+
+    uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
     Wnd->LastFrameActive = FrameCount;
+    
+    PushID(Wnd->Name);
 
-    // Focus
-    if (MouseButtonPressed[0])
+    if (flags & Window_Style_Transparent)
     {
-        int32_t can_be_hovered = (HoveredWindowID == 0 ||
-            HoveredWindowID == Wnd->ID);
-
-        if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered)
-        {
-            FocusWindow(Wnd);
-        }
+        assert(0); // not implemented
+        //return 1;
     }
 
-    int32_t title_bar_pressed = 0;
-
-    {      
-        ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(),
-            0, &title_bar_pressed, 0);
-
-        if (title_bar_pressed)
-        {
-            Wnd->SetPosition(CursorPosition - CursorOffset);
-        }
+    if (flags & Window_Style_Resizable)
+    {
+        assert(0); // not implemented
     }
 
-    // Render
     CommandBuffer *buffer = &CmdBuffer;
 
-    sf::Color border_color = sf::Color(0, 122, 204);
-    if(title_bar_pressed) { border_color = sf::Color(129, 68, 192); }
-
-    // Title
     {
-        sf::FloatRect rect = Wnd->GetTitleBarRect(); 
-        buffer->AddQuad(rect, border_color, 0);
+        sf::Color border_color = sf::Color(0, 122, 204);
+        if(flags & Window_Style_Modal)
+        {
+            if(just_activated)
+            {
+                Wnd->ClientArea = rect;
+                FocusWindow(Wnd);
+            }
 
-        float x = rect.left + 8.0f;
-        buffer->AddText(Wnd->Name, sf::Vector2f(x, rect.top), sf::Color::White, 12, DefaultFont);
+            // Focus
+            if (MouseButtonPressed[0] /*&& IsHovered(Wnd->GetFullBounds())*/)
+            {
+                int32_t can_be_hovered = (HoveredWindowID == 0 ||
+                    HoveredWindowID == Wnd->ID);
+
+                if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered)
+                {
+                    FocusWindow(Wnd);
+                }
+            }
+
+            // Drag    
+            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
+            if (Focus == Wnd->Hash)
+            {
+                border_color = sf::Color(129, 68, 192);
+                Wnd->SetPosition(CursorPosition - CursorOffset);
+            }
+        }
+        else
+        {
+            Wnd->ClientArea = rect;
+        }
+
+        if(!(flags & Window_Style_NoTitlebar))
+        {
+            buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+            buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
+
+            {
+                float x = (Wnd->ClientArea.left + 4.0f);
+                float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
+
+                buffer->PushClipRect(Wnd->GetTitleBarRect());
+                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, DefaultFont);
+                buffer->PopClipRect();
+            }
+        }
     }
 
-    // Border
-    {
-        float size = 2.0f;
-        sf::FloatRect rect = Wnd->ClientArea;
-        rect.left -= size; rect.width += size * 2.0f;
-        rect.height += size;
-
-        buffer->AddQuad(rect, border_color, 0);
-    }
-
+    // Client area
     buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
     buffer->PushClipRect(Wnd->ClientArea);
-
-    PushID(Wnd->Name);
 
     return true;
 }
