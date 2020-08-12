@@ -163,6 +163,7 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
     color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
 
     this->setColor(color.getColor());
+    defaultColor = color.getColor();
 }
 
 Animation *MapTile::getAnimation() {
@@ -213,7 +214,7 @@ MapTile* MapTile::getParent(const std::string &id) {
 }
 
 void MapTile::setDefaultColor() {
-    this->setColorLua((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
+    this->setColor(defaultColor);
 }
 
 unsigned int MapTile::getIndex() {

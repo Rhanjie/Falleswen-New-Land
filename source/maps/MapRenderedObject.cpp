@@ -93,11 +93,13 @@ Map *MapRenderedObject::getMapHandle() {
 
 void MapRenderedObject::setColorLua(int r, int g, int b, int a) {
     sprite.setColor(sf::Color(r, g, b, a));
+
     this->saveCurrentColor();
 }
 
 void MapRenderedObject::setColor(sf::Color color) {
     sprite.setColor(color);
+
     this->saveCurrentColor();
 }
 

@@ -21,7 +21,7 @@ farm = {
     init = function(building, owner)
         local worker = building:createWorker()
 
-        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.centerPosition, "walk")
+        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
         backToWork:setBehaviourIfSuccess(function()
             worker:changeTask("findWheat")
         end )
@@ -57,7 +57,7 @@ farm = {
             worker:changeTask("backToWork")
         end )
 
-        local bringWheat = TaskGoTo.new("Carrying the wheat", worker, building.entranceTile.centerPosition, "walkWithStuff")
+        local bringWheat = TaskGoTo.new("Carrying the wheat", worker, building.entranceTile.index, "walkWithStuff")
         bringWheat:setBehaviourIfSuccess(function()
             building.occupiedSpace = building.occupiedSpace + 2
             worker:finishCurrentTask()
@@ -68,8 +68,8 @@ farm = {
             worker:resetCurrentTask()
         end )
 
-        local stockpilePosition = owner.cityHall.entranceTile.centerPosition
-        local backToStockpile = TaskGoTo.new("Taking wheat to the stockpile", worker, stockpilePosition, "walkWithStuff")
+        local stockpileIndex = owner.cityHall.entranceTile.index
+        local backToStockpile = TaskGoTo.new("Taking wheat to the stockpile", worker, stockpileIndex, "walkWithStuff")
         backToStockpile:setBehaviourIfSuccess(function()
             owner:addResource("food", building.occupiedSpace)
             worker:finishCurrentTask()
@@ -98,33 +98,6 @@ farm = {
                 building.worker:changeTask("backToWork")
             end
         end
-
-        --[[
-        Map* mapHandle = worker->getOwner()->getMapHandle();
-        sf::Vector2i tiledPos = Camera::getMapPosition(this->tilesUnder[0]->getPosition());
-        tiledPos.x += 1; //TODO: Fix that
-
-        std::vector<sf::Vector2i>neighboringTilePositions;
-        neighboringTilePositions = {sf::Vector2i(-1, 1), sf::Vector2i(0, 1), sf::Vector2i(1, 1),
-                                    sf::Vector2i(-1, 0), sf::Vector2i(1, 0),
-                                    sf::Vector2i(-1, -1), sf::Vector2i(0, -1), sf::Vector2i(1, -1)};
-
-        for (auto &tilePositionOffset : neighboringTilePositions) {
-            MapTile *tile = mapHandle->getTile(Camera::getIsoPosition(tiledPos + tilePositionOffset));
-
-            if (tile != nullptr && !tile->getBuildBlock() &&
-               (tile->getObjectOnTile() == nullptr || !tile->getObjectOnTile()->getBuildBlock())) {
-                if (tile->getObjectOnTile() != nullptr && tile->getObjectOnTile()->getType() == "farmland")
-                    wheatFields.emplace_back(tile->getObjectOnTile());
-
-                else wheatFields.emplace_back(mapHandle->setObjectOnPosition("farmland", *owner,
-                        Camera::getIsoPosition(tiledPos + tilePositionOffset)));
-
-                //TODO: Register old tile color
-                tile->getSprite().setColor(sf::Color(114+randInt(-5,5),61+randInt(-3,7),30+randInt(-10,7)));
-            }
-        }
-        ]]
     end,
 
     drawUi = function(building, worker, owner, window, layout)
