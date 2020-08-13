@@ -13,15 +13,18 @@ UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font)
 {
     memset(this, 0, sizeof(UserInterface));
     NextWindowID = 1;
+    
     CmdBuffer.Create();
+    FrontBuffer.Create(1024 * 1024);
 
-    DefaultFont = &font;
+    Font = &font;
     RenderTarget = &target;
 }
 
 UserInterface::~UserInterface(void)
 {
     CmdBuffer.Destroy();
+    FrontBuffer.Destroy();
 }
 
 void UserInterface::DispatchEvent(const sf::Event& event)
@@ -86,6 +89,9 @@ void UserInterface::End(void)
         {
             CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
         }
+
+        entry->Wnd->FirstCommand = 0;
+        entry->Wnd->CmdBufferEnd = 0;
     }
 
     EndFrame();
@@ -94,6 +100,7 @@ void UserInterface::End(void)
 void UserInterface::EndFrame(void)
 {
     CmdBuffer.Flush();
+    FrontBuffer.Flush();
 
     CursorDelta = sf::Vector2f();
     PressedKey = sf::Keyboard::Unknown;
@@ -296,7 +303,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
                 float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
 
                 buffer->PushClipRect(Wnd->GetTitleBarRect());
-                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, DefaultFont);
+                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
                 buffer->PopClipRect();
             }
         }
@@ -336,7 +343,7 @@ void UserInterface::Text(sf::FloatRect position, const char* text)
     position = window->ClientToScreen(position);
 
     CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, 13, DefaultFont);
+    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, 13, Font);
 }
 
 void UserInterface::Textf(sf::FloatRect position, const char* format, ...)
@@ -389,7 +396,7 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
     if(!texture)
     {
         buffer->PushClipRect(position);
-        buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, DefaultFont);
+        buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, Font);
         buffer->PopClipRect();
     }
 
@@ -423,8 +430,6 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
 
         // clamp
         value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
-
-        //printf("%f\n", CursorOffset.x);
     }
 
     CommandBuffer *buffer = &CmdBuffer;

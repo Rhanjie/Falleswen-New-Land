@@ -37,6 +37,33 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
         tree->setChosenElement(this);
     }
 
+    for (int32_t index = 0; index < childrens.size(); index++)
+    {
+        ResearchElement *element = childrens[index];
+
+        int32_t all_parents_active = 1;
+        for (auto parent : element->parents)
+        {
+            if (!parent->isActive)
+            {
+                all_parents_active = 0;
+                break;
+            }
+        }
+
+        sf::Color color = sf::Color(100, 100, 100, 255);
+        if (all_parents_active) { color = sf::Color::White; }
+
+        if (element->rect.top < rect.top - 50.0f)
+        {
+            GUI.Image(sf::FloatRect(fixedRect.left + fixedRect.width, fixedRect.top - 55.0f, 10.0f, 55.0f + 19.0f), &ResourceManager::getTexture("arrow_top"), color);
+        }
+        else
+        {
+            GUI.Image(sf::FloatRect(fixedRect.left + rect.width, fixedRect.top + ((rect.height / 2.0f) - (25.0f / 2.0f)), 10.0f, 25.0f), &ResourceManager::getTexture("arrow_bottom"), color);
+        }
+    }
+
     GUI.Image(fixedRect, texture, isActive ? sf::Color::White : sf::Color(255, 255, 255, 30));
 }
 

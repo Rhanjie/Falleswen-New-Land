@@ -24,6 +24,7 @@ namespace Interface
 
         Hash Focus;
         CommandBuffer CmdBuffer;
+        CommandBuffer FrontBuffer;
 
         static constexpr int32_t MaxWindowCount = 32;
         int32_t WindowCount;
@@ -34,7 +35,7 @@ namespace Interface
         Window *Wnd;
 
         sf::RenderTarget *RenderTarget;
-        const sf::Font *DefaultFont;
+        const sf::Font *Font;
 
         uint64_t FrameCount;
 

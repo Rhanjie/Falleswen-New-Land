@@ -64,7 +64,7 @@ namespace Interface
         sf::FloatRect ClipRectStack[ClipRectStackSize];
 
     public:       
-        void Create(void);
+        void Create(int32_t capacity = 0);
         void Destroy(void);
 
         void Flush(void);

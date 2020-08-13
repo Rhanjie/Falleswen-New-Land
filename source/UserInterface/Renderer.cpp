@@ -18,12 +18,12 @@ using namespace Interface;
 #define LOG(FOrmat, ...)
 #endif
 
-void CommandBuffer::Create(void)
+void CommandBuffer::Create(int32_t capacity)
 {
     assert(!Commands);
 
     Size = 0;
-    Capacity = 5 * 1024 * 1024;
+    Capacity = capacity == 0 ? 5 * 1024 * 1024 : capacity;
     Commands = (int8_t *)malloc(Capacity);
 
     LOG("[INFO]  : CommandBuffer::Create() Size=%iMB\n",
