@@ -123,7 +123,7 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
         synchronized = data.get_or("synchronizedAnim", false);
     }
 
-    colorBase               = getColorFromLua(data, "colorBase");
+              colorBase     = getColorFromLua(data, "colorBase");
     sf::Color colorScatter  = getColorFromLua(data, "colorVariation");
     sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::Black);
     sf::Color colorMaxLimit = getColorFromLua(data, "colorMax");

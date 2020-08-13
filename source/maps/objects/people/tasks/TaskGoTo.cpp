@@ -29,10 +29,14 @@ void TaskGoTo::registerForLua() {
 void TaskGoTo::start() {
     Task::start();
 
-    auto map = executor->getMapHandle();
-
     if (!targetId.empty()) {
         this->index = this->findClosestObject(targetId, range);
+    }
+
+    else if (index == 0) {
+        status = BROKEN;
+
+        return;
     }
 
     if (pathfinder == nullptr) {
@@ -79,8 +83,8 @@ void TaskGoTo::executeTask() {
         }
 
         executorSpeed = executor->getSpeed() * DeltaTime::getDt();
-        //sf::Vector2f tilePoint = (path.size() == 1) ? tilePosition : currentTile->getSurfaceCenter();
-        sf::Vector2f tilePoint = currentTile->getCenterPosition();
+        sf::Vector2f tilePoint = (path.size() == 1 && position != sf::Vector2f())
+                ? position : currentTile->getCenterPosition();
 
         this->moveToPosition(tilePoint);
 
@@ -175,7 +179,6 @@ void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f position) {
 }
 
 void TaskGoTo::findNewPath(int start, int target) {
-    unsigned int index = 0;
     MapTile* tile = nullptr;
 
     Map *map = executor->getMapHandle();
@@ -279,6 +282,23 @@ void TaskGoTo::forceFinish() {
 void TaskGoTo::setIndex(int index) {
     this->targetId = "";
     this->index = index;
+}
+
+void TaskGoTo::setPosition(sf::Vector2f position) {
+    this->position = position;
+
+    if (targetId.empty() || index == 0) {
+        auto mapHandle = executor->getMapHandle();
+
+        auto tile = mapHandle->getTile(position, Map::CheckType::WHOLE);
+        if (tile == nullptr) {
+            this->position = sf::Vector2f();
+
+            return;
+        }
+
+        index = tile->getIndex();
+    }
 }
 
 void TaskGoTo::setTargetId(const std::string &targetId) {

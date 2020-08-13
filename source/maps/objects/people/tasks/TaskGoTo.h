@@ -18,6 +18,7 @@ public:
     static void registerForLua();
 
     void setIndex(int index);
+    void setPosition(sf::Vector2f position);
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);
 
@@ -26,7 +27,9 @@ public:
 
 private:
     std::string targetId = "";
-    int index;
+    unsigned int index = 0;
+    sf::Vector2f position = sf::Vector2f();
+
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;

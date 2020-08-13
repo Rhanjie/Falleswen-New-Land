@@ -129,10 +129,12 @@ void PlayerData::removeHuman(const std::string& id) {
 void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     std::string uniqueId = type + "_" + std::to_string(counter++);
 
-    std::vector<MapTile*> tilesUnder = building->getTilesUnder();
+    std::vector<MapTile*> tilesUnderSpawn;
+    MapTile* spawnTile = cityHall->getTilesUnder().front();
+    tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnder, this);
-    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnder[0]->getIndex(), "walk");
+    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
+    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnderSpawn[0]->getIndex(), "walk");
 
     marchOrder->setBehaviourIfSuccess([unit]() {
         unit->finishCurrentTask();
@@ -142,10 +144,10 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
         unit->finishCurrentTask();
     });
 
-    unit->defineTaskGoTo("marchOrder", *marchOrder);
-    unit->changeTask("marchOrder");
-
     warriors[uniqueId] = unit;
+
+    unit->defineTaskGoTo("marchOrder", *marchOrder);
+    this->giveGoToOrder(building->getTilesUnder().back());
 }
 
 void PlayerData::addMoney(int money) {
@@ -272,9 +274,9 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
             }
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
-        int index = mapHandle->getTileIndex(randomizePosition);
-        //marchTask->setPosition(randomizePosition);
+        int index = newTile->getIndex();
         marchTask->setIndex(index);
+        marchTask->setPosition(randomizePosition);
         warrior->changeTask("marchOrder");
     }
 

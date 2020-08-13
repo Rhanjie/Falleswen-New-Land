@@ -198,7 +198,7 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
 
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
-            
+
             //tile->setColorLua(255, 0, 0);
             tile = tile->getParent(id);
         }
