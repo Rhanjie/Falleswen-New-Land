@@ -1,6 +1,29 @@
-#include <SFML/Graphics/Rect.hpp>
+#include "Rect.h"
 
-static sf::FloatRect IntersectRects(sf::FloatRect a, sf::FloatRect b)
+using namespace Interface;
+
+Rect::Rect(void)
+{
+    x = 0.0f;
+    y = 0.0f;
+    w = 0.0f;
+    h = 0.0f;
+}
+
+Rect::Rect(sf::FloatRect rect)
+{
+    x = rect.left;
+    y = rect.top;
+    w = rect.width;
+    h = rect.height;
+}
+
+sf::Vector2f Rect::Max(void)
+{
+    return Pos + Size;
+}
+
+sf::FloatRect Interface::IntersectRects(sf::FloatRect a, sf::FloatRect b)
 {
     sf::FloatRect result;
     result.left = fmaxf(a.left, b.left);
@@ -23,7 +46,7 @@ static sf::FloatRect IntersectRects(sf::FloatRect a, sf::FloatRect b)
     return result;
 }
 
-static sf::FloatRect StretchRect(sf::FloatRect rect, float amount)
+sf::FloatRect Interface::StretchRect(sf::FloatRect rect, float amount)
 {
     rect.left -= amount; rect.top -= amount;
     rect.width += amount * 2.0f; rect.height += amount * 2.0f;
@@ -31,7 +54,7 @@ static sf::FloatRect StretchRect(sf::FloatRect rect, float amount)
     return rect;
 }
 
-static sf::Vector2f RectPos(sf::FloatRect rect)
+sf::Vector2f Interface::RectPos(sf::FloatRect rect)
 {
     return sf::Vector2f(rect.left, rect.top);
 }

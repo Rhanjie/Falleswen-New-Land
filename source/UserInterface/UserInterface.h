@@ -1,6 +1,7 @@
 #pragma once
 #include "Renderer.h"
 #include "Window.h"
+#include "Rect.h"
 
 namespace Interface
 {
@@ -35,7 +36,9 @@ namespace Interface
         Window *Wnd;
 
         sf::RenderTarget *RenderTarget;
+        
         const sf::Font *Font;
+        int32_t CharacterSize;
 
         uint64_t FrameCount;
 
@@ -55,6 +58,9 @@ namespace Interface
         void FocusWindow(Window *window);
         Window *FindWindow(const char *name);
         void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
+
+        Rect GetItemPosition(Rect r);
+        sf::Vector2f GetTextSize(const char *string);
     public:
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface(void);
@@ -66,14 +72,13 @@ namespace Interface
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
-        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t flags = 0);
+        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
         void EndWindow(void);
 
         sf::Vector2f GetWindowSize(void);
 
         void Text(sf::FloatRect position, const char *text);
-        void Textf(sf::FloatRect position, const char *format, ...);
-
+        void Textf(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
         int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
@@ -83,5 +88,15 @@ namespace Interface
 
         int32_t ShouldDiscardMouseInput();
         int32_t IsHovered(void);
+
+        void Space(float space);
+
+        void Text(const char *text);
+        void Textf(const char *format, ...);
+
+        void Image(const sf::Texture *texture, sf::Color color = sf::Color::White);
+
+        int32_t Button(float width, float height, const char *label, const sf::Texture *texture = 0);
+        int32_t Button(const char *label, const sf::Texture *texture = 0);
     };
 }

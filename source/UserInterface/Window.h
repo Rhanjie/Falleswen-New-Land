@@ -3,19 +3,30 @@
 
 namespace Interface
 {
-    enum WindowStyle
+    namespace WindowStyle
     {
-        Window_Style_Modal             = 1 << 1,
-        Window_Style_Transparent       = 1 << 2,
-        Window_Style_Resizable         = 1 << 3,
-        Window_Style_NoTitlebar        = 1 << 4,
-    };
+        enum WindowStyle
+        {
+            Modal             = 1 << 1,
+            Transparent       = 1 << 2,
+            Resizable         = 1 << 3,
+            NoTitlebar        = 1 << 4,
+            Scrollbar         = 1 << 5,
+        };
+    }
 
     class Window
     {
     public:
         float OutlineThickness;
         float TitlebarHeight;
+
+        float ScrollSize;
+        float ScrollValue;
+
+        sf::Vector2f ScrollOffset;
+        sf::Vector2f ContentSize;
+        sf::Vector2f At;
 
         const char *Name;
         sf::FloatRect ClientArea;
@@ -26,6 +37,7 @@ namespace Interface
         int32_t ID;
         int32_t Hash;
 
+        int32_t Closed;
         uint64_t LastFrameActive;
         
         sf::FloatRect GetTitleBarRect(void);

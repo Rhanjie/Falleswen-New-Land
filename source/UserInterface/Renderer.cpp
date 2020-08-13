@@ -9,7 +9,7 @@ using namespace Interface;
 
 #include <SFML/OpenGL.hpp>
 
-#include "Rect.cpp"
+#include "Rect.h"
 
 #define PRINT_DEBUG_LOGS
 #ifdef PRINT_DEBUG_LOGS
