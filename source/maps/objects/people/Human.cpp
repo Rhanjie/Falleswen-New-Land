@@ -25,6 +25,7 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->name = names[randInt(10)] + " " + surnames[randInt(10)];
     //this->sprite.setColor(this->owner->getColor());
 
+    this->setPosition(tilesUnder.back()->getCenterPosition());
     this->setTileUnderFeet(tilesUnder.back());
 }
 
@@ -90,7 +91,7 @@ void Human::setAnimation(const std::string &id) {
 }
 
 void Human::setTileUnderFeet(MapTile *tile) {
-    if(tile != nullptr && tile != tilesUnder[0]) {
+    if(tile != nullptr) {
         lastTiledPosition = positionOnTile;
 
         tilesUnder[0]->removeHuman(this);

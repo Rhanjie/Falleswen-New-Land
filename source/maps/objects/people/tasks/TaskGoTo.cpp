@@ -61,14 +61,17 @@ void TaskGoTo::executeTask() {
     if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
         if (!found) {
             found = true;
-            executor->setAnimation(animationId);
 
+            executor->setAnimation(animationId);
             path = pathfinder->getFoundPath();
+
             if (!path.empty()) {
                 currentTile = path.back();
 
                 if (currentTile == nullptr) {
-                    status = BROKEN; return;
+                    status = BROKEN;
+
+                    return;
                 }
             }
 

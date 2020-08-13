@@ -210,7 +210,8 @@ Human* MapBuilding::createWorker() {
     }
 
     std::vector<MapTile*> tilesUnderSpawn;
-    tilesUnderSpawn.emplace_back(owner->getCityHall()->getEntranceTile());
+    MapTile* spawnTile = owner->getCityHall()->getTilesUnder().front();
+    tilesUnderSpawn.emplace_back(spawnTile);
 
     worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner);
     owner->addHuman(worker->getUniqueId(), worker);

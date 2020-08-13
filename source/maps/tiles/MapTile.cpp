@@ -123,37 +123,10 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
         synchronized = data.get_or("synchronizedAnim", false);
     }
 
-    colorBase = sf::Color::White;
-    sol::table rawColorBase = data.get_or<sol::table>("colorBase", sol::nil);
-    if (rawColorBase != sol::nil && rawColorBase.size() == 3) {
-        colorBase.r = rawColorBase[1];
-        colorBase.g = rawColorBase[2];
-        colorBase.b = rawColorBase[3];
-    }
-
-    sf::Color colorScatter = sf::Color::White;
-    sol::table rawColorScatter = data.get_or<sol::table>("colorVariation", sol::nil);
-    if (rawColorScatter != sol::nil && rawColorScatter.size() == 3) {
-        colorScatter.r = rawColorScatter[1];
-        colorScatter.g = rawColorScatter[2];
-        colorScatter.b = rawColorScatter[3];
-    }
-
-    sf::Color colorMinLimit = sf::Color::Black;
-    sol::table rawMinColorLimit = data.get_or<sol::table>("colorMin", sol::nil);
-    if (rawMinColorLimit != sol::nil && rawMinColorLimit.size() == 3) {
-        colorMinLimit.r = rawMinColorLimit[1];
-        colorMinLimit.g = rawMinColorLimit[2];
-        colorMinLimit.b = rawMinColorLimit[3];
-    }
-
-    sf::Color colorMaxLimit = sf::Color::White;
-    sol::table rawMaxColorLimit = data.get_or<sol::table>("colorMax", sol::nil);
-    if (rawMaxColorLimit != sol::nil && rawMaxColorLimit.size() == 3) {
-        colorMaxLimit.r = rawMaxColorLimit[1];
-        colorMaxLimit.g = rawMaxColorLimit[2];
-        colorMaxLimit.b = rawMaxColorLimit[3];
-    }
+    colorBase               = getColorFromLua(data, "colorBase");
+    sf::Color colorScatter  = getColorFromLua(data, "colorVariation");
+    sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::Black);
+    sf::Color colorMaxLimit = getColorFromLua(data, "colorMax");
 
     int colorReversedInt = colorReversed ? -1 : 1;
 

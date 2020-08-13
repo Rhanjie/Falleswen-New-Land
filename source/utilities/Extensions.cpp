@@ -1,7 +1,5 @@
 #include "Extensions.h"
 
-#include <sstream>
-
 /**
  * Get the current date as a string
  * @param const std::string& format
@@ -89,4 +87,25 @@ sf::FloatRect maintainAspectRatio(sf::Vector2f windowSize, sf::Vector2f renderSi
 	}
 
 	return result;
+}
+
+sf::Color getColorFromLua(sol::table &data, const std::string &id, sf::Color color) {
+    sol::table rawColor = data.get_or<sol::table>(id, sol::nil);
+
+    if (rawColor != sol::nil) {
+        if (rawColor.size() == 3) {
+            color.r = rawColor[1];
+            color.g = rawColor[2];
+            color.b = rawColor[3];
+        }
+
+        else if (rawColor.size() == 4) {
+            color.r = rawColor[1];
+            color.g = rawColor[2];
+            color.b = rawColor[3];
+            color.a = rawColor[4];
+        }
+    }
+
+    return color;
 }
