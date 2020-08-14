@@ -5,29 +5,22 @@ namespace Interface
 {
     struct Rect
     {
-        union
-        {
-            struct
-            {
-                float x;
-                float y;
-                float w;
-                float h;
-            };
-    
-            struct
-            {
-                sf::Vector2f Pos;
-                sf::Vector2f Size;
-            };
-
-            sf::FloatRect Rectangle;
-        };
+        float x;
+        float y;
+        float w;
+        float h;
 
         Rect(void);
         Rect(sf::FloatRect rect);
 
         sf::Vector2f Max(void);
+
+        void SetSize(sf::Vector2f size);
+        void SetPosition(sf::Vector2f position);
+
+        sf::Vector2f GetPosition();
+        sf::Vector2f GetSize();
+        sf::FloatRect GetRectangle();
     };
     
     sf::FloatRect IntersectRects(sf::FloatRect a, sf::FloatRect b);

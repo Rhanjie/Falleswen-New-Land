@@ -318,11 +318,11 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         Wnd->ScrollSize = 12.0f;
 
         Rect r;
-        r.Size = Rect(Wnd->ClientArea).Size;
+        r.SetSize(Rect(Wnd->ClientArea).GetSize());
         r.h = Wnd->ScrollSize;
         r.y = Wnd->ClientArea.height - r.h;
 
-        Wnd->ScrollValue = ScrollbarH(r.Rectangle, "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);        
+        Wnd->ScrollValue = ScrollbarH(r.GetRectangle(), "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);        
         Wnd->ScrollOffset.x = Wnd->ScrollValue * (Wnd->ContentSize.x - r.w);
 
         Wnd->ContentSize = {};
@@ -336,7 +336,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         Rect r = Wnd->ClientArea;
         r.h -= Wnd->ScrollSize;
 
-        buffer->PushClipRect(r.Rectangle);
+        buffer->PushClipRect(r.GetRectangle());
     }
 
     return true;
@@ -393,12 +393,12 @@ void UserInterface::Textf(sf::FloatRect position, const char* format, ...)
 void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color)
 {
     CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddQuad(GetItemPosition(position).Rectangle, color, texture);
+    buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture);
 }
 
 int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)
 {
-    position = GetItemPosition(position).Rectangle;
+    position = GetItemPosition(position).GetRectangle();
 
     int32_t result = 0;
 
@@ -415,7 +415,7 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
     if(!texture)
     {
         Rect r = Rect(position);
-        sf::Vector2f text_pos = (r.Pos + (r.Size / 2.0f)) - (GetTextSize(label) / 2.0f);
+        sf::Vector2f text_pos = (r.GetPosition() + (r.GetSize() / 2.0f)) - (GetTextSize(label) / 2.0f);
         
         buffer->PushClipRect(position);
         buffer->AddText(label, text_pos, sf::Color::White, CharacterSize, Font);
@@ -467,11 +467,11 @@ void UserInterface::Tooltip(const char* text)
     if (IsHovered())
     {
         Rect r = sf::FloatRect(CursorPosition, GetTextSize(text));
-        r.Pos += sf::Vector2f(0.0f, -15.0f);
-        r.Pos.x = fminf(TargetSize.x - r.Size.x, r.Pos.x);
+        r.SetPosition(r.GetPosition() + sf::Vector2f(0.0f, -15.0f));
+        r.x = fminf(TargetSize.x - r.w, r.x);
 
-        FrontBuffer.AddQuad(r.Rectangle, sf::Color::Black, 0);
-        FrontBuffer.AddText(text, r.Pos, sf::Color::White, 13, Font);
+        FrontBuffer.AddQuad(r.GetRectangle(), sf::Color::Black, 0);
+        FrontBuffer.AddText(text, r.GetPosition(), sf::Color::White, 13, Font);
     }
 }
 
@@ -504,8 +504,8 @@ Rect UserInterface::GetItemPosition(Rect r)
     assert(Wnd);
     Wnd->ContentSize.x  = fmaxf(Wnd->ContentSize.x, r.Max().x);
 
-    r.Pos += Rect(Wnd->ClientArea).Pos;
-    r.Pos -= Wnd->ScrollOffset;
+    r.SetPosition(r.GetPosition() + Rect(Wnd->ClientArea).GetPosition());
+    r.SetPosition(r.GetPosition() - Wnd->ScrollOffset);
 
     return r;
 }
@@ -543,12 +543,11 @@ void UserInterface::Text(const char* text)
     assert(Wnd);
 
     Rect r;
-    r.Size = GetTextSize(text);
-
-    r.Pos = Wnd->At;
+    r.SetSize(GetTextSize(text));
+    r.SetPosition(Wnd->At);
     Wnd->At.x += r.w;
 
-    Text(r.Rectangle, text);
+    Text(r.GetRectangle(), text);
 }
 
 void UserInterface::Textf(const char* format, ...)
@@ -576,10 +575,10 @@ void UserInterface::Image(const sf::Texture* texture, sf::Color color)
     Rect r;
     r.w = r.h = Wnd->ClientArea.height - Wnd->ScrollSize;;
 
-    r.Pos += Wnd->At;
+    r.SetPosition(r.GetPosition() + Wnd->At);
     Wnd->At.x += r.w;
 
-    Image(r.Rectangle, texture, color);
+    Image(r.GetRectangle(), texture, color);
 }
 
 int32_t UserInterface::Button(float width, float height, const char* label, const sf::Texture* texture)
@@ -587,12 +586,12 @@ int32_t UserInterface::Button(float width, float height, const char* label, cons
     assert(Wnd);
 
     Rect r;
-    r.Size = sf::Vector2f(width, height);
+    r.SetSize(sf::Vector2f(width, height));
 
-    r.Pos += Wnd->At;
+    r.SetPosition(r.GetPosition() + Wnd->At);
     Wnd->At.x += r.w;
 
-    return Button(r.Rectangle, label, texture);
+    return Button(r.GetRectangle(), label, texture);
 }
 
 int32_t UserInterface::Button(const char* label, const sf::Texture* texture)
