@@ -5,7 +5,7 @@
 
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
-#include "../../UserInterface/UserInterface.h"
+#include "../../userInterface/UserInterface.h"
 
 class ResearchTree;
 class ResearchElement {

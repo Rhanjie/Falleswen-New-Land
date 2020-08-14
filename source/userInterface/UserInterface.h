@@ -53,8 +53,8 @@ namespace Interface
         int32_t Hovered;
         int32_t LastHash;
 
-        int32_t FindHoveredWindowID(void);
-        void EndFrame(void);
+        int32_t FindHoveredWindowID();
+        void EndFrame();
 
         Window *CreateWindow(sf::FloatRect position, const char *name);
         void FocusWindow(Window *window);
@@ -65,19 +65,19 @@ namespace Interface
         sf::Vector2f GetTextSize(const char *string);
     public:
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
-        ~UserInterface(void);
+        ~UserInterface();
 
         void DispatchEvent(const sf::Event &event);
-        void Begin(void);
-        void End(void);
+        void Begin();
+        void End();
         
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
-        void EndWindow(void);
+        void EndWindow();
 
-        sf::Vector2f GetWindowSize(void);
+        sf::Vector2f GetWindowSize();
 
         void Text(sf::FloatRect position, const char *text);
         void Textf(sf::FloatRect position, const char *format, ...);  
@@ -88,10 +88,10 @@ namespace Interface
         void Tooltip(const char *text);
 
         void PushID(const char *str);
-        void PopID(void);
+        void PopID();
 
         int32_t ShouldDiscardMouseInput();
-        int32_t IsHovered(void);
+        int32_t IsHovered();
 
         void Space(float space);
 

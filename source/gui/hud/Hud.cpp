@@ -171,7 +171,7 @@ bool Hud::isEnableDebugCamera() {
     return enableDebugCamera;
 }
 
-int32_t Hud::ShouldDiscardInput(void)
+int32_t Hud::ShouldDiscardInput()
 {
     return GUI.ShouldDiscardMouseInput();
 }

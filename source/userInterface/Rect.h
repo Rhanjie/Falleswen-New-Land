@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics/Rect.hpp>
+#include <math.h>
 
 namespace Interface
 {
@@ -14,20 +15,17 @@ namespace Interface
                 float w;
                 float h;
             };
-    
-            struct
-            {
-                sf::Vector2f Pos;
-                sf::Vector2f Size;
-            };
+
+            sf::Vector2f Pos;
+            sf::Vector2f Size;
 
             sf::FloatRect Rectangle;
         };
 
-        Rect(void);
+        Rect();
         Rect(sf::FloatRect rect);
 
-        sf::Vector2f Max(void);
+        sf::Vector2f Max();
     };
     
     sf::FloatRect IntersectRects(sf::FloatRect a, sf::FloatRect b);

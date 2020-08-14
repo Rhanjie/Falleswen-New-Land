@@ -40,10 +40,10 @@ namespace Interface
         int32_t Closed;
         uint64_t LastFrameActive;
         
-        sf::FloatRect GetTitleBarRect(void);
-        sf::Vector2f GetPosition(void);
+        sf::FloatRect GetTitleBarRect();
+        sf::Vector2f GetPosition();
         void SetPosition(sf::Vector2f position);
-        sf::FloatRect GetFullBounds(void);
+        sf::FloatRect GetFullBounds();
         sf::FloatRect ClientToScreen(sf::FloatRect position);
     };
 }

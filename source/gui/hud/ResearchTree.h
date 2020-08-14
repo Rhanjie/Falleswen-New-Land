@@ -7,7 +7,7 @@
 
 class ResearchTree{
 public:
-    explicit ResearchTree(void);
+    explicit ResearchTree();
 
     std::map<std::string, ResearchElement*> &getElements();
 

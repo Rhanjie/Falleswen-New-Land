@@ -2,7 +2,7 @@
 
 using namespace Interface;
 
-Rect::Rect(void)
+Rect::Rect()
 {
     x = 0.0f;
     y = 0.0f;
@@ -18,7 +18,7 @@ Rect::Rect(sf::FloatRect rect)
     h = rect.height;
 }
 
-sf::Vector2f Rect::Max(void)
+sf::Vector2f Rect::Max()
 {
     return Pos + Size;
 }

@@ -10,7 +10,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-#include "../../UserInterface/UserInterface.h"
+#include "../../userInterface/UserInterface.h"
 
 class Map;
 class Hud {
@@ -38,7 +38,7 @@ public:
     Minimap &getMinimap();
     bool isEnableDebugCamera();
 
-    int32_t ShouldDiscardInput(void);
+    int32_t ShouldDiscardInput();
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
