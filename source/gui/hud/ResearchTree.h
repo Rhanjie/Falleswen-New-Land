@@ -7,7 +7,7 @@
 
 class ResearchTree{
 public:
-    explicit ResearchTree(UIWindow *window);
+    explicit ResearchTree(void);
 
     std::map<std::string, ResearchElement*> &getElements();
 
@@ -18,7 +18,6 @@ public:
     ResearchElement* getChosenElement();
 
 private:
-    UIWindow *window = nullptr;
     std::map<std::string, ResearchElement*>elements;
     ResearchElement* chosenElement = nullptr;
 

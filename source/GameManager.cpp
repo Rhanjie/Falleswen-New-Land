@@ -18,9 +18,9 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 #ifdef _DEBUG
 	{
 		GameplayOptions options = {};
-		options.mapSize = MAP_SIZE_SMALL;
-		options.terrainType = MAP_CONTINENTS;
-		options.numOfResources = MAP_RESOURCES_LITTLE;
+		options.mapSize = Map::SMALL;
+		options.terrainType = Map::CONTINENTS;
+		options.resourcesNum = Map::LITTLE;
 
 		this->switchToGameplay(options);
 	}

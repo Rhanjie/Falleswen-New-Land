@@ -3,16 +3,15 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../Gui.h"
-#include "../gui_layout.h"
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
+#include "../../UserInterface/UserInterface.h"
 
 class ResearchTree;
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER, BOTH};
-    ResearchElement(const std::string& id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree);
+    ResearchElement(const std::string& id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree);
 
     void addParent(ResearchElement* parent);
     void addChildren(ResearchElement* children);
@@ -20,7 +19,7 @@ public:
     std::vector<ResearchElement*>& getParents();
     std::vector<ResearchElement*>& getChildrens();
 
-    void update(float scrollValue);
+    void update(float scrollValue, Interface::UserInterface &GUI);
     void activate();
 
     void updatePosition();
@@ -39,7 +38,7 @@ private:
     std::vector<ResearchElement*>childrens;
 
     ResearchTree* tree;
-    UIWindow *window = nullptr;
+    void *window = nullptr;
     sf::Texture* texture = nullptr;
     sf::FloatRect rect;
     bool isActive = false;

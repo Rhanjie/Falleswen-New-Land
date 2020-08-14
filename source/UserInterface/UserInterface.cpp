@@ -1,0 +1,602 @@
+#include "UserInterface.h"
+
+using namespace Interface;
+
+#include <string.h>
+#include <assert.h>
+
+#include <stdarg.h>
+
+UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font)
+{
+    memset(this, 0, sizeof(UserInterface));
+    NextWindowID = 1;
+    
+    CmdBuffer.Create();
+    FrontBuffer.Create(1024 * 1024);
+
+    Font = &font;
+    RenderTarget = &target;
+
+    CharacterSize = 13;
+}
+
+UserInterface::~UserInterface(void)
+{
+    CmdBuffer.Destroy();
+    FrontBuffer.Destroy();
+}
+
+void UserInterface::DispatchEvent(const sf::Event& event)
+{
+    switch (event.type)
+    {
+        case sf::Event::MouseMoved:
+        {
+            sf::Vector2f prev_position = CursorPosition;
+            CursorPosition = sf::Vector2f((float)event.mouseMove.x, (float)event.mouseMove.y);
+            CursorDelta = CursorPosition - prev_position;
+        } break;
+
+        case sf::Event::MouseButtonPressed:
+        case sf::Event::MouseButtonReleased:
+        {
+            int32_t button = event.mouseButton.button;
+            if (button < 2)
+            {
+                MouseButtonDown[button] = event.type == sf::Event::MouseButtonPressed;
+                if (event.type == sf::Event::MouseButtonPressed)
+                {
+                    MouseButtonPressed[button] = true;
+                }
+            }
+        } break;
+
+        case sf::Event::KeyPressed:
+        {
+            PressedKey = event.key.code;
+        } break;
+    }
+}
+
+int32_t UserInterface::FindHoveredWindowID(void)
+{
+    int32_t result = 0;
+    for(int32_t index = WindowCount - 1; index >= 0; index--)
+    {
+        SortBufferEntry *entry = SortBuffer + index;
+        if(entry->Wnd->GetFullBounds().contains(CursorPosition))
+        {
+            result = entry->Wnd->ID;
+            break;
+        }
+    }
+
+    return result;
+}
+
+void UserInterface::Begin(void)
+{
+    HoveredWindowID = FindHoveredWindowID();
+    TargetSize = (sf::Vector2f)RenderTarget->getSize();
+}
+
+void UserInterface::End(void)
+{
+    for (int32_t index = 0; index < WindowCount; index++)
+    {
+        SortBufferEntry *entry = SortBuffer + index;
+        if(entry->Wnd->LastFrameActive == FrameCount)
+        {
+            CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
+        }
+    }
+
+    CommandBuffer::Draw(*RenderTarget, FrontBuffer.Front(), FrontBuffer.End());
+
+    EndFrame();
+}
+
+void UserInterface::EndFrame(void)
+{
+    CmdBuffer.Flush();
+    FrontBuffer.Flush();
+
+    CursorDelta = sf::Vector2f();
+    PressedKey = sf::Keyboard::Unknown;
+    for(int32_t index = 0; index < MouseButtonCount; index++)
+    {
+        MouseButtonPressed[index] = 0;
+    }
+
+    Hovered = 0;
+
+    assert(HashStackIndex == 0);
+
+    FrameCount++;
+}
+
+#include "MurmurHash3.h"
+Hash UserInterface::GetHash(const char* key)
+{
+    return GetHash(key, strlen(key));
+}
+
+Hash UserInterface::GetHash(const void* data, size_t length)
+{
+    Hash result = 0;
+    MurmurHash3_x86_32(data, length,
+        HashStackIndex > 0 ? HashStack[HashStackIndex - 1] : 0, &result);
+
+    return result;
+}
+
+Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name)
+{
+    assert(WindowCount < MaxWindowCount);
+    Window *result = WindowList + WindowCount++;
+    result->Name = name;
+    result->OutlineThickness = 2.0f;
+    result->TitlebarHeight = 18.0f;
+    result->ClientArea = position;
+    result->ID = NextWindowID++;
+    result->SetPosition(sf::Vector2f(position.left, position.top));
+    
+    MurmurHash3_x86_32(result->Name, strlen(result->Name), 0, &result->Hash);
+    
+    SortBuffer[WindowCount - 1].Wnd = result;
+
+    return result;
+}
+
+void UserInterface::FocusWindow(Window* window)
+{
+    if(WindowCount <= 1) { return; }
+    if(SortBuffer[WindowCount - 1].Wnd == window) { return; }
+
+    for(int32_t index = WindowCount - 2; index >= 0; index--)
+    {
+        SortBufferEntry *entry = SortBuffer + index;
+        if (entry->Wnd == window)
+        {
+            memmove(&SortBuffer[index], &SortBuffer[index + 1], (WindowCount - index - 1) * sizeof(SortBufferEntry));
+            SortBuffer[WindowCount - 1].Wnd = window;
+
+            break;
+        }
+    }
+
+    printf("FocusWindow(%s)\n", window->Name);
+}
+
+Window* UserInterface::FindWindow(const char* name)
+{
+    Window *result = 0;
+    for(int32_t index = 0; index < WindowCount; index++)
+    {
+        Window *window = WindowList + index;
+        if(strcmp(window->Name, name) == 0)
+        {
+            result = window;
+            break;
+        }
+    }
+
+    return result;
+}
+
+void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released)
+{
+    assert(Wnd);
+
+    int32_t can_be_hovered =
+        HoveredWindowID == Wnd->ID;
+
+    if (Focus == hash)
+    {
+        if(pressed) { *pressed = true; }
+
+        if (!MouseButtonDown[0])
+        {
+            Focus = 0;
+            if (bounds.contains(CursorPosition))
+            {
+                if(released) { *released = true; }
+            }
+        }
+    }
+    else
+    if (Focus == 0 && can_be_hovered)
+    {   
+        if (bounds.contains(CursorPosition))
+        {
+            Hovered = hash;
+
+            if(hovered) { *hovered = true; }
+            if (MouseButtonPressed[0])
+            {               
+                Focus = hash;
+
+                CursorOffset = (CursorPosition - sf::Vector2f(bounds.left, bounds.top));
+            }
+        }
+    }
+
+    LastHash = hash;
+}
+
+int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style)
+{
+    assert(!Wnd);
+
+    Wnd = FindWindow(name);
+    if (!Wnd)
+    {
+        Wnd = CreateWindow(rect, name);
+    }
+
+    if (Wnd->Closed) { Wnd = 0; return 0; }
+
+    Wnd->FirstCommand = CmdBuffer.End();
+
+    uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
+    Wnd->LastFrameActive = FrameCount;
+    
+    PushID(Wnd->Name);
+
+    Wnd->At = sf::Vector2f(0.0f, 0.0f);
+
+    if (style & WindowStyle::Transparent)
+    {
+        assert(0); // not implemented
+        //return 1;
+    }
+
+    if (style & WindowStyle::Resizable)
+    {
+        assert(0); // not implemented
+    }
+
+    CommandBuffer *buffer = &CmdBuffer;
+
+    {
+        sf::Color border_color = sf::Color(0, 122, 204);
+        if(style & WindowStyle::Modal)
+        {
+            if(just_activated)
+            {
+                Wnd->ClientArea = rect;
+                FocusWindow(Wnd);
+            }
+
+            // Focus
+            if (MouseButtonPressed[0] /*&& IsHovered(Wnd->GetFullBounds())*/)
+            {
+                int32_t can_be_hovered = (HoveredWindowID == 0 ||
+                    HoveredWindowID == Wnd->ID);
+
+                if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered)
+                {
+                    FocusWindow(Wnd);
+                }
+            }
+
+            // Drag    
+            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
+            if (Focus == Wnd->Hash)
+            {
+                border_color = sf::Color(129, 68, 192);
+                Wnd->SetPosition(CursorPosition - CursorOffset);
+            }
+        }
+        else
+        {
+            Wnd->ClientArea = rect;
+        }
+
+        if(!(style & WindowStyle::NoTitlebar))
+        {
+            buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+            buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
+
+            {
+                float x = (Wnd->ClientArea.left + 4.0f);
+                float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
+
+                buffer->PushClipRect(Wnd->GetTitleBarRect());
+                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
+                buffer->PopClipRect();
+            }
+        }
+    }
+
+    // Client area
+    buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
+    
+    if (style & WindowStyle::Scrollbar)
+    {
+        Wnd->ScrollSize = 12.0f;
+
+        Rect r;
+        r.Size = Rect(Wnd->ClientArea).Size;
+        r.h = Wnd->ScrollSize;
+        r.y = Wnd->ClientArea.height - r.h;
+
+        Wnd->ScrollValue = ScrollbarH(r.Rectangle, "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);        
+        Wnd->ScrollOffset.x = Wnd->ScrollValue * (Wnd->ContentSize.x - r.w);
+
+        Wnd->ContentSize = {};
+    }
+    else
+    {
+        Wnd->ScrollSize = 0.0f;
+    }
+
+    {
+        Rect r = Wnd->ClientArea;
+        r.h -= Wnd->ScrollSize;
+
+        buffer->PushClipRect(r.Rectangle);
+    }
+
+    return true;
+}
+
+void UserInterface::EndWindow(void)
+{
+    assert(Wnd);
+
+    CmdBuffer.PopClipRect();
+    PopID();
+
+    Wnd->CmdBufferEnd = CmdBuffer.End();
+    Wnd = 0;
+}
+
+sf::Vector2f UserInterface::GetWindowSize(void)
+{
+    assert(Wnd);
+    sf::Vector2f result(Wnd->ClientArea.width,
+        Wnd->ClientArea.height);
+    return result;
+}
+
+void UserInterface::Text(sf::FloatRect position, const char* text)
+{
+    assert(Wnd);
+
+    Window *window = Wnd;
+    position = window->ClientToScreen(position);
+
+    CommandBuffer *buffer = &CmdBuffer;
+    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, CharacterSize, Font);
+}
+
+void UserInterface::Textf(sf::FloatRect position, const char* format, ...)
+{
+    constexpr int32_t max_length = 256;
+    char text[max_length] = {};
+    assert(strlen(format) < max_length);
+
+    {
+        va_list list;
+        va_start(list, format);
+
+        vsprintf(text, format, list);
+        
+        va_end(list);
+    }
+
+    Text(position, text);
+}
+
+void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color)
+{
+    CommandBuffer *buffer = &CmdBuffer;
+    buffer->AddQuad(GetItemPosition(position).Rectangle, color, texture);
+}
+
+int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)
+{
+    position = GetItemPosition(position).Rectangle;
+
+    int32_t result = 0;
+
+    int32_t hovered = 0, pressed = 0;
+    ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
+    
+    sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
+    if(hovered) { color = sf::Color(80, 80, 80); }
+    if(pressed) { color = sf::Color(91, 37, 151); };
+
+    CommandBuffer *buffer = &CmdBuffer;
+    buffer->AddQuad(position, color, texture);
+
+    if(!texture)
+    {
+        Rect r = Rect(position);
+        sf::Vector2f text_pos = (r.Pos + (r.Size / 2.0f)) - (GetTextSize(label) / 2.0f);
+        
+        buffer->PushClipRect(position);
+        buffer->AddText(label, text_pos, sf::Color::White, CharacterSize, Font);
+        buffer->PopClipRect();
+    }
+
+    return result;
+}
+
+float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float content_size, float view_size, float value)
+{
+    assert(Wnd);
+    Window *window = Wnd;
+    position = window->ClientToScreen(position);
+
+    sf::Color thumb_color = sf::Color(104, 104, 104);
+    sf::FloatRect thumb_rect = position;
+    if (content_size > view_size)
+    {
+        thumb_rect.width *= (1.0f - ((content_size - view_size) / view_size));
+        thumb_rect.width = fmaxf(thumb_rect.width, 20.0f);
+    }
+
+    float scroll_area = position.width - thumb_rect.width;
+    thumb_rect.left += scroll_area * value;
+
+    int32_t pressed = 0;
+    ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0);
+    if (pressed)
+    {
+        thumb_color = sf::Color(239, 235, 239);
+
+        sf::Vector2f relative = CursorPosition - RectPos(position);
+        value = (relative.x - CursorOffset.x) / scroll_area;
+
+        // clamp
+        value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+    }
+
+    CommandBuffer *buffer = &CmdBuffer;
+    buffer->AddQuad(position, sf::Color(62, 62, 62), 0);
+    buffer->AddQuad(thumb_rect, thumb_color, 0);
+
+    return content_size <= view_size ? 0.0f : value;
+}
+
+void UserInterface::Tooltip(const char* text)
+{
+    if (IsHovered())
+    {
+        Rect r = sf::FloatRect(CursorPosition, GetTextSize(text));
+        r.Pos += sf::Vector2f(0.0f, -15.0f);
+        r.Pos.x = fminf(TargetSize.x - r.Size.x, r.Pos.x);
+
+        FrontBuffer.AddQuad(r.Rectangle, sf::Color::Black, 0);
+        FrontBuffer.AddText(text, r.Pos, sf::Color::White, 13, Font);
+    }
+}
+
+void UserInterface::PushID(const char* str)
+{
+    assert(HashStackIndex < HashStackSize);
+    HashStack[HashStackIndex++] = GetHash(str);
+}
+
+void UserInterface::PopID(void)
+{
+    assert(HashStackIndex > 0);
+    HashStackIndex--;
+}
+
+int32_t UserInterface::ShouldDiscardMouseInput()
+{
+    int32_t result = HoveredWindowID != 0;
+    return result;
+}
+
+int32_t UserInterface::IsHovered(void)
+{
+    int32_t result = LastHash == Hovered;
+    return result;
+}
+
+Rect UserInterface::GetItemPosition(Rect r)
+{
+    assert(Wnd);
+    Wnd->ContentSize.x  = fmaxf(Wnd->ContentSize.x, r.Max().x);
+
+    r.Pos += Rect(Wnd->ClientArea).Pos;
+    r.Pos -= Wnd->ScrollOffset;
+
+    return r;
+}
+
+sf::Vector2f UserInterface::GetTextSize(const char* string)
+{
+    sf::Text text;
+    text.setString(string);
+    text.setCharacterSize(CharacterSize);
+    text.setFont(*Font);
+    
+    sf::Vector2f result;
+    result.y = Font->getLineSpacing(CharacterSize);
+    
+    const char *at = string;
+    while (*at)
+    {
+        const sf::Glyph &glyph = Font->getGlyph((sf::Uint32)*at, CharacterSize, false);
+        result.x += glyph.advance;
+
+        at++;
+    }
+
+    return result;
+}
+
+void UserInterface::Space(float space)
+{
+    assert(Wnd);
+    Wnd->At.x += space;
+}
+
+void UserInterface::Text(const char* text)
+{
+    assert(Wnd);
+
+    Rect r;
+    r.Size = GetTextSize(text);
+
+    r.Pos = Wnd->At;
+    Wnd->At.x += r.w;
+
+    Text(r.Rectangle, text);
+}
+
+void UserInterface::Textf(const char* format, ...)
+{
+    constexpr int32_t max_length = 256;
+    char text[max_length] = {};
+    assert(strlen(format) < max_length);
+
+    {
+        va_list list;
+        va_start(list, format);
+
+        vsprintf(text, format, list);
+
+        va_end(list);
+    }
+
+    Text(text);
+}
+
+void UserInterface::Image(const sf::Texture* texture, sf::Color color)
+{
+    assert(Wnd);
+
+    Rect r;
+    r.w = r.h = Wnd->ClientArea.height - Wnd->ScrollSize;;
+
+    r.Pos += Wnd->At;
+    Wnd->At.x += r.w;
+
+    Image(r.Rectangle, texture, color);
+}
+
+int32_t UserInterface::Button(float width, float height, const char* label, const sf::Texture* texture)
+{
+    assert(Wnd);
+
+    Rect r;
+    r.Size = sf::Vector2f(width, height);
+
+    r.Pos += Wnd->At;
+    Wnd->At.x += r.w;
+
+    return Button(r.Rectangle, label, texture);
+}
+
+int32_t UserInterface::Button(const char* label, const sf::Texture* texture)
+{
+    float w = Wnd->ClientArea.height - Wnd->ScrollSize;
+    return Button(w, w, label, texture);
+}

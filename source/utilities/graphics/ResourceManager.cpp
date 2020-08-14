@@ -219,6 +219,6 @@ void ResourceManager::registerAllParametersForLua() {
     TaskGoTo::registerForLua();
     TaskGather::registerForLua();
 
-    registerGuiElements();
-    MessageLog::registerForLua();
+    //registerGuiElements();
+    //MessageLog::registerForLua();
 }

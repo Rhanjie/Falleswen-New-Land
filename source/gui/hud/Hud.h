@@ -7,20 +7,20 @@
 #include "../../maps/objects/buildings/MapBuilding.h"
 #include "../../shared.h"
 
-#include "../Gui.h"
-#include "../gui_layout.h"
 #include "ResearchElement.h"
-
-#include "MessageLog.h"
 #include "ResearchTree.h"
 
+#include "../../UserInterface/UserInterface.h"
+
 class Map;
-class Hud : public sf::Drawable {
+class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
+    Hud(sf::RenderTarget &target, sf::RenderWindow &window);
+
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void update(float DeltaTime);
+    void UpdateAndDraw(float DeltaTime);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 	//receive the pointers of window, player, buidlings manager
@@ -33,13 +33,16 @@ public:
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
-    MenuButtonStatus getMenuButtonStatus();
+    //MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
     bool isEnableDebugCamera();
 
-    UIWindow *GetMessageLogWindow();
+    int32_t ShouldDiscardInput(void);
 private:
+    sf::RenderWindow &RenderWindow;
+    Interface::UserInterface GUI;
+    
     sf::Vector2u windowSize;
 
     Minimap minimap;
@@ -49,12 +52,12 @@ private:
     MapBuilding* target = nullptr;
     ResearchTree* researchTree = nullptr;
 
-    bool debugMode;
+    bool debugMode = 0;
     bool enableDebugCamera = false;
 
-    MenuButtonStatus menuButtonStatus = NONE;   
+    sf::Font font;
 
-    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+    MenuButtonStatus menuButtonStatus = NONE;
 
     void SetupDefaultTheme();
 
@@ -64,32 +67,7 @@ private:
     };
 
     std::vector<BuildMenuItem>unlocked_items;
-
-    struct WindowLayout {
-        UIWindow *toolbar, *map, *time, *selection, *pause, *research, *log, *debug, *build;
-        float resource_bar_width = 0.0f;
-    };
-
-    WindowLayout win_layout;
-
-    void SetupLayout(float width, float height);
-
-    void DrawToolbarWndow();
-    void DrawSelectionWindow();
-    void DrawTimeWindow();
-    void DrawMinimapWindow();
-    void DrawPauseWindow();
-    void DrawResearchWindow();
-    void DrawDebugWindow();
-    void DrawBuildWindow();
-    void DrawOverlay();
-
-    UIWindow *testWindow;
-    void TestUI();
+    int32_t ResearchWndOpen = 0;
 };
-
-static float value = 0.0f;
-
-void GuiTest();
 
 #endif //IZOGAME_HUD_H

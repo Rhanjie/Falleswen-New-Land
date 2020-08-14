@@ -20,7 +20,7 @@ void PlayerData::registerForLua() {
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
             "foodMultiplier", sol::readonly_property(&PlayerData::getFoodConsuming),
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
-            "messageLog", sol::readonly_property(&PlayerData::getMessageLog),
+            //"messageLog", sol::readonly_property(&PlayerData::getMessageLog),
 
             "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
@@ -40,9 +40,9 @@ void PlayerData::registerForLua() {
     );
 
     //TODO: Problem with message arguments
-    lua.set_function("pushMessage", [](MessageLog& messageLog, std::string format, sol::variadic_args args) {
-        messageLog.pushMessage(format.c_str(), sol::as_args(args));
-    });
+    //lua.set_function("pushMessage", [](MessageLog& messageLog, std::string format, sol::variadic_args args) {
+    //    messageLog.pushMessage(format.c_str(), sol::as_args(args));
+    //});
 }
 
 void PlayerData::setInitialResources() {
@@ -178,10 +178,6 @@ void PlayerData::reset() {
     buildingsData.clear();
 
     cityHall = nullptr;
-}
-
-MessageLog &PlayerData::getMessageLog() {
-    return messageLog;
 }
 
 void PlayerData::levelUpBuildings(const std::string &type) {

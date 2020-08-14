@@ -1,7 +1,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, UIWindow *window, sol::table& data, ResearchTree* tree) {
+ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree) {
     this->id = id;
     this->window = window;
     this->type = Type::SUMMER; //data["type"];
@@ -21,31 +21,52 @@ void ResearchElement::loadFromLua(sol::table& data) {
     effectFunction = data["effect"];
 }
 
-void ResearchElement::update(float scrollValue) {
-    sf::Vector2f windowSize = vec2(window->rect.width, window->rect.height);
-
+void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
     //TODO: Get content size when research tree was based on grid system
     sf::Rect fixedRect = rect;
-    //fixedRect.top += (zoom - 0.5) * 100;
+    fixedRect.top += 115.0f;
     fixedRect.left += scrollValue * 500;
 
-    ButtonState state = UIRawButton(window, fixedRect, "Research_" + name,
-            &ResourceManager::getTexture("research"), nullptr, false);
-    if(state == ButtonState::HOVERED)
+    if (GUI.Button(fixedRect, name.c_str(), &ResourceManager::getTexture("research")))
+    {
+        activate();
+    }
+
+    GUI.Tooltip(name.c_str());
+
+    if (GUI.IsHovered())
+    {
         tree->setChosenElement(this);
+    }
 
-    else if(state == ButtonState::CLICKED)
-        this->activate();
+    for (int32_t index = 0; index < childrens.size(); index++)
+    {
+        ResearchElement *element = childrens[index];
 
-    sf::Color color = sf::Color(255, 255, 255, 30);
-    if (isActive)
-        color = sf::Color(255, 255, 255, 255);
+        int32_t all_parents_active = 1;
+        for (auto parent : element->parents)
+        {
+            if (!parent->isActive)
+            {
+                all_parents_active = 0;
+                break;
+            }
+        }
 
-    UIRawImage(window, fixedRect, *texture, nullptr, color);
-    UIRect(window, sf::FloatRect(fixedRect.left, fixedRect.top + 42, fixedRect.width, 18), sf::Color(0, 0, 0, 200));
+        sf::Color color = sf::Color(100, 100, 100, 255);
+        if (all_parents_active) { color = sf::Color::White; }
 
-    sf::Vector2f centerTextPosition = sf::Vector2f(fixedRect.left + fixedRect.width / 2 - name.length() * 4, fixedRect.top + 42);
-    UIRawLabel(window, centerTextPosition, name);
+        if (element->rect.top < rect.top - 50.0f)
+        {
+            GUI.Image(sf::FloatRect(fixedRect.left + fixedRect.width, fixedRect.top - 55.0f, 10.0f, 55.0f + 19.0f), &ResourceManager::getTexture("arrow_top"), color);
+        }
+        else
+        {
+            GUI.Image(sf::FloatRect(fixedRect.left + rect.width, fixedRect.top + ((rect.height / 2.0f) - (25.0f / 2.0f)), 10.0f, 25.0f), &ResourceManager::getTexture("arrow_bottom"), color);
+        }
+    }
+
+    GUI.Image(fixedRect, texture, isActive ? sf::Color::White : sf::Color(255, 255, 255, 30));
 }
 
 //TODO: Improve or change this system
