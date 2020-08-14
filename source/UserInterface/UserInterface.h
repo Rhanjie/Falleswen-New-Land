@@ -23,6 +23,8 @@ namespace Interface
         sf::Vector2f CursorDelta;
         sf::Keyboard::Key PressedKey;
 
+        sf::Vector2f TargetSize;
+
         Hash Focus;
         CommandBuffer CmdBuffer;
         CommandBuffer FrontBuffer;
@@ -82,6 +84,8 @@ namespace Interface
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
         int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
+        
+        void Tooltip(const char *text);
 
         void PushID(const char *str);
         void PopID(void);

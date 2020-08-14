@@ -78,6 +78,7 @@ int32_t UserInterface::FindHoveredWindowID(void)
 void UserInterface::Begin(void)
 {
     HoveredWindowID = FindHoveredWindowID();
+    TargetSize = (sf::Vector2f)RenderTarget->getSize();
 }
 
 void UserInterface::End(void)
@@ -89,10 +90,9 @@ void UserInterface::End(void)
         {
             CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
         }
-
-        entry->Wnd->FirstCommand = 0;
-        entry->Wnd->CmdBufferEnd = 0;
     }
+
+    CommandBuffer::Draw(*RenderTarget, FrontBuffer.Front(), FrontBuffer.End());
 
     EndFrame();
 }
@@ -228,6 +228,7 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
 int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style)
 {
     assert(!Wnd);
+
     Wnd = FindWindow(name);
     if (!Wnd)
     {
@@ -413,8 +414,11 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
 
     if(!texture)
     {
+        Rect r = Rect(position);
+        sf::Vector2f text_pos = (r.Pos + (r.Size / 2.0f)) - (GetTextSize(label) / 2.0f);
+        
         buffer->PushClipRect(position);
-        buffer->AddText(label, sf::Vector2f(position.left, position.top), sf::Color::White, 12, Font);
+        buffer->AddText(label, text_pos, sf::Color::White, CharacterSize, Font);
         buffer->PopClipRect();
     }
 
@@ -456,6 +460,19 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
     buffer->AddQuad(thumb_rect, thumb_color, 0);
 
     return content_size <= view_size ? 0.0f : value;
+}
+
+void UserInterface::Tooltip(const char* text)
+{
+    if (IsHovered())
+    {
+        Rect r = sf::FloatRect(CursorPosition, GetTextSize(text));
+        r.Pos += sf::Vector2f(0.0f, -15.0f);
+        r.Pos.x = fminf(TargetSize.x - r.Size.x, r.Pos.x);
+
+        FrontBuffer.AddQuad(r.Rectangle, sf::Color::Black, 0);
+        FrontBuffer.AddText(text, r.Pos, sf::Color::White, 13, Font);
+    }
 }
 
 void UserInterface::PushID(const char* str)

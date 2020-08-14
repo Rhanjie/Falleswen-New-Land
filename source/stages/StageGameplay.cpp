@@ -4,7 +4,7 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map, &hud)
     , map(Map::SMALL, Map::ISLANDS, Map::LITTLE, &player, &hud)
-    , hud(*window)
+    , hud(*window, *window)
 {
 
     normalView = window->getDefaultView();

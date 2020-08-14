@@ -80,5 +80,6 @@ namespace Interface
 
         static void Draw(sf::RenderTarget &target, RenderCommand *first, RenderCommand *last);
         RenderCommand *End(void);
+        RenderCommand *Front(void);
     };
 }

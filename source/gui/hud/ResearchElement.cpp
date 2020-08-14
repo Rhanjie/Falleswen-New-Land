@@ -32,6 +32,8 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
         activate();
     }
 
+    GUI.Tooltip(name.c_str());
+
     if (GUI.IsHovered())
     {
         tree->setChosenElement(this);

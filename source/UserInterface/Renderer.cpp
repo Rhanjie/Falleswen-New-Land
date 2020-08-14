@@ -117,6 +117,11 @@ RenderCommand* CommandBuffer::End(void)
     return (RenderCommand *)(Commands + Size);
 }
 
+RenderCommand* CommandBuffer::Front(void)
+{
+    return (RenderCommand *)Commands;
+}
+
 #define Push(Type) (RenCommand##Type *)PushCommand(RenderCommandType::Type, sizeof(RenCommand##Type))
 
 void* CommandBuffer::PushCommand(RenderCommandType type, size_t size)

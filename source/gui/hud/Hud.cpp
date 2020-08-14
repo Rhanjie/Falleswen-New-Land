@@ -1,7 +1,7 @@
 #include "Hud.h"
 
-Hud::Hud(sf::RenderTarget &target) :
-    GUI(target, font)
+Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
+    GUI(target, font), RenderWindow(window)
 {
 
 }
@@ -71,7 +71,7 @@ void Hud::UpdateAndDraw(float deltaTime) {
         {
             ResearchWndOpen = !ResearchWndOpen;
         }
-
+        
         GUI.Space(25.0f);
 
         GUI.Image(&ResourceManager::getTexture("iconResourceMoney"));
@@ -94,11 +94,14 @@ void Hud::UpdateAndDraw(float deltaTime) {
             {
                 map->getInteraction().setChosenObject(item.name);
             }
+
+            GUI.Tooltip(item.name.c_str());
         }
 
         GUI.EndWindow();
     }
 
+#if 0
     if(target)
     {
         if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 70.0f, 300.0f, 65.0f), Interface::WindowStyle::Modal))
@@ -109,6 +112,7 @@ void Hud::UpdateAndDraw(float deltaTime) {
             GUI.EndWindow();
         }
     }
+#endif
 
     if(ResearchWndOpen)
     {

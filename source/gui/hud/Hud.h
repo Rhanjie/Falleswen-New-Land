@@ -17,7 +17,7 @@ class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
-    Hud(sf::RenderTarget &target);
+    Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
     void UpdateAndDraw(float DeltaTime);
@@ -40,8 +40,7 @@ public:
 
     int32_t ShouldDiscardInput(void);
 private:
-    sf::FloatRect GetAnchoredPos(float x, float y, float width, float height, int32_t flags);
-
+    sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
     
     sf::Vector2u windowSize;
