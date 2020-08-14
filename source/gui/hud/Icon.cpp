@@ -16,7 +16,7 @@ std::string Icon::getBuildingId() {
 }
 
 void Icon::setAlpha(int alpha) {
-    if(this->getColor().a != alpha) {
+    if (this->getColor().a != alpha) {
         sf::Color color = this->getColor();
         color.a = alpha;
 

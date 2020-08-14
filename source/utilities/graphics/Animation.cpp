@@ -7,7 +7,7 @@ Animation::Animation(const ExTexture &texture)
 }
 
 void Animation::play() {
-    if(frameClock.getElapsedTime() >= frameTime) {
+    if (frameClock.getElapsedTime() >= frameTime) {
         this->setNextFrame();
 
         frameClock.restart();

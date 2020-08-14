@@ -196,7 +196,7 @@ void MapInteraction::updateRequiredResourcesToBuild() {
 }
 
 bool MapInteraction::checkRequiredResources(PlayerData& owner, bool takeIt) {
-    if(owner.getCityHall() == nullptr)
+    if (owner.getCityHall() == nullptr)
         return true;
 
     if (owner.getMoney() < moneyCost)

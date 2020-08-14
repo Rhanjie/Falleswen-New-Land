@@ -65,7 +65,7 @@ int32_t UserInterface::FindHoveredWindowID()
     for(int32_t index = WindowCount - 1; index >= 0; index--)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        if(entry->Wnd->GetFullBounds().contains(CursorPosition))
+        if (entry->Wnd->GetFullBounds().contains(CursorPosition))
         {
             result = entry->Wnd->ID;
             break;
@@ -86,7 +86,7 @@ void UserInterface::End()
     for (int32_t index = 0; index < WindowCount; index++)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        if(entry->Wnd->LastFrameActive == FrameCount)
+        if (entry->Wnd->LastFrameActive == FrameCount)
         {
             CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
         }
@@ -151,8 +151,8 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name)
 
 void UserInterface::FocusWindow(Window* window)
 {
-    if(WindowCount <= 1) { return; }
-    if(SortBuffer[WindowCount - 1].Wnd == window) { return; }
+    if (WindowCount <= 1) { return; }
+    if (SortBuffer[WindowCount - 1].Wnd == window) { return; }
 
     for(int32_t index = WindowCount - 2; index >= 0; index--)
     {
@@ -175,7 +175,7 @@ Window* UserInterface::FindWindow(const char* name)
     for(int32_t index = 0; index < WindowCount; index++)
     {
         Window *window = WindowList + index;
-        if(strcmp(window->Name, name) == 0)
+        if (strcmp(window->Name, name) == 0)
         {
             result = window;
             break;
@@ -194,14 +194,14 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
 
     if (Focus == hash)
     {
-        if(pressed) { *pressed = true; }
+        if (pressed) { *pressed = true; }
 
         if (!MouseButtonDown[0])
         {
             Focus = 0;
             if (bounds.contains(CursorPosition))
             {
-                if(released) { *released = true; }
+                if (released) { *released = true; }
             }
         }
     }
@@ -212,7 +212,7 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
         {
             Hovered = hash;
 
-            if(hovered) { *hovered = true; }
+            if (hovered) { *hovered = true; }
             if (MouseButtonPressed[0])
             {               
                 Focus = hash;
@@ -261,9 +261,9 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
 
     {
         sf::Color border_color = sf::Color(0, 122, 204);
-        if(style & WindowStyle::Modal)
+        if (style & WindowStyle::Modal)
         {
-            if(just_activated)
+            if (just_activated)
             {
                 Wnd->ClientArea = rect;
                 FocusWindow(Wnd);
@@ -294,7 +294,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
             Wnd->ClientArea = rect;
         }
 
-        if(!(style & WindowStyle::NoTitlebar))
+        if (!(style & WindowStyle::NoTitlebar))
         {
             buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
             buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
@@ -406,13 +406,13 @@ int32_t UserInterface::Button(sf::FloatRect position, const char* label, const s
     ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
     
     sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
-    if(hovered) { color = sf::Color(80, 80, 80); }
-    if(pressed) { color = sf::Color(91, 37, 151); };
+    if (hovered) { color = sf::Color(80, 80, 80); }
+    if (pressed) { color = sf::Color(91, 37, 151); };
 
     CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);
 
-    if(!texture)
+    if (!texture)
     {
         Rect r = Rect(position);
         sf::Vector2f text_pos = (r.Pos + (r.Size / 2.0f)) - (GetTextSize(label) / 2.0f);

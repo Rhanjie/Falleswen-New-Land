@@ -87,7 +87,7 @@ void Human::setAnimation(const std::string &id) {
 }
 
 void Human::setTileUnderFeet(MapTile *tile) {
-    if(tile != nullptr && tile != tilesUnder[0]) {
+    if (tile != nullptr && tile != tilesUnder[0]) {
         tilesUnder[0]->removeHuman(this);
         tilesUnder.clear();
         tilesUnder.emplace_back(tile);

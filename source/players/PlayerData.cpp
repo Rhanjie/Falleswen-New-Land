@@ -192,7 +192,7 @@ void PlayerData::levelUpBuildings(const std::string &type) {
     }
 
     for (auto& building : buildings) {
-        if(type.empty() || building->getType() == type) {
+        if (type.empty() || building->getType() == type) {
             building->levelUp();
         }
     }

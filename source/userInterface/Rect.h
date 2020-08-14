@@ -2,14 +2,10 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <math.h>
 
-namespace Interface
-{
-    struct Rect
-    {
-        union
-        {
-            struct
-            {
+namespace Interface {
+    struct Rect {
+        union {
+            struct {
                 float x;
                 float y;
                 float w;

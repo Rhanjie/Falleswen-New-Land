@@ -1,12 +1,9 @@
 #pragma once
 #include "Renderer.h"
 
-namespace Interface
-{
-    namespace WindowStyle
-    {
-        enum WindowStyle
-        {
+namespace Interface {
+    namespace WindowStyle {
+        enum WindowStyle {
             Modal             = 1 << 1,
             Transparent       = 1 << 2,
             Resizable         = 1 << 3,
@@ -15,8 +12,7 @@ namespace Interface
         };
     }
 
-    class Window
-    {
+    class Window {
     public:
         float OutlineThickness;
         float TitlebarHeight;

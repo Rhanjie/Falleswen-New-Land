@@ -197,8 +197,8 @@ void Map::interact(PlayerData& owner) {
             }
         }
 
-        if(building != nullptr) {
-            if(mapInteraction.getChosenID() == "cityHall" && owner.getCityHall() == nullptr) {
+        if (building != nullptr) {
+            if (mapInteraction.getChosenID() == "cityHall" && owner.getCityHall() == nullptr) {
                 mapInteraction.setChosenObject("");
             }
 
@@ -223,6 +223,6 @@ void Map::openObjectInfo() {
         else hud->setTargetInfo(chosenObject->getType(), "");
     }
 
-    else if(chosenTiles[0] != nullptr)
+    else if (chosenTiles[0] != nullptr)
         hud->setTargetInfo(chosenTiles[0]->getType(), "");
 }
