@@ -17,7 +17,30 @@ Rect::Rect(sf::FloatRect rect) {
 }
 
 sf::Vector2f Rect::Max() {
-    return Pos + Size;
+    return GetPosition() + GetSize();
+}
+
+sf::FloatRect Rect::GetRectangle() {
+    return sf::FloatRect(x, y, w, h);
+}
+
+
+sf::Vector2f Rect::GetPosition() {
+    return sf::Vector2f(x, y);
+}
+
+sf::Vector2f Rect::GetSize() {
+    return sf::Vector2f(w, h);
+}
+
+void Rect::SetSize(sf::Vector2f size) {
+    w = size.x;
+    h = size.y;
+}
+
+void Rect::SetPosition(sf::Vector2f position) {
+    x = position.x;
+    y = position.y;
 }
 
 sf::FloatRect Interface::IntersectRects(sf::FloatRect a, sf::FloatRect b) {
