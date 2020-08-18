@@ -90,8 +90,9 @@ void TaskGoTo::executeTask() {
 
         MapTile* tileUnderFeet = executor->getLowestTile();
         if (tileUnderFeet != currentTile && !path.empty()) {
+
             //TODO: Smoothly correct worker's Y position
-            if (executor->getMapHandle()->ifTileIsOnThePos(executor->getPosition(), currentTile, Map::SURFACE)) {
+            if (!executor->getMapHandle()->ifTileIsOnThePos(executor->getPosition(), tileUnderFeet, Map::SURFACE)) {
                 executor->move(sf::Vector2f(0.f, tileUnderFeet->getHeight() - currentTile->getHeight()));
 
                 executor->setTileUnderFeet(currentTile);
