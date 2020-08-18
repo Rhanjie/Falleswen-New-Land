@@ -1,9 +1,9 @@
-#ifndef IZOGAME_TASK_H
-#define IZOGAME_TASK_H
+#ifndef FALLESWEN_TASK_H
+#define FALLESWEN_TASK_H
 
 #include <SFML/Graphics.hpp>
-#include "../../../utilities/graphics/Animation.h"
-#include "../../../utilities/DeltaTime.h"
+#include "../../../../utilities/graphics/Animation.h"
+#include "../../../../utilities/DeltaTime.h"
 #include <cmath>
 
 ///Todo: Add Lua support for workers' tasks
@@ -30,6 +30,9 @@ public:
 
     bool finishTask();
 
+    virtual void reset();
+    virtual void forceFinish();
+
 protected:
     std::string id;
     float multiplier = 2;
@@ -42,8 +45,6 @@ protected:
 
     bool executedFinishCode = false;
     Status status = UNFINISHED;
-
-    virtual void reset();
 };
 
-#endif //IZOGAME_TASK_H
+#endif //FALLESWEN_TASK_H

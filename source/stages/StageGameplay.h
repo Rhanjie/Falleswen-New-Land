@@ -1,5 +1,5 @@
-#ifndef IZOGAME_STAGEGAMEPLAY_H
-#define IZOGAME_STAGEGAMEPLAY_H
+#ifndef FALLESWEN_STAGEGAMEPLAY_H
+#define FALLESWEN_STAGEGAMEPLAY_H
 
 #include "Stage.h"
 #include "StageMenu.h"
@@ -39,6 +39,9 @@ private:
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
 
+    void updateSection(GameManager &gameManager);
+    void renderSection();
+
 	void drawCameraRegion();
 	void updateCamera();
     void updatePauseMenu(GameManager &gameManager);
@@ -51,4 +54,4 @@ private:
 	} debug;
 };
 
-#endif //IZOGAME_STAGEGAMEPLAY_H
+#endif //FALLESWEN_STAGEGAMEPLAY_H

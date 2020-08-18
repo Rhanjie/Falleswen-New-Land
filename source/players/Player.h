@@ -1,5 +1,5 @@
-#ifndef IZOGAME_PLAYER_H
-#define IZOGAME_PLAYER_H
+#ifndef FALLESWEN_PLAYER_H
+#define FALLESWEN_PLAYER_H
 
 #include "PlayerData.h"
 
@@ -13,4 +13,4 @@ private:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
-#endif //IZOGAME_PLAYER_H
+#endif //FALLESWEN_PLAYER_H

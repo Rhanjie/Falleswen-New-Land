@@ -60,3 +60,12 @@ sf::Vector2i Camera::getMapPosition(sf::Vector2f isoPosition) {
             (int)((isoPosition.y / (Map::TILE_HEIGHT / 2) - (isoPosition.x / (Map::TILE_WIDTH  / 2)) + 1) / 2)
     );
 }
+
+sf::Vector2f Camera::getPosition() {
+    sf::Vector2f position;
+
+    position.x = view.getViewport().left;
+    position.y = view.getViewport().top;
+
+    return position;
+}

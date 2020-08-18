@@ -32,8 +32,10 @@ void ResourceManager::findAndLoadPngFiles() {
         std::string file = entry.path().filename().string();
 
         if (entry.path().string().find("script") != std::string::npos ||
-            file.find("no_check") != std::string::npos)
+            file.find("no_check") != std::string::npos) {
+
             continue;
+        }
 
         if (file.find(".png") != std::string::npos) {
             file.erase(file.end() - 4, file.end());
@@ -51,8 +53,10 @@ void ResourceManager::findAndLoadPngFiles() {
 void ResourceManager::findAndLoadLuaFiles() {
     ExTexture* auxiliaryTexture = nullptr;
 
-    for (const auto& entry : fs::recursive_directory_iterator("assets/scripts/resources")) {
+    std::string path = "assets/scripts/resources";
+    for (const auto& entry : fs::recursive_directory_iterator(path)) {
         std::string file = entry.path().filename().string();
+
         if (file.find(".lua") != std::string::npos) {
             file.erase(file.end() - 4, file.end());
 
@@ -68,6 +72,7 @@ void ResourceManager::findAndLoadLuaFiles() {
             std::string customTextureName = luaHandle[file]["customTextureName"];
             if (textures.find(file) == textures.end() && textures.find(customTextureName) == textures.end()) {
                 Logger::warning("Found resource script but without texture! ID: '" + file + "'");
+
                 continue;
             }
 

@@ -21,8 +21,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
         index = (int)(tiles.size() - 1);
 
     float height = tiles[index].getHeight();
-    //float height = heights[index];
-    //position.x += height / 2;
+    position.x += height / 2;
     position.y += height;
 
     tiledPosition = Camera::getMapPosition(position);
@@ -68,13 +67,19 @@ MapTile* Map::getTile(unsigned int index) {
 }
 
 bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType checkType) {
-    if (tile->getSprite().getGlobalBounds().contains(position)) {
+    if (tile != nullptr && tile->getSprite().getGlobalBounds().contains(position)) {
         switch(checkType) {
             case RECT:
                 return true;
 
             case WHOLE: {
                 sf::Image image = tile->getSprite().getTexture()->copyToImage();
+
+                sf::Vector2i tileCoords = Map::getMapCoordsFromIndex(tile->getIndex());
+                if (tileCoords.x > sizeX || tileCoords.y > sizeY) {
+                    return false;
+                }
+
                 sf::Color color = image.getPixel(
                         (unsigned int) (position.x - tile->getPosition().x),
                         (unsigned int) (position.y - tile->getPosition().y));
@@ -236,6 +241,9 @@ std::vector<MapTile*> *Map::getChosenTiles() {
 }
 
 MapTile* Map::getLowestTile() {
+    if (chosenTiles.empty())
+        return nullptr;
+
     return chosenTiles.back();
 }
 
@@ -319,7 +327,13 @@ MapObject *Map::getObject(sf::Vector2f position) {
         if (object == nullptr)
             continue;
 
-        if (this->isObjectVisible(object->getPosition())) {
+        sf::Vector2i tileCoords = Map::getMapCoordsFromIndex(tiles[i].getIndex());
+        if (tileCoords.x > sizeX || tileCoords.y > sizeY) {
+            return nullptr;
+        }
+
+        sf::Vector2f objectPosition = object->getPosition();
+        if (this->isObjectVisible(objectPosition)) {
             if (object->getSprite().getGlobalBounds().contains(position)) {
                 sf::Image image = object->getSprite().getTexture()->copyToImage();
                 sf::FloatRect rect = object->getSprite().getLocalBounds();
@@ -361,6 +375,10 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
             return nullptr;
+    }
+
+    if (this->getLowestTile() == nullptr) {
+        return nullptr;
     }
 
     sf::Vector2f position = this->getLowestTile()->getPosition();

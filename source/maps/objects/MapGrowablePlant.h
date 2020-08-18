@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPGROWABLEPLANT_H
-#define IZOGAME_MAPGROWABLEPLANT_H
+#ifndef FALLESWEN_MAPGROWABLEPLANT_H
+#define FALLESWEN_MAPGROWABLEPLANT_H
 
 #include "MapObject.h"
 #include "../../utilities/DeltaTime.h"
@@ -25,4 +25,4 @@ protected:
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_MAPGROWABLEPLANT_H
+#endif //FALLESWEN_MAPGROWABLEPLANT_H

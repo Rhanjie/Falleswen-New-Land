@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MANYSPRITES_H
-#define IZOGAME_MANYSPRITES_H
+#ifndef FALLESWEN_MANYSPRITES_H
+#define FALLESWEN_MANYSPRITES_H
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -19,4 +19,4 @@ public:
     unsigned int getColumns();
 };
 
-#endif //IZOGAME_MANYSPRITES_H
+#endif //FALLESWEN_MANYSPRITES_H

@@ -25,6 +25,7 @@ void PlayerData::registerForLua() {
             "addBasicBuildings", &PlayerData::addBasicBuildings,
             "addNewBuilding", &PlayerData::addNewBuilding,
             "levelUpBuildings", &PlayerData::levelUpBuildings,
+            "addWarrior", &PlayerData::addWarrior,
 
             "getResource", &PlayerData::getResource,
             "addResource", &PlayerData::addResource,
@@ -65,6 +66,15 @@ void PlayerData::update() {
 
         //TODO: Delete it when will be fixed
         else Logger::error("Building is nullptr! Report it to RhAnjiE");
+    }
+
+    for (auto const& [id, warrior] : warriors) {
+        if(warrior != nullptr) {
+            warrior->update(true);
+        }
+
+        //TODO: Delete it when will be fixed
+        else Logger::error("Warrior is nullptr! Report it to RhAnjiE");
     }
 }
 
@@ -116,6 +126,30 @@ void PlayerData::removeHuman(const std::string& id) {
         humans.erase(id);
 }
 
+void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
+    std::string uniqueId = type + "_" + std::to_string(counter++);
+
+    std::vector<MapTile*> tilesUnderSpawn;
+    MapTile* spawnTile = cityHall->getTilesUnder().front();
+    tilesUnderSpawn.emplace_back(spawnTile);
+
+    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
+    auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
+
+    marchOrder->setBehaviourIfSuccess([unit]() {
+        unit->finishCurrentTask();
+    });
+
+    marchOrder->setBehaviourIfFail([unit]() {
+        unit->finishCurrentTask();
+    });
+
+    warriors[uniqueId] = unit;
+
+    unit->defineTaskGoTo("marchOrder", *marchOrder);
+    unit->changeTask("marchOrder");
+}
+
 void PlayerData::addMoney(int money) {
     this->money += money;
 }
@@ -132,15 +166,15 @@ sf::Color PlayerData::getColor() {
     return color;
 }
 
-int PlayerData::getMoney() {
+int PlayerData::getMoney() const {
     return money;
 }
 
-int PlayerData::getPeople() {
+int PlayerData::getPeople() const {
     return people;
 }
 
-int PlayerData::getMaxPeople() {
+int PlayerData::getMaxPeople() const {
     return maxPeople;
 }
 
@@ -173,11 +207,89 @@ Map *PlayerData::getMapHandle() {
 }
 
 void PlayerData::reset() {
+    for (const auto& warrior : warriors) {
+        delete warrior.second;
+    }
+
     buildings.clear();
     humans.clear();
-    buildingsData.clear();
 
+    chosenWarriors.clear();
+    warriors.clear();
+
+    buildingsData.clear();
     cityHall = nullptr;
+}
+
+std::map<std::string, Human*> &PlayerData::getChosenWarriors() {
+    return chosenWarriors;
+}
+
+void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
+    this->clearChosenWarriors();
+
+    for (auto const& [id, warrior] : warriors) {
+        if (rect.intersects(warrior->getSprite().getGlobalBounds())) {
+            warrior->setColorLua(255, 0, 0);
+
+            chosenWarriors[id] = warrior;
+        }
+    }
+}
+
+void PlayerData::clearChosenWarriors() {
+    for (auto const& [id, warrior] : warriors) {
+        warrior->setColorLua(255, 255, 255);
+    }
+
+    chosenWarriors.clear();
+}
+
+bool PlayerData::giveGoToOrder(MapTile *tile) {
+    if (tile == nullptr) {
+        return false;
+    }
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr && object->getMovingBlock()) {
+        return false;
+    }
+
+    if (chosenWarriors.empty()) {
+        return false;
+    }
+
+    for (auto const& [id, warrior] : chosenWarriors) {
+        auto task = warrior->getTask("marchOrder");
+        auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
+
+        MapTile* newTile;
+        sf::Vector2f randomizePosition;
+
+        do {
+            randomizePosition = tile->getCenterPosition();
+            float power = 500.0f + chosenWarriors.size() * 100.0f;
+            float offset = (float)randInt(-power, power) / 100.0f;
+
+            randomizePosition.x += offset;
+
+            power = 500.0f + chosenWarriors.size() * 50.0f;
+            offset = (float)randInt(-power, power) / 100.0f;
+            randomizePosition.y += offset;
+
+            newTile = mapHandle->getTile(randomizePosition, Map::CheckType::WHOLE);
+            if (newTile != nullptr) {
+                object = newTile->getObjectOnTile();
+            }
+        } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
+
+        int index = newTile->getIndex();
+        marchTask->setIndex(index);
+        marchTask->setPosition(randomizePosition);
+        warrior->changeTask("marchOrder");
+    }
+
+    return true;
 }
 
 void PlayerData::levelUpBuildings(const std::string &type) {
@@ -232,6 +344,7 @@ void PlayerData::addBasicBuildings() {
 
     this->addNewBuilding("house");
     this->addNewBuilding("woodCamp");
+    this->addNewBuilding("barracks");
 }
 
 void PlayerData::modifyFoodConsuming(int percent) {

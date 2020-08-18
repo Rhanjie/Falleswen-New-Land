@@ -1,8 +1,8 @@
-#ifndef IZOGAME_MAPTILE_H
-#define IZOGAME_MAPTILE_H
+#ifndef FALLESWEN_MAPTILE_H
+#define FALLESWEN_MAPTILE_H
 
 #include "../MapRenderedObject.h"
-#include "../../utilities/Node.h"
+#include "../../utilities/pathfinding/Node.h"
 #include "../../utilities/graphics/Animation.h"
 
 class MapObject;
@@ -11,8 +11,8 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-            sf::Color colorBase, sf::Color colorVar, bool synchronized, float height = 0);
+    MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
+            sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
     MapTile(const MapTile &mapTile);
     ~MapTile() override;
 
@@ -25,15 +25,18 @@ public:
     MapObject* getObjectOnTile();
     void setObjectOnTile(MapObject *object);
 
+    sf::Color getBaseColor();
+
     void addHuman(Human* human);
     void removeHuman(Human *human);
 
     Animation* getAnimation();
     bool getBuildBlock();
 
-    float getHeight();
+    int getHeight();
     void setHeight(float height);
     sf::Vector2f getCenterPosition() const override;
+    sf::Vector2f getSurfaceCenter() const;
 
     void setDefaultColor();
 
@@ -61,10 +64,15 @@ protected:
 
     bool synchronized = false;
     bool buildBlock = false;
-    float height = 0;
+    bool colorReversed = false;
+
+    sf::Color colorBase = sf::Color::White;
+    float colorMultipler = 1.0f;
+    int height = 0;
+    float heightMultipler = 1;
     unsigned int index = 0;
 
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_MAPTILE_H
+#endif //FALLESWEN_MAPTILE_H

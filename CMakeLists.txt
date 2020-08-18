@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.12)
 
 # Project name
-project(izoGame)
-set(EXECUTABLE_NAME izoGame)
+project(Falleswen DESCRIPTION "New Land" VERSION "0.4")
+set(EXECUTABLE_NAME Falleswen)
 
 # Directories
 set(DIR_SOURCE source)
@@ -11,18 +11,23 @@ set(DIR_BIN bin)
 # C++17
 set(CMAKE_CXX_STANDARD 17)
 #set(GCC_COVERAGE_COMPILE_FLAGS "-D_GLIBCXX_DEBUG")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GCC_COVERAGE_COMPILE_FLAGS}" )
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GCC_COVERAGE_COMPILE_FLAGS}")
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -pthread")
 
 # EXE
 file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*"
     "${DIR_SOURCE}/utilities/*"
+    "${DIR_SOURCE}/utilities/external/*"
     "${DIR_SOURCE}/utilities/graphics/*"
+    "${DIR_SOURCE}/utilities/pathfinding/*"
     "${DIR_SOURCE}/stages/*"
+    "${DIR_SOURCE}/userInterface/*"
     "${DIR_SOURCE}/maps/*"
     "${DIR_SOURCE}/maps/tiles/*"
     "${DIR_SOURCE}/maps/objects/*"
     "${DIR_SOURCE}/maps/objects/people/*"
+    "${DIR_SOURCE}/maps/objects/people/tasks/*"
     "${DIR_SOURCE}/maps/objects/buildings/*"
     "${DIR_SOURCE}/gui/*"
     "${DIR_SOURCE}/gui/hud/*"
@@ -30,6 +35,7 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/people/*"
     "${DIR_SOURCE}/people/test/*"
 )
+
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})

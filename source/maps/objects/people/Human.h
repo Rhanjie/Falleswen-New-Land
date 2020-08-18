@@ -1,12 +1,12 @@
-#ifndef IZOGAME_HUMAN_H
-#define IZOGAME_HUMAN_H
+#ifndef FALLESWEN_HUMAN_H
+#define FALLESWEN_HUMAN_H
 
 #include <SFML/Graphics.hpp>
 #include "../../../utilities/graphics/Animation.h"
 #include "../../MapRenderedObject.h"
-#include "TaskGoTo.h"
-#include "TaskGather.h"
-#include "TaskWait.h"
+#include "tasks/TaskGoTo.h"
+#include "tasks/TaskGather.h"
+#include "tasks/TaskWait.h"
 //#include "../../utilities/Camera.h"
 
 class MapBuilding;
@@ -17,7 +17,7 @@ class Human: public MapObject {
 public:
     Human(const std::string &type, const std::string &uniqueId, Map* mapHandle, MapBuilding* building,
           std::vector<MapTile*> &tilesUnder, PlayerData* owner);
-    ~Human();
+    ~Human() override;
 
     void update(bool exactUpdate) override;
     static void registerForLua();
@@ -40,14 +40,16 @@ public:
     sf::Vector2f getPosition() const override;
     void setPosition(sf::Vector2f newPosition) override;
 
+    MapBuilding* getBuilding();
     PlayerData* getOwner();
     std::string getName();
-    float getSpeed();
+    float getSpeed() const;
+    int getTileIndex();
 
     void wait(float seconds);
 
     bool isIdle();
-    bool isWaiting();
+    bool isWaiting() const;
 
 private:
     Animation* animation;
@@ -58,18 +60,17 @@ private:
 
     sf::Vector2i lastTiledPosition = sf::Vector2i(0, 0);
 
-    //TODO: Scriptable test
     std::map<std::string, std::shared_ptr<Task>>definedTasks;
     std::shared_ptr<Task> currentTask = nullptr;
     //sol::state luaHandle;
     float timer = 0;
     float timeToWait = 0;
 
-    //TODO: Add names list
+    bool targetable = false;
     int health = 100;
     float speed = 50;
 
     void loadLuaValues(const ExTexture &texture) override;
 };
 
-#endif //IZOGAME_HUMAN_H
+#endif //FALLESWEN_HUMAN_H

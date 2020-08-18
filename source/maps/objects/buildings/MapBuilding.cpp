@@ -205,10 +205,15 @@ void MapBuilding::setName(const std::string& name) {
 Human* MapBuilding::createWorker() {
     if (worker != nullptr) {
         owner->removeHuman(worker->getUniqueId());
+
         delete worker;
     }
 
-    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnder, owner);
+    std::vector<MapTile*> tilesUnderSpawn;
+    MapTile* spawnTile = owner->getCityHall()->getTilesUnder().front();
+    tilesUnderSpawn.emplace_back(spawnTile);
+
+    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner);
     owner->addHuman(worker->getUniqueId(), worker);
 
     return worker;

@@ -1,6 +1,6 @@
 #include "ResearchTree.h"
 
-ResearchTree::ResearchTree(void) {
+ResearchTree::ResearchTree() {
     this->loadScript();
 }
 

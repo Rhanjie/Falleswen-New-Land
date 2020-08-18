@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAP_H
-#define IZOGAME_MAP_H
+#ifndef FALLESWEN_MAP_H
+#define FALLESWEN_MAP_H
 
 #include <SFML/Graphics/Texture.hpp>
 #include "../utilities/Logger.h"
@@ -25,7 +25,7 @@ public:
     enum CheckType{RECT, WHOLE, SURFACE};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud);
+    Map(PlayerData* player, Hud* hud);
     void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();
@@ -33,7 +33,6 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    void activeBuildingMode(PlayerData& owner);
     void interact(PlayerData& owner);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
@@ -69,9 +68,6 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
-    bool isBuildingModeActivated();
-
-
 private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
@@ -91,8 +87,6 @@ private:
     ResourcesNum resourcesNum = LITTLE;
     int sizeX = 35, sizeY = 35;
 
-    bool buildingModeActivated = false;
-
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
 
@@ -102,4 +96,4 @@ private:
             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
 };
 
-#endif //IZOGAME_MAP_H
+#endif //FALLESWEN_MAP_H

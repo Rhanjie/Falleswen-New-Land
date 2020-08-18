@@ -1,5 +1,5 @@
 #include "Task.h"
-#include "Human.h"
+#include "../Human.h"
 
 Task::Task(const std::string& id, Human* executor, const std::string& animationId) {
     this->id = id;
@@ -30,9 +30,9 @@ void Task::executeTask() {
     executor->setAnimation(animationId);
 }
 
-void Task::reset() {
-    status = UNFINISHED;
-    executedFinishCode = false;
+void Task::forceFinish() {
+    status = FINISHED;
+    executedFinishCode = true;
 }
 
 std::string Task::getId() {
@@ -49,6 +49,11 @@ void Task::setBehaviourIfSuccess(std::function<void()> ifSuccess) {
 
 void Task::setBehaviourIfFail(std::function<void()> ifFail) {
     this->ifFail = ifFail;
+}
+
+void Task::reset() {
+    status = UNFINISHED;
+    executedFinishCode = false;
 }
 
 bool Task::finishTask() {

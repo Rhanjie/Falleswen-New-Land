@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics/Rect.hpp>
+#include <cmath>
 
 namespace Interface
 {
@@ -10,10 +11,10 @@ namespace Interface
         float w;
         float h;
 
-        Rect(void);
+        Rect();
         Rect(sf::FloatRect rect);
 
-        sf::Vector2f Max(void);
+        sf::Vector2f Max();
 
         void SetSize(sf::Vector2f size);
         void SetPosition(sf::Vector2f position);

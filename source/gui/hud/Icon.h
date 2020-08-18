@@ -1,5 +1,5 @@
-#ifndef IZOGAME_ICON_H
-#define IZOGAME_ICON_H
+#ifndef FALLESWEN_ICON_H
+#define FALLESWEN_ICON_H
 
 #include <SFML/Graphics.hpp>
 
@@ -15,4 +15,4 @@ private:
 
 };
 
-#endif //IZOGAME_ICON_H
+#endif //FALLESWEN_ICON_H

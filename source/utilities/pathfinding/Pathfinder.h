@@ -2,7 +2,7 @@
 #define ASTARALGORITHM_PATHFINDER_H
 
 //#include "../maps/Map.h"
-#include "../maps/tiles/MapTile.h"
+#include "../../maps/tiles/MapTile.h"
 #include <cmath>
 #include <iostream>
 #include <limits.h>
@@ -17,7 +17,7 @@ public:
     void setStart(MapTile &newStart);
     void setTarget(MapTile &newTarget);
     void setRange(unsigned int range);
-    void update();
+    void execute();
 
     std::vector<MapTile*>& getFoundPath();
 
@@ -46,7 +46,6 @@ private:
     int maxCost = 10000;
     std::string id = "";
 
-    void step();
     void exploreNeighbors(int index);
 
     int countHeuristic(MapTile* tile);

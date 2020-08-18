@@ -1,13 +1,20 @@
 farmer = {
     textureType = "animation",
     rows = 4,
-    maxColumns = 4,
+    maxColumns = 6,
     animations = {
-        idle = {0, 2, 0.5},
-        walk = {1, 4, 0.25},
-        walkWithStuff = {2, 4, 0.25},
-        gather = {3, 2, 0.5}
+        idle = {0, 6, 0.8},
+        walk = {1, 6, 0.2},
+        walkWithStuff = {2, 6, 0.15},
+        gather = {3, 4, 0.2}
     },
+
+    targetable = false,
     health = 5,
-    speed = 35
+    speed = 25,
+
+    useShadow = true,
+    shadowScale = 0.5,
+    shadowX = -3,
+    shadowY = -1
 }

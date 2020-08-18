@@ -1,5 +1,5 @@
-#ifndef IZOGAME_LOGGER_H
-#define IZOGAME_LOGGER_H
+#ifndef FALLESWEN_LOGGER_H
+#define FALLESWEN_LOGGER_H
 
 #include <iostream>
 #include <fstream>
@@ -49,4 +49,4 @@ private:
 
 //bool Logger::debugMode = false;
 
-#endif //IZOGAME_LOGGER_H
+#endif //FALLESWEN_LOGGER_H

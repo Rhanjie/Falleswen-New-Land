@@ -6,7 +6,7 @@
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
-    : MapObject(type, uniqueId, ResourceManager::getTexture(type), owner->getCityHall()->getCenterPosition(), mapHandle, tilesUnder, false) {
+    : MapObject(type, uniqueId, ResourceManager::getTexture(type), tilesUnder.back()->getCenterPosition(), mapHandle, tilesUnder, false) {
     this->loadLuaValues(ResourceManager::getTexture(type));
 
     this->animation = new Animation(ResourceManager::getTexture(type));
@@ -25,10 +25,8 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
     this->name = names[randInt(10)] + " " + surnames[randInt(10)];
     //this->sprite.setColor(this->owner->getColor());
 
-    this->positionOnTile = Camera::getMapPosition(sprite.getPosition());
-    this->lastTiledPosition = Camera::getMapPosition(this->getPosition());
-
-    this->setTileUnderFeet(tilesUnder[0]);
+    this->setPosition(tilesUnder.back()->getCenterPosition());
+    this->setTileUnderFeet(tilesUnder.back());
 }
 
 void Human::registerForLua() {
@@ -60,11 +58,15 @@ Human::~Human() {
 }
 
 void Human::update(bool exactUpdate) {
+    if (useShadow) {
+        shadow->setPosition(getPosition());
+    }
+
     if (timeToWait == 0) {
         if (currentTask != nullptr)
             currentTask->executeTask();
 
-        else this->animation->set("idle");
+        else this->setAnimation("idle");
     }
 
     else {
@@ -75,7 +77,7 @@ void Human::update(bool exactUpdate) {
             timeToWait = 0;
         }
 
-        else this->animation->set("idle");
+        else this->setAnimation("idle");
     }
 
     if (exactUpdate)
@@ -83,19 +85,21 @@ void Human::update(bool exactUpdate) {
 }
 
 void Human::setAnimation(const std::string &id) {
-    animation->set(id);
+    if (animation != nullptr && animation->getCurrAnimName() != id) {
+        animation->set(id);
+    }
 }
 
 void Human::setTileUnderFeet(MapTile *tile) {
-    if(tile != nullptr && tile != tilesUnder[0]) {
+    if(tile != nullptr) {
+        lastTiledPosition = positionOnTile;
+
         tilesUnder[0]->removeHuman(this);
         tilesUnder.clear();
         tilesUnder.emplace_back(tile);
         tilesUnder[0]->addHuman(this);
 
-        lastTiledPosition = mapHandle->getMapCoordsFromIndex(tile->getIndex());
-
-        //tilesUnder[0]->setColor(randInt(50, 200), randInt(50, 200), randInt(50, 200));
+        positionOnTile = mapHandle->getMapCoordsFromIndex(tile->getIndex());
     }
 }
 
@@ -116,20 +120,30 @@ sf::Vector2f Human::getPosition() const {
 }
 
 void Human::setPosition(sf::Vector2f newPosition) {
-    sprite.setPosition(newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x, newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y);
-    positionOnTile = Camera::getMapPosition(newPosition);
+    sprite.setPosition(
+       newPosition.x - sprite.getGlobalBounds().width / 2 + sprite.getOrigin().x,
+       newPosition.y - sprite.getGlobalBounds().height + sprite.getOrigin().y
+    );
 }
 
 std::string Human::getName() {
     return name;
 }
 
-float Human::getSpeed() {
+float Human::getSpeed() const {
     return speed;
+}
+
+int Human::getTileIndex() {
+    return tilesUnder.back()->getIndex();
 }
 
 PlayerData *Human::getOwner() {
     return owner;
+}
+
+MapBuilding *Human::getBuilding() {
+    return building;
 }
 
 bool Human::isIdle() {
@@ -170,12 +184,18 @@ void Human::changeTask(const std::string &id) {
 }
 
 void Human::resetCurrentTask() {
-    if (currentTask != nullptr)
+    if (currentTask != nullptr) {
         currentTask->start();
+    }
 }
 
 void Human::finishCurrentTask() {
-    currentTask = nullptr;
+    if (currentTask != nullptr) {
+        currentTask->forceFinish();
+        currentTask = nullptr;
+    }
+
+    this->setAnimation("idle");
 }
 
 std::shared_ptr<Task> Human::getTask(const std::string &id) {
@@ -207,9 +227,12 @@ void Human::loadLuaValues(const ExTexture &texture) {
 
     if (data["speed"] != sol::nil)
         speed = data["speed"];
+
+    if (data["targetable"] != sol::nil)
+        targetable = data["targetable"];
 }
 
-bool Human::isWaiting() {
+bool Human::isWaiting() const {
     return (timeToWait != 0);
 }
 

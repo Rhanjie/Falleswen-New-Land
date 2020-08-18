@@ -5,9 +5,11 @@
 
 MapInteraction::MapInteraction(Map* map)
     : map(map){
+
+    selectionShape.setFillColor(sf::Color(0, 0, 100, 100));
 }
 
-void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
+void MapInteraction::selectTileAndObject(sf::Vector2f position) {
     for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
             if (map->getChosenObject() != nullptr) {
@@ -110,6 +112,51 @@ void MapInteraction::setChosenObject(const std::string& id) {
 
         else chosenObject.setTexture(ResourceManager::getTexture(chosenId));
     }
+}
+
+void MapInteraction::setSelectionMode(bool isSet) {
+    selectionMode = isSet;
+}
+
+bool MapInteraction::isSelectionMode() const {
+    return selectionMode;
+}
+
+bool MapInteraction::isMouseMoved() const {
+    return startMousePos != secondMousePos;
+}
+
+void MapInteraction::setStartMousePosition(sf::Vector2f position) {
+    startMousePos = position;
+}
+
+void MapInteraction::setSecondMousePosition(sf::Vector2f position) {
+    secondMousePos = position;
+}
+
+sf::FloatRect MapInteraction::getRect() {
+    if (startMousePos.x > secondMousePos.x) {
+        float temp = secondMousePos.x;
+        startMousePos.x = secondMousePos.x;
+        secondMousePos.x = temp;
+    }
+
+    if (startMousePos.y > secondMousePos.y) {
+        float temp = secondMousePos.y;
+        startMousePos.y = secondMousePos.y;
+        secondMousePos.y = temp;
+    }
+
+    return sf::FloatRect(startMousePos, secondMousePos);
+}
+
+void MapInteraction::renderSelectionRect(sf::RenderTarget& target) {
+    sf::Vector2f size = secondMousePos - startMousePos;
+
+    selectionShape.setPosition(startMousePos);
+    selectionShape.setSize(size);
+
+    target.draw(selectionShape);
 }
 
 std::string MapInteraction::getChosenID() {

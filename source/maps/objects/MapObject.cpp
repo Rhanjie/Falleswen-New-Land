@@ -143,12 +143,15 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
     drawUiFunction      = data["drawUi"];
     onDestroyFunction   = data["onDestroy"];
 
-    if (data.get_or("useShadow", false) == true) {
-        float shadowX = sprite.getPosition().x + data.get_or("shadowX", 0);
-        float shadowY = sprite.getPosition().y + data.get_or("shadowY", 0);
-        float shadowScale = data.get_or("shadowScale", 0);
+    useShadow = data.get_or("useShadow", false);
 
-        shadow = new Shadow(sf::Vector2f(shadowX, shadowY), this->getMapHandle(), shadowScale);
+    if (useShadow) {
+        sf::Vector2f shadowOffset;
+        shadowOffset.x = data.get_or("shadowX", 0.0f);
+        shadowOffset.y = data.get_or("shadowY", 0.0f);
+        float shadowScale = data.get_or("shadowScale", 0.0f);
+
+        shadow = new Shadow(sprite.getPosition(), shadowOffset, this->getMapHandle(), shadowScale);
     }
 
     if (data["colorVariation"] != sol::nil) {

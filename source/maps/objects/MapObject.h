@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPPLANT_H
-#define IZOGAME_MAPPLANT_H
+#ifndef FALLESWEN_MAPPLANT_H
+#define FALLESWEN_MAPPLANT_H
 
 #include <SFML/Graphics.hpp>
 #include "../MapRenderedObject.h"
@@ -51,6 +51,7 @@ protected:
     Animation* animation = nullptr;
 
     bool isDeleted = false;
+    bool useShadow = false;
 
     sol::protected_function initFunction;
     sol::protected_function updateFunction;
@@ -66,4 +67,4 @@ protected:
 };
 
 
-#endif //IZOGAME_MAPPLANT_H
+#endif //FALLESWEN_MAPPLANT_H

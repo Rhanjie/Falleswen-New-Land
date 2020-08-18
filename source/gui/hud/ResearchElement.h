@@ -1,11 +1,11 @@
-#ifndef IZOGAME_RESEARCHELEMENT_H
-#define IZOGAME_RESEARCHELEMENT_H
+#ifndef FALLESWEN_RESEARCHELEMENT_H
+#define FALLESWEN_RESEARCHELEMENT_H
 
 #include <SFML/Graphics.hpp>
 
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
-#include "../../UserInterface/UserInterface.h"
+#include "../../userInterface/UserInterface.h"
 
 class ResearchTree;
 class ResearchElement {
@@ -56,4 +56,4 @@ private:
     void doEffect();
 };
 
-#endif //IZOGAME_RESEARCHELEMENT_H
+#endif //FALLESWEN_RESEARCHELEMENT_H

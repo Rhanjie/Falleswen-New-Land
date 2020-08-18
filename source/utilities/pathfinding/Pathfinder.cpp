@@ -1,13 +1,9 @@
 #include "Pathfinder.h"
-#include "../maps/Map.h"
+#include "../../maps/Map.h"
 
 Pathfinder::Pathfinder(const std::string &id, Map &map) {
     this->id = id;
     this->map = &map;
-}
-
-void Pathfinder::update() {
-    this->step();
 }
 
 void Pathfinder::setStart(MapTile& newStart) {
@@ -40,41 +36,43 @@ void Pathfinder::clearTarget() {
     target = nullptr;
 }
 
-void Pathfinder::step() {
+void Pathfinder::execute() {
     if (start == nullptr || target == nullptr || status != Pathfinder::Working)
         return;
 
     if (openList.empty() && closedList.empty()) {
         openList.emplace_back(start);
-        return;
     }
 
-    if (!closedList.empty()) {
-        if (openList.empty() || countTotalCost(closedList.back()) >= maxCost) {
+    while (status == Pathfinder::Working) {
+        int index = this->findLowestScoreIndex();
+        if (index == -1 || openList.empty()){
             status = Pathfinder::NoPath;
-
-            return;
+            break;
         }
 
-        if (closedList.back() == target) {
-            status = Pathfinder::FoundPath;
-
-            return;
-        }
-    }
-
-
-    int index = this->findLowestScoreIndex();
-    if (index != -1)
         this->exploreNeighbors(index);
 
-    else status = Pathfinder::NoPath;
+        if (!closedList.empty()) {
+            if (countTotalCost(closedList.back()) >= maxCost) {
+                status = Pathfinder::NoPath;
+                break;
+            }
+
+            if (closedList.back() == target) {
+                status = Pathfinder::FoundPath;
+
+                return;
+            }
+        }
+    }
 }
 
 void Pathfinder::exploreNeighbors(int index) {
     MapTile* tile = *(openList.begin() + index);
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
+
     tile->addNewPathfind(id);
     tile->setNodeState(id, Node::ClosedList);
 
@@ -98,8 +96,8 @@ void Pathfinder::exploreNeighbors(int index) {
         if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
                 neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
 
-            unsigned int index = map->getIndexFromMapCoords(neighboringPosition);
-            MapTile *neighbor = map->getTile(index);
+            unsigned int neighborIndex = map->getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = map->getTile(neighborIndex);
 
             currentCost = cost;
             if (i >= 4) {
@@ -109,17 +107,26 @@ void Pathfinder::exploreNeighbors(int index) {
             }
 
             if (neighbor != nullptr) {
-                if (neighbor->getState() != MapTile::Collision || neighbor == start || neighbor == target) {
-                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                            openList.push_back(neighbor);
-                            neighbor->addNewPathfind(id);
-                            openList.back()->setNodeState(id, Node::OpenList);
+                bool isTheSameObstacle = (
+                    neighbor->getObjectOnTile() == start->getObjectOnTile() ||
+                    neighbor->getObjectOnTile() == target->getObjectOnTile()
+                );
 
-                            openList.back()->getNode(id)->setMovementCost(currentCost);
-                            openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
-                            openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
-                            openList.back()->setParent(id, closedList.back());
+                if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
+                    float difference = tile->getHeight() - neighbor->getHeight();
+
+                    if (difference > -15 && difference < 15) {
+                        if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                            if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                                openList.push_back(neighbor);
+                                neighbor->addNewPathfind(id);
+                                openList.back()->setNodeState(id, Node::OpenList);
+
+                                openList.back()->getNode(id)->setMovementCost(currentCost);
+                                openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
+                                openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
+                                openList.back()->setParent(id, closedList.back());
+                            }
                         }
                     }
                 }
@@ -134,13 +141,24 @@ int Pathfinder::countTotalCost(MapTile* tile) {
     difference.y = abs(difference.y) * cost;
 
     int heuristic = difference.x + difference.y;
-    if (tile->getNode(id)->getParent() != nullptr)
-        tile->getNode(id)->setMovementCost(tile->getNode(id)->getParent()->getMovementCost() + cost);
-    else tile->getNode(id)->setMovementCost(cost);
 
-    tile->getNode(id)->setHeuristicCost(heuristic);
+    Node* node = tile->getNode(id);
+    if (node == nullptr) {
+        Logger::debug("The node is not found");
 
-    return heuristic + tile->getNode(id)->getMovementCost();
+        this->status = Status::NoPath;
+
+        return heuristic;
+    }
+
+    Node* parent = node->getParent();
+    if (parent != nullptr)
+        node->setMovementCost(parent->getMovementCost() + cost);
+    else node->setMovementCost(cost);
+
+    node->setHeuristicCost(heuristic);
+
+    return heuristic + node->getMovementCost();
 }
 
 int Pathfinder::findLowestScoreIndex() {
@@ -181,6 +199,7 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
 
+            //tile->setColorLua(255, 0, 0);
             tile = tile->getParent(id);
         }
 

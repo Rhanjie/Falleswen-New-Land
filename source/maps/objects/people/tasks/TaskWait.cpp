@@ -1,9 +1,9 @@
 #include "TaskWait.h"
 
 #include "TaskGather.h"
-#include "Human.h"
-#include "../../../players/PlayerData.h"
-#include "../../Map.h"
+#include "../Human.h"
+#include "../../../../players/PlayerData.h"
+#include "../../../Map.h"
 
 TaskWait::TaskWait(const std::string& id, Human* executor, float seconds, const std::string& animationId)
         : Task(id, executor, animationId) {
@@ -24,8 +24,8 @@ void TaskWait::executeTask() {
     }
 }
 
-void TaskWait::reset() {
+void TaskWait::forceFinish() {
     timer = 0;
 
-    Task::reset();
+    Task::forceFinish();
 }

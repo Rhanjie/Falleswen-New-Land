@@ -1,9 +1,9 @@
-#ifndef IZOGAME_TASKWAIT_H
-#define IZOGAME_TASKWAIT_H
+#ifndef FALLESWEN_TASKWAIT_H
+#define FALLESWEN_TASKWAIT_H
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
-#include "../../../utilities/Pathfinder.h"
+#include "../../../../utilities/pathfinding/Pathfinder.h"
 
 class Human;
 class TaskWait: public Task {
@@ -13,12 +13,12 @@ public:
     void start() override;
     void executeTask() override;
 
+    void forceFinish() override;
+
 private:
     float timer = 0;
 
     float timeToEnd = 0;
-
-    void reset() override;
 };
 
-#endif //IZOGAME_TASKWAIT_H
+#endif //FALLESWEN_TASKWAIT_H

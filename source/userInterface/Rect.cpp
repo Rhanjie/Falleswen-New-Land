@@ -2,7 +2,7 @@
 
 using namespace Interface;
 
-Rect::Rect(void)
+Rect::Rect()
 {
     x = 0.0f;
     y = 0.0f;

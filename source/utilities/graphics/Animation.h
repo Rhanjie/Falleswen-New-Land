@@ -1,5 +1,5 @@
-#ifndef IZOGAME_ANIMATION_H
-#define IZOGAME_ANIMATION_H
+#ifndef FALLESWEN_ANIMATION_H
+#define FALLESWEN_ANIMATION_H
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -46,4 +46,4 @@ private:
     void setNextFrame();
 };
 
-#endif //IZOGAME_ANIMATION_H
+#endif //FALLESWEN_ANIMATION_H

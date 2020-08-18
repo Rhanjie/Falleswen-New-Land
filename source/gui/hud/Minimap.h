@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MINIMAP_H
-#define IZOGAME_MINIMAP_H
+#ifndef FALLESWEN_MINIMAP_H
+#define FALLESWEN_MINIMAP_H
 
 #include <SFML/Graphics.hpp>
 #include "../../utilities/Extensions.h"
@@ -41,4 +41,4 @@ private:
     void update();
 };
 
-#endif //IZOGAME_MINIMAP_H
+#endif //FALLESWEN_MINIMAP_H

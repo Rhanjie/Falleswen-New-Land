@@ -1,5 +1,5 @@
-#ifndef IZOGAME_SHADOW_H
-#define IZOGAME_SHADOW_H
+#ifndef FALLESWEN_SHADOW_H
+#define FALLESWEN_SHADOW_H
 
 
 #include "../utilities/graphics/ExTexture.h"
@@ -7,8 +7,13 @@
 
 class Shadow : public MapRenderedObject {
 public:
-    Shadow(sf::Vector2f position, Map* mapHandle, float scale = 0);
+    Shadow(sf::Vector2f position, sf::Vector2f offset, Map* mapHandle, float scale = 0);
+
+    void setPosition(sf::Vector2f newPosition) override;
+
+private:
+    sf::Vector2f offset;
 };
 
 
-#endif //IZOGAME_SHADOW_H
+#endif //FALLESWEN_SHADOW_H

@@ -30,7 +30,7 @@ void CommandBuffer::Create(int32_t capacity)
         Capacity / 1024 / 1024);
 }
 
-void CommandBuffer::Flush(void)
+void CommandBuffer::Flush()
 {
     Size = 0;
     CommandCount = 0;
@@ -38,7 +38,7 @@ void CommandBuffer::Flush(void)
     assert(ClipRectStackIndex == 0);
 }
 
-void CommandBuffer::Destroy(void)
+void CommandBuffer::Destroy()
 {
     assert(Commands);
     
@@ -112,12 +112,12 @@ void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderC
     glDisable(GL_SCISSOR_TEST);
 }
 
-RenderCommand* CommandBuffer::End(void)
+RenderCommand* CommandBuffer::End()
 {
     return (RenderCommand *)(Commands + Size);
 }
 
-RenderCommand* CommandBuffer::Front(void)
+RenderCommand* CommandBuffer::Front()
 {
     return (RenderCommand *)Commands;
 }
@@ -175,7 +175,7 @@ void CommandBuffer::PushClipRect(sf::FloatRect bounds)
     ClipRectStack[ClipRectStackIndex++] = bounds;
 }
 
-void CommandBuffer::PopClipRect(void)
+void CommandBuffer::PopClipRect()
 {
     assert(ClipRectStackIndex > 0);
 

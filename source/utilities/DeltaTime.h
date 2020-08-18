@@ -1,5 +1,5 @@
-#ifndef IZOGAME_DELTATIME_H
-#define IZOGAME_DELTATIME_H
+#ifndef FALLESWEN_DELTATIME_H
+#define FALLESWEN_DELTATIME_H
 
 #include <SFML/System/Clock.hpp>
 
@@ -27,4 +27,4 @@ private:
    ~DeltaTime() {}
 };
 
-#endif //IZOGAME_DELTATIME_H
+#endif //FALLESWEN_DELTATIME_H

@@ -1,5 +1,5 @@
-#ifndef IZOGAME_RESOURCEMANAGER_H
-#define IZOGAME_RESOURCEMANAGER_H
+#ifndef FALLESWEN_RESOURCEMANAGER_H
+#define FALLESWEN_RESOURCEMANAGER_H
 
 #include <SFML/Graphics.hpp>
 #include <experimental/filesystem>
@@ -39,4 +39,4 @@ private:
     void findAndLoadLuaFiles();
 };
 
-#endif //IZOGAME_RESOURCEMANAGER_H
+#endif //FALLESWEN_RESOURCEMANAGER_H

@@ -1,8 +1,8 @@
-#ifndef IZOGAME_TASKGATHER_H
-#define IZOGAME_TASKGATHER_H
+#ifndef FALLESWEN_TASKGATHER_H
+#define FALLESWEN_TASKGATHER_H
 
 #include "Task.h"
-#include "../MapObject.h"
+#include "../../MapObject.h"
 
 class Human;
 class TaskGather: public Task {
@@ -16,6 +16,8 @@ public:
 
     static void registerForLua();
 
+    void forceFinish() override;
+
 private:
     //TODO: Fix clock
     double timer = 0;
@@ -24,8 +26,6 @@ private:
 
     std::string targetType = "";
     MapObject* target = nullptr;
-
-    void reset() override;
 };
 
-#endif //IZOGAME_TASKGATHER_H
+#endif //FALLESWEN_TASKGATHER_H

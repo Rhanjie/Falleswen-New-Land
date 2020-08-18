@@ -1,5 +1,5 @@
-#ifndef IZOGAME_MAPRENDEREDOBJECT_H
-#define IZOGAME_MAPRENDEREDOBJECT_H
+#ifndef FALLESWEN_MAPRENDEREDOBJECT_H
+#define FALLESWEN_MAPRENDEREDOBJECT_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
@@ -29,7 +29,8 @@ public:
 
     virtual void update(bool exactUpdate){};
 
-    void setColor(int r, int g, int b);
+    void setColorLua(int r, int g, int b, int a = 255);
+    void setColor(sf::Color color);
     void saveCurrentColor();
     void resetColor();
 
@@ -51,4 +52,4 @@ protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };
 
-#endif //IZOGAME_MAPRENDEREDOBJECT_H
+#endif //FALLESWEN_MAPRENDEREDOBJECT_H

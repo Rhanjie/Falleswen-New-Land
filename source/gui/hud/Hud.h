@@ -1,5 +1,5 @@
-#ifndef IZOGAME_HUD_H
-#define IZOGAME_HUD_H
+#ifndef FALLESWEN_HUD_H
+#define FALLESWEN_HUD_H
 
 #include <SFML/Graphics.hpp>
 #include "Minimap.h"
@@ -10,7 +10,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-#include "../../UserInterface/UserInterface.h"
+#include "../../userInterface/UserInterface.h"
 
 class Map;
 class Hud {
@@ -36,9 +36,9 @@ public:
     //MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
-    bool isEnableDebugCamera();
+    bool isEnableDebugCamera() const;
 
-    int32_t ShouldDiscardInput(void);
+    int32_t ShouldDiscardInput();
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

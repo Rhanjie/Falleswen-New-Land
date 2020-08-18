@@ -65,9 +65,9 @@ namespace Interface
 
     public:       
         void Create(int32_t capacity = 0);
-        void Destroy(void);
+        void Destroy();
 
-        void Flush(void);
+        void Flush();
 
         void *PushCommand(RenderCommandType type, size_t size);
 
@@ -76,10 +76,10 @@ namespace Interface
         void AddClipRect(sf::FloatRect bounds);
 
         void PushClipRect(sf::FloatRect bounds);
-        void PopClipRect(void);
+        void PopClipRect();
 
         static void Draw(sf::RenderTarget &target, RenderCommand *first, RenderCommand *last);
-        RenderCommand *End(void);
-        RenderCommand *Front(void);
+        RenderCommand *End();
+        RenderCommand *Front();
     };
 }

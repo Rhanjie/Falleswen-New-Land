@@ -21,7 +21,7 @@ UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font)
     CharacterSize = 13;
 }
 
-UserInterface::~UserInterface(void)
+UserInterface::~UserInterface()
 {
     CmdBuffer.Destroy();
     FrontBuffer.Destroy();
@@ -59,7 +59,7 @@ void UserInterface::DispatchEvent(const sf::Event& event)
     }
 }
 
-int32_t UserInterface::FindHoveredWindowID(void)
+int32_t UserInterface::FindHoveredWindowID()
 {
     int32_t result = 0;
     for(int32_t index = WindowCount - 1; index >= 0; index--)
@@ -75,13 +75,13 @@ int32_t UserInterface::FindHoveredWindowID(void)
     return result;
 }
 
-void UserInterface::Begin(void)
+void UserInterface::Begin()
 {
     HoveredWindowID = FindHoveredWindowID();
     TargetSize = (sf::Vector2f)RenderTarget->getSize();
 }
 
-void UserInterface::End(void)
+void UserInterface::End()
 {
     for (int32_t index = 0; index < WindowCount; index++)
     {
@@ -98,7 +98,7 @@ void UserInterface::End(void)
     EndFrame();
 }
 
-void UserInterface::EndFrame(void)
+void UserInterface::EndFrame()
 {
     CmdBuffer.Flush();
     FrontBuffer.Flush();
@@ -360,7 +360,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     return true;
 }
 
-void UserInterface::EndWindow(void)
+void UserInterface::EndWindow()
 {
     assert(Wnd);
 
@@ -371,7 +371,7 @@ void UserInterface::EndWindow(void)
     Wnd = 0;
 }
 
-sf::Vector2f UserInterface::GetWindowSize(void)
+sf::Vector2f UserInterface::GetWindowSize()
 {
     assert(Wnd);
     sf::Vector2f result(Wnd->ClientArea.width,
@@ -499,7 +499,7 @@ void UserInterface::PushID(const char* str)
     HashStack[HashStackIndex++] = GetHash(str);
 }
 
-void UserInterface::PopID(void)
+void UserInterface::PopID()
 {
     assert(HashStackIndex > 0);
     HashStackIndex--;
@@ -511,7 +511,7 @@ int32_t UserInterface::ShouldDiscardMouseInput()
     return result;
 }
 
-int32_t UserInterface::IsHovered(void)
+int32_t UserInterface::IsHovered()
 {
     int32_t result = LastHash == Hovered;
     return result;

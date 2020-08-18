@@ -1,5 +1,5 @@
-#ifndef IZOGAME_CONFIGPARSER_H
-#define IZOGAME_CONFIGPARSER_H
+#ifndef FALLESWEN_CONFIGPARSER_H
+#define FALLESWEN_CONFIGPARSER_H
 
 #include <fstream>
 #include <map>
@@ -22,4 +22,4 @@ public:
     ConfigParserResult get();
 };
 
-#endif //IZOGAME_CONFIGPARSER_H
+#endif //FALLESWEN_CONFIGPARSER_H

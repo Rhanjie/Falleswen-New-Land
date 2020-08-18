@@ -165,11 +165,11 @@ void Hud::setStatement(const std::string &message) {
 
 }
 
-bool Hud::isEnableDebugCamera() {
+bool Hud::isEnableDebugCamera() const {
     return enableDebugCamera;
 }
 
-int32_t Hud::ShouldDiscardInput(void)
+int32_t Hud::ShouldDiscardInput()
 {
     return GUI.ShouldDiscardMouseInput();
 }

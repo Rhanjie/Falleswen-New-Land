@@ -3,9 +3,8 @@
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Red, 100, &map, &hud)
-    , map(Map::SMALL, Map::ISLANDS, Map::LITTLE, &player, &hud)
-    , hud(*window, *window)
-{
+    , map(&player, &hud)
+    , hud(*window, *window) {
 
     normalView = window->getDefaultView();
 }
@@ -19,7 +18,12 @@ void StageGameplay::start() {
 	normalView.setSize(newWidth, newHeight);
     normalView.setCenter(newWidth / 2, newHeight / 2);
 
-	camera.getView().setSize(newWidth, newHeight);
+	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
+	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
+
+    camera.getView().setSize(newWidth, newHeight);
+	camera.getView().setCenter(mapCenter);
+
 	debug.camera = camera;
 
     hud.init(map, window->getSize(), player);
@@ -68,6 +72,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
+            MapInteraction& interaction = map.getInteraction();
+
             bool isHudInteracted = hud.interact(map, windowMousePosition);
             
 			if (isHudInteracted == false) {
@@ -76,24 +82,49 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 			if (event.type == sf::Event::MouseButtonPressed) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (hud.interact(map, windowMousePosition) == false)
-                        map.activeBuildingMode(player);
+                    if (!hud.interact(map, windowMousePosition)) {
+                        if (interaction.getChosenID().empty()) {
+                            interaction.setStartMousePosition(fixedMousePosition);
+                            interaction.setSecondMousePosition(fixedMousePosition);
+
+                            interaction.setSelectionMode(true);
+                        }
+                    }
                 }
 
-                if (event.mouseButton.button == sf::Mouse::Right)
-                    map.getInteraction().setChosenObject("");
+                if (event.mouseButton.button == sf::Mouse::Right) {
+                    interaction.setSelectionMode(false);
+                    interaction.setChosenObject("");
+                    player.clearChosenWarriors();
+                }
             }
 
 			if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (hud.interact(map, windowMousePosition) == false)
+                    if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
+                        sf::FloatRect rect = interaction.getRect();
+
+                        player.chooseWarriorsUnderSelection(rect);
+                        interaction.setSelectionMode(false);
+                    }
+
+                    else if (!player.getChosenWarriors().empty()) {
+                        MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
+
+                        player.giveGoToOrder(clickedTile);
+                    }
+
+                    else if (!hud.interact(map, windowMousePosition)) {
                         map.interact(player);
+                    }
+
+                    interaction.setSelectionMode(false);
                 }
 
                 if (event.mouseButton.button == sf::Mouse::Right) {
                     MapObject *object = map.getChosenObject();
                     if (object) {
-                        map.getInteraction().setChosenObject(object->getType());
+                        interaction.setChosenObject(object->getType());
                     }
                 }
 			}
@@ -103,45 +134,49 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        float deltaTime = DeltaTime::getDt();
+        this->updateSection(gameManager);
 
-        this->updatePauseMenu(gameManager);
-
-        //TODO: Test gui elements
-		//GuiTest();
-
-		/* UPDATE GAME */
-        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));        
-
-        hud.getMinimap().moveMinimap((unsigned int)centerTilePosition.x, (unsigned int)centerTilePosition.y);
-
-		this->updateCamera();
-        player.update();
-        map.update(fixedMousePosition, camera.getView());
-
-		/* RENDER GAME */
-		window->clear(sf::Color(0, 150, 255));
-
-        map.render(*window);
-        window->draw(player);
-
-		this->drawCameraRegion();
-
-		/* HUD */
-        //window->setView(normalView);
-
-        // update the view to the new size of the window
-        {
-            sf::Vector2f size = (sf::Vector2f)window->getSize();
-            sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
-            window->setView(sf::View(visibleArea));
-        }
-
-        hud.UpdateAndDraw(deltaTime);
-
-        window->display();
+        this->renderSection();
     }
+}
+
+void StageGameplay::updateSection(GameManager &gameManager) {
+    this->updatePauseMenu(gameManager);
+
+    fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+
+    hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
+
+    MapInteraction& interaction = map.getInteraction();
+    if (interaction.isSelectionMode()) {
+        interaction.setSecondMousePosition(fixedMousePosition);
+    }
+
+    this->updateCamera();
+    player.update();
+    map.update(fixedMousePosition, camera.getView());
+}
+
+void StageGameplay::renderSection() {
+    window->clear(sf::Color(0, 150, 255));
+
+    map.render(*window);
+    window->draw(player);
+
+    this->drawCameraRegion();
+
+    //window->setView(normalView);
+    { //TODO: Check it out
+        sf::Vector2f size = (sf::Vector2f)window->getSize();
+        sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
+        window->setView(sf::View(visibleArea));
+    }
+
+    float deltaTime = DeltaTime::getDt();
+    hud.UpdateAndDraw(deltaTime);
+
+    window->display();
 }
 
 void StageGameplay::resetGameState() {

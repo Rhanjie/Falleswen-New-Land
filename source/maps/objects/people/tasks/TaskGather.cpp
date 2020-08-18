@@ -1,7 +1,7 @@
 #include "TaskGather.h"
-#include "Human.h"
-#include "../../../players/PlayerData.h"
-#include "../../Map.h"
+#include "../Human.h"
+#include "../../../../players/PlayerData.h"
+#include "../../../Map.h"
 
 TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, float seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {
@@ -24,8 +24,10 @@ void TaskGather::registerForLua() {
 void TaskGather::start() {
     Task::start();
 
-    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+    auto map = executor->getMapHandle();
+
+    unsigned int index = executor->getTileIndex();
+    target = map->getTile(index)->getObjectOnTile();
 
     if (target == nullptr || target->getType() != targetType)
         status = BROKEN;
@@ -42,8 +44,10 @@ void TaskGather::executeTask() {
     timer += 1 * DeltaTime::getDt();
 
     if (timer >= howLong * multiplier) {
-        unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-        target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+        auto map = executor->getMapHandle();
+
+        unsigned int index = executor->getTileIndex();
+        target = map->getTile(index)->getObjectOnTile();
 
         if (target != nullptr) {
             if (remove)
@@ -53,20 +57,24 @@ void TaskGather::executeTask() {
         }
 
         else status = BROKEN;
+
+        timer = 0;
     }
 }
 
-void TaskGather::reset() {
+void TaskGather::forceFinish() {
     timer = 0;
     target = nullptr;
 
-    Task::reset();
+    Task::forceFinish();
 }
 
 MapObject *TaskGather::getTarget() {
-    //TODO: Target nullptr if deleted code below
-    unsigned int index = executor->getOwner()->getMapHandle()->getTileIndex(executor->getPosition());
-    target = executor->getOwner()->getMapHandle()->getTile(index)->getObjectOnTile();
+    //TODO: Target nullptr if code below is deleted
+    auto map = executor->getMapHandle();
+
+    unsigned int index = executor->getTileIndex();
+    target = map->getTile(index)->getObjectOnTile();
 
     return target;
 }

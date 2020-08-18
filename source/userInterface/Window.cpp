@@ -2,7 +2,7 @@
 
 using namespace Interface;
 
-sf::Vector2f Window::GetPosition(void)
+sf::Vector2f Window::GetPosition()
 {
     sf::Vector2f result(ClientArea.left, ClientArea.top - TitlebarHeight);
     return result;
@@ -14,7 +14,7 @@ void Window::SetPosition(sf::Vector2f position)
     ClientArea.top = position.y + TitlebarHeight;
 }
 
-sf::FloatRect Window::GetFullBounds(void)
+sf::FloatRect Window::GetFullBounds()
 {
     sf::FloatRect result = ClientArea;
     result.top -= TitlebarHeight;
@@ -32,7 +32,7 @@ sf::FloatRect Window::ClientToScreen(sf::FloatRect position)
     return result;
 }
 
-sf::FloatRect Window::GetTitleBarRect(void)
+sf::FloatRect Window::GetTitleBarRect()
 {
     sf::FloatRect result = ClientArea;
     result.height = TitlebarHeight;

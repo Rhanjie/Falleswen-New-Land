@@ -1,5 +1,5 @@
-#ifndef IZOGAME_RESEARCHTREE_H
-#define IZOGAME_RESEARCHTREE_H
+#ifndef FALLESWEN_RESEARCHTREE_H
+#define FALLESWEN_RESEARCHTREE_H
 
 #include <sol.hpp>
 #include "ResearchElement.h"
@@ -7,7 +7,7 @@
 
 class ResearchTree{
 public:
-    explicit ResearchTree(void);
+    explicit ResearchTree();
 
     std::map<std::string, ResearchElement*> &getElements();
 
@@ -30,4 +30,4 @@ private:
     void updateAllPositions(ResearchElement* element);
 };
 
-#endif //IZOGAME_RESEARCHTREE_H
+#endif //FALLESWEN_RESEARCHTREE_H

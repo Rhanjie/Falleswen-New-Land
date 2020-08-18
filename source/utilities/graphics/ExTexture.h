@@ -1,5 +1,5 @@
-#ifndef IZOGAME_EXTEXTURE_H
-#define IZOGAME_EXTEXTURE_H
+#ifndef FALLESWEN_EXTEXTURE_H
+#define FALLESWEN_EXTEXTURE_H
 
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -30,4 +30,4 @@ private:
     unsigned int hFrame  = 0;
 };
 
-#endif //IZOGAME_EXTEXTURE_H
+#endif //FALLESWEN_EXTEXTURE_H

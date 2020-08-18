@@ -1,26 +1,20 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
 
-/**
- * Loading map assets
- */
-
-Map::Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud)
+Map::Map(PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
-
-    this->setOptions(size, type, resourcesNum);
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
-    this->size = size;                      //SMALL, MEDIUM, BIG, HUGE
-    this->type = type;                      //CONTINENTS, LAKES, ISLANDS, ARCHIPELAGO
-    this->resourcesNum = resourcesNum;  //LITTLE, MEDIUM, HIGH
+    this->size = size;
+    this->type = type;
+    this->resourcesNum = resourcesNum;
 
-    if      (this->size == SMALL)   sizeX = sizeY = 35;
-    else if (this->size == MEDIUM)  sizeX = sizeY = 80;
-    else if (this->size == BIG)     sizeX = sizeY = 150;
+    if      (this->size == SMALL)   sizeX = sizeY = 70;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 140;
+    else if (this->size == BIG)     sizeX = sizeY = 200;
     else if (this->size == HUGE)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
@@ -39,15 +33,16 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
-    mapInteraction.selectTileAndObject(this, mousePosition);
+    mapInteraction.selectTileAndObject(mousePosition);
 
     //TODO: Improve performance
-    firstIndex = this->getTileIndex(
-            sf::Vector2f(view.getCenter().x + view.getSize().x / 2,
-                         view.getCenter().y - view.getSize().y / 2));
-    lastIndex  = this->getTileIndex(
-            sf::Vector2f(view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
-                         view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
+    firstIndex = this->getTileIndex(sf::Vector2f(
+            view.getCenter().x + view.getSize().x / 2,
+            view.getCenter().y - view.getSize().y / 2));
+
+    lastIndex  = this->getTileIndex(sf::Vector2f(
+            view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
+            view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
@@ -70,20 +65,51 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * @param sf::RenderWindow window
  */
 void Map::render(sf::RenderWindow &window) {
+    std::vector<Human*>humansAboveBuilding;
+
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
             window.draw(tiles[i]);
 
-            for (auto& human : tiles[i].getHumans())
-                window.draw(*human);
-
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i])
+            if (object != nullptr && object->getLowestTile() == &tiles[i]) {
+                humansAboveBuilding.clear();
+
+                for (auto& tile : object->getTilesUnder()) {
+                    for (auto &human : tile->getHumans()) {
+                        sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                        auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                        auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                        if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
+                            humansAboveBuilding.emplace_back(human);
+                        }
+
+                        else window.draw(*human);
+                    }
+                }
+
                 window.draw(*object);
+
+                for (auto &human : humansAboveBuilding) {
+                    window.draw(*human);
+                }
+            }
+
+            else if (object == nullptr) {
+                for (auto& human : tiles[i].getHumans()) {
+                    window.draw(*human);
+                }
+            }
         }
     }
 
     window.draw(mapInteraction.getChosenObject());
+
+    if (mapInteraction.isSelectionMode()) {
+        mapInteraction.renderSelectionRect(window);
+    }
 }
 
 /**
@@ -92,10 +118,10 @@ void Map::render(sf::RenderWindow &window) {
  * @return true|false
  */
 bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
-    return (objPos.x >= viewableArea.x - viewableAreaSize.x/2 - objSize.x - 100 &&
-            objPos.x <= viewableArea.x + viewableAreaSize.x/2 + 100 &&
-            objPos.y >= viewableArea.y - viewableAreaSize.y/2 - objSize.y - 100 &&
-            objPos.y <= viewableArea.y + viewableAreaSize.y/2 + 100);
+    return (objPos.x >= viewableArea.x - viewableAreaSize.x / 2 - objSize.x - 100 &&
+            objPos.x <= viewableArea.x + viewableAreaSize.x / 2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y / 2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y / 2 + 100);
 }
 
 /**
@@ -143,20 +169,10 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     }
 }
 
-void Map::activeBuildingMode(PlayerData &owner) {
-    if (buildingModeActivated)
-        return;
-
-    buildingModeActivated = true;
-}
-
 /**
  * Method to handle player's action on the map
  */
 void Map::interact(PlayerData& owner) {
-    if (!buildingModeActivated)
-        return;
-
     hud->setTargetInfo("", "");
 
     std::string name = "";
@@ -177,8 +193,9 @@ void Map::interact(PlayerData& owner) {
             }
 
             auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if ( building != nullptr)
-                 owner.deleteBuilding(building);
+            if  (building != nullptr) {
+                owner.deleteBuilding(building);
+            }
 
             this->removeSelectedObject();
         }
@@ -205,12 +222,6 @@ void Map::interact(PlayerData& owner) {
             owner.registerBuilding(building);
         }
     }
-
-    buildingModeActivated = false;
-}
-
-bool Map::isBuildingModeActivated() {
-    return buildingModeActivated;
 }
 
 void Map::openObjectInfo() {
@@ -223,6 +234,6 @@ void Map::openObjectInfo() {
         else hud->setTargetInfo(chosenObject->getType(), "");
     }
 
-    else if(chosenTiles[0] != nullptr)
+    else if(!chosenTiles.empty() && chosenTiles[0] != nullptr)
         hud->setTargetInfo(chosenTiles[0]->getType(), "");
 }

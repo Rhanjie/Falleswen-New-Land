@@ -3,20 +3,14 @@
 #include "../Map.h"
 #include "../objects/people/Human.h"
 
-MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle,
-                 sf::Color colorBase, sf::Color colorVar, bool synchronized, float height)
+MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
+        sf::Vector2f position, Map* mapHandle, float height, float heightMultipler)
         : MapRenderedObject(type, texture, position, mapHandle) {
-    this->loadLuaValues(texture);
+
     this->index = index;
-    this->synchronized = synchronized;
-
-    ExColor color(colorBase);
-    color.r += randInt(-colorVar.r / 2, colorVar.r / 2);
-    color.g += randInt(-colorVar.g / 2, colorVar.g / 2);
-    color.b += randInt(-colorVar.b / 2, colorVar.b / 2);
-
-    this->getSprite().setColor(color.getColor());
+    this->heightMultipler = heightMultipler;
     this->setHeight(height);
+    this->loadLuaValues(texture);
 
     if (texture.getType() == "animation") {
         if (!synchronized) {
@@ -28,9 +22,6 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
 
         animation->addSprite(&sprite);
     }
-
-    defaultColor = sprite.getColor();
-    this->saveCurrentColor();
 }
 
 MapTile::~MapTile() {
@@ -69,6 +60,7 @@ void MapTile::registerForLua() {
     lua->new_usertype<MapTile>(
             "MapTile", sol::constructors<>(),
             "centerPosition", sol::readonly_property(&MapTile::getCenterPosition),
+            "index", sol::readonly_property(&MapTile::index),
             "setDefaultColor", &MapTile::setDefaultColor,
             sol::base_classes, sol::bases<MapRenderedObject>()
 
@@ -93,14 +85,14 @@ bool MapTile::getBuildBlock() {
     return buildBlock;
 }
 
-float MapTile::getHeight() {
+int MapTile::getHeight() {
     return height;
 }
 
 void MapTile::setHeight(float height) {
     sprite.move(0, this->height);
 
-    this->height = height;
+    this->height = (int)height;
     sprite.move(0, -this->height);
 }
 
@@ -119,10 +111,32 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
 
     sol::table data = lua[type];
 
+    colorMultipler = data.get_or("colorHeightMultipler", 0.0f);
+    colorReversed = data.get_or("colorReversed", false);
     buildBlock = data.get_or("buildBlock", false);
 
     if (buildBlock)
         state = State::Collision;
+
+    std::string textureType = data.get_or<std::string>("textureType", "");
+    if (textureType == "animation") {
+        synchronized = data.get_or("synchronizedAnim", false);
+    }
+
+              colorBase     = getColorFromLua(data, "colorBase");
+    sf::Color colorScatter  = getColorFromLua(data, "colorVariation");
+    sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::Black);
+    sf::Color colorMaxLimit = getColorFromLua(data, "colorMax");
+
+    int colorReversedInt = colorReversed ? -1 : 1;
+
+    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
+    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+
+    this->setColor(color.getColor());
+    defaultColor = color.getColor();
 }
 
 Animation *MapTile::getAnimation() {
@@ -173,7 +187,7 @@ MapTile* MapTile::getParent(const std::string &id) {
 }
 
 void MapTile::setDefaultColor() {
-    this->setColor((int)defaultColor.r, (int)defaultColor.g, (int)defaultColor.b);
+    this->setColor(defaultColor);
 }
 
 unsigned int MapTile::getIndex() {
@@ -196,7 +210,20 @@ std::vector<Human*>& MapTile::getHumans() {
 }
 
 sf::Vector2f MapTile::getCenterPosition() const {
+    //sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
+    //sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 16);
+
     return sf::Vector2f(
             sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
-            sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 10);
+            sprite.getPosition().y + 16);
+}
+
+sf::Vector2f MapTile::getSurfaceCenter() const {
+    return sf::Vector2f(
+            sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
+            sprite.getPosition().y + 16);
+}
+
+sf::Color MapTile::getBaseColor() {
+    return colorBase;
 }
