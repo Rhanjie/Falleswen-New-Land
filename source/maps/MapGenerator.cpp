@@ -6,6 +6,13 @@
  * Generating tiles on the map
  */
 void Map::generate() {
+    chosenTiles.clear();
+    chosenObject = nullptr;
+
+    for (auto tile : tiles) {
+        tile.setObjectOnTile(nullptr);
+    }
+
     tiles.clear();
 
     std::string id;

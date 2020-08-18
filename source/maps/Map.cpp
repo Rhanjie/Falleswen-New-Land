@@ -1,16 +1,10 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
 
-/**
- * Loading map assets
- */
-
-Map::Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud)
+Map::Map(PlayerData* player, Hud* hud)
     : mapInteraction(this)
     , player(player)
     , hud(hud) {
-
-    this->setOptions(size, type, resourcesNum);
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -240,6 +234,6 @@ void Map::openObjectInfo() {
         else hud->setTargetInfo(chosenObject->getType(), "");
     }
 
-    else if(chosenTiles[0] != nullptr)
+    else if(!chosenTiles.empty() && chosenTiles[0] != nullptr)
         hud->setTargetInfo(chosenTiles[0]->getType(), "");
 }

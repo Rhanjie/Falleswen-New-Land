@@ -74,6 +74,7 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
 
             case WHOLE: {
                 sf::Image image = tile->getSprite().getTexture()->copyToImage();
+                std::cout << (position.y - tile->getPosition().y) << std::endl;
                 sf::Color color = image.getPixel(
                         (unsigned int) (position.x - tile->getPosition().x),
                         (unsigned int) (position.y - tile->getPosition().y));
@@ -235,6 +236,9 @@ std::vector<MapTile*> *Map::getChosenTiles() {
 }
 
 MapTile* Map::getLowestTile() {
+    if (chosenTiles.empty())
+        return nullptr;
+
     return chosenTiles.back();
 }
 
@@ -360,6 +364,10 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     for(auto &tile : chosenTiles) {
         if (tile == nullptr || tile->getBuildBlock())
             return nullptr;
+    }
+
+    if (this->getLowestTile() == nullptr) {
+        return nullptr;
     }
 
     sf::Vector2f position = this->getLowestTile()->getPosition();

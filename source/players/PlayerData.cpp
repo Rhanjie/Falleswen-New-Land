@@ -207,10 +207,6 @@ Map *PlayerData::getMapHandle() {
 }
 
 void PlayerData::reset() {
-    /*for (const auto& building : buildings) {
-        delete building;
-    }*/
-
     for (const auto& human : humans) {
         delete human.second;
     }

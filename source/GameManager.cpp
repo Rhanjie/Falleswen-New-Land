@@ -10,7 +10,7 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
     settings.antialiasingLevel = 8;
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
-    //window.setFramerateLimit(120);
+    window.setFramerateLimit(120);
 
 	menu     = new StageMenu(&window);
 	gameplay = new StageGameplay(&window);

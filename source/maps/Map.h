@@ -25,7 +25,7 @@ public:
     enum CheckType{RECT, WHOLE, SURFACE};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(Size size, Type type, ResourcesNum resourcesNum, PlayerData* player, Hud* hud);
+    Map(PlayerData* player, Hud* hud);
     void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();

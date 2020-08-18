@@ -21,8 +21,9 @@ void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
         }
     }
 
-    this->setNeighboringTiles(position);
-    map->setChosenObject(map->getObject(position));
+    //TODO: THE TWO METHODS ARE BAD, GIVE RANDOM CRASHES
+    //this->setNeighboringTiles(position);
+    //map->setChosenObject(map->getObject(position));
 
     if (map->getChosenObject() != nullptr) {
         map->getChosenObject()->saveCurrentColor();
