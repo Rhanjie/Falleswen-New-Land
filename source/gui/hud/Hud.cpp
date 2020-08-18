@@ -101,8 +101,7 @@ void Hud::UpdateAndDraw(float deltaTime) {
         GUI.EndWindow();
     }
 
-#if 0
-    if (target)
+    if(target)
     {
         if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 70.0f, 300.0f, 65.0f), Interface::WindowStyle::Modal))
         {
@@ -112,11 +111,10 @@ void Hud::UpdateAndDraw(float deltaTime) {
             GUI.EndWindow();
         }
     }
-#endif
 
     if (ResearchWndOpen)
     {
-        if (GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar))
+        if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
         {
             for (auto const& [index, element] : researchTree->getElements())
             {
