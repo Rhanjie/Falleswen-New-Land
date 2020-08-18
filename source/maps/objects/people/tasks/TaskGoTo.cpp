@@ -291,7 +291,7 @@ void TaskGoTo::setPosition(sf::Vector2f position) {
     if (targetId.empty() || index == 0) {
         auto mapHandle = executor->getMapHandle();
 
-        auto tile = mapHandle->getTile(position, Map::CheckType::WHOLE);
+        auto tile = mapHandle->getTile(position, Map::CheckType::SURFACE);
         if (tile == nullptr) {
             this->position = sf::Vector2f();
 

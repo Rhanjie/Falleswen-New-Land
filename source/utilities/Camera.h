@@ -15,6 +15,8 @@ public:
     static sf::Vector2f getIsoPosition(sf::Vector2i xy);
     static sf::Vector2i getMapPosition(sf::Vector2f xy);
 
+    sf::Vector2f getPosition();
+
 private:
     sf::View view;
 

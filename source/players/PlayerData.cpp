@@ -134,7 +134,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     tilesUnderSpawn.emplace_back(spawnTile);
 
     auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
-    auto marchOrder = new TaskGoTo("marchOrder", unit, tilesUnderSpawn[0]->getIndex(), "walk");
+    auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
 
     marchOrder->setBehaviourIfSuccess([unit]() {
         unit->finishCurrentTask();
@@ -147,7 +147,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     warriors[uniqueId] = unit;
 
     unit->defineTaskGoTo("marchOrder", *marchOrder);
-    this->giveGoToOrder(building->getTilesUnder().back());
+    unit->changeTask("marchOrder");
 }
 
 void PlayerData::addMoney(int money) {
@@ -207,10 +207,25 @@ Map *PlayerData::getMapHandle() {
 }
 
 void PlayerData::reset() {
+    /*for (const auto& building : buildings) {
+        delete building;
+    }*/
+
+    for (const auto& human : humans) {
+        delete human.second;
+    }
+
+    for (const auto& warrior : warriors) {
+        delete warrior.second;
+    }
+
     buildings.clear();
     humans.clear();
-    buildingsData.clear();
 
+    chosenWarriors.clear();
+    warriors.clear();
+
+    buildingsData.clear();
     cityHall = nullptr;
 }
 
@@ -226,7 +241,7 @@ void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
     this->clearChosenWarriors();
 
     for (auto const& [id, warrior] : warriors) {
-        if (rect.contains(warrior->getPosition())) {
+        if (rect.intersects(warrior->getSprite().getGlobalBounds())) {
             warrior->setColorLua(255, 0, 0);
 
             chosenWarriors[id] = warrior;
@@ -265,8 +280,14 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
 
         do {
             randomizePosition = tile->getCenterPosition();
-            randomizePosition.x += float(rand() % 200 - 100) / 10.f;
-            randomizePosition.y += float(rand() % 100 - 50) / 10.f;
+            float power = 500.0f + chosenWarriors.size() * 100.0f;
+            float offset = (float)randInt(-power, power) / 100.0f;
+
+            randomizePosition.x += offset;
+
+            power = 500.0f + chosenWarriors.size() * 50.0f;
+            offset = (float)randInt(-power, power) / 100.0f;
+            randomizePosition.y += offset;
 
             newTile = mapHandle->getTile(randomizePosition, Map::CheckType::WHOLE);
             if (newTile != nullptr) {
