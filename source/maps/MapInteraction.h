@@ -10,7 +10,7 @@ class MapInteraction {
 public:
     explicit MapInteraction(Map* map);
 
-    void selectTileAndObject(Map* map, sf::Vector2f position);
+    void selectTileAndObject(sf::Vector2f position);
     void setChosenObject(const std::string& id);
     MapObject* buildObject(PlayerData& owner);
 

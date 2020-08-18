@@ -33,7 +33,7 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
-    mapInteraction.selectTileAndObject(this, mousePosition);
+    mapInteraction.selectTileAndObject(mousePosition);
 
     //TODO: Improve performance
     firstIndex = this->getTileIndex(sf::Vector2f(

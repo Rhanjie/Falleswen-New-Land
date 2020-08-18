@@ -9,7 +9,7 @@ MapInteraction::MapInteraction(Map* map)
     selectionShape.setFillColor(sf::Color(0, 0, 100, 100));
 }
 
-void MapInteraction::selectTileAndObject(Map* map, sf::Vector2f position) {
+void MapInteraction::selectTileAndObject(sf::Vector2f position) {
     for(auto &tile : *map->getChosenTiles()) {
         if (tile != nullptr) {
             if (map->getChosenObject() != nullptr) {
