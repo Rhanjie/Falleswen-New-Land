@@ -33,7 +33,7 @@ public:
     Animation* getAnimation();
     bool getBuildBlock();
 
-    float getHeight();
+    int getHeight();
     void setHeight(float height);
     sf::Vector2f getCenterPosition() const override;
     sf::Vector2f getSurfaceCenter() const;
@@ -68,7 +68,7 @@ protected:
 
     sf::Color colorBase = sf::Color::White;
     float colorMultipler = 1.0f;
-    float height = 0;
+    int height = 0;
     float heightMultipler = 1;
     unsigned int index = 0;
 

@@ -85,14 +85,14 @@ bool MapTile::getBuildBlock() {
     return buildBlock;
 }
 
-float MapTile::getHeight() {
+int MapTile::getHeight() {
     return height;
 }
 
 void MapTile::setHeight(float height) {
     sprite.move(0, this->height);
 
-    this->height = height;
+    this->height = (int)height;
     sprite.move(0, -this->height);
 }
 
