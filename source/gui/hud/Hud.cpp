@@ -71,6 +71,11 @@ void Hud::UpdateAndDraw(float deltaTime) {
         {
             ResearchWndOpen = !ResearchWndOpen;
         }
+
+        if(GUI.Button(100.0f, 20.0f, "Menu"))
+        {
+            menuButtonStatus = MAIN_MENU;
+        }
         
         GUI.Space(25.0f);
 
