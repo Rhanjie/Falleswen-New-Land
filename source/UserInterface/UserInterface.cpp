@@ -253,11 +253,6 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         //return 1;
     }
 
-    if (style & WindowStyle::Resizable)
-    {
-        assert(0); // not implemented
-    }
-
     CommandBuffer *buffer = &CmdBuffer;
 
     {
@@ -288,6 +283,28 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
             {
                 border_color = sf::Color(129, 68, 192);
                 Wnd->SetPosition(CursorPosition - CursorOffset);
+            }
+
+            if (style & WindowStyle::Resizable)
+            {
+                Rect r = Wnd->GetFullBounds();
+                r.SetPosition(r.Max());
+                r.SetSize(sf::Vector2f(15.0f, 15.0f));
+                r.SetPosition(r.GetPosition() - r.GetSize());
+
+                Hash hash = GetHash("__Resize");
+                ButtonBehaviour(hash, r.GetRectangle(), 0, 0, 0);
+                if (Focus == hash)
+                {
+                    border_color = sf::Color(129, 68, 192);
+
+                    sf::Vector2f size = Rect(Wnd->GetFullBounds()).GetPosition();
+                    float x = fmaxf(50.0f, CursorPosition.x - size.x);
+                    float y = fmaxf(50.0f, CursorPosition.y - (size.y + Wnd->ScrollSize));
+
+                    Wnd->ClientArea.width = x;
+                    Wnd->ClientArea.height = y;
+                }
             }
         }
         else

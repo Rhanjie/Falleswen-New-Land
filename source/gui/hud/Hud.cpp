@@ -114,7 +114,7 @@ void Hud::UpdateAndDraw(float deltaTime) {
 
     if(ResearchWndOpen)
     {
-        if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar))
+        if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
         {
             for (auto const& [index, element] : researchTree->getElements())
             {
