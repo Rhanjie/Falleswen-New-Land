@@ -207,10 +207,6 @@ Map *PlayerData::getMapHandle() {
 }
 
 void PlayerData::reset() {
-    for (const auto& human : humans) {
-        delete human.second;
-    }
-
     for (const auto& warrior : warriors) {
         delete warrior.second;
     }

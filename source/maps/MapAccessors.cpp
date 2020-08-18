@@ -67,14 +67,19 @@ MapTile* Map::getTile(unsigned int index) {
 }
 
 bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType checkType) {
-    if (tile->getSprite().getGlobalBounds().contains(position)) {
+    if (tile != nullptr && tile->getSprite().getGlobalBounds().contains(position)) {
         switch(checkType) {
             case RECT:
                 return true;
 
             case WHOLE: {
                 sf::Image image = tile->getSprite().getTexture()->copyToImage();
-                std::cout << (position.y - tile->getPosition().y) << std::endl;
+
+                sf::Vector2i tileCoords = Map::getMapCoordsFromIndex(tile->getIndex());
+                if (tileCoords.x > sizeX || tileCoords.y > sizeY) {
+                    return false;
+                }
+
                 sf::Color color = image.getPixel(
                         (unsigned int) (position.x - tile->getPosition().x),
                         (unsigned int) (position.y - tile->getPosition().y));
@@ -322,7 +327,13 @@ MapObject *Map::getObject(sf::Vector2f position) {
         if (object == nullptr)
             continue;
 
-        if (this->isObjectVisible(object->getPosition())) { //TODO: Sigsegv
+        sf::Vector2i tileCoords = Map::getMapCoordsFromIndex(tiles[i].getIndex());
+        if (tileCoords.x > sizeX || tileCoords.y > sizeY) {
+            return nullptr;
+        }
+
+        sf::Vector2f objectPosition = object->getPosition();
+        if (this->isObjectVisible(objectPosition)) {
             if (object->getSprite().getGlobalBounds().contains(position)) {
                 sf::Image image = object->getSprite().getTexture()->copyToImage();
                 sf::FloatRect rect = object->getSprite().getLocalBounds();

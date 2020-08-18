@@ -17,7 +17,12 @@ void StageGameplay::start() {
 	normalView.setSize(newWidth, newHeight);
     normalView.setCenter(newWidth / 2, newHeight / 2);
 
-	camera.getView().setSize(newWidth, newHeight);
+	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
+	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
+
+    camera.getView().setSize(newWidth, newHeight);
+	camera.getView().setCenter(mapCenter);
+
 	debug.camera = camera;
 
     UIInitialize(newWidth, newHeight, "assets/fonts/Inconsolata-Regular.ttf");
