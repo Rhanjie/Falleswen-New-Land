@@ -101,7 +101,6 @@ void Hud::UpdateAndDraw(float deltaTime) {
         GUI.EndWindow();
     }
 
-#if 0
     if(target)
     {
         if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 70.0f, 300.0f, 65.0f), Interface::WindowStyle::Modal))
@@ -112,7 +111,6 @@ void Hud::UpdateAndDraw(float deltaTime) {
             GUI.EndWindow();
         }
     }
-#endif
 
     if(ResearchWndOpen)
     {

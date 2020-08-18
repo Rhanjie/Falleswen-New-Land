@@ -65,7 +65,7 @@ int32_t UserInterface::FindHoveredWindowID(void)
     for(int32_t index = WindowCount - 1; index >= 0; index--)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        if(entry->Wnd->GetFullBounds().contains(CursorPosition))
+        if(entry->Wnd->CalledLastFrame && entry->Wnd->GetFullBounds().contains(CursorPosition))
         {
             result = entry->Wnd->ID;
             break;
@@ -86,7 +86,8 @@ void UserInterface::End(void)
     for (int32_t index = 0; index < WindowCount; index++)
     {
         SortBufferEntry *entry = SortBuffer + index;
-        if(entry->Wnd->LastFrameActive == FrameCount)
+        entry->Wnd->CalledLastFrame = entry->Wnd->LastFrameActive == FrameCount;
+        if(entry->Wnd->CalledLastFrame)
         {
             CommandBuffer::Draw(*RenderTarget, entry->Wnd->FirstCommand, entry->Wnd->CmdBufferEnd);
         }

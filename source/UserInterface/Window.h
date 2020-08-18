@@ -37,6 +37,7 @@ namespace Interface
         int32_t ID;
         int32_t Hash;
 
+        int32_t CalledLastFrame;
         int32_t Closed;
         uint64_t LastFrameActive;
         
