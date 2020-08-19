@@ -2,6 +2,7 @@
 #define FALLESWEN_RESOURCEMANAGER_H
 
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <experimental/filesystem>
 #include "sol.hpp"
 #include "../Logger.h"
@@ -14,6 +15,7 @@ public:
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
+    static sf::SoundBuffer &getSound(std::string id);
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
@@ -29,6 +31,7 @@ private:
     std::map<std::string, ExTexture*> textures;
     std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, Animation*> syncAnimations;
+    std::map<std::string, sf::SoundBuffer*> sounds;
 
     sol::state luaHandle;
 
@@ -36,6 +39,7 @@ private:
     void registerAllParametersForLua();
 
     void findAndLoadPngFiles();
+    void findAndLoadMp3Files();
     void findAndLoadLuaFiles();
 };
 

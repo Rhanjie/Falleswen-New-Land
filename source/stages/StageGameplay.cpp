@@ -12,6 +12,9 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
+    sound.setBuffer(ResourceManager::getSound("dawn"));
+    sound.play();
+
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
 
@@ -76,7 +79,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
             
-			if (isHudInteracted == false) {
+			if (!isHudInteracted) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
 

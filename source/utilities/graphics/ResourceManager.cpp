@@ -12,7 +12,7 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
-    Logger::debug("Texture [defaulERt] loaded!");
+    Logger::debug("Texture [default] loaded!");
 
     auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/delete.png");
@@ -21,6 +21,7 @@ void ResourceManager::loadAll() {
 
     this->findAndLoadPngFiles();
     this->findAndLoadLuaFiles();
+    this->findAndLoadMp3Files();
 
     Logger::info("All textures are loaded");
 }
@@ -46,6 +47,25 @@ void ResourceManager::findAndLoadPngFiles() {
 
             textures[file] = auxiliaryTexture;
             Logger::debug("Texture [" + file + "] loaded!");
+        }
+    }
+}
+
+void ResourceManager::findAndLoadMp3Files() {
+    sf::SoundBuffer* auxiliarySound = nullptr;
+
+    std::string path = "assets/music";
+    for (const auto& entry : fs::recursive_directory_iterator(path)) {
+        std::string file = entry.path().filename().string();
+
+        if (file.find(".ogg") != std::string::npos) {
+            file.erase(file.end() - 4, file.end());
+
+            auxiliarySound = new sf::SoundBuffer();
+            auxiliarySound->loadFromFile(entry.path().string());
+
+            sounds[file] = auxiliarySound;
+            Logger::debug("Sound [" + file + "] loaded!");
         }
     }
 }
@@ -156,6 +176,16 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     }
 
     return *ResourceManager::getInstance().syncAnimations[id];
+}
+
+sf::SoundBuffer &ResourceManager::getSound(std::string id) {
+    if (ResourceManager::getInstance().sounds.find(id) == ResourceManager::getInstance().sounds.end()) {
+        Logger::warning("Cannot find sound with id: [" + id + "]");
+
+        return *new sf::SoundBuffer();
+    }
+
+    return *ResourceManager::getInstance().sounds[id];
 }
 
 ResourceManager &ResourceManager::getInstance() {
