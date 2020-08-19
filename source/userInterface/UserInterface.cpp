@@ -117,7 +117,7 @@ void UserInterface::EndFrame()
     FrameCount++;
 }
 
-#include "MurmurHash3.h"
+#include "../utilities/external/MurmurHash3.h"
 Hash UserInterface::GetHash(const char* key)
 {
     return GetHash(key, strlen(key));

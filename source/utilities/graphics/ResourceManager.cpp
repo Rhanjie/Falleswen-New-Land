@@ -190,6 +190,7 @@ sf::SoundBuffer &ResourceManager::getSound(std::string id) {
 
 ResourceManager &ResourceManager::getInstance() {
     static ResourceManager resourceManager;
+
     return resourceManager;
 }
 
@@ -233,6 +234,8 @@ void ResourceManager::registerForLua() {
     );
 
     lua.set_function("getTexture", getTexture);
+    lua.set_function("getSound", getSound);
+
     //Todo: Register getMultiSprite and getSyncAnimation
 }
 
@@ -241,6 +244,7 @@ void ResourceManager::registerAllParametersForLua() {
     luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
 
     ResourceManager::registerForLua();
+    SoundManager::registerForLua();
     ExTexture::registerForLua();
 
     MapRenderedObject::registerForLua();

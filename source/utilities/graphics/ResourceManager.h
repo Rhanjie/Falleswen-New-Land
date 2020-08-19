@@ -8,6 +8,7 @@
 #include "../Logger.h"
 #include "ExTexture.h"
 #include "ManySprites.h"
+#include "../SoundManager.h"
 
 class Animation;
 class ResourceManager {
