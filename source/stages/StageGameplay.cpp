@@ -12,8 +12,12 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
-    //sound.setBuffer(ResourceManager::getSound("dawn"));
-    //sound.play();
+    sound.setBuffer(ResourceManager::getSound("dawn"));
+    sound.setLoop(true);
+    //sound.setVolume(10);
+    sound.play();
+
+    sf::Listener::setGlobalVolume(50);
 
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
@@ -149,6 +153,10 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
     centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
 
+    sf::Vector2f cameraCenter = camera.getView().getCenter();
+    //float zoom = camera.getZoom();
+    sf::Listener::setPosition(cameraCenter.x, 0, cameraCenter.y);
+
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
     MapInteraction& interaction = map.getInteraction();
@@ -169,12 +177,12 @@ void StageGameplay::renderSection() {
 
     this->drawCameraRegion();
 
-    //window->setView(normalView);
-    { //TODO: Check it out
+    window->setView(normalView);
+    /*{ //TODO: Check it out
         sf::Vector2f size = (sf::Vector2f)window->getSize();
         sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
         window->setView(sf::View(visibleArea));
-    }
+    }*/
 
     float deltaTime = DeltaTime::getDt();
     hud.UpdateAndDraw(deltaTime);

@@ -54,18 +54,23 @@ void ResourceManager::findAndLoadPngFiles() {
 void ResourceManager::findAndLoadMp3Files() {
     sf::SoundBuffer* auxiliarySound = nullptr;
 
-    std::string path = "assets/music";
+    std::string path = "assets/sounds";
     for (const auto& entry : fs::recursive_directory_iterator(path)) {
         std::string file = entry.path().filename().string();
 
-        if (file.find(".ogg") != std::string::npos) {
-            file.erase(file.end() - 4, file.end());
+        std::string extensions[] = {".ogg", ".wav", ".flac"};
+        for (auto extension : extensions) {
+            if (file.find(extension) != std::string::npos) {
+                file.erase(file.end() - extension.length(), file.end());
 
-            auxiliarySound = new sf::SoundBuffer();
-            auxiliarySound->loadFromFile(entry.path().string());
+                auxiliarySound = new sf::SoundBuffer();
+                auxiliarySound->loadFromFile(entry.path().string());
 
-            sounds[file] = auxiliarySound;
-            Logger::debug("Sound [" + file + "] loaded!");
+                sounds[file] = auxiliarySound;
+                Logger::debug("Sound [" + file + "] loaded!");
+
+                break;
+            }
         }
     }
 }

@@ -1,19 +1,27 @@
 #include "SoundManager.h"
 
-void SoundManager::playSound(const std::string &id) {
-    if (playingSounds.size() >= 256) {
-        playingSounds.front()->stop();
+void SoundManager::playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation) {
+    SoundManager &instance = SoundManager::getInstance();
 
-        playingSounds.erase(playingSounds.begin());
+    if (instance.playingSounds.size() >= 256) {
+        instance.playingSounds.front()->stop();
+
+        instance.playingSounds.erase(instance.playingSounds.begin());
     }
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
     sf::Sound* sound = new sf::Sound();
     sound->setBuffer(*buffer);
+    //sound->setPlayingOffset(sf::seconds(secondsDelay));
+    sound->setPosition(position.x, 0, position.y);
+    sound->setMinDistance(300);
+    sound->setAttenuation(attenuation);
+    //sound->setPitch(1.5);
+    sound->setLoop(true);
 
     sound->play();
 
-    playingSounds.emplace_back(sound);
+    instance.playingSounds.emplace_back(sound);
 }
 
 void SoundManager::clearAll() {
