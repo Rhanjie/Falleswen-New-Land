@@ -21,6 +21,8 @@ void Animation::set(const std::string& id) {
             currentAnim = data[id].row;
             currentFrame = 0;
             frameTime = data[id].frameTime;
+
+            this->playSound();
         }
     }
 }
@@ -28,8 +30,13 @@ void Animation::set(const std::string& id) {
 void Animation::setNextFrame() {
     currentFrame += 1;
 
-    if (currentFrame > data[currAnimName].col - 1)
+    auto &currentData = data[currAnimName];
+
+    if (currentFrame > data[currAnimName].col - 1) {
         currentFrame = 0;
+
+        this->playSound();
+    }
 
     unsigned int w = texture.getWFrame();
     unsigned int h = texture.getHFrame();
@@ -38,10 +45,12 @@ void Animation::setNextFrame() {
         sprite->setTextureRect(sf::IntRect(currentFrame * w, currentAnim * h, w, h));
 }
 
-void Animation::add(const std::string& id, int row, int columns, sf::Time frameTime) {
+void Animation::add(const std::string& id, int row, int columns, sf::Time seconds, std::string soundId, float secondsDelay) {
     data[id].row = row;
     data[id].col = columns;
-    data[id].frameTime = frameTime;
+    data[id].frameTime = seconds;
+    data[id].soundId = soundId;
+    data[id].secondsDelay = secondsDelay;
 }
 
 void Animation::addSprite(sf::Sprite* sprite) {
@@ -66,7 +75,9 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
             for (const auto &rawPair : animations) {
                 int index = 1;
                 int columns = 1;
-                float frameTime = 1;
+                float rawFrameTime = 1;
+                std::string sound = "";
+                float secondsDelay = 0.0f;
 
                 sol::object rawAnimationName = rawPair.first;
                 std::string animationName = rawAnimationName.as<std::string>();
@@ -80,14 +91,16 @@ void Animation::loadAnimationsFromLua(const std::string &id) {
                     sol::object rawValue = values.second;
 
                     switch(j++) {
-                        case 1: index = rawValue.as<int>();
-                        case 2: columns = rawValue.as<int>();
-                        case 3: frameTime = rawValue.as<float>();
+                        case 1: index           = rawValue.as<int>(); break;
+                        case 2: columns         = rawValue.as<int>(); break;
+                        case 3: rawFrameTime    = rawValue.as<float>(); break;
+                        case 4: sound           = rawValue.as<std::string>(); break;
+                        case 5: secondsDelay    = rawValue.as<float>(); break;
                         default: break;
                     }
                 }
 
-                this->add(animationName, index, columns, sf::seconds(frameTime));
+                this->add(animationName, index, columns, sf::seconds(rawFrameTime), sound, secondsDelay);
 
                 if (currAnimName.empty())
                     this->set(animationName);
@@ -107,5 +120,15 @@ void Animation::removeSprite(sf::Sprite *deleteSprite) {
     for (int i = 0; i < sprites.size(); i++) {
         if (sprites[i] == deleteSprite)
             sprites.erase(sprites.begin() + i);
+    }
+}
+
+void Animation::playSound() {
+    auto &currentData = data[currAnimName];
+
+    if (!currentData.soundId.empty() && !sprites.empty()) {
+        SoundManager::playSound(
+                currentData.soundId, currentData.secondsDelay, sprites[0]->getPosition(), 18
+        );
     }
 }
