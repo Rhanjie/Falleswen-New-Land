@@ -28,8 +28,7 @@ void StageGameplay::start() {
 	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
 	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
 
-    camera.getView().setSize(newWidth, newHeight);
-	camera.getView().setCenter(mapCenter);
+	camera.init(sf::Vector2f(newWidth, newHeight), mapCenter);
 
 	debug.camera = camera;
 
@@ -67,10 +66,13 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             unsigned int newWidth = event.size.width;
             unsigned int newHeight = event.size.height;
 
-            normalView.setSize(newWidth, newHeight);
-            normalView.setCenter(newWidth / 2, newHeight / 2);
+            sf::Vector2f newSize = sf::Vector2f(newWidth, newHeight);
 
-            camera.getView().setSize(newWidth, newHeight);
+            normalView.setSize(newSize);
+            normalView.setCenter(newSize / 2.0f);
+
+            camera.init(newSize, newSize / 2.0f);
+
             hud.updateSize(sf::Vector2u(newWidth, newHeight));
         }
 
@@ -150,12 +152,13 @@ void StageGameplay::serve(GameManager &gameManager) {
 void StageGameplay::updateSection(GameManager &gameManager) {
     this->updatePauseMenu(gameManager);
 
-    fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-    centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+    sf::Vector2f cameraCenter = camera.getCenter();
 
-    sf::Vector2f cameraCenter = camera.getView().getCenter();
-    //float zoom = camera.getZoom();
-    sf::Listener::setPosition(cameraCenter.x, 0, cameraCenter.y);
+    fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    centerTilePosition = Camera::getMapPosition(cameraCenter);
+
+    float zoom = camera.getZoom();
+    sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
@@ -211,7 +214,7 @@ void StageGameplay::updateCamera() {
         }
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getView().getCenter()));
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getCenter()));
     }
 
     else {
@@ -219,7 +222,7 @@ void StageGameplay::updateCamera() {
         camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getCenter()));
     }
 }
 
