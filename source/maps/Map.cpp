@@ -15,7 +15,7 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     if      (this->size == SMALL)   sizeX = sizeY = 70;
     else if (this->size == MEDIUM)  sizeX = sizeY = 140;
     else if (this->size == BIG)     sizeX = sizeY = 200;
-    else if (this->size == HUGE)    sizeX = sizeY = 300;
+    else if (this->size == VAST)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
     chosenTiles.clear();

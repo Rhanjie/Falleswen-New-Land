@@ -9,12 +9,14 @@ class SoundManager {
 public:
     SoundManager(const SoundManager&) = delete;
     SoundManager& operator = (const SoundManager&) = delete;
-    static SoundManager &getInstance();
 
-    static void playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation);
-    static void playRelativeSound(const std::string &id, float secondsDelay);
+    static sf::Sound* playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation);
+    static sf::Sound* playRelativeSound(const std::string &id, float secondsDelay);
 
-    void clearAll();
+
+    static void loadNewMusic(std::vector<std::string> &titles);
+    static void update();
+    static void clearAll();
 
     static void registerForLua();
 
@@ -22,8 +24,12 @@ private:
     std::vector<sf::Sound*>playingSounds;
 
     SoundManager() = default;
+    static SoundManager &getInstance();
 
     void checkAmount();
+
+    std::vector<sf::Music*> songs;
+    int currentMusicIndex = 0;
 };
 
 #endif //FALLESWEN_SOUNDMANAGER_H

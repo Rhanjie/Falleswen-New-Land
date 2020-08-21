@@ -44,8 +44,6 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) {
-    sf::Vector2f fixedPos = position;
-
     for (int i = lastIndex; i >= firstIndex; i--) {
         if (this->ifTileIsOnThePos(position, &tiles[i], checkType))
             return &tiles[i];
@@ -457,11 +455,11 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
         tile->setObjectOnTile(nullptr);
     }
 
-    std::vector<MapTile*>tiles;
-    tiles.emplace_back(tile);
+    std::vector<MapTile*>tilesContainer;
+    tilesContainer.emplace_back(tile);
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
-    this->choiceGoodObjectType(newId, uniqueId, position, tiles, &owner);
+    this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
 
     return objects.find(uniqueId)->second;
 }

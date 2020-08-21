@@ -19,7 +19,7 @@
 class Hud;
 class Map {
 public:
-    enum Size{SMALL, MEDIUM, BIG, HUGE};
+    enum Size{SMALL, MEDIUM, BIG, VAST};
     enum Type{CONTINENTS, LAKES, ISLANDS, DESERT};
     enum ResourcesNum{LITTLE, NORMAL, RICH};
     enum CheckType{RECT, WHOLE, SURFACE};

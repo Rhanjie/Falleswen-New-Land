@@ -17,6 +17,7 @@ public:
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
     static sf::SoundBuffer &getSound(std::string id);
+    static sf::Music &getSong(std::string id);
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
@@ -33,6 +34,7 @@ private:
     std::map<std::string, ManySprites*> multiSprite;
     std::map<std::string, Animation*> syncAnimations;
     std::map<std::string, sf::SoundBuffer*> sounds;
+    std::map<std::string, sf::Music*> songs;
 
     sol::state luaHandle;
 
@@ -40,7 +42,8 @@ private:
     void registerAllParametersForLua();
 
     void findAndLoadPngFiles();
-    void findAndLoadMp3Files();
+    void findAndLoadSoundFiles();
+    void findAndLoadSongFiles();
     void findAndLoadLuaFiles();
 };
 

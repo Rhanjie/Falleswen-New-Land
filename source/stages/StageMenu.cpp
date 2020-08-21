@@ -65,6 +65,7 @@ void StageMenu::serve(GameManager &gameManager) {
 
 	// ...
     this->setMapConfiguration();
+    SoundManager::update();
 
     window->clear();
 
@@ -93,7 +94,7 @@ void StageMenu::setMapConfiguration() {
 	        std::make_pair("SMALL", Map::SMALL),
 	        std::make_pair("MEDIUM", Map::MEDIUM),
 	        std::make_pair("BIG", Map::BIG),
-	        std::make_pair("HUGE", Map::HUGE),
+	        std::make_pair("VAST", Map::VAST),
     };
 
     std::pair<std::string, Map::Type> terrainTypeElements[4] = {
