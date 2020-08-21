@@ -67,12 +67,14 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             normalView.setSize(newSize);
             normalView.setCenter(newSize / 2.0f);
 
-            camera.init(newSize, newSize / 2.0f);
+            camera.updateSize(newSize);
 
-            hud.updateSize(sf::Vector2u(newWidth, newHeight));
+            hud.updateSize(sf::Vector2u(newSize));
         }
 
-        if (hud.ShouldDiscardInput()) { break; }
+        if (hud.ShouldDiscardInput()) {
+            break;
+        }
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);

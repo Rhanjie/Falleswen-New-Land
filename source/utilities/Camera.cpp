@@ -8,6 +8,14 @@ void Camera::init(sf::Vector2f size, sf::Vector2f center) {
     view.setCenter(center.x, center.y);
 
     defaultSize = size;
+    currentZoom = 1.0f;
+}
+
+void Camera::updateSize(sf::Vector2f size) {
+    view.setSize(size.x, size.y);
+
+    defaultSize = size;
+    view.zoom(currentZoom);
 }
 
 void Camera::handleEvent(sf::Event &event) {

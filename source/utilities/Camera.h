@@ -8,6 +8,7 @@
 class Camera {
 public:
     void init(sf::Vector2f size, sf::Vector2f center);
+    void updateSize(sf::Vector2f size);
 
     void handleEvent(sf::Event &event);
     void handleInput(sf::Vector2f mousePosition);

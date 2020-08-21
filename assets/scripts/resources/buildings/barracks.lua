@@ -24,7 +24,7 @@ barracks = {
     drawUi = function(building, worker, owner, window, layout)
         local size = Vector2f.new(200.0, 25.0)
 
-        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left
 
         if UIButton(window, size, layout, "Recruit a warrior", nil, nil, true) == 2 then
             print("Recruited a warrior!")
