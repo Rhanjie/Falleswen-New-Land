@@ -12,12 +12,8 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
-    sound.setBuffer(ResourceManager::getSound("dawn"));
-    sound.setLoop(true);
-    //sound.setVolume(10);
-    sound.play();
-
     sf::Listener::setGlobalVolume(50);
+    SoundManager::playRelativeSound("dawn", 0.0f);
 
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
