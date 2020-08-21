@@ -13,7 +13,6 @@ void StageGameplay::start() {
 	this->resetGameState();
 
     sf::Listener::setGlobalVolume(50);
-    //SoundManager::playRelativeSound("dawn", 0.0f);
 
     std::vector<std::string> titles = {"shades_of_orange", "dawn"};
     SoundManager::loadNewMusic(titles);

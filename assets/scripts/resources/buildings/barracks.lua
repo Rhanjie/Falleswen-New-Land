@@ -16,6 +16,10 @@ barracks = {
     stoneCost = 5,
 
     init = function(building, owner)
+        --TODO: To be removed when arc retrieves the create button
+        owner:addWarrior("warrior", building)
+        owner:addWarrior("warrior", building)
+        owner:addWarrior("warrior", building)
     end,
 
     update = function(building, worker, owner)
