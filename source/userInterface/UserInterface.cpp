@@ -7,6 +7,12 @@ using namespace Interface;
 
 #include <stdarg.h>
 
+UserInterface::UserInterface(void)
+{
+    (void)(!!(0));
+    assert(0);
+}
+
 UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font)
 {
     memset(this, 0, sizeof(UserInterface));
@@ -371,6 +377,34 @@ void UserInterface::EndWindow()
     Wnd = 0;
 }
 
+void UserInterface::BeginView(float x, float y, float width, float height, float scroll)
+{
+    assert(Wnd);
+    assert(ViewStackIndex < ViewStackSize);
+    View *view = ViewStack + ViewStackIndex;
+    view->Position = sf::FloatRect(x, y, width, height);
+    view->Scroll = scroll;
+    if (width > 0.0f && height > 0.0f)
+    {
+        view->Clip = 1;
+        CmdBuffer.PushClipRect(GetItemPosition(view->Position).GetRectangle());
+        Image(view->Position, 0, sf::Color::Magenta);
+    }
+
+    ViewStackIndex++;
+}
+
+void UserInterface::EndView(void)
+{
+    assert(Wnd);
+    assert(ViewStackIndex > 0);
+    View *view = ViewStack + --ViewStackIndex;
+    if(view->Clip)
+    {
+        CmdBuffer.PopClipRect();
+    }
+}
+
 sf::Vector2f UserInterface::GetWindowSize()
 {
     assert(Wnd);
@@ -390,7 +424,7 @@ void UserInterface::Text(sf::FloatRect position, const char* text)
     buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, CharacterSize, Font);
 }
 
-void UserInterface::Textf(sf::FloatRect position, const char* format, ...)
+void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...)
 {
     constexpr int32_t max_length = 256;
     char text[max_length] = {};
@@ -414,9 +448,9 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
     buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture);
 }
 
-int32_t UserInterface::Button(sf::FloatRect position, const char* label, const sf::Texture *texture)
+int32_t UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture)
 {
-    position = GetItemPosition(position).GetRectangle();
+    sf::FloatRect position = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
 
     int32_t result = 0;
 
@@ -525,6 +559,13 @@ Rect UserInterface::GetItemPosition(Rect r)
     r.SetPosition(r.GetPosition() + Rect(Wnd->ClientArea).GetPosition());
     r.SetPosition(r.GetPosition() - Wnd->ScrollOffset);
 
+    if(ViewStackIndex > 0)
+    {
+        View *view = &ViewStack[ViewStackIndex - 1];
+        r.x += view->Position.left;
+        r.y += view->Position.top;
+    }
+
     return r;
 }
 
@@ -556,7 +597,7 @@ void UserInterface::Space(float space)
     Wnd->At.x += space;
 }
 
-void UserInterface::Text(const char* text)
+void UserInterface::AutoText(const char* text)
 {
     assert(Wnd);
 
@@ -568,7 +609,7 @@ void UserInterface::Text(const char* text)
     Text(r.GetRectangle(), text);
 }
 
-void UserInterface::Textf(const char* format, ...)
+void UserInterface::AutoTextFormat(const char* format, ...)
 {
     constexpr int32_t max_length = 256;
     char text[max_length] = {};
@@ -583,10 +624,10 @@ void UserInterface::Textf(const char* format, ...)
         va_end(list);
     }
 
-    Text(text);
+    AutoText(text);
 }
 
-void UserInterface::Image(const sf::Texture* texture, sf::Color color)
+void UserInterface::AutoImage(const sf::Texture* texture, sf::Color color)
 {
     assert(Wnd);
 
@@ -599,7 +640,7 @@ void UserInterface::Image(const sf::Texture* texture, sf::Color color)
     Image(r.GetRectangle(), texture, color);
 }
 
-int32_t UserInterface::Button(float width, float height, const char* label, const sf::Texture* texture)
+int32_t UserInterface::AutoButton(float width, float height, const char* label, const sf::Texture* texture)
 {
     assert(Wnd);
 
@@ -609,11 +650,22 @@ int32_t UserInterface::Button(float width, float height, const char* label, cons
     r.SetPosition(r.GetPosition() + Wnd->At);
     Wnd->At.x += r.w;
 
-    return Button(r.GetRectangle(), label, texture);
+    return Button(r.x, r.y, r.w, r.h, label, texture);
 }
 
-int32_t UserInterface::Button(const char* label, const sf::Texture* texture)
+int32_t UserInterface::AutoButton(const char* label, const sf::Texture* texture)
 {
     float w = Wnd->ClientArea.height - Wnd->ScrollSize;
-    return Button(w, w, label, texture);
+    return AutoButton(w, w, label, texture);
+}
+
+void UserInterface::SetupLuaCallbacks(sol::state* state)
+{
+#if 0
+    state->new_usertype<UserInterface>(
+        "UserInterface", &UserInterface(),
+        "Button", &Button,
+        "Image", &Image,
+        "Text", &Text);
+#endif
 }

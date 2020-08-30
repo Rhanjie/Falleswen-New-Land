@@ -3,6 +3,8 @@
 #include "Window.h"
 #include "Rect.h"
 
+#include "sol/sol.hpp"
+
 namespace Interface
 {
     typedef int32_t Hash;
@@ -10,6 +12,13 @@ namespace Interface
     struct SortBufferEntry
     {
         Window *Wnd;
+    };
+
+    struct View
+    {
+        sf::FloatRect Position;
+        float Scroll;
+        int32_t Clip;
     };
 
     class UserInterface
@@ -48,6 +57,10 @@ namespace Interface
         int32_t HashStackIndex;
         Hash HashStack[HashStackSize];
 
+        static constexpr int32_t ViewStackSize = 1;
+        int32_t ViewStackIndex;
+        View ViewStack[ViewStackSize];
+
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
         int32_t Hovered;
@@ -64,6 +77,7 @@ namespace Interface
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string);
     public:
+        UserInterface(void);
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
@@ -77,12 +91,15 @@ namespace Interface
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
         void EndWindow();
 
+        void BeginView(float x, float y, float width, float height, float scroll);
+        void EndView(void);
+
         sf::Vector2f GetWindowSize();
 
         void Text(sf::FloatRect position, const char *text);
-        void Textf(sf::FloatRect position, const char *format, ...);  
+        void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
-        int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
+        int32_t Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
         
         void Tooltip(const char *text);
@@ -95,12 +112,12 @@ namespace Interface
 
         void Space(float space);
 
-        void Text(const char *text);
-        void Textf(const char *format, ...);
+        void AutoText(const char *text);
+        void AutoTextFormat(const char *format, ...);
+        void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White);
+        int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
+        int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
 
-        void Image(const sf::Texture *texture, sf::Color color = sf::Color::White);
-
-        int32_t Button(float width, float height, const char *label, const sf::Texture *texture = 0);
-        int32_t Button(const char *label, const sf::Texture *texture = 0);
+        static void SetupLuaCallbacks(sol::state *state);
     };
 }

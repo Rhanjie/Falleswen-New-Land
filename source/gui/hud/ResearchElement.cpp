@@ -27,7 +27,7 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
     fixedRect.top += 115.0f;
     fixedRect.left += scrollValue * 500;
 
-    if (GUI.Button(fixedRect, name.c_str(), &ResourceManager::getTexture("research")))
+    if (GUI.Button(fixedRect.left, fixedRect.top, fixedRect.width, fixedRect.height, name.c_str(), &ResourceManager::getTexture("research")))
     {
         activate();
     }

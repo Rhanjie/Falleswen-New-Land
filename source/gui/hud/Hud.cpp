@@ -29,6 +29,7 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
     debugMode = true;
 
     this->windowSize = windowSize;
+    Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -61,32 +62,32 @@ void Hud::UpdateAndDraw(float deltaTime) {
     
     if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
     {
-        GUI.Image(minimap.getSprite().getTexture());  
+        GUI.AutoImage(minimap.getSprite().getTexture());  
         GUI.EndWindow();
     }
 
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
     {
-        if (GUI.Button(100.0f, 20.0f, "Research"))
+        if (GUI.AutoButton(100.0f, 20.0f, "Research"))
         {
             ResearchWndOpen = !ResearchWndOpen;
         }
 
-        if(GUI.Button(100.0f, 20.0f, "Menu"))
+        if(GUI.AutoButton(100.0f, 20.0f, "Menu"))
         {
             menuButtonStatus = MAIN_MENU;
         }
         
         GUI.Space(25.0f);
 
-        GUI.Image(&ResourceManager::getTexture("iconResourceMoney"));
-        GUI.Textf("%i   ", playerData->getMoney());
+        GUI.AutoImage(&ResourceManager::getTexture("iconResourceMoney"));
+        GUI.AutoTextFormat("%i   ", playerData->getMoney());
 
-        GUI.Image(&ResourceManager::getTexture("iconResourceWood"));
-        GUI.Textf("%i   ", playerData->getResource("wood"));
+        GUI.AutoImage(&ResourceManager::getTexture("iconResourceWood"));
+        GUI.AutoTextFormat("%i   ", playerData->getResource("wood"));
 
-        GUI.Image(&ResourceManager::getTexture("iconResourceStone"));
-        GUI.Textf("%i   ", playerData->getResource("stone"));
+        GUI.AutoImage(&ResourceManager::getTexture("iconResourceStone"));
+        GUI.AutoTextFormat("%i   ", playerData->getResource("stone"));
 
         GUI.EndWindow();
     }
@@ -95,7 +96,7 @@ void Hud::UpdateAndDraw(float deltaTime) {
     {
         for (auto item : unlocked_items)
         {
-            if (GUI.Button(item.name.c_str(), &item.texture))
+            if (GUI.AutoButton(item.name.c_str(), &item.texture))
             {
                 map->getInteraction().setChosenObject(item.name);
             }
@@ -108,10 +109,13 @@ void Hud::UpdateAndDraw(float deltaTime) {
 
     if(target)
     {
-        if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 70.0f, 300.0f, 65.0f), Interface::WindowStyle::Modal))
+        if (GUI.BeginWindow("SELECTION", sf::FloatRect((windowSize.x / 2.0f) - (300.0f / 2.0f), windowSize.y - 100.0f, 300.0f, 95.0f), Interface::WindowStyle::Modal))
         {
             GUI.Text(sf::FloatRect(5.0f, 5.0f, 0.0f, 0.0f), target->getName().c_str());
             GUI.Text(sf::FloatRect(10.0f, 24.0f, 0.0f, 0.0f), target->getDesc().c_str());
+            GUI.BeginView(5.0f, 45.0f, 290.0f, 45.0f, 0.0f);
+            target->drawUI(&GUI);
+            GUI.EndView();
             GUI.Image(sf::FloatRect(232.0f, 10.0f, 45.0f, 45.0f), target->getSprite().getTexture());
             GUI.EndWindow();
         }

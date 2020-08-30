@@ -165,18 +165,18 @@ float MapBuilding::getEfficiency() {
     return efficiency;
 }
 
-//void MapBuilding::drawUI(UIWindow *window, UILayout *layout) {
-//    if (drawUiFunction) {
-//        auto result = drawUiFunction(*this, worker, owner, window, layout);
-//
-//        if (!result.valid()) {
-//            sol::error err = result;
-//            Logger::error(err.what());
-//        }
-//    }
-//
-//    else Logger::warning("Not found method body in lua script");
-//}
+void MapBuilding::drawUI(Interface::UserInterface *userInterface) {
+    if (drawUiFunction) {
+        auto result = drawUiFunction(*this, worker, owner, userInterface);
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
+
+    else Logger::warning("Not found method body in lua script");
+}
 
 void MapBuilding::setFurtherDesc(const std::string &text) {
     this->furtherDesc = text;

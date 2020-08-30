@@ -5,6 +5,7 @@
 #include <SFML/Graphics.hpp>
 #include "../MapObject.h"
 #include "../../../players/PlayerData.h"
+#include "../../../userInterface/UserInterface.h"
 
 class MapBuilding: public MapObject {
 public:
@@ -14,7 +15,7 @@ public:
 
     void init() override;
     void update(bool exactUpdate) override;
-    //void drawUI(UIWindow *window, UILayout *layout) override;
+    void drawUI(Interface::UserInterface *userInterface);
 
     static void registerForLua();
 
