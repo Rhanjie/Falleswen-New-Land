@@ -3,26 +3,22 @@
 #include "Window.h"
 #include "Rect.h"
 
-#include "sol/sol.hpp"
+#include "sol.hpp"
 
-namespace Interface
-{
+namespace Interface {
     typedef int32_t Hash;
 
-    struct SortBufferEntry
-    {
+    struct SortBufferEntry {
         Window *Wnd;
     };
 
-    struct View
-    {
+    struct View {
         sf::FloatRect Position;
         float Scroll;
         int32_t Clip;
     };
 
-    class UserInterface
-    {
+    class UserInterface {
         sf::Vector2f CursorPosition;
 
         static constexpr int32_t MouseButtonCount = 2;
