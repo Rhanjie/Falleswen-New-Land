@@ -1,7 +1,7 @@
 #ifndef FALLESWEN_SOUNDMANAGER_H
 #define FALLESWEN_SOUNDMANAGER_H
 
-#include "SFML/Audio.hpp"
+#include "../utilities/DelayedSound.h"
 #include "SFML/System.hpp"
 #include "graphics/ResourceManager.h"
 
@@ -12,7 +12,6 @@ public:
 
     static sf::Sound* playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation);
     static sf::Sound* playRelativeSound(const std::string &id, float secondsDelay);
-
 
     static void loadNewMusic(std::vector<std::string> &titles);
     static void update();

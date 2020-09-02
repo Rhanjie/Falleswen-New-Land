@@ -7,7 +7,9 @@ sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf
     instance.checkAmount();
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
-    sf::Sound* sound = new sf::Sound();
+    DelayedSound* sound = new DelayedSound();
+
+    sound->init(secondsDelay);
 
     sound->setBuffer(*buffer);
     sound->setPosition(position.x, 0, position.y);
@@ -15,7 +17,12 @@ sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf
     sound->setMinDistance(300);
     sound->setAttenuation(attenuation);
 
-    sound->play();
+    if (secondsDelay == 0.0f) {
+        sound->play();
+    }
+
+    //TODO: Implement overrided play method
+    else sound->play();
 
     playingSounds.emplace_back(sound);
 
