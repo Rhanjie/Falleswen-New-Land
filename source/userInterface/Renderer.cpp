@@ -8,46 +8,36 @@ using namespace Interface;
 #include <math.h>
 
 #include <SFML/OpenGL.hpp>
+#include "../utilities/Logger.h"
 
 #include "Rect.h"
 
-#define PRINT_DEBUG_LOGS
-#ifdef PRINT_DEBUG_LOGS
-#define LOG(Format, ...) printf(Format, __VA_ARGS__)
-#else
-#define LOG(FOrmat, ...)
-#endif
-
-void CommandBuffer::Create(int32_t capacity)
-{
+void CommandBuffer::Create(int32_t capacity) {
     assert(!Commands);
 
     Size = 0;
     Capacity = capacity == 0 ? 5 * 1024 * 1024 : capacity;
     Commands = (int8_t *)malloc(Capacity);
 
-    LOG("[INFO]  : CommandBuffer::Create() Size=%iMB\n",
-        Capacity / 1024 / 1024);
+    std::string mbText = std::to_string(Capacity / 1024 / 1024);
+    Logger::debug("CommandBuffer::Create() Size=" + mbText + "MB");
 }
 
-void CommandBuffer::Flush()
-{
+void CommandBuffer::Flush() {
     Size = 0;
     CommandCount = 0;
     
     assert(ClipRectStackIndex == 0);
 }
 
-void CommandBuffer::Destroy()
-{
+void CommandBuffer::Destroy() {
     assert(Commands);
     
     free(Commands);
     Commands = 0;
 }
 
-inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *command)
-{
+inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *command) {
     const sf::FloatRect &bounds = command->Bounds;
     sf::RectangleShape rectangle(sf::Vector2f(bounds.width, bounds.height));
     rectangle.setPosition(bounds.left, bounds.top);
@@ -57,8 +47,7 @@ inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *comm
     target.draw(rectangle);
 }
 
-inline static void DrawText(sf::RenderTarget& target, const RenCommandText *command)
-{
+inline static void DrawText(sf::RenderTarget& target, const RenCommandText *command) {
     sf::Text text;
     text.setString(command->Text);
     text.setPosition(floorf(command->Position.x), floorf(command->Position.y));
@@ -73,16 +62,14 @@ inline static void DrawText(sf::RenderTarget& target, const RenCommandText *comm
     target.draw(text);
 }
 
-inline static void DrawClipRect(sf::RenderTarget& target, const RenCommandClipRect* command)
-{
+inline static void DrawClipRect(sf::RenderTarget& target, const RenCommandClipRect* command) {
     sf::FloatRect bounds = command->Bounds;
     glScissor((GLint)bounds.left,
         (GLint)(target.getSize().y - (bounds.height + bounds.top)),
         (GLsizei)bounds.width, (GLsizei)bounds.height);
 }
 
-void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderCommand* last)
-{
+void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderCommand* last) {
     glEnable(GL_SCISSOR_TEST);
 
     RenderCommand *command = first;

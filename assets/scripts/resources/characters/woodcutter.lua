@@ -11,7 +11,7 @@ woodcutter = {
 
     targetable = false,
     health = 10,
-    speed = 25,
+    speed = 15,
 
     useShadow = true,
     shadowScale = 0.5,

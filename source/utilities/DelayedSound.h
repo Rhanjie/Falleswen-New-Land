@@ -16,7 +16,6 @@ public:
 
 private:
     float delay = 0.0f;
-
     float timer = 0.0f;
 };
 

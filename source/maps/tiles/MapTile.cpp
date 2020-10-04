@@ -214,8 +214,8 @@ sf::Vector2f MapTile::getCenterPosition() const {
     //sprite.getPosition().y + sprite.getGlobalBounds().height / 2 - 16);
 
     return sf::Vector2f(
-            sprite.getPosition().x + sprite.getGlobalBounds().width / 2,
-            sprite.getPosition().y + 16);
+            sprite.getPosition().x + sprite.getGlobalBounds().width / 2 - sprite.getOrigin().x,
+            sprite.getPosition().y + 16 - sprite.getOrigin().y);
 }
 
 sf::Vector2f MapTile::getSurfaceCenter() const {
