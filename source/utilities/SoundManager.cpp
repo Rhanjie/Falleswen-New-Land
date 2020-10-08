@@ -17,6 +17,8 @@ sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf
     sound->setMinDistance(300);
     sound->setAttenuation(attenuation);
 
+    //sound->setVolume(50);
+
     if (secondsDelay == 0.0f) {
         sound->play();
     }
@@ -40,6 +42,8 @@ sf::Sound* SoundManager::playRelativeSound(const std::string &id, float secondsD
 
     sound->setBuffer(*buffer);
     sound->setRelativeToListener(true);
+
+    sound->setVolume(80);
 
     sound->play();
 
