@@ -137,8 +137,8 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name) {
 }
 
 void UserInterface::FocusWindow(Window* window) {
-    if(WindowCount <= 1) { return; }
-    if(SortBuffer[WindowCount - 1].Wnd == window) { return; }
+    if (SortBuffer[WindowCount - 1].Wnd == window) { return; }
+    if (WindowCount <= 1) { return; }
 
     for(int32_t index = WindowCount - 2; index >= 0; index--) {
         SortBufferEntry *entry = SortBuffer + index;
@@ -405,8 +405,8 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
     ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
     
     sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
-    if(hovered) { color = sf::Color(80, 80, 80); }
-    if(pressed) { color = sf::Color(91, 37, 151); };
+    if (hovered) { color = sf::Color(80, 80, 80); }
+    if (pressed) { color = sf::Color(91, 37, 151); };
 
     CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);

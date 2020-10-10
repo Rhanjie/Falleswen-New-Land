@@ -1,10 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 
-namespace Interface
-{
-    enum class RenderCommandType
-    {
+namespace Interface {
+    enum class RenderCommandType {
         Null,
         Quad,
         Text,
@@ -12,8 +10,7 @@ namespace Interface
         Max
     };
     
-    struct RenCommandQuad
-    {
+    struct RenCommandQuad {
         RenderCommandType Type;
         size_t Size;
         sf::FloatRect Bounds;
@@ -21,8 +18,7 @@ namespace Interface
         const sf::Texture *Texture;
     };
 
-    struct RenCommandText
-    {
+    struct RenCommandText {
         RenderCommandType Type;
         size_t Size;
         const sf::Font *Font;
@@ -32,17 +28,14 @@ namespace Interface
         char Text[1];
     };
 
-    struct RenCommandClipRect
-    {
+    struct RenCommandClipRect {
         RenderCommandType Type;
         size_t Size;
         sf::FloatRect Bounds;
     };
 
-    union RenderCommand
-    {
-        struct
-        {
+    union RenderCommand {
+        struct {
             RenderCommandType Type;
             size_t Size;
         };
@@ -52,8 +45,7 @@ namespace Interface
         RenCommandClipRect ClipRect;
     };
 
-    class CommandBuffer
-    {
+    class CommandBuffer {
         int8_t *Commands;
         int32_t Size;
         int32_t Capacity;

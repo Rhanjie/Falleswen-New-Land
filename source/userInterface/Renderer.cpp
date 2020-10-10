@@ -18,8 +18,7 @@ using namespace Interface;
 #define LOG(FOrmat, ...)
 #endif
 
-void CommandBuffer::Create(int32_t capacity)
-{
+void CommandBuffer::Create(int32_t capacity) {
     assert(!Commands);
 
     Size = 0;
@@ -30,24 +29,21 @@ void CommandBuffer::Create(int32_t capacity)
         Capacity / 1024 / 1024);
 }
 
-void CommandBuffer::Flush()
-{
+void CommandBuffer::Flush() {
     Size = 0;
     CommandCount = 0;
     
     assert(ClipRectStackIndex == 0);
 }
 
-void CommandBuffer::Destroy()
-{
+void CommandBuffer::Destroy() {
     assert(Commands);
     
     free(Commands);
     Commands = 0;
 }
 
-inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *command)
-{
+inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *command) {
     const sf::FloatRect &bounds = command->Bounds;
     sf::RectangleShape rectangle(sf::Vector2f(bounds.width, bounds.height));
     rectangle.setPosition(bounds.left, bounds.top);
@@ -57,15 +53,14 @@ inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *comm
     target.draw(rectangle);
 }
 
-inline static void DrawText(sf::RenderTarget& target, const RenCommandText *command)
-{
+inline static void DrawText(sf::RenderTarget& target, const RenCommandText *command) {
     sf::Text text;
     text.setString(command->Text);
     text.setPosition(floorf(command->Position.x), floorf(command->Position.y));
     text.setFillColor(command->FillColor);
     text.setCharacterSize(command->CharacterSize);
 
-    if(command->Font)
+    if (command->Font)
     {
         text.setFont(*command->Font);
     }
@@ -73,35 +68,28 @@ inline static void DrawText(sf::RenderTarget& target, const RenCommandText *comm
     target.draw(text);
 }
 
-inline static void DrawClipRect(sf::RenderTarget& target, const RenCommandClipRect* command)
-{
+inline static void DrawClipRect(sf::RenderTarget& target, const RenCommandClipRect* command) {
     sf::FloatRect bounds = command->Bounds;
     glScissor((GLint)bounds.left,
         (GLint)(target.getSize().y - (bounds.height + bounds.top)),
         (GLsizei)bounds.width, (GLsizei)bounds.height);
 }
 
-void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderCommand* last)
-{
+void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderCommand* last) {
     glEnable(GL_SCISSOR_TEST);
 
     RenderCommand *command = first;
-    while (command != last)
-    {
-        switch (command->Type)
-        {
-            case RenderCommandType::Quad:
-            {
+    while (command != last) {
+        switch (command->Type) {
+            case RenderCommandType::Quad: {
                 DrawQuad(target, (RenCommandQuad *)command);
             } break;
 
-            case RenderCommandType::Text:
-            {
+            case RenderCommandType::Text: {
                 DrawText(target, (RenCommandText *)command);
             } break;
 
-            case RenderCommandType::ClipRect:
-            {
+            case RenderCommandType::ClipRect: {
                 DrawClipRect(target, (RenCommandClipRect *)command);
             } break;
         }
@@ -112,20 +100,17 @@ void CommandBuffer::Draw(sf::RenderTarget& target, RenderCommand* first, RenderC
     glDisable(GL_SCISSOR_TEST);
 }
 
-RenderCommand* CommandBuffer::End()
-{
+RenderCommand* CommandBuffer::End() {
     return (RenderCommand *)(Commands + Size);
 }
 
-RenderCommand* CommandBuffer::Front()
-{
+RenderCommand* CommandBuffer::Front() {
     return (RenderCommand *)Commands;
 }
 
 #define Push(Type) (RenCommand##Type *)PushCommand(RenderCommandType::Type, sizeof(RenCommand##Type))
 
-void* CommandBuffer::PushCommand(RenderCommandType type, size_t size)
-{
+void* CommandBuffer::PushCommand(RenderCommandType type, size_t size) {
     assert(Size + size < Capacity);
 
     RenderCommand *result = (RenderCommand *)(Commands + Size);
@@ -137,17 +122,16 @@ void* CommandBuffer::PushCommand(RenderCommandType type, size_t size)
     return result;
 }
 
-void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture)
-{
+void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture) {
     RenCommandQuad *command = Push(Quad);
     command->Bounds = bounds;
     command->FillColor = color;
     command->Texture = texture;
 }
 
-void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font)
-{
+void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font) {
     RenCommandText *command = (RenCommandText *)PushCommand(RenderCommandType::Text, sizeof(RenCommandText) + strlen(text));
+
     command->Font = font;
     command->FillColor = color;
     command->Position = position;
@@ -156,16 +140,13 @@ void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color c
     strcpy(command->Text, text);
 }
 
-void CommandBuffer::AddClipRect(sf::FloatRect bounds)
-{
+void CommandBuffer::AddClipRect(sf::FloatRect bounds) {
     RenCommandClipRect *command = Push(ClipRect);
     command->Bounds = bounds;
 }
 
-void CommandBuffer::PushClipRect(sf::FloatRect bounds)
-{
-    if (ClipRectStackIndex > 0)
-    {
+void CommandBuffer::PushClipRect(sf::FloatRect bounds) {
+    if (ClipRectStackIndex > 0) {
         bounds = IntersectRects(ClipRectStack[ClipRectStackIndex - 1], bounds);
     }
 
@@ -175,17 +156,15 @@ void CommandBuffer::PushClipRect(sf::FloatRect bounds)
     ClipRectStack[ClipRectStackIndex++] = bounds;
 }
 
-void CommandBuffer::PopClipRect()
-{
+void CommandBuffer::PopClipRect() {
     assert(ClipRectStackIndex > 0);
 
     sf::FloatRect bounds;
-    if (ClipRectStackIndex <= 1)
-    {
+    if (ClipRectStackIndex <= 1) {
         bounds = sf::FloatRect(0.0f, 0.0f, 5000.0f, 5000.0f);
     }
-    else
-    {
+
+    else {
         bounds = ClipRectStack[ClipRectStackIndex - 2];
     }
 

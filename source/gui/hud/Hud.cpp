@@ -43,12 +43,12 @@ void Hud::processEvent(const sf::Event &event) {
 
     if (event.type == sf::Event::MouseWheelScrolled)
     {
-        if(event.mouseWheelScroll.delta > 0.0f)
+        if (event.mouseWheelScroll.delta > 0.0f)
         {
             minimap.scale(1.1f);
         }
 
-        if(event.mouseWheelScroll.delta < 0.0f)
+        if (event.mouseWheelScroll.delta < 0.0f)
         {
             minimap.scale(0.9f);
         }
@@ -124,7 +124,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
-    if(ResearchWndOpen)
+    if (ResearchWndOpen)
     {
         if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
         {
