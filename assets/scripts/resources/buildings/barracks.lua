@@ -21,12 +21,10 @@ barracks = {
     update = function(building, worker, owner)
     end,
 
-    drawUi = function(building, worker, owner, window, layout)
-        local size = Vector2f.new(200.0, 25.0)
+    drawUi = function(building, worker, owner, userInterface)
+        --local size = Vector2f.new(200.0, 25.0)
 
-        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
-
-        if UIButton(window, size, layout, "Recruit a warrior", nil, nil, true) == 2 then
+        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Recruit a warrior", nil) then
             print("Recruited a warrior!")
 
             owner:addWarrior("warrior", building)

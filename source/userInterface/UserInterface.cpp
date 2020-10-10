@@ -396,7 +396,7 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
     buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture);
 }
 
-int32_t UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture) {
+bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture) {
     sf::FloatRect position = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
 
     int32_t result = 0;

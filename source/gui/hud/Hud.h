@@ -20,7 +20,7 @@ public:
     Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void UpdateAndDraw(float DeltaTime);
+    void UpdateAndDraw(float DeltaTime, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 	//receive the pointers of window, player, buidlings manager

@@ -57,8 +57,11 @@ void Hud::processEvent(const sf::Event &event) {
     GUI.DispatchEvent(event);
 }
 
-void Hud::UpdateAndDraw(float deltaTime) {
+void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     GUI.Begin();
+
+    //TODO: Wywalic kiedy arc naprawi slowmotion w myszce
+    GUI.CursorPosition = mousePosition;
     
     if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
     {

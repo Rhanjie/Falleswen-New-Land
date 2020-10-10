@@ -19,7 +19,7 @@ woodCamp = {
     init = function(building, owner)
         local worker = building:createWorker()
 
-        pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
+        --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
         --owner.messageLog.pushMessage("%s gathered %i wood!", worker.name, woodAmount)
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
@@ -74,8 +74,8 @@ woodCamp = {
         end )
 
         bringPlanks:setBehaviourIfFail(function()
-        worker:wait(2)
-        worker:resetCurrentTask()
+            worker:wait(2)
+            worker:resetCurrentTask()
         end )
 
         bringPlanksFail = function()
@@ -91,7 +91,7 @@ woodCamp = {
         worker:defineTaskGoTo("bringWood", bringWood)
         worker:defineTaskGoTo("bringPlanks", bringPlanks)
         worker:changeTask("backToWork")
-        end,
+    end,
 
     update = function(building, worker, owner)
         if worker ~= nil and worker.isIdle then
@@ -124,7 +124,7 @@ woodCamp = {
         --    owner:addResource("stone", 50)
         --end
 
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add 50 stone") then
+        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add 50 stone", nil) then
             owner:addResource("stone", 50)
         end
     end,

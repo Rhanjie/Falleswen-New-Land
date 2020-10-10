@@ -174,7 +174,8 @@ void StageGameplay::renderSection() {
     }
 
     float deltaTime = DeltaTime::getDt();
-    hud.UpdateAndDraw(deltaTime);
+    sf::Vector2f debugMousePosition = sf::Vector2f(sf::Mouse::getPosition(*window));
+    hud.UpdateAndDraw(deltaTime, debugMousePosition);
 
     window->display();
 }
