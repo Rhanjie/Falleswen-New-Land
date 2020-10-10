@@ -43,7 +43,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
  * @param sf::Vector2f position
  * @return MapTile*|nullptr
  */
-MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) {
+MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) { //TODO: Deprecated
     for (int i = lastIndex; i >= firstIndex; i--) {
         if (this->ifTileIsOnThePos(position, &tiles[i], checkType))
             return &tiles[i];

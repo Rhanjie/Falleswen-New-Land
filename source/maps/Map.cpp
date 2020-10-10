@@ -35,14 +35,26 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
     mapInteraction.selectTileAndObject(mousePosition);
 
-    //TODO: Improve performance
-    firstIndex = this->getTileIndex(sf::Vector2f(
-            view.getCenter().x + view.getSize().x / 2,
-            view.getCenter().y - view.getSize().y / 2));
+    sf::Vector2 rightUpperCorner = sf::Vector2f(
+            view.getCenter().x + view.getSize().x / 2 + TILE_WIDTH,
+            view.getCenter().y - view.getSize().y / 2 - TILE_HEIGHT
+    );
 
-    lastIndex  = this->getTileIndex(sf::Vector2f(
+    firstIndex = this->getTileIndex(rightUpperCorner);
+    float height = tiles[firstIndex].getHeight();
+    rightUpperCorner.y -= height;
+    firstIndex = this->getTileIndex(rightUpperCorner);
+
+
+    sf::Vector2 leftDownCorner = sf::Vector2f(
             view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
-            view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT));
+            view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT
+    );
+
+    lastIndex  = this->getTileIndex(leftDownCorner);
+    height = tiles[lastIndex].getHeight();
+    leftDownCorner.y += height;
+    lastIndex = this->getTileIndex(leftDownCorner);
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
