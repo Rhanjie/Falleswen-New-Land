@@ -12,6 +12,9 @@ struct AnimationData {
     int col = 1;
 
     sf::Time frameTime = sf::seconds(1);
+
+    std::string soundId = "";
+    float secondsDelay = 0.0f;
 };
 
 class Animation {
@@ -27,7 +30,7 @@ public:
     void play();
 
     void set(const std::string& id);
-    void add(const std::string& id, int row, int columns, sf::Time frameTime);
+    void add(const std::string& id, int row, int columns, sf::Time seconds, std::string soundId, float secondsDelay);
     void addSprite(sf::Sprite* sprite);
     void removeSprite(sf::Sprite* deleteSprite);
 
@@ -44,6 +47,7 @@ private:
     int currentFrame = 0;
 
     void setNextFrame();
+    void playSound();
 };
 
 #endif //FALLESWEN_ANIMATION_H

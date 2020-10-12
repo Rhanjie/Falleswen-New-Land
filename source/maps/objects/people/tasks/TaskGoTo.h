@@ -30,6 +30,9 @@ private:
     unsigned int index = 0;
     sf::Vector2f position = sf::Vector2f();
 
+    enum Directions {UP, DOWN, RIGHT, LEFT, AUTOMATIC};
+    Directions currentDirection = AUTOMATIC;
+
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
@@ -48,6 +51,8 @@ private:
 
     unsigned int findClosestObject(const std::string& id, int steps);
     void findNewPath(int start, int target);
+
+    void updateDirection();
 
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
 };

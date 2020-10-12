@@ -22,7 +22,6 @@ void MapBuilding::registerForLua() {
             "desc", sol::readonly_property(&MapBuilding::getDesc),
             "worker", sol::readonly_property(&MapBuilding::getWorker),
             "entranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
-            "entranceTile", sol::readonly_property(&MapBuilding::getEntranceTile),
             "furtherDesc", sol::property(&MapBuilding::getFurtherDesc, &MapBuilding::setFurtherDesc),
             "occupiedSpace", sol::property(&MapBuilding::getOccupiedSpace, &MapBuilding::setResource),
             "capacity", sol::property(&MapBuilding::getCapacity, &MapBuilding::setCapacity),

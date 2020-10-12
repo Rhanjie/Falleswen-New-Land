@@ -1,9 +1,7 @@
 #ifndef FALLESWEN_EXTEXTURE_H
 #define FALLESWEN_EXTEXTURE_H
 
-#include <iostream>
 #include <SFML/Graphics.hpp>
-#include "../Logger.h"
 
 class ExTexture: public sf::Texture {
 public:

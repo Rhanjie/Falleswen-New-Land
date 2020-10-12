@@ -39,6 +39,8 @@ private:
     sf::Vector2f windowMousePosition;
     sf::Vector2i centerTilePosition;
 
+    sf::Sound sound;
+
     void updateSection(GameManager &gameManager);
     void renderSection();
 

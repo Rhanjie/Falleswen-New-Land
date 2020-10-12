@@ -2,6 +2,7 @@
 #define FALLESWEN_MAPINTERACTION_H
 
 #include <SFML/Graphics.hpp>
+#include <cmath>
 
 class Map;
 class MapObject;

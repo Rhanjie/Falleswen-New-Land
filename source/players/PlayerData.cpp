@@ -104,6 +104,8 @@ void PlayerData::registerBuilding(MapBuilding* building) {
             buildings.back()->setLevel(buildingsData[type].level);
             buildings.back()->setEfficiency(buildingsData[type].efficiency);
         }
+
+        SoundManager::playRelativeSound("build_up", 0.0f);
     }
 }
 
@@ -233,6 +235,8 @@ void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
             warrior->setColorLua(255, 0, 0);
 
             chosenWarriors[id] = warrior;
+
+            SoundManager::playRelativeSound("warrior_select_1", 0.0f);
         }
     }
 }
@@ -287,6 +291,8 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         marchTask->setIndex(index);
         marchTask->setPosition(randomizePosition);
         warrior->changeTask("marchOrder");
+
+        SoundManager::playRelativeSound("warrior_go_1", 0.0f);
     }
 
     return true;

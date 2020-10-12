@@ -12,6 +12,11 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
+    sf::Listener::setGlobalVolume(50);
+
+    std::vector<std::string> titles = {"shades_of_orange", "dawn"};
+    SoundManager::loadNewMusic(titles);
+
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
 
@@ -21,8 +26,7 @@ void StageGameplay::start() {
 	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
 	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
 
-    camera.getView().setSize(newWidth, newHeight);
-	camera.getView().setCenter(mapCenter);
+	camera.init(sf::Vector2f(newWidth, newHeight), mapCenter);
 
 	debug.camera = camera;
 
@@ -60,14 +64,19 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             unsigned int newWidth = event.size.width;
             unsigned int newHeight = event.size.height;
 
-            normalView.setSize(newWidth, newHeight);
-            normalView.setCenter(newWidth / 2, newHeight / 2);
+            sf::Vector2f newSize = sf::Vector2f(newWidth, newHeight);
 
-            camera.getView().setSize(newWidth, newHeight);
-            hud.updateSize(sf::Vector2u(newWidth, newHeight));
+            normalView.setSize(newSize);
+            normalView.setCenter(newSize / 2.0f);
+
+            camera.updateSize(newSize);
+
+            hud.updateSize(sf::Vector2u(newSize));
         }
 
-        if (hud.ShouldDiscardInput()) { break; }
+        if (hud.ShouldDiscardInput()) {
+            break;
+        }
 
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
@@ -76,7 +85,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
             
-			if (isHudInteracted == false) {
+			if (!isHudInteracted) {
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 			}
 
@@ -143,8 +152,13 @@ void StageGameplay::serve(GameManager &gameManager) {
 void StageGameplay::updateSection(GameManager &gameManager) {
     this->updatePauseMenu(gameManager);
 
+    sf::Vector2f cameraCenter = camera.getCenter();
+
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-    centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+    centerTilePosition = Camera::getMapPosition(cameraCenter);
+
+    float zoom = camera.getZoom();
+    sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
@@ -156,6 +170,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     this->updateCamera();
     player.update();
     map.update(fixedMousePosition, camera.getView());
+    SoundManager::update();
 }
 
 void StageGameplay::renderSection() {
@@ -166,12 +181,12 @@ void StageGameplay::renderSection() {
 
     this->drawCameraRegion();
 
-    //window->setView(normalView);
-    { //TODO: Check it out
+    window->setView(normalView);
+    /*{ //TODO: Check it out
         sf::Vector2f size = (sf::Vector2f)window->getSize();
         sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
         window->setView(sf::View(visibleArea));
-    }
+    }*/
 
     float deltaTime = DeltaTime::getDt();
     hud.UpdateAndDraw(deltaTime);
@@ -200,7 +215,7 @@ void StageGameplay::updateCamera() {
         }
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getView().getCenter()));
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getCenter()));
     }
 
     else {
@@ -208,7 +223,7 @@ void StageGameplay::updateCamera() {
         camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getView().getCenter()));
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getCenter()));
     }
 }
 

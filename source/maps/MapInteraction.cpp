@@ -136,18 +136,18 @@ void MapInteraction::setSecondMousePosition(sf::Vector2f position) {
 
 sf::FloatRect MapInteraction::getRect() {
     if (startMousePos.x > secondMousePos.x) {
-        float temp = secondMousePos.x;
+        float temp = startMousePos.x ;
         startMousePos.x = secondMousePos.x;
         secondMousePos.x = temp;
     }
 
     if (startMousePos.y > secondMousePos.y) {
-        float temp = secondMousePos.y;
+        float temp = startMousePos.y;
         startMousePos.y = secondMousePos.y;
         secondMousePos.y = temp;
     }
 
-    return sf::FloatRect(startMousePos, secondMousePos);
+    return sf::FloatRect(startMousePos, secondMousePos - startMousePos);
 }
 
 void MapInteraction::renderSelectionRect(sf::RenderTarget& target) {

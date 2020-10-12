@@ -12,7 +12,7 @@ void ResourceManager::loadAll() {
     auto auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/default.png");
     textures["default"] = auxiliaryTexture;
-    Logger::debug("Texture [defaulERt] loaded!");
+    Logger::debug("Texture [default] loaded!");
 
     auxiliaryTexture = new ExTexture();
     auxiliaryTexture->loadFromFile("assets/delete.png");
@@ -21,6 +21,8 @@ void ResourceManager::loadAll() {
 
     this->findAndLoadPngFiles();
     this->findAndLoadLuaFiles();
+    this->findAndLoadSoundFiles();
+    this->findAndLoadSongFiles();
 
     Logger::info("All textures are loaded");
 }
@@ -46,6 +48,54 @@ void ResourceManager::findAndLoadPngFiles() {
 
             textures[file] = auxiliaryTexture;
             Logger::debug("Texture [" + file + "] loaded!");
+        }
+    }
+}
+
+void ResourceManager::findAndLoadSoundFiles() {
+    sf::SoundBuffer* auxiliarySound = nullptr;
+
+    std::string path = "assets/sounds";
+    for (const auto& entry : fs::recursive_directory_iterator(path)) {
+        std::string file = entry.path().filename().string();
+
+        std::string extensions[] = {".ogg", ".wav", ".flac"};
+        for (auto extension : extensions) {
+            if (file.find(extension) != std::string::npos) {
+                file.erase(file.end() - extension.length(), file.end());
+
+                auxiliarySound = new sf::SoundBuffer();
+                auxiliarySound->loadFromFile(entry.path().string());
+
+                sounds[file] = auxiliarySound;
+                Logger::debug("Sound [" + file + "] loaded!");
+
+                break;
+            }
+        }
+    }
+}
+
+void ResourceManager::findAndLoadSongFiles() {
+    sf::Music* auxiliarySong = nullptr;
+
+    std::string path = "assets/music";
+    for (const auto& entry : fs::recursive_directory_iterator(path)) {
+        std::string file = entry.path().filename().string();
+
+        std::string extensions[] = {".ogg", ".wav", ".flac"};
+        for (auto extension : extensions) {
+            if (file.find(extension) != std::string::npos) {
+                file.erase(file.end() - extension.length(), file.end());
+
+                auxiliarySong = new sf::Music();
+                auxiliarySong->openFromFile(entry.path().string());
+
+                songs[file] = auxiliarySong;
+                Logger::debug("Song [" + file + "] loaded!");
+
+                break;
+            }
         }
     }
 }
@@ -158,8 +208,29 @@ Animation& ResourceManager::getSyncAnimation(std::string id) {
     return *ResourceManager::getInstance().syncAnimations[id];
 }
 
+sf::SoundBuffer &ResourceManager::getSound(std::string id) {
+    if (ResourceManager::getInstance().sounds.find(id) == ResourceManager::getInstance().sounds.end()) {
+        Logger::warning("Cannot find sound with id: [" + id + "]");
+
+        return *new sf::SoundBuffer();
+    }
+
+    return *ResourceManager::getInstance().sounds[id];
+}
+
+sf::Music &ResourceManager::getSong(std::string id) {
+    if (ResourceManager::getInstance().songs.find(id) == ResourceManager::getInstance().songs.end()) {
+        Logger::warning("Cannot find song with id: [" + id + "]");
+
+        return *ResourceManager::getInstance().songs["dawn"];
+    }
+
+    return *ResourceManager::getInstance().songs[id];
+}
+
 ResourceManager &ResourceManager::getInstance() {
     static ResourceManager resourceManager;
+
     return resourceManager;
 }
 
@@ -203,14 +274,17 @@ void ResourceManager::registerForLua() {
     );
 
     lua.set_function("getTexture", getTexture);
+    lua.set_function("getSound", getSound);
+    lua.set_function("getSong", getSong);
+
     //Todo: Register getMultiSprite and getSyncAnimation
 }
 
-//TODO: Find better way
 void ResourceManager::registerAllParametersForLua() {
     luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
 
     ResourceManager::registerForLua();
+    SoundManager::registerForLua();
     ExTexture::registerForLua();
 
     MapRenderedObject::registerForLua();

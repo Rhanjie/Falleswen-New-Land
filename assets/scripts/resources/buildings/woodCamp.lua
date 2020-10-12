@@ -19,7 +19,7 @@ woodCamp = {
     init = function(building, owner)
         local worker = building:createWorker()
 
-        pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
+        --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
         --owner.messageLog.pushMessage("%s gathered %i wood!", worker.name, woodAmount)
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
