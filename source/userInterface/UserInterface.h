@@ -87,7 +87,8 @@ namespace Interface {
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
-        // 1. Flow Control
+        // 1. FLOW CONTROL
+
         // Call DispatchEvent per every single received event.
         // Begin and End should be called at the begining and end of the frame.
         // All of the other functions are expected to be called in this scope.
@@ -98,7 +99,8 @@ namespace Interface {
         // Returns true if the mouse input was processed internally by the library.
         int32_t ShouldDiscardMouseInput();
 
-        // 2. Hash Stack
+        // 2. HASH STACK
+
         // Converts string or series of bytes to the hash used internally for the purpose of identification.
         // NOTE Results will differ in accordance to the current state of hash stack!
         Hash GetHash(const char *key);
@@ -108,7 +110,8 @@ namespace Interface {
         void PushID(const char *str);
         void PopID();
 
-        // 3. Window Management
+        // 3. WINDOW MANAGEMENT
+
         // NOTE As of now, the library expects for it to be only a one begin/end block per frame.
         // The controls are intended to be called in the if statement created by the BeginWindow function.
         // Window styles are listed in the Window.h file.
@@ -121,13 +124,15 @@ namespace Interface {
         sf::Vector2f GetWindowSize();
         sf::FloatRect GetWindowRect(void);
 
-        // 4. Coordinate System
+        // 4. COORDINATE SYSTEMS
+
         // Changes coordinate system and clips controls according to the passed coordinates. 
         // NOTE It may support nesting.
         void BeginView(float x, float y, float width, float height, float scroll);
         void EndView(void);
 
-        // 5. Controls
+        // 5. CONTRLS
+
         // Control section below
         // If you want to avoid passing down coordinates manually,
         // check out the automatic equivalents at the end of this file.
@@ -145,7 +150,8 @@ namespace Interface {
         // Don't use it for things like static images or text fields.
         int32_t IsHovered();
 
-        // 6. Layouting
+        // 6. LAYOUTING
+
         // Stuff related to automatic layouting down here.
 
         void Space(float space);
