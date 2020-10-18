@@ -104,7 +104,7 @@ namespace Interface {
         void EndView(void);
 
         // Use these to obtain informations related to the currently active window.
-        // Make sure to call you call them in an acctual window scope, it'll assert otherwise.
+        // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
         sf::FloatRect GetWindowRect(void);
 
