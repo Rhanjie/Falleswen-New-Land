@@ -27,8 +27,7 @@ namespace Interface {
     // 6. Layouting
 
     class UserInterface {
-        //sf::Vector2f CursorPosition; USTAWILEM JAKO PUBLIC DOPOKI NIE NAPRAWISZ SLOWMOTION W MYSZCE
-
+        sf::Vector2f CursorPosition;
         static constexpr int32_t MouseButtonCount = 2;
         int32_t MouseButtonPressed[MouseButtonCount];
         int32_t MouseButtonDown[MouseButtonCount];
@@ -81,8 +80,6 @@ namespace Interface {
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string);
     public:
-        sf::Vector2f CursorPosition;
-
         UserInterface(void);
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
@@ -92,8 +89,9 @@ namespace Interface {
         // Call DispatchEvent per every single received event.
         // Begin and End should be called at the begining and end of the frame.
         // All of the other functions are expected to be called in this scope.
+        // Latest cursor position should be passed in the first argument.
         void DispatchEvent(const sf::Event &event);
-        void Begin();
+        void Begin(sf::Vector2f cursor_pos);
         void End();
         
         // Returns true if the mouse input was processed internally by the library.

@@ -70,9 +70,10 @@ int32_t UserInterface::FindHoveredWindowID() {
     return result;
 }
 
-void UserInterface::Begin() {
+void UserInterface::Begin(sf::Vector2f cursor_pos) {
     HoveredWindowID = FindHoveredWindowID();
     TargetSize = (sf::Vector2f)RenderTarget->getSize();
+    CursorPosition = cursor_pos;
 }
 
 void UserInterface::End() {
