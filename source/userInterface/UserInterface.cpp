@@ -364,6 +364,13 @@ sf::Vector2f UserInterface::GetWindowSize() {
     return result;
 }
 
+sf::FloatRect UserInterface::GetWindowRect(void)
+{
+    assert(Wnd);
+    sf::FloatRect result(Wnd->ClientArea);
+    return result;
+}
+
 void UserInterface::Text(sf::FloatRect position, const char* text) {
     assert(Wnd);
 
