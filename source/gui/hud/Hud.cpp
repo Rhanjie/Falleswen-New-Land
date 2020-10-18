@@ -69,6 +69,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
+    static int32_t IsDebugWindowOpen = 1; // TODO Move it out to the class members
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
     {
         if (GUI.AutoButton(100.0f, 20.0f, "Research"))
@@ -79,6 +80,11 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         if(GUI.AutoButton(100.0f, 20.0f, "Menu"))
         {
             menuButtonStatus = MAIN_MENU;
+        }
+
+        if (GUI.AutoButton(100.0f, 20.0f, "Debug"))
+        {
+            IsDebugWindowOpen = !IsDebugWindowOpen;
         }
         
         GUI.Space(25.0f);
@@ -140,6 +146,32 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             }
 
             researchTree->setChosenElement(0);
+
+            GUI.EndWindow();
+        }
+    }
+
+    if (IsDebugWindowOpen)
+    {
+        if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 400.0f), Interface::WindowStyle::Modal))
+        {
+            // TODO vertical layouts
+            float x = 5.0f;
+            float w = GUI.GetWindowSize().x - (x * 2.0f);
+            float y = 5.0f;
+            float h = 20.0f;
+            float spacing = 1.0f;
+            float adv = h + spacing;
+
+            if(GUI.Button(x, y, w, h, "toggle camera"))
+            {
+                enableDebugCamera = !enableDebugCamera;
+            }
+            GUI.Tooltip("you can press shift + WASD to move it around!");
+            y += adv;
+
+            GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS %i", rand() % 60);
+            y += adv;
 
             GUI.EndWindow();
         }

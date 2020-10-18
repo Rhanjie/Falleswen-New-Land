@@ -57,7 +57,7 @@ private:
 
     sf::Font font;
 
-    MenuButtonStatus menuButtonStatus = NONE;
+    MenuButtonStatus menuButtonStatus = NONE; // TODO The flag should be modified correctly now, but it needs to be handled externally to actually work!
 
     void SetupDefaultTheme();
 
