@@ -14,6 +14,7 @@ namespace Interface {
         RenderCommandType Type;
         size_t Size;
         sf::FloatRect Bounds;
+        sf::IntRect TexRect;
         sf::Color FillColor;
         const sf::Texture *Texture;
     };
@@ -63,7 +64,7 @@ namespace Interface {
 
         void *PushCommand(RenderCommandType type, size_t size);
 
-        void AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture *texture);
+        void AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture *texture, sf::IntRect tex_rect = sf::IntRect());
         void AddText(const char *text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font);
         void AddClipRect(sf::FloatRect bounds);
 

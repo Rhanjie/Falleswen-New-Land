@@ -398,9 +398,9 @@ void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) 
     Text(position, text);
 }
 
-void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color) {
+void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color, sf::IntRect tex_rect) {
     CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture);
+    buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture, tex_rect);
 }
 
 bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture) {
@@ -566,7 +566,7 @@ void UserInterface::AutoTextFormat(const char* format, ...) {
     AutoText(text);
 }
 
-void UserInterface::AutoImage(const sf::Texture* texture, sf::Color color) {
+void UserInterface::AutoImage(const sf::Texture* texture, sf::Color color, sf::IntRect tex_rect) {
     assert(Wnd);
 
     Rect r;
@@ -575,7 +575,7 @@ void UserInterface::AutoImage(const sf::Texture* texture, sf::Color color) {
     r.SetPosition(r.GetPosition() + Wnd->At);
     Wnd->At.x += r.w;
 
-    Image(r.GetRectangle(), texture, color);
+    Image(r.GetRectangle(), texture, color, tex_rect);
 }
 
 int32_t UserInterface::AutoButton(float width, float height, const char* label, const sf::Texture* texture) {

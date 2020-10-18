@@ -49,7 +49,10 @@ inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *comm
     rectangle.setPosition(bounds.left, bounds.top);
     rectangle.setFillColor(command->FillColor);
     rectangle.setTexture(command->Texture);
-
+    if (command->TexRect.width > 0 && command->TexRect.height > 0)
+    {
+        rectangle.setTextureRect(command->TexRect);
+    }
     target.draw(rectangle);
 }
 
@@ -122,11 +125,12 @@ void* CommandBuffer::PushCommand(RenderCommandType type, size_t size) {
     return result;
 }
 
-void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture) {
+void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture, sf::IntRect tex_rect) {
     RenCommandQuad *command = Push(Quad);
     command->Bounds = bounds;
     command->FillColor = color;
     command->Texture = texture;
+    command->TexRect = tex_rect;
 }
 
 void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font) {

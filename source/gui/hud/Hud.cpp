@@ -3,7 +3,7 @@
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window)
 {
-
+    isMapHovered = 0;
 }
 
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
@@ -41,7 +41,10 @@ void Hud::processEvent(const sf::Event &event) {
 
     }
 
-    if (event.type == sf::Event::MouseWheelScrolled)
+    // TODO The map will zoom-in and out properly now, although it seems like the
+    // scroll input isn't correctly discarded along with the rest of the events.
+    // The camera is also moving around.
+    if (event.type == sf::Event::MouseWheelScrolled && isMapHovered)
     {
         if (event.mouseWheelScroll.delta > 0.0f)
         {
@@ -65,7 +68,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     
     if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
     {
-        GUI.AutoImage(minimap.getSprite().getTexture());  
+        isMapHovered = GUI.GetWindowRect().contains(mousePosition);
+        GUI.AutoImage(minimap.getSprite().getTexture(), sf::Color::White, minimap.getSprite().getTextureRect());  
         GUI.EndWindow();
     }
 
@@ -80,6 +84,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         if(GUI.AutoButton(100.0f, 20.0f, "Menu"))
         {
             menuButtonStatus = MAIN_MENU;
+
+            // TODO The flag should be modified correctly now, but it still needs to be handled externally to actually work!
+            assert(0);
         }
 
         if (GUI.AutoButton(100.0f, 20.0f, "Debug"))

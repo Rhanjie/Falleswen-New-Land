@@ -46,6 +46,7 @@ private:
     sf::Vector2u windowSize;
 
     Minimap minimap;
+    int32_t isMapHovered;
 
     Map *map = nullptr;
     PlayerData *playerData = nullptr;
@@ -57,7 +58,7 @@ private:
 
     sf::Font font;
 
-    MenuButtonStatus menuButtonStatus = NONE; // TODO The flag should be modified correctly now, but it needs to be handled externally to actually work!
+    MenuButtonStatus menuButtonStatus = NONE; // TODO The flag should be modified correctly now, but it still needs to be handled externally to actually work!
 
     void SetupDefaultTheme();
 
