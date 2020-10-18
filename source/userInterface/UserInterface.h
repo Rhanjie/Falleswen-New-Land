@@ -18,6 +18,14 @@ namespace Interface {
         int32_t Clip;
     };
 
+    // Member methods are sorted in the following way:
+    // 1. Flow Control
+    // 2. Hash Stack
+    // 3. Window Management
+    // 4. Coordinate System
+    // 5. Controls
+    // 6. Layouting
+
     class UserInterface {
         //sf::Vector2f CursorPosition; USTAWILEM JAKO PUBLIC DOPOKI NIE NAPRAWISZ SLOWMOTION W MYSZCE
 
@@ -79,6 +87,7 @@ namespace Interface {
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
+        // 1. Flow Control
         // Call DispatchEvent per every single received event.
         // Begin and End should be called at the begining and end of the frame.
         // All of the other functions are expected to be called in this scope.
@@ -86,11 +95,20 @@ namespace Interface {
         void Begin();
         void End();
         
+        // Returns true if the mouse input was processed internally by the library.
+        int32_t ShouldDiscardMouseInput();
+
+        // 2. Hash Stack
         // Converts string or series of bytes to the hash used internally for the purpose of identification.
         // NOTE Results will differ in accordance to the current state of hash stack!
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
+        // Should be used in case of multiple controls with the same name present in the same window.
+        void PushID(const char *str);
+        void PopID();
+
+        // 3. Window Management
         // NOTE As of now, the library expects for it to be only a one begin/end block per frame.
         // The controls are intended to be called in the if statement created by the BeginWindow function.
         // Window styles are listed in the Window.h file.
@@ -98,16 +116,18 @@ namespace Interface {
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
         void EndWindow();
 
-        // Changes coordinate system and clips controls according to the passed coordinates. 
-        // NOTE It may support nesting.
-        void BeginView(float x, float y, float width, float height, float scroll);
-        void EndView(void);
-
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
         sf::FloatRect GetWindowRect(void);
 
+        // 4. Coordinate System
+        // Changes coordinate system and clips controls according to the passed coordinates. 
+        // NOTE It may support nesting.
+        void BeginView(float x, float y, float width, float height, float scroll);
+        void EndView(void);
+
+        // 5. Controls
         // Control section below
         // If you want to avoid passing down coordinates manually,
         // check out the automatic equivalents at the end of this file.
@@ -119,19 +139,13 @@ namespace Interface {
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
         
         // Call after the corresponding widget to get a tooltip displayed above it.
-        void Tooltip(const char *text);
-
-        // Should be used in case of multiple controls with the same name present in the same window.
-        void PushID(const char *str);
-        void PopID();
-
-        // Returns true if the mouse input was processed internally by the library.
-        int32_t ShouldDiscardMouseInput();
+        void Tooltip(const char *text);;
 
         // NOTE As of now it will work only for interactive controls, eg. buttons and the likes.
         // Don't use it for things like static images or text fields.
         int32_t IsHovered();
 
+        // 6. Layouting
         // Stuff related to automatic layouting down here.
 
         void Space(float space);
