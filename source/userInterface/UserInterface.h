@@ -110,7 +110,8 @@ namespace Interface {
 
         // 3. WINDOW MANAGEMENT
 
-        // NOTE As of now, the library expects for it to be only a one begin/end block per frame.
+        // NOTE As of now, the library expects for it to be only a one begin/end block per frame FOR each window.
+        // In other words - don't call BeginWindow for the same window two times in a single frame.
         // The controls are intended to be called in the if statement created by the BeginWindow function.
         // Window styles are listed in the Window.h file.
         // The window istelf will be internally identified with the passed name - make sure it's unique.
@@ -133,7 +134,7 @@ namespace Interface {
 
         // Control section below
         // If you want to avoid passing down coordinates manually,
-        // check out the automatic equivalents at the end of this file.
+        // check out the automatic equivalents in the "6. Layouting" section.
 
         void Text(sf::FloatRect position, const char *text);
         void TextFormat(sf::FloatRect position, const char *format, ...);  
