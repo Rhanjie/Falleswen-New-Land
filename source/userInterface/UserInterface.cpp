@@ -582,12 +582,18 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
 
 void UserInterface::Tooltip(const char* text) {
     if (IsHovered()) {
-        Rect r = sf::FloatRect(CursorPosition, GetTextSize(text));
-        r.SetPosition(r.GetPosition() + sf::Vector2f(0.0f, -15.0f));
-        r.x = fminf(TargetSize.x - r.w, r.x);
+        Rect rect = sf::FloatRect(CursorPosition, GetTextSize(text));
+        rect.SetPosition(rect.GetPosition() + sf::Vector2f(0.0f, -15.0f));
+        rect.x = fminf(TargetSize.x - rect.w, rect.x);
 
-        FrontBuffer.AddQuad(r.GetRectangle(), sf::Color::Black, 0);
-        FrontBuffer.AddText(text, r.GetPosition(), sf::Color::White, 13, Font);
+        sf::FloatRect quadRect = rect.GetRectangle();
+        quadRect.left -= 5;
+        quadRect.top -= 5;
+        quadRect.width += 10;
+        quadRect.height += 10;
+
+        FrontBuffer.AddQuad(quadRect, sf::Color::Black, 0);
+        FrontBuffer.AddText(text, rect.GetPosition(), sf::Color::White, 13, Font);
     }
 }
 

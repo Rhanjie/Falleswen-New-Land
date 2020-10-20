@@ -68,7 +68,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     
     GUI.Begin(mousePosition);
 
-    if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
+    if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
     {
         isMapHovered = GUI.GetWindowRect().contains(mousePosition);
         GUI.AutoImage(minimap.getSprite().getTexture(), sf::Color::White, minimap.getSprite().getTextureRect());  
@@ -80,12 +80,11 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     // TODO A way to set the size of an automatic layout element.
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
     {
-        if(GUI.AutoButton(100.0f, 20.0f, "Exit"))
+        if(GUI.AutoButton(100.0f, 20.0f, "MAIN MENU"))
         {
             menuButtonStatus = MAIN_MENU;
 
             // TODO The flag should be modified correctly now, but it still needs to be handled externally to actually work!
-            assert(0);
         }
 
         WindowIterator it = GUI.GetWindowList();
@@ -172,19 +171,18 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         float spacing = 1.0f;
         float adv = h + spacing;
 
-        if(GUI.Button(x, y, w, h, "toggle camera"))
-        {
+        if(GUI.Button(x, y, w, h, "Toggle Camera")) {
             enableDebugCamera = !enableDebugCamera;
         }
-        GUI.Tooltip("you can press shift + WASD to move it around!");
+
+        GUI.Tooltip("You can press shift + WASD to move it around!");
         y += adv;
 
-        GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS %i", rand() % 60);
+        GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS %i", DeltaTime::getFps());
         y += adv;
 
         static char buffer[64] = ">";
-        if (GUI.InputField(x, y, w, h, "Input", 64, buffer))
-        {
+        if (GUI.InputField(x, y, w, h, "Input", 64, buffer)) {
             printf("%s", buffer);
             memset(buffer, 0, 64);
             strcpy(buffer, ">");
@@ -193,12 +191,10 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("TERMINAL~", sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f), Modal | MinimizeButton))
-    {
-        //
+    sf::FloatRect rect = sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f);
+    if (GUI.BeginWindow("TERMINAL", rect, Modal | MinimizeButton)) {
         static char TerminalLines[64][64];
         static int32_t LineCount = 0;
-        //
 
         float padding = 5.0f;
         float x = padding;
@@ -225,8 +221,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
 
         static char buffer[256] = ">";
-        if (GUI.InputField(x, y, width, 20.0f, "Input", 256, buffer))
-        {
+        if (GUI.InputField(x, y, width, 20.0f, "Input", 256, buffer)) {
             {
                 char line[0x200] = {};
                 time_t tim = time(0);
@@ -283,4 +278,8 @@ bool Hud::isEnableDebugCamera() const {
 int32_t Hud::ShouldDiscardInput()
 {
     return GUI.ShouldDiscardMouseInput();
+}
+
+Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
+    return menuButtonStatus;
 }

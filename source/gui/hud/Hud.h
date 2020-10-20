@@ -33,7 +33,7 @@ public:
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
-    //MenuButtonStatus getMenuButtonStatus();
+    MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
     bool isEnableDebugCamera() const;

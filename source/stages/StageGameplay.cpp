@@ -73,12 +73,12 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             MapInteraction& interaction = map.getInteraction();
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
-            
-			if (isHudInteracted == false) {
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
-			}
 
 			if (!hud.ShouldDiscardInput()) {
+                if (isHudInteracted == false) {
+                    (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                }
+
                 if (event.type == sf::Event::MouseButtonPressed) {
                     if (event.mouseButton.button == sf::Mouse::Left) {
                         if (!hud.interact(map, windowMousePosition)) {
@@ -226,20 +226,20 @@ void StageGameplay::drawCameraRegion() {
     }
 }
 void StageGameplay::updatePauseMenu(GameManager &gameManager) {
-    //switch (hud.getMenuButtonStatus()) {
-    //    case Hud::SAVE:
-    //        //gameManager.save("name")
-    //        break;
-    //    case Hud::LOAD:
-    //        //gameManager.load("name")
-    //        break;
-    //    case Hud::MAIN_MENU:
-    //        gameManager.switchToMenu();
-    //        break;
-    //    case Hud::EXIT:
-    //        window->close();
-    //        break;
-    //    default:
-    //        break;
-    //}
+    switch (hud.getMenuButtonStatus()) {
+        case Hud::SAVE:
+            //gameManager.save("name")
+            break;
+        case Hud::LOAD:
+            //gameManager.load("name")
+            break;
+        case Hud::MAIN_MENU:
+            gameManager.switchToMenu();
+            break;
+        case Hud::EXIT:
+            window->close();
+            break;
+        default:
+            break;
+    }
 }
