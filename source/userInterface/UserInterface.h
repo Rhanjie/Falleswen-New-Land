@@ -18,6 +18,12 @@ namespace Interface {
         int32_t Clip;
     };
 
+    struct WindowIterator
+    {
+        int32_t count;
+        Window *windows;
+    };
+
     // Member methods are sorted in the following way:
     // 1. Flow Control
     // 2. Hash Stack
@@ -33,9 +39,15 @@ namespace Interface {
         int32_t MouseButtonDown[MouseButtonCount];
         sf::Vector2f CursorOffset;
         sf::Vector2f CursorDelta;
-        sf::Keyboard::Key PressedKey;
+        
+        static constexpr int32_t CharBufferSize = 16;
+        int32_t CharCount;
+        uint32_t CharBuffer[16];
 
         sf::Vector2f TargetSize;
+
+        int32_t Caret;
+        Hash ActiveEditBox;
 
         Hash Focus;
         CommandBuffer CmdBuffer;
@@ -79,7 +91,11 @@ namespace Interface {
 
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string);
+
+        void DeinitializeWindow(void);
     public:
+        sf::Keyboard::Key PressedKey;
+
         UserInterface(void);
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
@@ -99,12 +115,22 @@ namespace Interface {
 
         // 2. HASH STACK
 
+        // In most cases hash will be derived from the "name" parameter.
+        // The hashes are used to identitfy widgets across multiple frames - make sure each name will be unique.
+        // Otherwise - it can cause bugs in which, for example, the user will be writing to two textboxes simultaneously.
+        // If you can't guarantee each of the name will be unique (as in lists and such) - check out the PushID and PopID functions at the end of this section.
+        // This applies only to interactive widgets - you can ignore it for things like images or fields.
+
+        // The hash stack has a fixed depth - you can change it through the HashStackSize variable.
+        // Things like windows will automatically push their name as a hash for you - each window can be considered as its own naming space.
+
         // Converts string or series of bytes to the hash used internally for the purpose of identification.
         // NOTE Results will differ in accordance to the current state of hash stack!
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
         // Should be used in case of multiple controls with the same name present in the same window.
+        // Example usage can be found at the end of the documentation.
         void PushID(const char *str);
         void PopID();
 
@@ -123,6 +149,10 @@ namespace Interface {
         sf::Vector2f GetWindowSize();
         sf::FloatRect GetWindowRect(void);
 
+        // Returns count and pointer to the beginning of the window list sorted in creation order.
+        // Does NOT copy any memory.
+        WindowIterator GetWindowList(void);
+
         // 4. COORDINATE SYSTEMS
 
         // Changes coordinate system and clips controls according to the passed coordinates. 
@@ -130,9 +160,11 @@ namespace Interface {
         void BeginView(float x, float y, float width, float height, float scroll);
         void EndView(void);
 
-        // 5. CONTRLS
+        // 5. CONTROLS
 
-        // Control section below
+        // The widgets are intended to be called in a Begin/EndWindow scope.
+        // Check out the beginning of 2. Hash Stack section for more information about "name" parameters.
+
         // If you want to avoid passing down coordinates manually,
         // check out the automatic equivalents in the "6. Layouting" section.
 
@@ -141,17 +173,17 @@ namespace Interface {
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
-        
-        // Call after the corresponding widget to get a tooltip displayed above it.
-        void Tooltip(const char *text);;
+        int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
 
+        // Call after the corresponding widget to get a tooltip displayed above it.
+        void Tooltip(const char *text);
+
+        // Returns true if the cursor is hovered above the last widget called right before this function.
         // NOTE As of now it will work only for interactive controls, eg. buttons and the likes.
         // Don't use it for things like static images or text fields.
         int32_t IsHovered();
 
         // 6. LAYOUTING
-
-        // Stuff related to automatic layouting down here.
 
         void Space(float space);
 
@@ -166,3 +198,17 @@ namespace Interface {
         static void SetupLuaCallbacks(sol::state *state);
     };
 }
+
+#if 0
+void HashStackExample(Interface::UserInterface& Interface)
+{
+    for (int32_t index = 0; index < 8; index++)
+    {
+        char buffer[16] = {};
+        sprintf(buffer, "%i", index);
+        Interface.PushID(buffer);
+        Interface.AutoButton("HashStackExample");
+        Interface.PopID();
+    }
+}
+#endif

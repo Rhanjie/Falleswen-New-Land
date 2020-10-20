@@ -1,5 +1,7 @@
 #include "Hud.h"
 
+#include <time.h>
+
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window)
 {
@@ -61,6 +63,9 @@ void Hud::processEvent(const sf::Event &event) {
 }
 
 void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
+    using namespace Interface;
+    using namespace WindowStyle;
+    
     GUI.Begin(mousePosition);
 
     if (GUI.BeginWindow("MAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f)))
@@ -70,15 +75,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    static int32_t IsDebugWindowOpen = 1; // TODO Move it out to the class members
+    // TODO Handle the toggle hotkeys on the library side?
+
+    // TODO A way to set the size of an automatic layout element.
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
     {
-        if (GUI.AutoButton(100.0f, 20.0f, "Research"))
-        {
-            ResearchWndOpen = !ResearchWndOpen;
-        }
-
-        if(GUI.AutoButton(100.0f, 20.0f, "Menu"))
+        if(GUI.AutoButton(100.0f, 20.0f, "Exit"))
         {
             menuButtonStatus = MAIN_MENU;
 
@@ -86,11 +88,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             assert(0);
         }
 
-        if (GUI.AutoButton(100.0f, 20.0f, "Debug"))
+        WindowIterator it = GUI.GetWindowList();
+        for (int32_t index = 0; index < it.count; index++)
         {
-            IsDebugWindowOpen = !IsDebugWindowOpen;
+            Window *window = it.windows + index;
+            if(window->Name != "BAR")
+            {
+                if (GUI.AutoButton(100.0f, 20.0f, window->Name))
+                {
+                    window->Closed = !window->Closed;
+                }
+            }
         }
-        
+
         GUI.Space(25.0f);
 
         GUI.AutoImage(&ResourceManager::getTexture("iconResourceMoney"));
@@ -134,51 +144,104 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
-    if (ResearchWndOpen)
+    if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
     {
-        if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
+        for (auto const& [index, element] : researchTree->getElements())
         {
-            for (auto const& [index, element] : researchTree->getElements())
-            {
-                element->update(0.0f, GUI);
-            }
-
-            ResearchElement *element = researchTree->getChosenElement();
-            if (element)
-            {
-                GUI.Text(sf::FloatRect(8.0f, 5.0f, 0.0f, 0.0f), element->getDesc().c_str());
-            }
-
-            researchTree->setChosenElement(0);
-
-            GUI.EndWindow();
+            element->update(0.0f, GUI);
         }
+
+        ResearchElement *element = researchTree->getChosenElement();
+        if (element)
+        {
+            GUI.Text(sf::FloatRect(8.0f, 5.0f, 0.0f, 0.0f), element->getDesc().c_str());
+        }
+
+        researchTree->setChosenElement(0);
+
+        GUI.EndWindow();
     }
 
-    if (IsDebugWindowOpen)
+    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 400.0f), Modal | MinimizeButton))
     {
-        if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 400.0f), Interface::WindowStyle::Modal))
+        // TODO vertical layouts
+        float x = 5.0f;
+        float w = GUI.GetWindowSize().x - (x * 2.0f);
+        float y = 5.0f;
+        float h = 20.0f;
+        float spacing = 1.0f;
+        float adv = h + spacing;
+
+        if(GUI.Button(x, y, w, h, "toggle camera"))
         {
-            // TODO vertical layouts
-            float x = 5.0f;
-            float w = GUI.GetWindowSize().x - (x * 2.0f);
-            float y = 5.0f;
-            float h = 20.0f;
-            float spacing = 1.0f;
-            float adv = h + spacing;
-
-            if(GUI.Button(x, y, w, h, "toggle camera"))
-            {
-                enableDebugCamera = !enableDebugCamera;
-            }
-            GUI.Tooltip("you can press shift + WASD to move it around!");
-            y += adv;
-
-            GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS %i", rand() % 60);
-            y += adv;
-
-            GUI.EndWindow();
+            enableDebugCamera = !enableDebugCamera;
         }
+        GUI.Tooltip("you can press shift + WASD to move it around!");
+        y += adv;
+
+        GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS %i", rand() % 60);
+        y += adv;
+
+        static char buffer[64] = ">";
+        if (GUI.InputField(x, y, w, h, "Input", 64, buffer))
+        {
+            printf("%s", buffer);
+            memset(buffer, 0, 64);
+            strcpy(buffer, ">");
+        }
+
+        GUI.EndWindow();
+    }
+
+    if (GUI.BeginWindow("TERMINAL~", sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f), Modal | MinimizeButton))
+    {
+        //
+        static char TerminalLines[64][64];
+        static int32_t LineCount = 0;
+        //
+
+        float padding = 5.0f;
+        float x = padding;
+        float width = GUI.GetWindowSize().x - padding * 2;
+        float y = 10.0f;
+
+        {
+            float scroll_width = 10.0f;
+            float height = 150.0f;
+            GUI.BeginView(x, y, width - scroll_width, height, 0.0f);
+            float text_y = height - 15.0f;
+            for (int32_t index = LineCount - 1; index >= 0; index--)
+            {
+                GUI.Text(sf::FloatRect(5.0f, text_y, 0, 0), TerminalLines[index]);
+                text_y -= 15.0f;
+                if (text_y < 0.0f)
+                {
+                    break;
+                }
+            }
+            GUI.EndView();
+            GUI.Image(sf::FloatRect((x + width) - scroll_width, y, scroll_width, height), 0, sf::Color::White);
+            y += height + 5;
+        }
+
+        static char buffer[256] = ">";
+        if (GUI.InputField(x, y, width, 20.0f, "Input", 256, buffer))
+        {
+            {
+                char line[0x200] = {};
+                time_t tim = time(0);
+                const tm *tm_info = localtime(&tim);
+                buffer[0] = ' ';
+                strftime(line, 0x200, "> (%H:%M:%S)", tm_info);
+                strcat(line, buffer);
+                strcpy(TerminalLines[LineCount++], line);
+            }
+
+            memset(buffer, 0, 256);
+            strcpy(buffer, ">");
+        }
+        
+        GUI.EndWindow();
     }
 
     GUI.End();

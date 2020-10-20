@@ -54,6 +54,14 @@ void UserInterface::DispatchEvent(const sf::Event& event) {
         case sf::Event::KeyPressed: {
             PressedKey = event.key.code;
         } break;
+
+        case sf::Event::TextEntered:
+        {
+            if (CharCount < CharBufferSize)
+            {
+                CharBuffer[CharCount++] = event.text.unicode;
+            }
+        } break;
     }
 }
 
@@ -94,6 +102,7 @@ void UserInterface::EndFrame() {
     CmdBuffer.Flush();
     FrontBuffer.Flush();
 
+    CharCount = 0;
     CursorDelta = sf::Vector2f();
     PressedKey = sf::Keyboard::Unknown;
     for(int32_t index = 0; index < MouseButtonCount; index++) {
@@ -200,9 +209,18 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
     LastHash = hash;
 }
 
+void UserInterface::DeinitializeWindow(void)
+{
+    PopID();
+
+    Wnd->CmdBufferEnd = CmdBuffer.End();
+    Wnd = 0;
+}
+
 int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style) {
     assert(!Wnd);
 
+    // NOTE Early out and initialization stuff.
     Wnd = FindWindow(name);
     if (!Wnd) {
         Wnd = CreateWindow(rect, name);
@@ -215,12 +233,15 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
 
     Wnd->FirstCommand = CmdBuffer.End();
 
+    // TODO An activated window will get its position reseted to the original state. A flag that lets you modify this behaviour?
     uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
     Wnd->LastFrameActive = FrameCount;
     
     PushID(Wnd->Name);
-
     Wnd->At = sf::Vector2f(0.0f, 0.0f);
+
+    // NOW THE WINDOW STARTS FOR REALZIES
+    // IMPORTANT - From now on you'll need to call DeinitializeWindow if you want to return false from this function.
 
     if (style & WindowStyle::Transparent) {
         assert(0); // not implemented
@@ -229,12 +250,19 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
 
     CommandBuffer *buffer = &CmdBuffer;
 
+    // NOTE Titlebar and focus is handled here
+    sf::Color border_color = sf::Color(0, 122, 204);
     {
-        sf::Color border_color = sf::Color(0, 122, 204);
         if(style & WindowStyle::Modal) {
             if(just_activated) {
                 Wnd->ClientArea = rect;
                 FocusWindow(Wnd);
+            }
+
+            // Drag
+            if (Focus == Wnd->Hash) {
+                border_color = sf::Color(129, 68, 192);
+                Wnd->SetPosition(CursorPosition - CursorOffset);
             }
 
             // Focus
@@ -245,13 +273,6 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
                 if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered) {
                     FocusWindow(Wnd);
                 }
-            }
-
-            // Drag    
-            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
-            if (Focus == Wnd->Hash) {
-                border_color = sf::Color(129, 68, 192);
-                Wnd->SetPosition(CursorPosition - CursorOffset);
             }
 
             if (style & WindowStyle::Resizable) {
@@ -280,7 +301,6 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         }
 
         if(!(style & WindowStyle::NoTitlebar)) {
-            buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
             buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
 
             {
@@ -291,12 +311,41 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
                 buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
                 buffer->PopClipRect();
             }
+
+            if(style & WindowStyle::MinimizeButton)
+            {
+                float padding = 2.0f;
+                float size = Wnd->TitlebarHeight - padding * 2;
+                float x = Wnd->ClientArea.width - size;
+
+                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "x"))
+                {
+                    Wnd->Closed = !Wnd->Closed;
+                }
+                x -= size;
+                
+                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "-"))
+                {
+                    Wnd->Minimized = !Wnd->Minimized;
+                }
+                x -= size;
+            }
+
+            // NOTE The actual drag is handled BEFORE drawing the titlebar.  
+            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
         }
     }
 
+    if (Wnd->Minimized)
+    {
+        DeinitializeWindow();
+        return 0;
+    }
+
     // Client area
+    buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
     buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
-    
+
     if (style & WindowStyle::Scrollbar) {
         Wnd->ScrollSize = 12.0f;
 
@@ -328,10 +377,7 @@ void UserInterface::EndWindow() {
     assert(Wnd);
 
     CmdBuffer.PopClipRect();
-    PopID();
-
-    Wnd->CmdBufferEnd = CmdBuffer.End();
-    Wnd = 0;
+    DeinitializeWindow();
 }
 
 void UserInterface::BeginView(float x, float y, float width, float height, float scroll) {
@@ -369,6 +415,14 @@ sf::FloatRect UserInterface::GetWindowRect(void)
 {
     assert(Wnd);
     sf::FloatRect result(Wnd->ClientArea);
+    return result;
+}
+
+WindowIterator UserInterface::GetWindowList(void)
+{
+    WindowIterator result = {};
+    result.windows = WindowList;
+    result.count = WindowCount;
     return result;
 }
 
@@ -464,6 +518,66 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
     buffer->AddQuad(thumb_rect, thumb_color, 0);
 
     return content_size <= view_size ? 0.0f : value;
+}
+
+int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
+{
+    int32_t result = 0;
+
+    assert(Wnd);
+    sf::FloatRect position = Wnd->ClientToScreen(sf::FloatRect(x, y, width, height));
+
+    sf::Color color = sf::Color::White;
+    Hash hash = GetHash(name);
+    if (ActiveEditBox == hash)
+    {
+        color = sf::Color(200, 200, 200);
+        if (!position.contains(CursorPosition) && MouseButtonPressed[0])
+        {
+            ActiveEditBox = 0;
+        }
+
+        if (CharCount > 0)
+        {
+            for (int32_t index = 0; index < CharCount; index++)
+            {
+                uint32_t ch = CharBuffer[index];
+                if (Caret >= 0 && Caret < length)
+                {
+                    if (ch == 8) // backspace
+                    {
+                        buffer[Caret--] = 0;
+                    }
+                    else
+                    {
+                        buffer[Caret++] = ch;
+                    }
+                }
+            }
+        }
+
+        if (PressedKey == sf::Keyboard::Enter)
+        {
+            result = 1;
+            Caret = 1;
+#if 0
+            ActiveEditBox = 0;
+#endif
+        }
+    }
+    else if(ActiveEditBox == 0)
+    {
+        if (MouseButtonPressed[0] && position.contains(CursorPosition))
+        {
+            ActiveEditBox = hash;
+            Caret = strlen(buffer);
+        }
+    }
+
+    CmdBuffer.AddQuad(position, color, 0);
+    CmdBuffer.AddText(buffer, sf::Vector2f(position.left + 5.0f, position.top), sf::Color::Black, 13, Font);
+
+    return result;
 }
 
 void UserInterface::Tooltip(const char* text) {

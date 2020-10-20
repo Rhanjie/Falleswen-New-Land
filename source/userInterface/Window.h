@@ -9,6 +9,7 @@ namespace Interface {
             Resizable         = 1 << 3,
             NoTitlebar        = 1 << 4,
             Scrollbar         = 1 << 5,
+            MinimizeButton    = 1 << 7,
         };
     }
 
@@ -35,6 +36,7 @@ namespace Interface {
 
         int32_t CalledLastFrame;
         int32_t Closed;
+        int32_t Minimized;
         uint64_t LastFrameActive;
         
         sf::FloatRect GetTitleBarRect();

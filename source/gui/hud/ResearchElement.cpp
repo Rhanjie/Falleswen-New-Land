@@ -31,19 +31,21 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
     {
         activate();
     }
-
     GUI.Tooltip(name.c_str());
-
     if (GUI.IsHovered())
     {
         tree->setChosenElement(this);
     }
 
+    // NOTE There's maybe a room for an optimization here somewhere?
+    // It shouldn't cause any issues as of now,
+    // though it may be worth taking into consideration if the tree will
+    // ever grow in the future.
+    int32_t all_parents_active = 1;
     for (int32_t index = 0; index < childrens.size(); index++)
     {
         ResearchElement *element = childrens[index];
 
-        int32_t all_parents_active = 1;
         for (auto parent : element->parents)
         {
             if (!parent->isActive)
