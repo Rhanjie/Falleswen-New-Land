@@ -251,7 +251,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     CommandBuffer *buffer = &CmdBuffer;
 
     // NOTE Titlebar and focus is handled here
-    sf::Color border_color = sf::Color(0, 122, 204);
+    sf::Color border_color = sf::Color(64, 64, 64);
     {
         if(style & WindowStyle::Modal) {
             if(just_activated) {
@@ -261,7 +261,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
 
             // Drag
             if (Focus == Wnd->Hash) {
-                border_color = sf::Color(129, 68, 192);
+                border_color = sf::Color(25, 25, 25);
                 Wnd->SetPosition(CursorPosition - CursorOffset);
             }
 
@@ -285,7 +285,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
                 ButtonBehaviour(hash, r.GetRectangle(), 0, 0, 0);
                 if (Focus == hash)
                 {
-                    border_color = sf::Color(129, 68, 192);
+                    border_color = sf::Color(25, 25, 25);
 
                     sf::Vector2f size = Rect(Wnd->GetFullBounds()).GetPosition();
                     float x = fmaxf(50.0f, CursorPosition.x - size.x);
@@ -389,7 +389,9 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
     if (width > 0.0f && height > 0.0f) {
         view->Clip = 1;
         CmdBuffer.PushClipRect(GetItemPosition(view->Position).GetRectangle());
-        Image(view->Position, 0, sf::Color::Magenta);
+
+        //TODO: Only for debug purposes
+        //Image(view->Position, 0, sf::Color::Magenta);
     }
 
     ViewStackIndex++;
@@ -527,11 +529,11 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
     assert(Wnd);
     sf::FloatRect position = Wnd->ClientToScreen(sf::FloatRect(x, y, width, height));
 
-    sf::Color color = sf::Color::White;
+    sf::Color color = sf::Color(64, 64, 64);
     Hash hash = GetHash(name);
     if (ActiveEditBox == hash)
     {
-        color = sf::Color(200, 200, 200);
+        color = sf::Color(100, 100, 100);
         if (!position.contains(CursorPosition) && MouseButtonPressed[0])
         {
             ActiveEditBox = 0;
@@ -575,7 +577,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
     }
 
     CmdBuffer.AddQuad(position, color, 0);
-    CmdBuffer.AddText(buffer, sf::Vector2f(position.left + 5.0f, position.top), sf::Color::Black, 13, Font);
+    CmdBuffer.AddText(buffer, sf::Vector2f(position.left + 5.0f, position.top), sf::Color::White, 13, Font);
 
     return result;
 }

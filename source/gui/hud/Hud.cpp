@@ -114,7 +114,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 250.0f, 65.0f), Interface::WindowStyle::Scrollbar))
+    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f), Interface::WindowStyle::Scrollbar))
     {
         for (auto item : unlocked_items)
         {
@@ -202,7 +202,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         float y = 10.0f;
 
         {
-            float scroll_width = 10.0f;
+            float scroll_width = 15.0f;
             float height = 150.0f;
             GUI.BeginView(x, y, width - scroll_width, height, 0.0f);
             float text_y = height - 15.0f;
@@ -216,7 +216,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 }
             }
             GUI.EndView();
-            GUI.Image(sf::FloatRect((x + width) - scroll_width, y, scroll_width, height), 0, sf::Color::White);
+
+            sf::FloatRect scrollbarRect = sf::FloatRect((x + width) - scroll_width, y, scroll_width, height);
+            sf::Color scrollbarColor = sf::Color(64, 64, 64);
+
+            //TODO: Fake vertical scrollbar
+            GUI.Image(scrollbarRect, 0, scrollbarColor);
             y += height + 5;
         }
 
