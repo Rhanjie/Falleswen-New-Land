@@ -9,6 +9,13 @@ StageMenu::StageMenu(sf::RenderWindow *window): Stage(window) {
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
+    std::string textureIds[] = {"sky", "clouds", "mountains_2", "mountains_1"};
+    for (int i = 0; i < 4; i++) {
+        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1)));
+        newLayer->setPosition(window->getView().getSize());
+        backgroundLayers.emplace_back(newLayer);
+    }
+
 	Logger::debug("Stage changed to menu!");
 }
 
@@ -25,8 +32,21 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             window->close();
 
         //Set Correct Aspect Ratio
-        if (event.type == sf::Event::Resized)
+        if (event.type == sf::Event::Resized) {
             window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, event.size.width, event.size.height)));
+
+            for (auto& backgroundLayer : backgroundLayers) {
+                sf::Vector2f viewPosition = window->getView().getSize();
+
+                backgroundLayer->setPosition(viewPosition);
+            }
+        }
+
+        if (event.type == sf::Event::MouseEntered)
+            mouseInsideWindow = true;
+
+        if (event.type == sf::Event::MouseLeft)
+            mouseInsideWindow = false;
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
 		    GameplayOptions options = {};
@@ -67,15 +87,19 @@ void StageMenu::serve(GameManager &gameManager) {
     this->setMapConfiguration();
     SoundManager::update();
 
-    window->clear();
+    if (mouseInsideWindow) {
+        sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getView());
 
-    // Draw
-    sf::RectangleShape background;
+        for (auto &backgroundLayer : backgroundLayers) {
+            sf::Vector2f viewPosition = window->getView().getSize();
 
-    background.setSize(window->getView().getSize());
-    background.setFillColor(sf::Color(0, 150, 255));
-    window->draw(background);
+            backgroundLayer->updatePosition(viewPosition, mousePosition);
+        }
+    }
 
+    window->clear(sf::Color(0, 150, 255));
+
+    this->drawBackground();
     this->drawMenu();
     window->display();
 
@@ -171,4 +195,10 @@ void StageMenu::drawMenu() {
 
 	// ...
 	pushMenuElement("Press ENTER to start the game!", 0, 85);
+}
+
+void StageMenu::drawBackground() {
+    for (auto& backgroundLayer : backgroundLayers) {
+        window->draw(*backgroundLayer);
+    }
 }
