@@ -11,7 +11,8 @@ void StageMenu::start() {
 
     std::string textureIds[] = {"sky", "clouds", "mountains_2", "mountains_1"};
     for (int i = 0; i < 4; i++) {
-        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1)));
+        sf::Vector2f scrollingSpeed = sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1));
+        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), scrollingSpeed);
         newLayer->setPosition(window->getView().getSize());
         backgroundLayers.emplace_back(newLayer);
     }
@@ -87,14 +88,12 @@ void StageMenu::serve(GameManager &gameManager) {
     this->setMapConfiguration();
     SoundManager::update();
 
-    if (mouseInsideWindow) {
-        sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getView());
+    sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getView());
 
-        for (auto &backgroundLayer : backgroundLayers) {
-            sf::Vector2f viewPosition = window->getView().getSize();
+    for (auto &backgroundLayer : backgroundLayers) {
+        sf::Vector2f viewPosition = window->getView().getSize();
 
-            backgroundLayer->updatePosition(viewPosition, mousePosition);
-        }
+        backgroundLayer->updatePosition(viewPosition, mousePosition);
     }
 
     window->clear(sf::Color(0, 150, 255));
