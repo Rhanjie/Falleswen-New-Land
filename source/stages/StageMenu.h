@@ -3,6 +3,7 @@
 
 #include "Stage.h"
 #include "../maps/Map.h"
+#include "../userInterface/UserInterface.h"
 
 class StageMenu: public Stage {
 public:
@@ -13,6 +14,11 @@ public:
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
 private:
+	Interface::UserInterface GUI;
+	sf::Font interfaceFont;
+	int32_t sizeIdx = 0;
+	int32_t typeIdx = 0;
+	int32_t resourceIdx = 0;
     //...
 	sf::Font font;
 	sf::Text text;

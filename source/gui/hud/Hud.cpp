@@ -1,6 +1,7 @@
 #include "Hud.h"
 
 #include <time.h>
+#include "debug.hpp"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window)
@@ -143,7 +144,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
-    if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Interface::WindowStyle::Modal | Interface::WindowStyle::Scrollbar | Interface::WindowStyle::Resizable))
+    if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Modal | Scrollbar | Resizable | MinimizeButton))
     {
         for (auto const& [index, element] : researchTree->getElements())
         {
@@ -161,7 +162,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 400.0f), Modal | MinimizeButton))
+    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f), Modal | MinimizeButton))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -186,6 +187,49 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             printf("%s", buffer);
             memset(buffer, 0, 64);
             strcpy(buffer, ">");
+        }
+        y += adv;
+        
+        y+= adv;
+        GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f), "Map Settings");
+        y += adv;
+
+        {
+            const char *fields[] =
+            {
+                "CONTINENTS",
+                "LAKES",
+                "ISLANDS",
+                "DESERT"
+            };
+            static int32_t index = 0;
+            index = GUI.ComboBox(x, y, w, h, "Type", fields, sizeof(fields) / sizeof(const char *), index);
+            y += adv;
+        }
+
+        {
+            const char *fields[] =
+            {
+                "SMALL",
+                "MEDIUM",
+                "BIG",
+                "HUGE"
+            };
+            static int32_t index = 0;
+            index = GUI.ComboBox(x, y, w, h, "Size", fields, sizeof(fields) / sizeof(const char *), index);
+            y += adv;
+        }
+
+        {
+            const char *fields[] =
+            {
+                "LITTLE",
+                "NORMAL",
+                "RICH",
+            };
+            static int32_t index = 0;
+            index = GUI.ComboBox(x, y, w, h, "Resources", fields, sizeof(fields) / sizeof(const char *), index);
+            y += adv;
         }
 
         GUI.EndWindow();

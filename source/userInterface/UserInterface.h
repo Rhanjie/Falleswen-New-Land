@@ -33,21 +33,28 @@ namespace Interface {
     // 6. Layouting
 
     class UserInterface {
+        // INPUT
         sf::Vector2f CursorPosition;
         static constexpr int32_t MouseButtonCount = 2;
         int32_t MouseButtonPressed[MouseButtonCount];
+        int32_t MouseButtonReleased[MouseButtonCount];
         int32_t MouseButtonDown[MouseButtonCount];
         sf::Vector2f CursorOffset;
-        sf::Vector2f CursorDelta;
-        
+        sf::Vector2f CursorDelta;      
         static constexpr int32_t CharBufferSize = 16;
         int32_t CharCount;
         uint32_t CharBuffer[16];
-
         sf::Vector2f TargetSize;
 
+        // TEXT BOX
         int32_t Caret;
+        int32_t CaretEnd;
         Hash ActiveEditBox;
+
+        // COMBO BOX
+        Hash ActiveComboBox;
+        sf::FloatRect ComboBoxPopUp; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
+        int32_t MouseAbovePopUp;
 
         Hash Focus;
         CommandBuffer CmdBuffer;
@@ -58,16 +65,17 @@ namespace Interface {
         Window WindowList[MaxWindowCount];
         SortBufferEntry SortBuffer[MaxWindowCount];
         int32_t NextWindowID;
-
-        Window *Wnd;
+        Window *Wnd; // NOTE Current window
 
         sf::RenderTarget *RenderTarget;
         
+        // FONT
         const sf::Font *Font;
         int32_t CharacterSize;
 
         uint64_t FrameCount;
 
+        // STACKS
         static constexpr int32_t HashStackSize = 16;
         int32_t HashStackIndex;
         Hash HashStack[HashStackSize];
@@ -79,6 +87,7 @@ namespace Interface {
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
         int32_t Hovered;
+        int32_t LastFrameHovered;
         int32_t LastHash;
 
         int32_t FindHoveredWindowID();
@@ -93,6 +102,9 @@ namespace Interface {
         sf::Vector2f GetTextSize(const char *string);
 
         void DeinitializeWindow(void);
+        
+        void ValidateCaretPosition(void);
+        void RemoveChars(char *buffer);
     public:
         sf::Keyboard::Key PressedKey;
 
@@ -110,8 +122,9 @@ namespace Interface {
         void Begin(sf::Vector2f cursor_pos);
         void End();
         
-        // Returns true if the mouse input was processed internally by the library.
+        // Returns true if the mouse or text input was processed internally by the library.
         int32_t ShouldDiscardMouseInput();
+        int32_t ShouldDiscardTextInput(void);
 
         // 2. HASH STACK
 
@@ -144,6 +157,7 @@ namespace Interface {
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
         void EndWindow();
 
+        void ToggleWindow(const char *name);
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
@@ -173,7 +187,10 @@ namespace Interface {
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
+        int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        // NOTE "Fields" should be an array of NULL-terminated C strings
+        int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
 
         // Call after the corresponding widget to get a tooltip displayed above it.
         void Tooltip(const char *text);
