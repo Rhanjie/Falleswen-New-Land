@@ -1,7 +1,3 @@
-//
-// Created by rhanjie on 24.10.2020.
-//
-
 #include "BackgroundLayer.h"
 
 BackgroundLayer::BackgroundLayer(std::string textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
