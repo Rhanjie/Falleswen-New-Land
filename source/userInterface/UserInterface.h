@@ -104,7 +104,7 @@ namespace Interface {
         void DeinitializeWindow(void);
         
         void ValidateCaretPosition(void);
-        void RemoveChars(char *buffer);
+        void RemoveChars(char *buffer, int32_t length);
     public:
         sf::Keyboard::Key PressedKey;
 

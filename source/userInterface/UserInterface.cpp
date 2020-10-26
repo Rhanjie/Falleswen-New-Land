@@ -611,14 +611,21 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
     return result;
 }
 
-void UserInterface::RemoveChars(char *buffer)
+void UserInterface::RemoveChars(char *buffer, int32_t length)
 {
     int32_t min = std::min<int32_t>(Caret, CaretEnd);
     int32_t max = std::max<int32_t>(Caret, CaretEnd);
 
     size_t len = strlen(buffer + CaretEnd);
     memmove(buffer + min, buffer + max, len);
+#if 0
     strset(buffer + min + len, 0);
+#else
+    for (int32_t index = min + len; index < length; index++)
+    {
+        buffer[index] = '\0';
+    }
+#endif
     CaretEnd = Caret = min;
 }
 
@@ -671,7 +678,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
                     {
                         if (Caret != CaretEnd)
                         {
-                            RemoveChars(buffer);
+                            RemoveChars(buffer, length);
                         }
 
                         // Insert character
@@ -697,7 +704,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
             }
             else
             {
-                RemoveChars(buffer);
+                RemoveChars(buffer, length);
             }
 #endif
         }
