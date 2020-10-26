@@ -100,30 +100,30 @@ farm = {
         end
     end,
 
-    drawUi = function(building, worker, owner, userInterface)
-        --UILabel(window, layout, "Collected wheat: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity), 1)
+    drawUi = function(building, worker, owner, window, layout)
+        UILabel(window, layout, "Collected wheat: " .. tostring(building.occupiedSpace) .. "/" .. tostring(building.capacity), 1)
 
-        --local size = Vector2f.new(200.0, 25.0)
-        --layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
+        local size = Vector2f.new(200.0, 25.0)
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
 
-        --if building.worker ~= nil then
-            --local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
+        if building.worker ~= nil then
+            local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
 
-            --UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("farmer"), Color.new(255, 255, 255))
-            --UILabel(window, newLayout, "Worker: " .. worker.name, 0)
+            UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("farmer"), Color.new(255, 255, 255))
+            UILabel(window, newLayout, "Worker: " .. worker.name, 0)
 
-            --layout.at.y = newLayout.at.y + 20;
+            layout.at.y = newLayout.at.y + 20;
 
-            --if building.worker.isWaiting then
-                --UILabel(window, layout, "Current task: Idle (Lack of ripe wheat)", 1)
-            --else
-                --UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
-            --end
-        --end
+            if building.worker.isWaiting then
+                UILabel(window, layout, "Current task: Idle (Lack of ripe wheat)", 1)
+            else
+                UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
+            end
+        end
 
-        --layout.at.y = layout.at.y + 5
+        layout.at.y = layout.at.y + 5
 
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add 50 food", nil) then
+        if UIButton(window, size, layout, "Add 50 food", nil, nil, true) == 2 then
             owner:addResource("food", 50)
         end
     end,

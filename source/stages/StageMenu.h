@@ -47,7 +47,7 @@ private:
 	void setMapConfiguration();
 	int pushMenuElement(sf::String string, int element_selection, int max,
 		int characterSize = 64);
-	void drawMenu();
+	void drawMenu(GameManager &gameManager);
 };
 
 #endif //FALLESWEN_STAGEMENU_H

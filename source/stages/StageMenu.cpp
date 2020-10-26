@@ -71,161 +71,10 @@ void StageMenu::serve(GameManager &gameManager) {
 	// ...
     this->setMapConfiguration();
 
-    window->clear();
+    window->clear(sf::Color(25, 25, 25));
+    //window->clear(sf::Color(0, 150, 255));
 
-    // Draw
-    sf::RectangleShape background;
-
-    background.setSize(window->getView().getSize());
-    background.setFillColor(sf::Color(0, 150, 255));
-    window->draw(background);
-
-	static int32_t draw_menu = 0;
-	if(draw_menu)
-	{
-		this->drawMenu();
-	}
-
-	{
-		GUI.Begin((sf::Vector2f)sf::Mouse::getPosition(*window));
-		if (GUI.BeginWindow("Background", sf::FloatRect(0, 0, 2000.0f, 2000.0f), Interface::WindowStyle::Transparent))
-		{
-			if (GUI.Button(0.0f, 0.0f, 100.0f, 20.0f, "Button"))
-			{
-				draw_menu = !draw_menu;
-			}
-
-			GUI.EndWindow();
-		}
-
-		if (GUI.BeginWindow("NEW GAME", sf::FloatRect(50.0f, 50.0f, 300.0f, 140.0f), Interface::WindowStyle::Modal))
-		{
-			static int32_t menu = 0;
-			if(menu==0)
-			{
-			const int32_t size_count = 4;
-			const char *sizes[size_count] = 
-			{
-				"SMALL",
-				"MEDIUM",
-				"BIG",
-				"HUGE",
-			};
-			const int32_t type_count = 4;
-			const char *types[type_count] =
-			{
-				"CONTINENTS",
-				"LAKES",
-				"ISLANDS",
-				"DESERT",
-			};
-			const int32_t resource_count = 3;
-			const char *resources[resource_count] =
-			{
-				"LITTLE",
-				"NORMAL",
-				"RICH",
-			};
-
-
-			float x = 10.0f;
-			float y = 10.0f;
-			float width = 300.0f - x * 2;
-			float height = 20.0f;
-			float adv = height + 5.0f;
-			
-			sizeIdx = GUI.ComboBox(x, y, width, height, "Size", sizes, size_count, sizeIdx);
-			y += adv;
-
-			typeIdx = GUI.ComboBox(x, y, width, height, "Type", types, type_count, typeIdx);
-			y += adv;
-
-			resourceIdx = GUI.ComboBox(x, y, width, height, "Resources", resources, resource_count, resourceIdx);
-			y += adv;
-
-			const size_t len = 256;
-			static char file_name[256] = "";
-			GUI.InputField(x, y, width * 0.4f, height, "FILE NAME", len, file_name);
-			GUI.Text(sf::FloatRect(x + 5.0f + width * 0.4f, y, 0, 0), "FILE NAME");
-			y += adv;
-
-			float prev_x = x;
-			if (GUI.Button(x, y, width * 0.2f, height, "START"))
-			{
-				GameplayOptions options = {};
-				options.mapSize         = (Map::Size)sizeIdx;
-				options.terrainType     = (Map::Type)typeIdx;
-				options.resourcesNum    = (Map::ResourcesNum)resourceIdx;;
-
-				gameManager.switchToGameplay(options);
-			}
-			x += width * 0.2f + 2.0f;
-			if (GUI.Button(x, y, width * 0.2f, height, "OPTIONS"))
-			{
-				menu = 1;
-			}
-			x = prev_x;
-
-			y += adv;
-			}
-			if (menu == 1)
-			{
-				float x = 10.0f;
-				float y = 10.0f;
-				float width = 300.0f - x * 2;
-				float height = 20.0f;
-				float adv = height + 5.0f;
-
-				const size_t mode_count = 3;
-				const char *modes[mode_count]=
-				{
-					"Windowed",
-					"Fullscreen",
-					"Borderless",
-				};
-				static int32_t mode = 0;
-				mode = GUI.ComboBox(x, y, width, height, "Window Mode", modes, mode_count, mode);
-				y += adv;
-
-				const size_t res_count = 2;
-				const char *resolutions[res_count] =
-				{
-					"1920x1080",
-					"640x420",
-				};
-				static int32_t res = 0;
-				res = GUI.ComboBox(x, y, width, height, "Resolution", resolutions, res_count, res);
-				y += adv;
-
-				const size_t preset_count = 3;
-				const char *presets[preset_count]=
-				{
-					"LOW",
-					"MEDIUM",
-					"HIGH",
-				};
-				static int32_t preset = 0;
-				preset = GUI.ComboBox(x, y, width, height, "Preset", presets, preset_count, preset);
-				y += adv;
-
-				float w = width * 0.2f;
-				if (GUI.Button(x, y, w, height, "Default"))
-				{
-					mode = 0;
-					res = 0;
-					preset = preset_count - 1;
-				}
-				x += w + 2;
-				if (GUI.Button(x, y, w, height, "Apply"))
-				{
-					menu = 0;
-				}
-			}
-			GUI.EndWindow();
-		}
-
-		GUI.End();
-	}
+	this->drawMenu(gameManager);
 
     window->display();
 
@@ -308,17 +157,146 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 	return element_selection;
 }
 
-void StageMenu::drawMenu() {
-	// Title
-	pushMenuElement("FALLESWEN: NEW LAND", 0, 0, 150);
-	text_y_offset += 40.0f;
+void StageMenu::drawMenu(GameManager &gameManager) {
+    GUI.Begin((sf::Vector2f)sf::Mouse::getPosition(*window));
 
-	// Configuration
-	mapSizeSelection = pushMenuElement("MAP SIZE: " + mapSize.first, mapSizeSelection, 4);
-	terrainTypeSelection = pushMenuElement("TERRAIN TYPE: " + terrainType.first, terrainTypeSelection, 4);
-    numOfResSelection = pushMenuElement("NUMBER OF RESOURCES: " + resourcesNum.first, numOfResSelection, 3);
-	text_y_offset += 150.0f;
+    sf::Vector2f windowSize = window->getView().getSize();
+    sf::Vector2f menuSize = sf::Vector2f(300.0f, 370.0f);
+    sf::Vector2f centerPosition = sf::Vector2f(
+            windowSize.x / 2 - menuSize.x / 2,
+            windowSize.y / 2 - menuSize.y / 2
+    );
 
-	// ...
-	pushMenuElement("Press ENTER to start the game!", 0, 85);
+    sf::FloatRect windowRect = sf::FloatRect(centerPosition.x, centerPosition.y, menuSize.x, menuSize.y);
+    if (GUI.BeginWindow("Falleswen - New Lands", windowRect, Interface::WindowStyle::NoTitlebar)) {
+        static int32_t menu = 0;
+        if (menu == 0) {
+            const int32_t size_count = 4;
+            const int32_t type_count = 4;
+            const int32_t resource_count = 3;
+
+            const char *sizes[size_count] = {"SMALL", "MEDIUM", "BIG", "HUGE"};
+            const char *types[type_count] = {"CONTINENTS", "LAKES", "ISLANDS", "DESERT"};
+            const char *resources[resource_count] = {"LITTLE","NORMAL","RICH"};
+
+            float x = 10.0f;
+            float y = 10.0f;
+            float width = 300.0f - x * 2;
+            float height = 20.0f;
+            float adv = height + 5.0f;
+
+            sf::FloatRect elementRect = sf::FloatRect(x, y, width, height + 67);
+
+            GUI.Image(elementRect, &ResourceManager::getTexture("logo"));
+
+            y += adv + 87;
+
+            float buttonWidth = width - 50;
+            float centerX = windowRect.width / 2 - buttonWidth * 0.5f;
+
+            if (GUI.Button(centerX, y, buttonWidth, height, "START"))
+            {
+                GameplayOptions options = {};
+                options.mapSize         = (Map::Size)sizeIdx;
+                options.terrainType     = (Map::Type)typeIdx;
+                options.resourcesNum    = (Map::ResourcesNum)resourceIdx;;
+
+                gameManager.switchToGameplay(options);
+            }
+
+            y += adv;
+
+            if (GUI.Button(centerX, y, buttonWidth, height, "LOAD"))
+            {
+                //TODO:
+            }
+
+            y += adv;
+
+            if (GUI.Button(centerX, y, buttonWidth, height, "OPTIONS"))
+            {
+                menu = 1;
+            }
+
+            y += adv;
+
+            if (GUI.Button(centerX, y, buttonWidth, height, "QUIT"))
+            {
+                window->close();
+            }
+
+            y += adv * 2;
+
+            elementRect = sf::FloatRect(centerX, y, buttonWidth, height);
+            GUI.Text(elementRect, "Generator Options:");
+
+            y += adv;
+
+            sizeIdx = GUI.ComboBox(centerX, y, buttonWidth, height, "Size", sizes, size_count, sizeIdx);
+            y += adv;
+
+            typeIdx = GUI.ComboBox(centerX, y, buttonWidth, height, "Type", types, type_count, typeIdx);
+            y += adv;
+
+            resourceIdx = GUI.ComboBox(centerX, y, buttonWidth, height, "Resources", resources, resource_count, resourceIdx);
+            y += adv;
+
+            const size_t len = 256;
+            static char file_name[256] = "";
+
+            y += adv;
+        }
+
+        if (menu == 1) {
+            float x = 10.0f;
+            float y = 10.0f;
+            float width = 300.0f - x * 2;
+            float height = 20.0f;
+            float adv = height + 5.0f;
+
+            const size_t mode_count = 3;
+            const char *modes[mode_count] = {"Windowed","Fullscreen","Borderless"};
+            static int32_t mode = 0;
+
+            mode = GUI.ComboBox(x, y, width, height, "Window Mode", modes, mode_count, mode);
+            y += adv;
+
+            const size_t res_count = 2;
+            const char *resolutions[res_count] =
+                    {
+                            "1920x1080",
+                            "640x420",
+                    };
+            static int32_t res = 0;
+            res = GUI.ComboBox(x, y, width, height, "Resolution", resolutions, res_count, res);
+            y += adv;
+
+            const size_t preset_count = 3;
+            const char *presets[preset_count]=
+                    {
+                            "LOW",
+                            "MEDIUM",
+                            "HIGH",
+                    };
+            static int32_t preset = 0;
+            preset = GUI.ComboBox(x, y, width, height, "Preset", presets, preset_count, preset);
+            y += adv;
+
+            float w = width * 0.2f;
+            if (GUI.Button(x, y, w, height, "Default"))
+            {
+                mode = 0;
+                res = 0;
+                preset = preset_count - 1;
+            }
+            x += w + 2;
+            if (GUI.Button(x, y, w, height, "Apply"))
+            {
+                menu = 0;
+            }
+        }
+        GUI.EndWindow();
+    }
+
+    GUI.End();
 }

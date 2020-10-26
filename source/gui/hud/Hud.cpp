@@ -1,7 +1,6 @@
 #include "Hud.h"
 
 #include <time.h>
-#include "debug.hpp"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window)

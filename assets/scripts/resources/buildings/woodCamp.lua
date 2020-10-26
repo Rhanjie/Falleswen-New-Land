@@ -74,8 +74,8 @@ woodCamp = {
         end )
 
         bringPlanks:setBehaviourIfFail(function()
-            worker:wait(2)
-            worker:resetCurrentTask()
+        worker:wait(2)
+        worker:resetCurrentTask()
         end )
 
         bringPlanksFail = function()
@@ -91,7 +91,7 @@ woodCamp = {
         worker:defineTaskGoTo("bringWood", bringWood)
         worker:defineTaskGoTo("bringPlanks", bringPlanks)
         worker:changeTask("backToWork")
-    end,
+        end,
 
     update = function(building, worker, owner)
         if worker ~= nil and worker.isIdle then
@@ -99,32 +99,28 @@ woodCamp = {
         end
     end,
 
-    drawUi = function(building, worker, owner, userInterface)
-        --local size = Vector2f.new(200.0, 25.0)
-        --layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
-        --
-        --if worker ~= nil then
-        --    local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
-        --
-        --    UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("woodcutter"), Color.new(255, 255, 255))
-        --    UILabel(window, newLayout, "Worker: " .. worker.name, 0)
-        --
-        --    layout.at.y = newLayout.at.y + 20;
-        --
-        --    if worker.isWaiting then
-        --        UILabel(window, layout, "Current task: Idle (No trees nearby)", 1)
-        --    else
-        --        UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
-        --    end
-        --end
-        --
-        --layout.at.y = layout.at.y + 5
-        --
-        --if UIButton(window, size, layout, "Add 50 stone", nil, nil, true) == 2 then
-        --    owner:addResource("stone", 50)
-        --end
+    drawUi = function(building, worker, owner, window, layout)
+        local size = Vector2f.new(200.0, 25.0)
+        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left;
 
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add 50 stone", nil) then
+        if worker ~= nil then
+            local newLayout = UIInitLayout(Vector2f.new(layout.at.x, layout.at.y + 5), 0)
+
+            UIImage(window, newLayout, Vector2f.new(20, 20), getTexture("woodcutter"), Color.new(255, 255, 255))
+            UILabel(window, newLayout, "Worker: " .. worker.name, 0)
+
+            layout.at.y = newLayout.at.y + 20;
+
+            if worker.isWaiting then
+                UILabel(window, layout, "Current task: Idle (No trees nearby)", 1)
+            else
+                UILabel(window, layout, "Current task: " .. worker.currentTask.id, 1)
+            end
+        end
+
+        layout.at.y = layout.at.y + 5
+
+        if UIButton(window, size, layout, "Add 50 stone", nil, nil, true) == 2 then
             owner:addResource("stone", 50)
         end
     end,
