@@ -817,15 +817,19 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
     sf::FloatRect r = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
     float text_padding = 5.0f;
 
-    sf::Color color = sf::Color(51, 51, 55);
+    int32_t clear_focus = 0;
 
+    sf::Color color = sf::Color(51, 51, 55);
     sf::Color border_color = sf::Color(67, 67, 70);
     if (Focus == hash)
     {
         border_color = sf::Color(0, 122, 204);
-        if (MouseButtonPressed[0] && !ComboBoxPopUp.contains(CursorPosition))
+        if (MouseButtonPressed[0])
         {
-            Focus = 0;
+            if(!ComboBoxPopUp.contains(CursorPosition))
+            {
+                clear_focus = true;
+            }
         }
 
         {
@@ -884,6 +888,11 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
     CmdBuffer.AddQuad(ShrinkRect(r, 1.0f), color, 0);
     
     CmdBuffer.AddText(fields[index], sf::Vector2f(r.left + text_padding, r.top), sf::Color::White, 13, Font);
+
+    if (clear_focus)
+    {
+        Focus = 0;
+    }
 
     return result;
 }
