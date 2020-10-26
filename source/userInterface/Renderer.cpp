@@ -8,15 +8,9 @@ using namespace Interface;
 #include <math.h>
 
 #include <SFML/OpenGL.hpp>
+#include "../utilities/Logger.h"
 
 #include "Rect.h"
-
-#define PRINT_DEBUG_LOGS
-#ifdef PRINT_DEBUG_LOGS
-#define LOG(Format, ...) printf(Format, __VA_ARGS__)
-#else
-#define LOG(FOrmat, ...)
-#endif
 
 void CommandBuffer::Create(int32_t capacity) {
     assert(!Commands);
@@ -25,8 +19,8 @@ void CommandBuffer::Create(int32_t capacity) {
     Capacity = capacity == 0 ? 5 * 1024 * 1024 : capacity;
     Commands = (int8_t *)malloc(Capacity);
 
-    LOG("[INFO]  : CommandBuffer::Create() Size=%iMB\n",
-        Capacity / 1024 / 1024);
+    std::string mbText = std::to_string(Capacity / 1024 / 1024);
+    Logger::debug("CommandBuffer::Create() Size=" + mbText + "MB");
 }
 
 void CommandBuffer::Flush() {

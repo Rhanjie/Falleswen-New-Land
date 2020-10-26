@@ -12,6 +12,14 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
+    std::string textureIds[] = {"sky", "clouds", "mountains_1", "mountains_2", "mountains_3", "mountains_4",};
+    for (int i = 0; i < 6; i++) {
+        sf::Vector2f scrollingSpeed = sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1));
+        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), scrollingSpeed);
+        newLayer->setPosition(window->getView().getSize());
+        backgroundLayers.emplace_back(newLayer);
+    }
+
 	Logger::debug("Stage changed to menu!");
 }
 
@@ -30,8 +38,21 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             window->close();
 
         //Set Correct Aspect Ratio
-        if (event.type == sf::Event::Resized)
+        if (event.type == sf::Event::Resized) {
             window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, event.size.width, event.size.height)));
+
+            for (auto& backgroundLayer : backgroundLayers) {
+                sf::Vector2f viewPosition = window->getView().getSize();
+
+                backgroundLayer->setPosition(viewPosition);
+            }
+        }
+
+        if (event.type == sf::Event::MouseEntered)
+            mouseInsideWindow = true;
+
+        if (event.type == sf::Event::MouseLeft)
+            mouseInsideWindow = false;
 
 		if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Return) {
 		    GameplayOptions options = {};
@@ -70,11 +91,20 @@ void StageMenu::serve(GameManager &gameManager) {
 
 	// ...
     this->setMapConfiguration();
+    SoundManager::update();
+
+    sf::Vector2f mousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), window->getView());
+
+    for (auto &backgroundLayer : backgroundLayers) {
+        sf::Vector2f viewPosition = window->getView().getSize();
+
+        backgroundLayer->updatePosition(viewPosition, mousePosition);
+    }
 
     window->clear(sf::Color(25, 25, 25));
-    //window->clear(sf::Color(0, 150, 255));
 
-	this->drawMenu(gameManager);
+    this->drawBackground();
+    this->drawMenu(gameManager);
 
     window->display();
 
@@ -93,7 +123,7 @@ void StageMenu::setMapConfiguration() {
 	        std::make_pair("SMALL", Map::SMALL),
 	        std::make_pair("MEDIUM", Map::MEDIUM),
 	        std::make_pair("BIG", Map::BIG),
-	        std::make_pair("HUGE", Map::HUGE),
+	        std::make_pair("VAST", Map::VAST),
     };
 
     std::pair<std::string, Map::Type> terrainTypeElements[4] = {
@@ -299,4 +329,10 @@ void StageMenu::drawMenu(GameManager &gameManager) {
     }
 
     GUI.End();
+}
+
+void StageMenu::drawBackground() {
+    for (auto& backgroundLayer : backgroundLayers) {
+        window->draw(*backgroundLayer);
+    }
 }

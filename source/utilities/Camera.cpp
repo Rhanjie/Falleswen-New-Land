@@ -3,12 +3,34 @@
 
 #include "Extensions.h"
 
+void Camera::init(sf::Vector2f size, sf::Vector2f center) {
+    view.setSize(size.x, size.y);
+    view.setCenter(center.x, center.y);
+
+    defaultSize = size;
+    currentZoom = 1.0f;
+}
+
+void Camera::updateSize(sf::Vector2f size) {
+    view.setSize(size.x, size.y);
+
+    defaultSize = size;
+    view.zoom(currentZoom);
+}
+
 void Camera::handleEvent(sf::Event &event) {
     if (event.type == sf::Event::MouseWheelMoved) {
-        if (event.mouseWheel.delta == 1 && view.getSize().x > 600 && view.getSize().y > 350)
+        if (event.mouseWheel.delta == 1 && view.getSize().x > 600 && view.getSize().y > 350) {
             view.zoom(0.9f);
-        if (event.mouseWheel.delta == -1 && view.getSize().x < 1800 && view.getSize().y < 1050)
+
+            currentZoom = view.getSize().x / defaultSize.x;
+        }
+
+        if (event.mouseWheel.delta == -1 && view.getSize().x < 1800 && view.getSize().y < 1050) {
             view.zoom(1.1f);
+
+            currentZoom = view.getSize().x / defaultSize.x;
+        }
     }
 }
 
@@ -19,8 +41,8 @@ void Camera::handleInput(sf::Vector2f mousePosition) {
 	float dt = DeltaTime::getDt();
 
 	if (sf::Mouse::isButtonPressed(sf::Mouse::Middle)) {
-		view.move((mousePosition.x - getView().getCenter().x) * DeltaTime::getDt(),
-			(mousePosition.y - getView().getCenter().y) * DeltaTime::getDt());
+		view.move((mousePosition.x - view.getCenter().x) * DeltaTime::getDt(),
+			(mousePosition.y - view.getCenter().y) * DeltaTime::getDt());
 	}
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::W))
@@ -68,4 +90,12 @@ sf::Vector2f Camera::getPosition() {
     position.y = view.getViewport().top;
 
     return position;
+}
+
+sf::Vector2f Camera::getCenter() {
+    return view.getCenter();
+}
+
+float Camera::getZoom() {
+    return currentZoom;
 }

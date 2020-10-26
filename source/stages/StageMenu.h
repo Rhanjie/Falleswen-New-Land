@@ -4,6 +4,7 @@
 #include "Stage.h"
 #include "../maps/Map.h"
 #include "../userInterface/UserInterface.h"
+#include "../utilities/graphics/BackgroundLayer.h"
 
 class StageMenu: public Stage {
 public:
@@ -43,11 +44,17 @@ private:
 	float text_y_offset = 0.0f;
 	int text_id = 0;
 	int selection = 0;
+
+	bool mouseInsideWindow = false;
 	
 	void setMapConfiguration();
 	int pushMenuElement(sf::String string, int element_selection, int max,
-		int characterSize = 64);
+	int characterSize = 64);
+
 	void drawMenu(GameManager &gameManager);
+	void drawBackground();
+
+	std::vector<BackgroundLayer*>backgroundLayers;
 };
 
 #endif //FALLESWEN_STAGEMENU_H

@@ -96,6 +96,7 @@ void TaskGoTo::executeTask() {
                 executor->move(sf::Vector2f(0.f, tileUnderFeet->getHeight() - currentTile->getHeight()));
 
                 executor->setTileUnderFeet(currentTile);
+                currentDirection = AUTOMATIC;
             }
         }
 
@@ -118,6 +119,8 @@ void TaskGoTo::executeTask() {
                 return;
             }
 
+            updateDirection();
+
             MapObject* objectOnTile = currentTile->getObjectOnTile();
             if (objectOnTile != nullptr && objectOnTile != previousObject
              && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
@@ -135,43 +138,69 @@ void TaskGoTo::executeTask() {
     //else pathfinder->update();
 }
 
-void TaskGoTo::moveToPosition(sf::Vector2f position) {
+void TaskGoTo::moveToPosition(sf::Vector2f newPosition) {
     sf::Vector2f moveOffset = sf::Vector2f(0, 0);
 
-    if (executor->getPosition().x < position.x) {
-        moveOffset.x = executorSpeed;
+    if (currentDirection == AUTOMATIC) {
+        if (executor->getPosition().x < newPosition.x) {
+            moveOffset.x = executorSpeed;
+        }
+
+        else if (executor->getPosition().x > newPosition.x) {
+            moveOffset.x = -executorSpeed;
+        }
+
+        if (executor->getPosition().y < newPosition.y) {
+            moveOffset.y = executorSpeed / 2;
+        }
+
+        else if (executor->getPosition().y > newPosition.y) {
+            moveOffset.y = -executorSpeed / 2;
+        }
     }
 
-    else if (executor->getPosition().x > position.x) {
-        moveOffset.x = -executorSpeed;
-    }
+    else {
+        if (currentDirection == UP) {
+            moveOffset.x = executorSpeed;
+            moveOffset.y = -executorSpeed / 2;
+        }
 
-    if (executor->getPosition().y < position.y) {
-        moveOffset.y = executorSpeed / 2;
-    }
+        else if (currentDirection == DOWN) {
+            moveOffset.x = -executorSpeed;
+            moveOffset.y = executorSpeed / 2;
+        }
 
-    else if (executor->getPosition().y > position.y) {
-        moveOffset.y = -executorSpeed / 2;
+        else if (currentDirection == LEFT) {
+            moveOffset.x = -executorSpeed;
+            moveOffset.y = -executorSpeed / 2;
+        }
+
+        else if (currentDirection == RIGHT) {
+            moveOffset.x = executorSpeed;
+            moveOffset.y = executorSpeed / 2;
+        }
     }
 
     if (moveOffset != sf::Vector2f(0, 0)) {
         executor->move(moveOffset);
     }
 
-    this->eliminateSpeedInccuracy(position);
+    if (currentDirection == AUTOMATIC) {
+        this->eliminateSpeedInccuracy(newPosition);
+    }
 }
 
-void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f position) {
+void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f newPosition) {
     sf::Vector2f fixedPosition = executor->getPosition();
 
-    if ((executor->getPosition().x < position.x && executor->getPosition().x + executorSpeed > position.x) ||
-        (executor->getPosition().x > position.x && executor->getPosition().x - executorSpeed < position.x)) {
-        fixedPosition.x = position.x;
+    if ((executor->getPosition().x < newPosition.x && executor->getPosition().x + executorSpeed > newPosition.x) ||
+        (executor->getPosition().x > newPosition.x && executor->getPosition().x - executorSpeed < newPosition.x)) {
+        fixedPosition.x = newPosition.x;
     }
 
-    if ((executor->getPosition().y < position.y && executor->getPosition().y + executorSpeed > position.y) ||
-        (executor->getPosition().y > position.y && executor->getPosition().y - executorSpeed < position.y)) {
-        fixedPosition.y = position.y;
+    if ((executor->getPosition().y < newPosition.y && executor->getPosition().y + executorSpeed > newPosition.y) ||
+        (executor->getPosition().y > newPosition.y && executor->getPosition().y - executorSpeed < newPosition.y)) {
+        fixedPosition.y = newPosition.y;
     }
 
     if (executor->getPosition() != fixedPosition) {
@@ -199,6 +228,8 @@ void TaskGoTo::findNewPath(int start, int target) {
 
     executor->setAnimation("idle");
     found = false;
+
+    currentDirection = AUTOMATIC;
 }
 
 unsigned int TaskGoTo::findClosestObject(const std::string &id, int steps) {
@@ -308,4 +339,29 @@ void TaskGoTo::setTargetId(const std::string &targetId) {
 
 void TaskGoTo::setRange(unsigned int range) {
     this->range = range;
+}
+
+void TaskGoTo::updateDirection() {
+    currentDirection = AUTOMATIC;
+
+    auto mapHandle = executor->getMapHandle();
+
+    sf::Vector2i currMapCoords = mapHandle->getMapCoordsFromIndex(executor->getTileIndex());
+    sf::Vector2i nextMapCoords = mapHandle->getMapCoordsFromIndex(currentTile->getIndex());
+
+    if (currMapCoords.x < nextMapCoords.x) {
+        currentDirection = RIGHT;
+    }
+
+    else if (currMapCoords.x > nextMapCoords.x) {
+        currentDirection = LEFT;
+    }
+
+    else if (currMapCoords.y > nextMapCoords.y) {
+        currentDirection = UP;
+    }
+
+    else if (currMapCoords.y < nextMapCoords.y) {
+        currentDirection = DOWN;
+    }
 }
