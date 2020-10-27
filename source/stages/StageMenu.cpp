@@ -28,7 +28,6 @@ void StageMenu::exit() {
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
-    //Update Animation
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
