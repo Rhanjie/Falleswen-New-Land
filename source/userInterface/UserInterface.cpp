@@ -273,7 +273,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     sf::Color border_color = sf::Color(64, 64, 64);
 
     if (style & WindowStyle::Transparent) {
-        Wnd->ClientArea.top = rect.top;
+        Wnd->ClientArea = rect;
         goto end;
     }
 
