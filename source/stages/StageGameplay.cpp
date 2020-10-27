@@ -49,7 +49,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     DeltaTime::get().update();
 
     while (window->pollEvent(event)) {
-		hud.processEvent(event);
+        hud.processEvent(event);
 
         if (event.type == sf::Event::Closed)
             window->close();
@@ -74,69 +74,67 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             hud.updateSize(sf::Vector2u(newSize));
         }
 
-        if (hud.ShouldDiscardInput()) {
-            break;
-        }
-
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
             MapInteraction& interaction = map.getInteraction();
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
-            
-			if (!isHudInteracted) {
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
-			}
 
-			if (event.type == sf::Event::MouseButtonPressed) {
-                if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (!hud.interact(map, windowMousePosition)) {
-                        if (interaction.getChosenID().empty()) {
-                            interaction.setStartMousePosition(fixedMousePosition);
-                            interaction.setSecondMousePosition(fixedMousePosition);
+            if (!hud.ShouldDiscardInput()) {
+                if (isHudInteracted == false) {
+                    (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                }
 
-                            interaction.setSelectionMode(true);
+                if (event.type == sf::Event::MouseButtonPressed) {
+                    if (event.mouseButton.button == sf::Mouse::Left) {
+                        if (!hud.interact(map, windowMousePosition)) {
+                            if (interaction.getChosenID().empty()) {
+                                interaction.setStartMousePosition(fixedMousePosition);
+                                interaction.setSecondMousePosition(fixedMousePosition);
+
+                                interaction.setSelectionMode(true);
+                            }
                         }
+                    }
+
+                    if (event.mouseButton.button == sf::Mouse::Right) {
+                        interaction.setSelectionMode(false);
+                        interaction.setChosenObject("");
+                        player.clearChosenWarriors();
                     }
                 }
 
-                if (event.mouseButton.button == sf::Mouse::Right) {
-                    interaction.setSelectionMode(false);
-                    interaction.setChosenObject("");
-                    player.clearChosenWarriors();
-                }
-            }
+                if (event.type == sf::Event::MouseButtonReleased) {
+                    if (event.mouseButton.button == sf::Mouse::Left) {
+                        if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
+                            sf::FloatRect rect = interaction.getRect();
 
-			if (event.type == sf::Event::MouseButtonReleased) {
-                if (event.mouseButton.button == sf::Mouse::Left) {
-                    if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
-                        sf::FloatRect rect = interaction.getRect();
+                            player.chooseWarriorsUnderSelection(rect);
+                            interaction.setSelectionMode(false);
+                        }
 
-                        player.chooseWarriorsUnderSelection(rect);
+                        else if (!player.getChosenWarriors().empty()) {
+                            MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
+
+                            player.giveGoToOrder(clickedTile);
+                        }
+
+                        else if (!hud.interact(map, windowMousePosition)) {
+                            map.interact(player);
+                        }
+
                         interaction.setSelectionMode(false);
                     }
 
-                    else if (!player.getChosenWarriors().empty()) {
-                        MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
-
-                        player.giveGoToOrder(clickedTile);
-                    }
-
-                    else if (!hud.interact(map, windowMousePosition)) {
-                        map.interact(player);
-                    }
-
-                    interaction.setSelectionMode(false);
-                }
-
-                if (event.mouseButton.button == sf::Mouse::Right) {
-                    MapObject *object = map.getChosenObject();
-                    if (object) {
-                        interaction.setChosenObject(object->getType());
+                    if (event.mouseButton.button == sf::Mouse::Right) {
+                        MapObject *object = map.getChosenObject();
+                        if (object) {
+                            interaction.setChosenObject(object->getType());
+                        }
                     }
                 }
-			}
+            }
         }
     }
 }
@@ -189,7 +187,8 @@ void StageGameplay::renderSection() {
     }*/
 
     float deltaTime = DeltaTime::getDt();
-    hud.UpdateAndDraw(deltaTime);
+    sf::Vector2f debugMousePosition = sf::Vector2f(sf::Mouse::getPosition(*window));
+    hud.UpdateAndDraw(deltaTime, debugMousePosition);
 
     window->display();
 }
@@ -240,20 +239,20 @@ void StageGameplay::drawCameraRegion() {
     }
 }
 void StageGameplay::updatePauseMenu(GameManager &gameManager) {
-    //switch (hud.getMenuButtonStatus()) {
-    //    case Hud::SAVE:
-    //        //gameManager.save("name")
-    //        break;
-    //    case Hud::LOAD:
-    //        //gameManager.load("name")
-    //        break;
-    //    case Hud::MAIN_MENU:
-    //        gameManager.switchToMenu();
-    //        break;
-    //    case Hud::EXIT:
-    //        window->close();
-    //        break;
-    //    default:
-    //        break;
-    //}
+    switch (hud.getMenuButtonStatus()) {
+        case Hud::SAVE:
+            //gameManager.save("name")
+            break;
+        case Hud::LOAD:
+            //gameManager.load("name")
+            break;
+        case Hud::MAIN_MENU:
+            gameManager.switchToMenu();
+            break;
+        case Hud::EXIT:
+            window->close();
+            break;
+        default:
+            break;
+    }
 }

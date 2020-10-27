@@ -91,16 +91,13 @@ void Human::setAnimation(const std::string &id) {
 }
 
 void Human::setTileUnderFeet(MapTile *tile) {
-    if(tile != nullptr) {
-        lastTiledPosition = positionOnTile;
+    lastTiledPosition = positionOnTile;
+    tilesUnder[0]->removeHuman(this);
+    tilesUnder.clear();
+    tilesUnder.emplace_back(tile);
+    tilesUnder[0]->addHuman(this);
 
-        tilesUnder[0]->removeHuman(this);
-        tilesUnder.clear();
-        tilesUnder.emplace_back(tile);
-        tilesUnder[0]->addHuman(this);
-
-        positionOnTile = mapHandle->getMapCoordsFromIndex(tile->getIndex());
-    }
+    positionOnTile = mapHandle->getMapCoordsFromIndex(tile->getIndex());
 }
 
 void Human::move(sf::Vector2f offset) {

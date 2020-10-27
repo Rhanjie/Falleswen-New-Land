@@ -3,27 +3,58 @@
 #include "Window.h"
 #include "Rect.h"
 
-namespace Interface
-{
+#include "sol.hpp"
+
+namespace Interface {
     typedef int32_t Hash;
 
-    struct SortBufferEntry
-    {
+    struct SortBufferEntry {
         Window *Wnd;
     };
 
-    class UserInterface
-    {
-        sf::Vector2f CursorPosition;
+    struct View {
+        sf::FloatRect Position;
+        float Scroll;
+        int32_t Clip;
+    };
 
+    struct WindowIterator
+    {
+        int32_t count;
+        Window *windows;
+    };
+
+    // Member methods are sorted in the following way:
+    // 1. Flow Control
+    // 2. Hash Stack
+    // 3. Window Management
+    // 4. Coordinate System
+    // 5. Controls
+    // 6. Layouting
+
+    class UserInterface {
+        // INPUT
+        sf::Vector2f CursorPosition;
         static constexpr int32_t MouseButtonCount = 2;
         int32_t MouseButtonPressed[MouseButtonCount];
+        int32_t MouseButtonReleased[MouseButtonCount];
         int32_t MouseButtonDown[MouseButtonCount];
         sf::Vector2f CursorOffset;
-        sf::Vector2f CursorDelta;
-        sf::Keyboard::Key PressedKey;
-
+        sf::Vector2f CursorDelta;      
+        static constexpr int32_t CharBufferSize = 16;
+        int32_t CharCount;
+        uint32_t CharBuffer[16];
         sf::Vector2f TargetSize;
+
+        // TEXT BOX
+        int32_t Caret;
+        int32_t CaretEnd;
+        Hash ActiveEditBox;
+
+        // COMBO BOX
+        Hash ActiveComboBox;
+        sf::FloatRect ComboBoxPopUp; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
+        int32_t MouseAbovePopUp;
 
         Hash Focus;
         CommandBuffer CmdBuffer;
@@ -34,23 +65,29 @@ namespace Interface
         Window WindowList[MaxWindowCount];
         SortBufferEntry SortBuffer[MaxWindowCount];
         int32_t NextWindowID;
-
-        Window *Wnd;
+        Window *Wnd; // NOTE Current window
 
         sf::RenderTarget *RenderTarget;
         
+        // FONT
         const sf::Font *Font;
         int32_t CharacterSize;
 
         uint64_t FrameCount;
 
+        // STACKS
         static constexpr int32_t HashStackSize = 16;
         int32_t HashStackIndex;
         Hash HashStack[HashStackSize];
 
+        static constexpr int32_t ViewStackSize = 1;
+        int32_t ViewStackIndex;
+        View ViewStack[ViewStackSize];
+
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
         int32_t Hovered;
+        int32_t LastFrameHovered;
         int32_t LastHash;
 
         int32_t FindHoveredWindowID();
@@ -63,44 +100,132 @@ namespace Interface
 
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string);
+
+        void DeinitializeWindow(void);
+        
+        void ValidateCaretPosition(void);
+        void RemoveChars(char *buffer, int32_t length);
     public:
+        sf::Keyboard::Key PressedKey;
+
+        UserInterface(void);
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
+        // 1. FLOW CONTROL
+
+        // Call DispatchEvent per every single received event.
+        // Begin and End should be called at the begining and end of the frame.
+        // All of the other functions are expected to be called in this scope.
+        // Latest cursor position should be passed in the first argument.
         void DispatchEvent(const sf::Event &event);
-        void Begin();
+        void Begin(sf::Vector2f cursor_pos);
         void End();
         
+        // Returns true if the mouse or text input was processed internally by the library.
+        int32_t ShouldDiscardMouseInput();
+        int32_t ShouldDiscardTextInput(void);
+
+        // 2. HASH STACK
+
+        // In most cases hash will be derived from the "name" parameter.
+        // The hashes are used to identitfy widgets across multiple frames - make sure each name will be unique.
+        // Otherwise - it can cause bugs in which, for example, the user will be writing to two textboxes simultaneously.
+        // If you can't guarantee each of the name will be unique (as in lists and such) - check out the PushID and PopID functions at the end of this section.
+        // This applies only to interactive widgets - you can ignore it for things like images or fields.
+
+        // The hash stack has a fixed depth - you can change it through the HashStackSize variable.
+        // Things like windows will automatically push their name as a hash for you - each window can be considered as its own naming space.
+
+        // Converts string or series of bytes to the hash used internally for the purpose of identification.
+        // NOTE Results will differ in accordance to the current state of hash stack!
         Hash GetHash(const char *key);
         Hash GetHash(const void *data, size_t length);
 
-        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
-        void EndWindow();
-
-        sf::Vector2f GetWindowSize();
-
-        void Text(sf::FloatRect position, const char *text);
-        void Textf(sf::FloatRect position, const char *format, ...);  
-        void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White);
-        int32_t Button(sf::FloatRect position, const char *label, const sf::Texture *texture = 0);
-        float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
-        
-        void Tooltip(const char *text);
-
+        // Should be used in case of multiple controls with the same name present in the same window.
+        // Example usage can be found at the end of the documentation.
         void PushID(const char *str);
         void PopID();
 
-        int32_t ShouldDiscardMouseInput();
+        // 3. WINDOW MANAGEMENT
+
+        // NOTE As of now, the library expects for it to be only a one begin/end block per frame FOR each window.
+        // In other words - don't call BeginWindow for the same window two times in a single frame.
+        // The controls are intended to be called in the if statement created by the BeginWindow function.
+        // Window styles are listed in the Window.h file.
+        // The window istelf will be internally identified with the passed name - make sure it's unique.
+        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
+        void EndWindow();
+
+        void ToggleWindow(const char *name);
+        // Use these to obtain informations related to the currently active window.
+        // Make sure you call them in an acctual window scope, it'll assert otherwise.
+        sf::Vector2f GetWindowSize();
+        sf::FloatRect GetWindowRect(void);
+
+        // Returns count and pointer to the beginning of the window list sorted in creation order.
+        // Does NOT copy any memory.
+        WindowIterator GetWindowList(void);
+
+        // 4. COORDINATE SYSTEMS
+
+        // Changes coordinate system and clips controls according to the passed coordinates. 
+        // NOTE It may support nesting.
+        void BeginView(float x, float y, float width, float height, float scroll);
+        void EndView(void);
+
+        // 5. CONTROLS
+
+        // The widgets are intended to be called in a Begin/EndWindow scope.
+        // Check out the beginning of 2. Hash Stack section for more information about "name" parameters.
+
+        // If you want to avoid passing down coordinates manually,
+        // check out the automatic equivalents in the "6. Layouting" section.
+
+        void Text(sf::FloatRect position, const char *text);
+        void TextFormat(sf::FloatRect position, const char *format, ...);  
+        void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
+        bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0);
+        float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
+        int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
+        int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        // NOTE "Fields" should be an array of NULL-terminated C strings
+        int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
+
+        // Call after the corresponding widget to get a tooltip displayed above it.
+        void Tooltip(const char *text);
+
+        // Returns true if the cursor is hovered above the last widget called right before this function.
+        // NOTE As of now it will work only for interactive controls, eg. buttons and the likes.
+        // Don't use it for things like static images or text fields.
         int32_t IsHovered();
+
+        // 6. LAYOUTING
 
         void Space(float space);
 
-        void Text(const char *text);
-        void Textf(const char *format, ...);
+        void AutoText(const char *text);
+        void AutoTextFormat(const char *format, ...);
+        void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
+        int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
+        int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
 
-        void Image(const sf::Texture *texture, sf::Color color = sf::Color::White);
+        // 
 
-        int32_t Button(float width, float height, const char *label, const sf::Texture *texture = 0);
-        int32_t Button(const char *label, const sf::Texture *texture = 0);
+        static void SetupLuaCallbacks(sol::state *state);
     };
 }
+
+#if 0
+void HashStackExample(Interface::UserInterface& Interface)
+{
+    for (int32_t index = 0; index < 8; index++)
+    {
+        char buffer[16] = {};
+        sprintf(buffer, "%i", index);
+        Interface.PushID(buffer);
+        Interface.AutoButton("HashStackExample");
+        Interface.PopID();
+    }
+}
+#endif

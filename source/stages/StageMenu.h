@@ -3,6 +3,7 @@
 
 #include "Stage.h"
 #include "../maps/Map.h"
+#include "../userInterface/UserInterface.h"
 #include "../utilities/graphics/BackgroundLayer.h"
 
 class StageMenu: public Stage {
@@ -14,6 +15,11 @@ public:
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
 private:
+	Interface::UserInterface GUI;
+	sf::Font interfaceFont;
+	int32_t sizeIdx = 0;
+	int32_t typeIdx = 0;
+	int32_t resourceIdx = 0;
     //...
 	sf::Font font;
 	sf::Text text;
@@ -43,9 +49,9 @@ private:
 	
 	void setMapConfiguration();
 	int pushMenuElement(sf::String string, int element_selection, int max,
-		int characterSize = 64);
+	int characterSize = 64);
 
-	void drawMenu();
+	void drawMenu(GameManager &gameManager);
 	void drawBackground();
 
 	std::vector<BackgroundLayer*>backgroundLayers;

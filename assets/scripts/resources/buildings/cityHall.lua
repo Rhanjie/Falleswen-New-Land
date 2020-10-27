@@ -47,12 +47,10 @@ cityHall = {
         end
     end,
 
-    drawUi = function(building, worker, owner, window, layout)
-        local size = Vector2f.new(150.0, 25.0)
+    drawUi = function(building, worker, owner, userInterface)
+        --local size = Vector2f.new(150.0, 25.0)
 
-        layout.at.x = UIWindowGetCenter(window, size, layout.at.y).left
-
-        if UIButton(window, size, layout, "Add Money", nil, nil, true) == 2 then
+        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add Money", nil) then
             owner:addMoney(100)
         end
     end,

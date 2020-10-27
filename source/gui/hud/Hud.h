@@ -20,7 +20,7 @@ public:
     Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
     void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
-    void UpdateAndDraw(float DeltaTime);
+    void UpdateAndDraw(float DeltaTime, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 	//receive the pointers of window, player, buidlings manager
@@ -33,7 +33,7 @@ public:
 
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
-    //MenuButtonStatus getMenuButtonStatus();
+    MenuButtonStatus getMenuButtonStatus();
 
     Minimap &getMinimap();
     bool isEnableDebugCamera() const;
@@ -46,6 +46,7 @@ private:
     sf::Vector2u windowSize;
 
     Minimap minimap;
+    int32_t isMapHovered;
 
     Map *map = nullptr;
     PlayerData *playerData = nullptr;
@@ -57,7 +58,7 @@ private:
 
     sf::Font font;
 
-    MenuButtonStatus menuButtonStatus = NONE;
+    MenuButtonStatus menuButtonStatus = NONE; // TODO The flag should be modified correctly now, but it still needs to be handled externally to actually work!
 
     void SetupDefaultTheme();
 

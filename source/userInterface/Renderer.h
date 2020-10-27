@@ -1,10 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 
-namespace Interface
-{
-    enum class RenderCommandType
-    {
+namespace Interface {
+    enum class RenderCommandType {
         Null,
         Quad,
         Text,
@@ -12,17 +10,16 @@ namespace Interface
         Max
     };
     
-    struct RenCommandQuad
-    {
+    struct RenCommandQuad {
         RenderCommandType Type;
         size_t Size;
         sf::FloatRect Bounds;
+        sf::IntRect TexRect;
         sf::Color FillColor;
         const sf::Texture *Texture;
     };
 
-    struct RenCommandText
-    {
+    struct RenCommandText {
         RenderCommandType Type;
         size_t Size;
         const sf::Font *Font;
@@ -32,17 +29,14 @@ namespace Interface
         char Text[1];
     };
 
-    struct RenCommandClipRect
-    {
+    struct RenCommandClipRect {
         RenderCommandType Type;
         size_t Size;
         sf::FloatRect Bounds;
     };
 
-    union RenderCommand
-    {
-        struct
-        {
+    union RenderCommand {
+        struct {
             RenderCommandType Type;
             size_t Size;
         };
@@ -52,8 +46,7 @@ namespace Interface
         RenCommandClipRect ClipRect;
     };
 
-    class CommandBuffer
-    {
+    class CommandBuffer {
         int8_t *Commands;
         int32_t Size;
         int32_t Capacity;
@@ -71,7 +64,7 @@ namespace Interface
 
         void *PushCommand(RenderCommandType type, size_t size);
 
-        void AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture *texture);
+        void AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture *texture, sf::IntRect tex_rect = sf::IntRect());
         void AddText(const char *text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font);
         void AddClipRect(sf::FloatRect bounds);
 

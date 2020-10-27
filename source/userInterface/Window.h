@@ -1,22 +1,19 @@
 #pragma once
 #include "Renderer.h"
 
-namespace Interface
-{
-    namespace WindowStyle
-    {
-        enum WindowStyle
-        {
+namespace Interface {
+    namespace WindowStyle {
+        enum WindowStyle {
             Modal             = 1 << 1,
             Transparent       = 1 << 2,
             Resizable         = 1 << 3,
             NoTitlebar        = 1 << 4,
             Scrollbar         = 1 << 5,
+            MinimizeButton    = 1 << 7,
         };
     }
 
-    class Window
-    {
+    class Window {
     public:
         float OutlineThickness;
         float TitlebarHeight;
@@ -39,6 +36,7 @@ namespace Interface
 
         int32_t CalledLastFrame;
         int32_t Closed;
+        int32_t Minimized;
         uint64_t LastFrameActive;
         
         sf::FloatRect GetTitleBarRect();
