@@ -3,8 +3,8 @@
 #include "../GameManager.h"
 
 StageMenu::StageMenu(sf::RenderWindow *window) :
-	Stage(window), GUI(*window, interfaceFont)
-{
+	Stage(window), GUI(*window, interfaceFont) {
+
     font.loadFromFile("assets/fonts/VT323-Regular.ttf");
 	interfaceFont.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 }
@@ -12,7 +12,7 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
-    std::string textureIds[] = {"sky", "clouds", "mountains_1", "mountains_2", "mountains_3", "mountains_4",};
+    std::string textureIds[] = {"sky", "clouds", "mountains_1", "mountains_2", "mountains_3", "mountains_4"};
     for (int i = 0; i < 6; i++) {
         sf::Vector2f scrollingSpeed = sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1));
         BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), scrollingSpeed);
@@ -190,15 +190,15 @@ int StageMenu::pushMenuElement(sf::String string, int element_selection, int max
 void StageMenu::drawMenu(GameManager &gameManager) {
     GUI.Begin((sf::Vector2f)sf::Mouse::getPosition(*window));
 
-    sf::Vector2f windowSize = window->getView().getSize();
+    sf::Vector2f windowSize = sf::Vector2f(window->getSize());
     sf::Vector2f menuSize = sf::Vector2f(300.0f, 370.0f);
     sf::Vector2f centerPosition = sf::Vector2f(
             windowSize.x / 2 - menuSize.x / 2,
             windowSize.y / 2 - menuSize.y / 2
     );
 
-    sf::FloatRect windowRect = sf::FloatRect(centerPosition.x, centerPosition.y, menuSize.x, menuSize.y);
-    if (GUI.BeginWindow("Falleswen - New Lands", windowRect, Interface::WindowStyle::NoTitlebar)) {
+    sf::FloatRect windowRect = sf::FloatRect(centerPosition.x, centerPosition.y + 100, menuSize.x, menuSize.y);
+    if (GUI.BeginWindow("Falleswen - New Land", windowRect, Interface::WindowStyle::NoTitlebar)) {
         static int32_t menu = 0;
         if (menu == 0) {
             const int32_t size_count = 4;
@@ -224,8 +224,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
             float buttonWidth = width - 50;
             float centerX = windowRect.width / 2 - buttonWidth * 0.5f;
 
-            if (GUI.Button(centerX, y, buttonWidth, height, "START"))
-            {
+            if (GUI.Button(centerX, y, buttonWidth, height, "START")) {
                 GameplayOptions options = {};
                 options.mapSize         = (Map::Size)sizeIdx;
                 options.terrainType     = (Map::Type)typeIdx;
@@ -236,22 +235,19 @@ void StageMenu::drawMenu(GameManager &gameManager) {
 
             y += adv;
 
-            if (GUI.Button(centerX, y, buttonWidth, height, "LOAD"))
-            {
+            if (GUI.Button(centerX, y, buttonWidth, height, "LOAD")) {
                 //TODO:
             }
 
             y += adv;
 
-            if (GUI.Button(centerX, y, buttonWidth, height, "OPTIONS"))
-            {
+            if (GUI.Button(centerX, y, buttonWidth, height, "OPTIONS")) {
                 menu = 1;
             }
 
             y += adv;
 
-            if (GUI.Button(centerX, y, buttonWidth, height, "QUIT"))
-            {
+            if (GUI.Button(centerX, y, buttonWidth, height, "QUIT")) {
                 window->close();
             }
 
@@ -285,43 +281,36 @@ void StageMenu::drawMenu(GameManager &gameManager) {
             float adv = height + 5.0f;
 
             const size_t mode_count = 3;
-            const char *modes[mode_count] = {"Windowed","Fullscreen","Borderless"};
+            const size_t res_count = 2;
+            const size_t preset_count = 3;
+
+            const char *modes[mode_count] = {"Windowed", "Fullscreen", "Borderless"};
+            const char *resolutions[res_count] = {"1920x1080", "640x420"};
+            const char *presets[preset_count] = {"LOW", "MEDIUM", "HIGH"};
+
             static int32_t mode = 0;
+            static int32_t res = 0;
+            static int32_t preset = 0;
 
             mode = GUI.ComboBox(x, y, width, height, "Window Mode", modes, mode_count, mode);
             y += adv;
 
-            const size_t res_count = 2;
-            const char *resolutions[res_count] =
-                    {
-                            "1920x1080",
-                            "640x420",
-                    };
-            static int32_t res = 0;
             res = GUI.ComboBox(x, y, width, height, "Resolution", resolutions, res_count, res);
             y += adv;
 
-            const size_t preset_count = 3;
-            const char *presets[preset_count]=
-                    {
-                            "LOW",
-                            "MEDIUM",
-                            "HIGH",
-                    };
-            static int32_t preset = 0;
             preset = GUI.ComboBox(x, y, width, height, "Preset", presets, preset_count, preset);
             y += adv;
 
             float w = width * 0.2f;
-            if (GUI.Button(x, y, w, height, "Default"))
-            {
+            if (GUI.Button(x, y, w, height, "Default")) {
                 mode = 0;
                 res = 0;
                 preset = preset_count - 1;
             }
+
             x += w + 2;
-            if (GUI.Button(x, y, w, height, "Apply"))
-            {
+
+            if (GUI.Button(x, y, w, height, "Apply")) {
                 menu = 0;
             }
         }
