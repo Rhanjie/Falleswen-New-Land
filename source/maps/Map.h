@@ -61,6 +61,8 @@ public:
     void removeSelectedObject();
     void removeObject(const std::string &id);
 
+    void clearObjectInfo();
+
     MapInteraction &getInteraction();
     PlayerData* getPlayer();
     Hud* getHud();

@@ -236,7 +236,13 @@ void Map::interact(PlayerData& owner) {
     }
 }
 
+void Map::clearObjectInfo() {
+    hud->setTargetInfo("", "");
+}
+
 void Map::openObjectInfo() {
+    //TODO: Change the method because is pretty deprecated
+
     if (chosenObject != nullptr) {
         auto building = dynamic_cast<MapBuilding*>(chosenObject);
         if (building != nullptr) {

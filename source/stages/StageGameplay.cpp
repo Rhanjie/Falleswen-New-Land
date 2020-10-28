@@ -105,6 +105,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         interaction.setSelectionMode(false);
                         interaction.setChosenObject("");
                         player.clearChosenWarriors();
+
+                        map.clearObjectInfo();
                     }
                 }
 

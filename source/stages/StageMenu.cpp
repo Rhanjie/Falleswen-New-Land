@@ -20,11 +20,14 @@ void StageMenu::start() {
         backgroundLayers.emplace_back(newLayer);
     }
 
+    std::vector<std::string> titles = {"dawn"};
+    SoundManager::loadNewMusic(titles);
+
 	Logger::debug("Stage changed to menu!");
 }
 
 void StageMenu::exit() {
-    //...
+    SoundManager::clearAll();
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
@@ -33,8 +36,11 @@ void StageMenu::pollEvent(GameManager &gameManager) {
     while (window->pollEvent(event)) {
 		GUI.DispatchEvent(event);
 
-        if (event.type == sf::Event::Closed)
+        if (event.type == sf::Event::Closed) {
+            SoundManager::clearAll();
+
             window->close();
+        }
 
         //Set Correct Aspect Ratio
         if (event.type == sf::Event::Resized) {
@@ -252,7 +258,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
 
             y += adv * 2;
 
-            elementRect = sf::FloatRect(centerX, y, buttonWidth, height);
+            elementRect = sf::FloatRect(centerX, y, 0, 0);
             GUI.Text(elementRect, "Generator Options:");
 
             y += adv;
