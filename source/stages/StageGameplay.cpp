@@ -38,7 +38,7 @@ void StageGameplay::start() {
 }
 
 void StageGameplay::exit() {
-
+    SoundManager::clearAll();
 }
 
 void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
@@ -51,8 +51,11 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     while (window->pollEvent(event)) {
         hud.processEvent(event);
 
-        if (event.type == sf::Event::Closed)
+        if (event.type == sf::Event::Closed) {
+            SoundManager::clearAll();
+
             window->close();
+        }
 
         if (event.type == sf::Event::LostFocus)
             isActive = false;
@@ -102,6 +105,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         interaction.setSelectionMode(false);
                         interaction.setChosenObject("");
                         player.clearChosenWarriors();
+
+                        map.clearObjectInfo();
                     }
                 }
 
@@ -129,7 +134,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
                     if (event.mouseButton.button == sf::Mouse::Right) {
                         MapObject *object = map.getChosenObject();
-                        if (object) {
+                        if (object != nullptr && object->getType() != "cityHall") {
                             interaction.setChosenObject(object->getType());
                         }
                     }

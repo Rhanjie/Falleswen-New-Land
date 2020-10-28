@@ -93,13 +93,13 @@ namespace Interface {
         int32_t FindHoveredWindowID();
         void EndFrame();
 
-        Window *CreateWindow(sf::FloatRect position, const char *name);
+        Window *CreateWindow(sf::FloatRect position, const char *name, sf::Keyboard::Key key);
         void FocusWindow(Window *window);
         Window *FindWindow(const char *name);
         void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
 
         Rect GetItemPosition(Rect r);
-        sf::Vector2f GetTextSize(const char *string);
+        sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
         void DeinitializeWindow(void);
         
@@ -124,7 +124,7 @@ namespace Interface {
         
         // Returns true if the mouse or text input was processed internally by the library.
         int32_t ShouldDiscardMouseInput();
-        int32_t ShouldDiscardTextInput(void);
+        int32_t ShouldDiscardTextInput();
 
         // 2. HASH STACK
 
@@ -154,7 +154,7 @@ namespace Interface {
         // The controls are intended to be called in the if statement created by the BeginWindow function.
         // Window styles are listed in the Window.h file.
         // The window istelf will be internally identified with the passed name - make sure it's unique.
-        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style = 0);
+        int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key = sf::Keyboard::Key::Unknown);
         void EndWindow();
 
         void ToggleWindow(const char *name);

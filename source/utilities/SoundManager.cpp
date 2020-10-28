@@ -90,7 +90,10 @@ void SoundManager::update() {
     while (sound != playingSounds.end()) {
         (*sound)->stop();
 
+        auto tempPointer = *sound;
         sound = playingSounds.erase(sound);
+
+        delete tempPointer;
         Logger::debug("A sound deleted");
     }
 
@@ -116,9 +119,18 @@ void SoundManager::clearAll() {
 
     for (auto playingSound : playingSounds) {
         playingSound->stop();
+
+        delete playingSound;
     }
 
     playingSounds.clear();
+
+    auto &songs = instance.songs;
+    if (!songs.empty()) {
+        songs.front()->stop();
+
+        songs.clear();
+    }
 }
 
 void SoundManager::registerForLua() {

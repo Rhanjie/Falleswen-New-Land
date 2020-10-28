@@ -27,6 +27,7 @@ namespace Interface {
 
         const char *Name;
         sf::FloatRect ClientArea;
+        sf::Keyboard::Key Key;
         
         RenderCommand *FirstCommand;
         RenderCommand *CmdBufferEnd;
