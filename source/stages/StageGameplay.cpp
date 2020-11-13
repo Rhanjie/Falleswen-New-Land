@@ -2,7 +2,7 @@
 #include "../GameManager.h"
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Red, 100, &map, &hud)
+    , player(sf::Color::Blue, 100, &map, &hud)
     , map(&player, &hud)
     , hud(*window, *window) {
 
@@ -33,6 +33,8 @@ void StageGameplay::start() {
     hud.init(map, window->getSize(), player);
 
     map.getInteraction().setChosenObject("cityHall");
+
+    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map, &hud));
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -172,6 +174,12 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     this->updateCamera();
     player.update();
+
+    for (auto& enemy : enemies) {
+        enemy->update();
+        enemy->updateAI();
+    }
+
     map.update(fixedMousePosition, camera.getView());
     SoundManager::update();
 }

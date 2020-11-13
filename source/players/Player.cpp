@@ -9,3 +9,55 @@ Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     PlayerData::draw(target, states);
 }
+
+void Player::addBasicBuildings() {
+    hudHandle->resetBuildingsList();
+
+    this->addNewBuilding("house");
+    this->addNewBuilding("woodCamp");
+    this->addNewBuilding("barracks");
+}
+
+void Player::addNewBuilding(const std::string& type) {
+    if (buildingsData.find(type) == buildingsData.end()) {
+        buildingsData[type] = ModifiableData();
+
+        std::string iconId = "icon";
+        sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+
+        if ((*lua)[type] != sol::nil) {
+            sol::table data = (*lua)[type];
+
+            if (data["iconTexture"] != sol::nil)
+                iconId = data["iconTexture"];
+        }
+
+        hudHandle->pushBuildMenuItem(type, iconId);
+    }
+}
+
+std::map<std::string, Human*> &Player::getChosenWarriors() {
+    return chosenWarriors;
+}
+
+void Player::chooseWarriorsUnderSelection(sf::FloatRect rect) {
+    this->clearChosenWarriors();
+
+    for (auto const& [id, warrior] : warriors) {
+        if (rect.intersects(warrior->getSprite().getGlobalBounds())) {
+            warrior->setColorLua(255, 0, 0);
+
+            chosenWarriors[id] = warrior;
+
+            SoundManager::playRelativeSound("warrior_select_1", 0.0f);
+        }
+    }
+}
+
+void Player::clearChosenWarriors() {
+    for (auto const& [id, warrior] : warriors) {
+        warrior->setColorLua(255, 255, 255);
+    }
+
+    chosenWarriors.clear();
+}

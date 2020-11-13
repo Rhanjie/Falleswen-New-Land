@@ -7,7 +7,7 @@
 #include "../utilities/graphics/ResourceManager.h"
 #include "../utilities/graphics/ExColor.h"
 
-#include "../players/PlayerData.h"
+#include "../players/Player.h"
 
 #include "MapInteraction.h"
 #include "tiles/MapTile.h"
@@ -41,8 +41,6 @@ public:
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
-    MapTile* getLowestTile();
-    std::vector<MapTile*>* getChosenTiles();
 
     //void setChosenTile(std::string newId);
     //void setTile(const std::string newId, unsigned int index);
@@ -52,19 +50,16 @@ public:
     MapObject* getObject(sf::Vector2f position);
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
-    MapObject* getChosenObject();
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
-    void setChosenObject(MapObject* object);
 
-    void removeSelectedObject();
     void removeObject(const std::string &id);
 
     void clearObjectInfo();
 
     MapInteraction &getInteraction();
-    PlayerData* getPlayer();
+    Player* getPlayer();
     Hud* getHud();
     sf::Vector2i getMapSize();
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
@@ -75,14 +70,14 @@ private:
     std::map<std::string, MapObject*> objects;
 
     MapInteraction mapInteraction;
-    PlayerData* player;
+    Player* player;
     Hud* hud;
 
     int firstIndex = 0;
     int lastIndex = 0;
 
-    std::vector<MapTile*>chosenTiles;
-    MapObject* chosenObject = nullptr;
+    //std::vector<MapTile*>chosenTiles;
+    //MapObject* chosenObject = nullptr;
 
     Size size = SMALL;
     Type type = CONTINENTS;

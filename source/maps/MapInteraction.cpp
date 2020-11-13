@@ -10,11 +10,13 @@ MapInteraction::MapInteraction(Map* map)
 }
 
 void MapInteraction::selectTileAndObject(sf::Vector2f position) {
-    for(auto &tile : *map->getChosenTiles()) {
+    auto player = map->getPlayer();
+
+    for(auto &tile : player->getChosenTiles()) {
         if (tile != nullptr) {
-            if (map->getChosenObject() != nullptr) {
-                map->getChosenObject()->resetColor();
-                map->getChosenObject()->setShadowAlpha(255);
+            if (player->getChosenObject() != nullptr) {
+                player->getChosenObject()->resetColor();
+                player->getChosenObject()->setShadowAlpha(255);
             }
 
             tile->resetColor();
@@ -22,18 +24,18 @@ void MapInteraction::selectTileAndObject(sf::Vector2f position) {
     }
 
     this->setNeighboringTiles(position);
-    map->setChosenObject(map->getObject(position));
+    player->setChosenObject(map->getObject(position));
 
-    if (map->getChosenObject() != nullptr) {
-        map->getChosenObject()->saveCurrentColor();
-        map->getChosenObject()->getSprite().setColor(sf::Color(100, 100, 100, 100));
-        map->getChosenObject()->setShadowAlpha(80);
+    if (player->getChosenObject() != nullptr) {
+        player->getChosenObject()->saveCurrentColor();
+        player->getChosenObject()->getSprite().setColor(sf::Color(100, 100, 100, 100));
+        player->getChosenObject()->setShadowAlpha(80);
     }
 
     chosenObject.setColor(sf::Color(255, 255, 255, 120));
     canBuild = true;
 
-    for(auto &tile : *map->getChosenTiles()) {
+    for(auto &tile : *player->getChosenTiles()) {
         if (tile != nullptr) {
             tile->saveCurrentColor();
 
@@ -57,7 +59,7 @@ void MapInteraction::selectTileAndObject(sf::Vector2f position) {
         }
     }
 
-    auto lowestTile = map->getLowestTile();
+    auto lowestTile = player->getLowestTile();
     if (!chosenId.empty() && lowestTile != nullptr) {
         position = sf::Vector2f(lowestTile->getPosition());
         position.x += Map::TILE_WIDTH / 2.0f;

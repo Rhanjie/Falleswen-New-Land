@@ -18,8 +18,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     else if (this->size == VAST)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
-    chosenTiles.clear();
-    chosenObject = nullptr;
 
     mapInteraction.setChosenObject("");
     player->reset();
@@ -195,6 +193,8 @@ void Map::interact(PlayerData& owner) {
 
     //TODO: Improve deleting objects
     else if (mapInteraction.getChosenID() == "delete") {
+        auto chosenObject = owner.getChosenObject();
+
         if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
             for (auto tileUnder : chosenObject->getTilesUnder()) {
                 if (tileUnder != nullptr) {
@@ -209,7 +209,7 @@ void Map::interact(PlayerData& owner) {
                 owner.deleteBuilding(building);
             }
 
-            this->removeSelectedObject();
+            owner.removeSelectedObject();
         }
     }
 

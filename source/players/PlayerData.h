@@ -26,7 +26,6 @@ public:
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
-    void addBasicBuildings();
 
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
@@ -49,7 +48,6 @@ public:
 
     void levelUpBuildings(const std::string& type = "");
     void updateEfficiency(const std::string& type, int value);
-    void addNewBuilding(const std::string& type);
 
     sf::Color getColor();
     int getMoney() const;
@@ -58,11 +56,13 @@ public:
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
-    //MessageLog &getMessageLog();
 
-    std::map<std::string, Human*> &getChosenWarriors();
-    void chooseWarriorsUnderSelection(sf::FloatRect rect);
-    void clearChosenWarriors();
+    MapTile* getLowestTile();
+    std::vector<MapTile*>* getChosenTiles();
+    MapObject* getChosenObject();
+    void setChosenObject(MapObject* object);
+    void removeSelectedObject();
+
     bool giveGoToOrder(MapTile* tile);
 
 protected:
@@ -79,8 +79,11 @@ protected:
     std::map<std::string, Human*>warriors;
 
     std::map<std::string, Human*>chosenWarriors;
-
     std::map<std::string, int>resources;
+
+    std::vector<MapTile*>chosenTiles;
+    MapObject* chosenObject = nullptr;
+
     int money = 0;
     int people = 0;
     int maxPeople = 5;

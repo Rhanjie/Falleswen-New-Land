@@ -1,5 +1,6 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
+#include "../players/Player.h"
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -234,17 +235,6 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
     }
 }*/
 
-std::vector<MapTile*> *Map::getChosenTiles() {
-    return &chosenTiles;
-}
-
-MapTile* Map::getLowestTile() {
-    if (chosenTiles.empty())
-        return nullptr;
-
-    return chosenTiles.back();
-}
-
 /* ---------------- [MAP OBJECTS] ---------------- */
 
 /**
@@ -370,21 +360,21 @@ MapObject *Map::getObject(const std::string &id) {
  * @return MapObject*
  */
 MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
-    for(auto &tile : chosenTiles) {
+    for(auto &tile : *owner.getChosenTiles()) {
         if (tile == nullptr || tile->getBuildBlock())
             return nullptr;
     }
 
-    if (this->getLowestTile() == nullptr) {
+    if (owner.getLowestTile() == nullptr) {
         return nullptr;
     }
 
-    sf::Vector2f position = this->getLowestTile()->getPosition();
+    sf::Vector2f position = owner.getLowestTile()->getPosition();
     position.x += Map::TILE_WIDTH / 2.0f;
     position.y += Map::TILE_HEIGHT / 2.0f;
 
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
-    std::string lowestTileType = this->getLowestTile()->getType();
+    std::string lowestTileType = owner.getLowestTile()->getType();
 
     if (lua[lowestTileType] != sol::nil) {
         sol::table data = lua[lowestTileType];
@@ -397,12 +387,12 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     }
 
     float averageHeight = 0;
-    for (auto &tile : chosenTiles) {
+    for (auto &tile : *owner.getChosenTiles()) {
         MapObject* object = tile->getObjectOnTile();
 
         if (object != nullptr) {
-            if (object == chosenObject)
-                chosenObject = nullptr;
+            if (object == owner.getChosenObject())
+                owner.setChosenObject(nullptr);
 
             std::string temp = object->getUniqueId();
             objects.erase(temp);
@@ -414,17 +404,17 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         averageHeight += tile->getHeight();
     }
 
-    position.y += this->getLowestTile()->getHeight();
+    position.y += owner.getLowestTile()->getHeight();
 
-    averageHeight /= chosenTiles.size();
-    for (auto &tile : chosenTiles) {
+    averageHeight /= owner.getChosenTiles()->size();
+    for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
     }
 
     position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
-    this->choiceGoodObjectType(newId, uniqueId, position, chosenTiles, &owner);
+    this->choiceGoodObjectType(newId, uniqueId, position, *owner.getChosenTiles(), &owner);
 
     return objects.find(uniqueId)->second;
 }
@@ -465,20 +455,6 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
 }
 
 /**
- * Remove the selected map object
- */
-void Map::removeSelectedObject() {
-    for(auto &tileUnderObject : chosenObject->getTilesUnder())
-        tileUnderObject->setObjectOnTile(nullptr);
-
-    std::string id = chosenObject->getUniqueId();
-    delete objects[id];
-    objects.erase(id);
-
-    chosenObject = nullptr;
-}
-
-/**
  * Remove the map object from the given id
  * @param const std::string &id
  */
@@ -490,14 +466,6 @@ void Map::removeObject(const std::string &id) {
         delete objects[id];
         objects.erase(id);
     }
-}
-
-MapObject *Map::getChosenObject() {
-    return chosenObject;
-}
-
-void Map::setChosenObject(MapObject *object) {
-    chosenObject = object;
 }
 
 /* ---------------- [OTHER] ---------------- */
@@ -514,7 +482,7 @@ sf::Vector2i Map::getMapSize() {
     return sf::Vector2i(sizeX, sizeY);
 }
 
-PlayerData *Map::getPlayer() {
+Player *Map::getPlayer() {
     return player;
 }
 

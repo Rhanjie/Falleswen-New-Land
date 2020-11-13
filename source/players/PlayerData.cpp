@@ -9,6 +9,9 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
     this->hudHandle = hudHandle;
 
     this->setInitialResources();
+
+    chosenTiles.clear();
+    chosenObject = nullptr;
 }
 
 void PlayerData::registerForLua() {
@@ -60,12 +63,12 @@ void PlayerData::setInitialResources() {
 }
 
 void PlayerData::update() {
-    for(auto building : buildings) {
+    for(auto const& building : buildings) {
         if (building != nullptr)
             building->update(true);
 
         //TODO: Delete it when will be fixed
-        else Logger::error("Building is nullptr! Report it to RhAnjiE");
+        else Logger::error("Building is null! Report it to RhAnjiE");
     }
 
     for (auto const& [id, warrior] : warriors) {
@@ -74,7 +77,7 @@ void PlayerData::update() {
         }
 
         //TODO: Delete it when will be fixed
-        else Logger::error("Warrior is nullptr! Report it to RhAnjiE");
+        else Logger::error("Warrior is null! Report it to RhAnjiE");
     }
 }
 
@@ -136,15 +139,17 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     tilesUnderSpawn.emplace_back(spawnTile);
 
     auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
-    auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
+    if (building != nullptr) {
+        auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
 
-    marchOrder->setBehaviourIfSuccess([unit]() {
-        unit->finishCurrentTask();
-    });
+        marchOrder->setBehaviourIfSuccess([unit]() {
+            unit->finishCurrentTask();
+        });
 
-    marchOrder->setBehaviourIfFail([unit]() {
-        unit->finishCurrentTask();
-    });
+        marchOrder->setBehaviourIfFail([unit]() {
+            unit->finishCurrentTask();
+        });
+    }
 
     warriors[uniqueId] = unit;
 
@@ -221,32 +226,9 @@ void PlayerData::reset() {
 
     buildingsData.clear();
     cityHall = nullptr;
-}
 
-std::map<std::string, Human*> &PlayerData::getChosenWarriors() {
-    return chosenWarriors;
-}
-
-void PlayerData::chooseWarriorsUnderSelection(sf::FloatRect rect) {
-    this->clearChosenWarriors();
-
-    for (auto const& [id, warrior] : warriors) {
-        if (rect.intersects(warrior->getSprite().getGlobalBounds())) {
-            warrior->setColorLua(255, 0, 0);
-
-            chosenWarriors[id] = warrior;
-
-            SoundManager::playRelativeSound("warrior_select_1", 0.0f);
-        }
-    }
-}
-
-void PlayerData::clearChosenWarriors() {
-    for (auto const& [id, warrior] : warriors) {
-        warrior->setColorLua(255, 255, 255);
-    }
-
-    chosenWarriors.clear();
+    chosenTiles.clear();
+    chosenObject = nullptr;
 }
 
 bool PlayerData::giveGoToOrder(MapTile *tile) {
@@ -328,31 +310,6 @@ void PlayerData::updateEfficiency(const std::string &type, int value) {
     }
 }
 
-void PlayerData::addNewBuilding(const std::string& type) {
-    if (buildingsData.find(type) == buildingsData.end()) {
-        buildingsData[type] = ModifiableData();
-
-        std::string iconId = "icon";
-        sol::state* lua = ResourceManager::getInstance().getLuaHandle();
-        if ((*lua)[type] != sol::nil) {
-            sol::table data = (*lua)[type];
-
-            if (data["iconTexture"] != sol::nil)
-                iconId = data["iconTexture"];
-        }
-
-        hudHandle->pushBuildMenuItem(type, iconId);
-    }
-}
-
-void PlayerData::addBasicBuildings() {
-    hudHandle->resetBuildingsList();
-
-    this->addNewBuilding("house");
-    this->addNewBuilding("woodCamp");
-    this->addNewBuilding("barracks");
-}
-
 void PlayerData::modifyFoodConsuming(int percent) {
     normalMultiplier += (percent / 100);
 
@@ -370,3 +327,34 @@ void PlayerData::modifyFoodConsumingInWinter(int percent) {
 float PlayerData::getFoodConsuming() {
     return normalMultiplier;
 }
+
+MapTile* PlayerData::getLowestTile() {
+    if (chosenTiles.empty())
+        return nullptr;
+
+    return chosenTiles.back();
+}
+
+std::vector<MapTile*> *PlayerData::getChosenTiles() {
+    return &chosenTiles;
+}
+
+MapObject *PlayerData::getChosenObject() {
+    return chosenObject;
+}
+
+void PlayerData::setChosenObject(MapObject *object) {
+    chosenObject = object;
+}
+
+void PlayerData::removeSelectedObject() {
+    for(auto &tileUnderObject : chosenObject->getTilesUnder())
+        tileUnderObject->setObjectOnTile(nullptr);
+
+    std::string id = chosenObject->getUniqueId();
+
+    mapHandle->removeObject(id);
+
+    chosenObject = nullptr;
+}
+
