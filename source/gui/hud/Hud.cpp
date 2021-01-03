@@ -1,7 +1,7 @@
 #include "Hud.h"
 #include <time.h>
 
-#include "../../maps/MapInteraction.h"
+#include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :

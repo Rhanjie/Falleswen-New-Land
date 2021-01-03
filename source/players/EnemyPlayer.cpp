@@ -1,13 +1,19 @@
 #include "EnemyPlayer.h"
 
 EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
-        : PlayerData(color, money, mapHandle, hudHandle) {
+        : PlayerData(color, money, mapHandle, hudHandle)
+        , interaction(this, mapHandle) {
 
     this->init();
 }
 
 void EnemyPlayer::init() {
     //...
+
+    interaction.setChosenObject("cityHall");
+    interaction.selectTileAndObject(sf::Vector2f(1000, 1000));
+
+    interaction.interact();
 
     this->addWarrior("warrior", nullptr);
     this->addWarrior("warrior", nullptr);
@@ -21,9 +27,20 @@ void EnemyPlayer::updateAI() {
 
 void EnemyPlayer::createBuilding(const std::string &id) {
     //TODO: Add it
-    /*auto& mapInteraction = mapHandle->getInteraction();
 
-    MapObject* object = mapInteraction.buildObject(*this, id);
+    auto object = mapHandle->setObject(id, *this);
+    if  (object == nullptr)
+        return;
+
+    auto building = dynamic_cast<MapBuilding*>(object);
+    if  (building == nullptr)
+        return;
+
+    this->registerBuilding(building);
+
+    /*auto& interaction = mapHandle->getInteraction();
+
+    MapObject* object = interaction.buildObject(*this, id);
     if (object != nullptr){
         auto building = dynamic_cast<MapBuilding*>(object);
 
@@ -38,8 +55,8 @@ void EnemyPlayer::createBuilding(const std::string &id) {
         }
 
         if (building != nullptr) {
-            if (mapInteraction.getChosenID() == "cityHall" && this->getCityHall() == nullptr) {
-                mapInteraction.setChosenObject("");
+            if (interaction.getChosenID() == "cityHall" && this->getCityHall() == nullptr) {
+                interaction.setChosenObject("");
             }
 
             this->registerBuilding(building);

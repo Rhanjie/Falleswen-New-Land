@@ -2,7 +2,7 @@
 #define FALLESWEN_PLAYER_H
 
 #include "PlayerData.h"
-#include "../maps/MapInteraction.h"
+#include "behaviours/UserInteraction.h"
 
 class Hud;
 class Player final: public PlayerData {
@@ -24,12 +24,12 @@ public:
     void chooseWarriorsUnderSelection(sf::FloatRect rect);
     void clearChosenWarriors();
 
-    MapInteraction &getInteraction();
+    UserInteraction &getInteraction();
 
     static void registerForLua();
 
 private:
-    MapInteraction mapInteraction;
+    UserInteraction interaction;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };

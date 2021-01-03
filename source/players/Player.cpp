@@ -3,26 +3,26 @@
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
     : PlayerData(color, money, mapHandle, hudHandle)
-    , mapInteraction(this, mapHandle, hudHandle){
+    , interaction(this, mapHandle, hudHandle){
 
 }
 
 void Player::interact() {
     PlayerData::interact();
 
-    mapInteraction.interact();
+    interaction.interact();
 }
 
 void Player::update() {
     PlayerData::update();
 
-    if (mapInteraction.isSelectionMode()) {
-        mapInteraction.updateSelectionRect();
+    if (interaction.isSelectionMode()) {
+        interaction.updateSelectionRect();
     }
 }
 
 void Player::updateMouse(sf::Vector2f mousePosition) {
-    mapInteraction.selectTileAndObject(mousePosition);
+    interaction.selectTileAndObject(mousePosition);
 }
 
 void Player::reset() {
@@ -30,16 +30,16 @@ void Player::reset() {
 }
 
 void Player::setObjectToBuild(const std::string &name) {
-    mapInteraction.setChosenObject(name);
+    interaction.setChosenObject(name);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     PlayerData::draw(target, states);
 
-    target.draw(mapInteraction.getChosenSprite());
+    target.draw(interaction.getChosenSprite());
 
-    if (mapInteraction.isSelectionMode()) {
-        mapInteraction.renderSelectionRect(target);
+    if (interaction.isSelectionMode()) {
+        interaction.renderSelectionRect(target);
     }
 }
 
@@ -105,6 +105,6 @@ void Player::registerForLua() {
     );
 }
 
-MapInteraction &Player::getInteraction() {
-    return mapInteraction;
+UserInteraction &Player::getInteraction() {
+    return interaction;
 }

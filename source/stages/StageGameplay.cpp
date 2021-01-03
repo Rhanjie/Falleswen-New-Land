@@ -90,7 +90,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            MapInteraction& interaction = player.getInteraction();
+            UserInteraction& interaction = player.getInteraction();
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
 
@@ -176,7 +176,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
-    MapInteraction& interaction = player.getInteraction();
+    UserInteraction& interaction = player.getInteraction();
     if (interaction.isSelectionMode()) {
         interaction.setSecondMousePosition(fixedMousePosition);
     }
