@@ -409,6 +409,9 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     averageHeight /= owner.getChosenTiles()->size();
     for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
+
+        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+        hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
     }
 
     position.y -= averageHeight;
@@ -448,6 +451,9 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     std::vector<MapTile*>tilesContainer;
     tilesContainer.emplace_back(tile);
 
+    auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
 
@@ -459,9 +465,16 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
  * @param const std::string &id
  */
 void Map::removeObject(const std::string &id) {
+    Minimap& minimap = hud->getMinimap();
+
     if (objects.find(id) != objects.end()) {
-        for(int i = 0; i < objects[id]->getTilesUnder().size(); i++)
-            objects[id]->getTilesUnder()[i]->setObjectOnTile(nullptr);
+        for (MapTile* tile : objects[id]->getTilesUnder()) {
+            tile->setObjectOnTile(nullptr);
+            tile->resetColor();
+
+            auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+            minimap.clearPixel(tilePosition.x, tilePosition.y, tile);
+        }
 
         delete objects[id];
         objects.erase(id);
@@ -469,14 +482,6 @@ void Map::removeObject(const std::string &id) {
 }
 
 /* ---------------- [OTHER] ---------------- */
-
-/**
- * Get the reference to the MapInteraction object that can manipulating map
- * @return MapInteraction&
- */
-MapInteraction &Map::getInteraction() {
-    return mapInteraction;
-}
 
 sf::Vector2i Map::getMapSize() {
     return sf::Vector2i(sizeX, sizeY);

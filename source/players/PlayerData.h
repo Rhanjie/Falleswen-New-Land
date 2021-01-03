@@ -14,12 +14,14 @@ struct ModifiableData {
     float efficiency = 2;
 };
 
-class PlayerData {
+class PlayerData: public sf::Drawable {
 public:
     PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
 
-    void update();
-    void reset();
+    virtual void interact();
+
+    virtual void update();
+    virtual void reset();
 
     static void registerForLua();
 
@@ -64,7 +66,6 @@ public:
     std::vector<MapTile*>* getChosenTiles();
     MapObject* getChosenObject();
     void setChosenObject(MapObject* object);
-    void removeSelectedObject();
 
     bool giveGoToOrder(MapTile* tile);
 

@@ -1,25 +1,25 @@
 #include "Hud.h"
-
 #include <time.h>
 
+#include "../../maps/MapInteraction.h"
+#include "../../players/Player.h"
+
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
-    GUI(target, font), RenderWindow(window)
-{
+    GUI(target, font), RenderWindow(window) {
     isMapHovered = 0;
 }
 
-void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
-{
+void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) {
     font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 
     this->SetupDefaultTheme();
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
     minimap.setMinimapSize(minimap_size);
-    minimap.generateImage(map, windowSize);
+    minimap.generateImage(*player->getMapHandle(), windowSize);
 
     this->playerData = &playerData;
-    this->map = &map;
+    this->player = player;
     this->target = nullptr;
     this->researchTree = new ResearchTree();
     this->researchTree->setPointersForLua(this->playerData);
@@ -148,7 +148,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         {
             if (GUI.AutoButton(item.name.c_str(), &item.texture))
             {
-                map->getInteraction().setChosenObject(item.name);
+                player->setObjectToBuild(item.name);
             }
 
             GUI.Tooltip(item.name.c_str());

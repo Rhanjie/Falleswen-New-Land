@@ -1,6 +1,7 @@
 #include <cmath>
 #include "Map.h"
 #include "../utilities/external/Noise.h"
+#include "../players/Player.h"
 
 /**
  * Generating tiles on the map
@@ -159,6 +160,7 @@ void Map::generatePlants() {
             /** Objects and plants **/
             id = "";
 
+            //TODO: Move to lua scripts
             switch (resourcesNum) {
                 case LITTLE: {
                     if (type == "grass") {
@@ -224,6 +226,7 @@ void Map::generatePlants() {
                 }
             }
 
+            //TODO: Move to lua scripts
             random = (unsigned short) randInt(100);
             if (random < probability[0])
                 id = "tree";
@@ -238,8 +241,9 @@ void Map::generatePlants() {
                 id = "flowers" + std::to_string(randInt(1,6));
 
             if (this->type == Map::DESERT) {
-                if (type == "sand" && randInt(100) < 5)
+                if (type == "sand" && randInt(100) < 5) {
                     id = "cactus";
+                }
             }
 
             if (!id.empty()) {

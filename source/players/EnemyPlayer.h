@@ -3,6 +3,7 @@
 
 #include "PlayerData.h"
 #include "../maps/Map.h"
+#include "../gui/hud/Hud.h"
 
 class EnemyPlayer final: public PlayerData {
 public:
@@ -12,6 +13,8 @@ public:
 
 private:
     void init();
+
+    void createBuilding(const std::string& id);
 };
 
 

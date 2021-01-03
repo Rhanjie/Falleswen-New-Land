@@ -6,14 +6,16 @@
 
 class Map;
 class MapObject;
-class PlayerData;
+class Player;
+class Hud;
 class MapInteraction {
 public:
-    explicit MapInteraction(Map* map);
+    explicit MapInteraction(Player* player, Map* map, Hud* hud);
 
     void selectTileAndObject(sf::Vector2f position);
     void setChosenObject(const std::string& id);
-    MapObject* buildObject(PlayerData& owner);
+
+    void interact();
 
     void setSelectionMode(bool isSet);
     bool isSelectionMode() const;
@@ -23,18 +25,21 @@ public:
     void setSecondMousePosition(sf::Vector2f position);
 
     sf::FloatRect getRect();
-    void renderSelectionRect(sf::RenderTarget& target);
+    void updateSelectionRect();
+    void renderSelectionRect(sf::RenderTarget& target) const;
 
     std::string getChosenID();
-    sf::Sprite &getChosenObject();
+    sf::Sprite getChosenSprite() const;
 
     bool canBuild = false;
 
 private:
     std::string chosenId = "";
-    sf::Sprite chosenObject = sf::Sprite();
+    sf::Sprite chosenSprite = sf::Sprite();
 
+    Player* player;
     Map* map;
+    Hud* hud;
 
     int moneyCost = 0;
     int woodCost = 0;
@@ -50,7 +55,11 @@ private:
 
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();
-    bool checkRequiredResources(PlayerData& owner, bool canTakeIt = false);
+    bool checkRequiredResources(bool canTakeIt = false);
+
+    void buildObject();
+    void removeSelectedObject();
+    void setObjectInfo();
 };
 
 #endif //FALLESWEN_MAPINTERACTION_H

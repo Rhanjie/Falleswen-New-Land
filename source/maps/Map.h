@@ -7,9 +7,6 @@
 #include "../utilities/graphics/ResourceManager.h"
 #include "../utilities/graphics/ExColor.h"
 
-#include "../players/Player.h"
-
-#include "MapInteraction.h"
 #include "tiles/MapTile.h"
 #include "objects/MapObject.h"
 #include "objects/MapGrowablePlant.h"
@@ -17,6 +14,7 @@
 #include "Shadow.h"
 
 class Hud;
+class Player;
 class Map {
 public:
     enum Size{SMALL, MEDIUM, BIG, VAST};
@@ -58,7 +56,6 @@ public:
 
     void clearObjectInfo();
 
-    MapInteraction &getInteraction();
     Player* getPlayer();
     Hud* getHud();
     sf::Vector2i getMapSize();
@@ -69,7 +66,7 @@ private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
-    MapInteraction mapInteraction;
+    //MapInteraction mapInteraction;
     Player* player;
     Hud* hud;
 
@@ -83,8 +80,6 @@ private:
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
-
-    void openObjectInfo();
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);

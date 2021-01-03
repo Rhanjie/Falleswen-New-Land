@@ -1,22 +1,26 @@
 #include "MapInteraction.h"
 #include "Map.h"
-#include "../players/PlayerData.h"
+#include "../players/Player.h"
 #include "../gui/hud/Hud.h"
 
-MapInteraction::MapInteraction(Map* map)
-    : map(map){
+MapInteraction::MapInteraction(Player* player, Map* map, Hud* hud)
+    : player(player)
+    , map(map)
+    , hud(hud) {
 
     selectionShape.setFillColor(sf::Color(0, 0, 100, 100));
 }
 
 void MapInteraction::selectTileAndObject(sf::Vector2f position) {
-    Player* player = map->getPlayer();
+    MapObject* chosenObject = nullptr;
 
     for(auto &tile : *player->getChosenTiles()) {
         if (tile != nullptr) {
-            if (player->getChosenObject() != nullptr) {
-                player->getChosenObject()->resetColor();
-                player->getChosenObject()->setShadowAlpha(255);
+            chosenObject = player->getChosenObject();
+
+            if (chosenObject != nullptr) {
+                chosenObject->resetColor();
+                chosenObject->setShadowAlpha(255);
             }
 
             tile->resetColor();
@@ -26,26 +30,29 @@ void MapInteraction::selectTileAndObject(sf::Vector2f position) {
     this->setNeighboringTiles(position);
     player->setChosenObject(map->getObject(position));
 
-    if (player->getChosenObject() != nullptr) {
-        player->getChosenObject()->saveCurrentColor();
-        player->getChosenObject()->getSprite().setColor(sf::Color(100, 100, 100, 100));
-        player->getChosenObject()->setShadowAlpha(80);
+    chosenObject = player->getChosenObject();
+
+    if (chosenObject != nullptr) {
+        chosenObject->saveCurrentColor();
+        chosenObject->getSprite().setColor(sf::Color(100, 100, 100, 100));
+        chosenObject->setShadowAlpha(80);
     }
 
-    chosenObject.setColor(sf::Color(255, 255, 255, 120));
+    sf::Color color = sf::Color(255, 255, 255, 120);
+    chosenSprite.setColor(sf::Color(255, 255, 255, 120));
     canBuild = true;
 
     for(auto &tile : *player->getChosenTiles()) {
         if (tile != nullptr) {
             tile->saveCurrentColor();
 
-            if (!this->checkRequiredResources(*map->getPlayer())) {
-                chosenObject.setColor(sf::Color(255, 0, 0, 120));
+            if (!this->checkRequiredResources(map->getPlayer())) {
+                chosenSprite.setColor(sf::Color(255, 0, 0, 120));
             }
 
             MapObject* object = tile->getObjectOnTile();
             if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
-                chosenObject.setColor(sf::Color(255, 255, 255, 0));
+                chosenSprite.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);
 
                 canBuild = false;
@@ -78,23 +85,86 @@ void MapInteraction::selectTileAndObject(sf::Vector2f position) {
                 position.x += (int)data["positionDiffX"];
         }
 
-        chosenObject.setPosition(sf::Vector2f(position));
+        chosenSprite.setPosition(sf::Vector2f(position));
     }
 }
 
-MapObject* MapInteraction::buildObject(PlayerData& owner) {
-    if (canBuild && this->checkRequiredResources(owner, true)) {
-        auto object = map->setObject(chosenId, owner);
-        
-        return object;
+void MapInteraction::interact() {
+    hud->setTargetInfo("", "");
+
+    if (chosenId.empty()) {
+        this->setObjectInfo();
     }
 
-    return nullptr;
+    else if (chosenId == "delete") {
+        this->removeSelectedObject();
+    }
+
+    else this->buildObject();
+}
+
+void MapInteraction::buildObject() {
+    if (chosenId.empty())
+        return;
+
+    if (canBuild && this->checkRequiredResources(true)) {
+        auto object = map->setObject(chosenId, *player);
+        if  (object == nullptr)
+            return;
+
+        auto building = dynamic_cast<MapBuilding*>(object);
+        if  (building == nullptr)
+            return;
+
+        if (chosenId == "cityHall" && player->getCityHall() == nullptr) {
+            this->setChosenObject("");
+        }
+
+        player->registerBuilding(building);
+    }
+}
+
+void MapInteraction::removeSelectedObject() {
+    MapObject* chosenObject = player->getChosenObject();
+
+    if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        if  (building != nullptr) {
+            player->deleteBuilding(building);
+        }
+
+        for(auto &tile : chosenObject->getTilesUnder()) {
+            tile->setObjectOnTile(nullptr);
+        }
+
+        std::string id = chosenObject->getUniqueId();
+
+        map->removeObject(id);
+        chosenObject = nullptr;
+    }
+}
+
+void MapInteraction::setObjectInfo() {
+    MapObject* chosenObject = player->getChosenObject();
+    std::vector<MapTile*> chosenTiles = *player->getChosenTiles();
+
+    if (chosenObject != nullptr) {
+        auto building = dynamic_cast<MapBuilding*>(chosenObject);
+        if  (building != nullptr) {
+            hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
+        }
+
+        else hud->setTargetInfo(chosenObject->getType(), "");
+    }
+
+    else if (!chosenTiles.empty() && chosenTiles[0] != nullptr) {
+        hud->setTargetInfo(chosenTiles[0]->getType(), "");
+    }
 }
 
 void MapInteraction::setChosenObject(const std::string& id) {
     chosenId = id;
-    chosenObject = sf::Sprite();
+    chosenSprite = sf::Sprite();
 
     this->updateRequiredResourcesToBuild();
 
@@ -110,9 +180,9 @@ void MapInteraction::setChosenObject(const std::string& id) {
         }
 
         if (type == "multi" || type == "animation")
-            chosenObject = *ResourceManager::getMultiSprite(chosenId).getSprite(0, 0);
+            chosenSprite = *ResourceManager::getMultiSprite(chosenId).getSprite(0, 0);
 
-        else chosenObject.setTexture(ResourceManager::getTexture(chosenId));
+        else chosenSprite.setTexture(ResourceManager::getTexture(chosenId));
     }
 }
 
@@ -138,7 +208,7 @@ void MapInteraction::setSecondMousePosition(sf::Vector2f position) {
 
 sf::FloatRect MapInteraction::getRect() {
     if (startMousePos.x > secondMousePos.x) {
-        float temp = startMousePos.x ;
+        float temp = startMousePos.x;
         startMousePos.x = secondMousePos.x;
         secondMousePos.x = temp;
     }
@@ -152,12 +222,14 @@ sf::FloatRect MapInteraction::getRect() {
     return sf::FloatRect(startMousePos, secondMousePos - startMousePos);
 }
 
-void MapInteraction::renderSelectionRect(sf::RenderTarget& target) {
+void MapInteraction::updateSelectionRect() {
     sf::Vector2f size = secondMousePos - startMousePos;
 
     selectionShape.setPosition(startMousePos);
     selectionShape.setSize(size);
+}
 
+void MapInteraction::renderSelectionRect(sf::RenderTarget& target) const{
     target.draw(selectionShape);
 }
 
@@ -165,8 +237,8 @@ std::string MapInteraction::getChosenID() {
     return chosenId;
 }
 
-sf::Sprite &MapInteraction::getChosenObject() {
-    return chosenObject;
+sf::Sprite MapInteraction::getChosenSprite() const {
+    return chosenSprite;
 }
 
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
@@ -247,21 +319,21 @@ void MapInteraction::updateRequiredResourcesToBuild() {
         stoneCost = (int)data["stoneCost"];
 }
 
-bool MapInteraction::checkRequiredResources(PlayerData& owner, bool canTakeIt) {
-    if (owner.getCityHall() == nullptr)
+bool MapInteraction::checkRequiredResources(bool canTakeIt) {
+    if (player->getCityHall() == nullptr)
         return true;
 
-    if (owner.getMoney() < moneyCost)
+    if (player->getMoney() < moneyCost)
         return false;
 
-    if (owner.getResource("wood") < woodCost ||
-        owner.getResource("stone") < stoneCost)
+    if (player->getResource("wood") < woodCost ||
+        player->getResource("stone") < stoneCost)
         return false;
 
     if (canTakeIt) {
-        owner.addMoney(-moneyCost);
-        owner.addResource("wood", -woodCost);
-        owner.addResource("stone", -stoneCost);
+        player->addMoney(-moneyCost);
+        player->addResource("wood", -woodCost);
+        player->addResource("stone", -stoneCost);
     }
 
     return true;

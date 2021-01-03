@@ -2,13 +2,45 @@
 #include "../gui/hud/Hud.h"
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
-    : PlayerData(color, money, mapHandle, hudHandle) {
+    : PlayerData(color, money, mapHandle, hudHandle)
+    , mapInteraction(this, mapHandle, hudHandle){
 
+}
 
+void Player::interact() {
+    PlayerData::interact();
+
+    mapInteraction.interact();
+}
+
+void Player::update() {
+    PlayerData::update();
+
+    if (mapInteraction.isSelectionMode()) {
+        mapInteraction.updateSelectionRect();
+    }
+}
+
+void Player::updateMouse(sf::Vector2f mousePosition) {
+    mapInteraction.selectTileAndObject(mousePosition);
+}
+
+void Player::reset() {
+    PlayerData::reset();
+}
+
+void Player::setObjectToBuild(const std::string &name) {
+    mapInteraction.setChosenObject(name);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     PlayerData::draw(target, states);
+
+    target.draw(mapInteraction.getChosenSprite());
+
+    if (mapInteraction.isSelectionMode()) {
+        mapInteraction.renderSelectionRect(target);
+    }
 }
 
 void Player::addBasicBuildings() {
@@ -71,4 +103,8 @@ void Player::registerForLua() {
 
             //TODO: Register all properties and methods
     );
+}
+
+MapInteraction &Player::getInteraction() {
+    return mapInteraction;
 }

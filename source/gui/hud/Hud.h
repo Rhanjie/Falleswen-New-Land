@@ -2,24 +2,23 @@
 #define FALLESWEN_HUD_H
 
 #include <SFML/Graphics.hpp>
-#include "Minimap.h"
-#include "Icon.h"
-#include "../../maps/objects/buildings/MapBuilding.h"
-#include "../../shared.h"
-
 #include "ResearchElement.h"
 #include "ResearchTree.h"
+#include "Minimap.h"
+#include "Icon.h"
 
+#include "../../maps/objects/buildings/MapBuilding.h"
+#include "../../shared.h"
 #include "../../userInterface/UserInterface.h"
 
-class Map;
+class Player;
 class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
 
     Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
-    void init(Map& map, sf::Vector2u windowSize, PlayerData &playerData);
+    void init(Player* player, sf::Vector2u windowSize, PlayerData &playerData);
     void UpdateAndDraw(float DeltaTime, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
@@ -48,7 +47,7 @@ private:
     Minimap minimap;
     int32_t isMapHovered;
 
-    Map *map = nullptr;
+    Player* player = nullptr;
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
     ResearchTree* researchTree = nullptr;

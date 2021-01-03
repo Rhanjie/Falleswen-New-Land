@@ -1,9 +1,9 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
+#include "../players/Player.h"
 
 Map::Map(Player* player, Hud* hud)
-    : mapInteraction(this)
-    , player(player)
+    : player(player)
     , hud(hud) {
 }
 
@@ -19,7 +19,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
 
     /** [RESET ZONE] **/
 
-    mapInteraction.setChosenObject("");
     player->reset();
 
     this->generate();
@@ -31,7 +30,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
  */
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
-    mapInteraction.selectTileAndObject(mousePosition);
 
     sf::Vector2 rightUpperCorner = sf::Vector2f(
             view.getCenter().x + view.getSize().x / 2 + TILE_WIDTH,
@@ -114,12 +112,6 @@ void Map::render(sf::RenderWindow &window) {
             }
         }
     }
-
-    window.draw(mapInteraction.getChosenObject());
-
-    if (mapInteraction.isSelectionMode()) {
-        mapInteraction.renderSelectionRect(window);
-    }
 }
 
 /**
@@ -178,21 +170,34 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
             ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
 
     objects[uniqueId]->init();
+
+
+    /*
+    for (auto &tile : *owner.getChosenTiles()) {
+        tile->setHeight(averageHeight);
+
+        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+        hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+    }
+    */
 }
 
-/**
- * Method to handle player's action on the map
- */
+//TODO: Move it to Interaction class
 void Map::interact(PlayerData& member) {
-    hud->setTargetInfo("", "");
+    /*hud->setTargetInfo("", "");
 
+    std::string objectToCreateId = member.getObjectToCreateId();
     MapObject* object = nullptr;
 
-    if (mapInteraction.getChosenID().empty())
-        this->openObjectInfo();
+    if (objectToCreateId.empty()) {
+        Player* player = dynamic_cast<Player*>(&member);
+        if (player != nullptr) {
+            this->openObjectInfo();
+        }
+    }
 
     //TODO: Improve deleting objects
-    else if (mapInteraction.getChosenID() == "delete") {
+    else if (objectToCreateId == "delete") {
         auto chosenObject = member.getChosenObject();
 
         if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
@@ -215,7 +220,7 @@ void Map::interact(PlayerData& member) {
         }
     }
 
-    else if ((object = mapInteraction.buildObject(member)) != nullptr){
+    else if ((object = mapInteraction.buildObject(member, objectToCreateId)) != nullptr){
         auto building = dynamic_cast<MapBuilding*>(object);
 
         for (auto tileUnder : *member.getChosenTiles()) {
@@ -230,35 +235,16 @@ void Map::interact(PlayerData& member) {
         }
 
         if (building != nullptr) {
-            if (mapInteraction.getChosenID() == "cityHall" && member.getCityHall() == nullptr) {
+            if (objectToCreateId == "cityHall" && member.getCityHall() == nullptr) {
+                member.setObjectToCreateId("");
                 mapInteraction.setChosenObject("");
             }
 
             member.registerBuilding(building);
         }
-    }
+    }*/
 }
 
 void Map::clearObjectInfo() {
     hud->setTargetInfo("", "");
-}
-
-void Map::openObjectInfo() {
-    //TODO: Change the method because is pretty deprecated
-
-    MapObject* chosenObject = player->getChosenObject();
-    std::vector<MapTile*> chosenTiles = *player->getChosenTiles();
-
-    if (chosenObject != nullptr) {
-        auto building = dynamic_cast<MapBuilding*>(chosenObject);
-        if (building != nullptr) {
-            hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
-        }
-
-        else hud->setTargetInfo(chosenObject->getType(), "");
-    }
-
-    else if (!chosenTiles.empty() && chosenTiles[0] != nullptr) {
-        hud->setTargetInfo(chosenTiles[0]->getType(), "");
-    }
 }

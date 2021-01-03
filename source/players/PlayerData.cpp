@@ -25,8 +25,8 @@ void PlayerData::registerForLua() {
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
             //"messageLog", sol::readonly_property(&PlayerData::getMessageLog),
 
-            "addBasicBuildings", &Player::addBasicBuildings,
-            "addNewBuilding", &Player::addNewBuilding,
+            "addBasicBuildings", &PlayerData::addBasicBuildings,
+            "addNewBuilding", &PlayerData::addNewBuilding,
 
             "levelUpBuildings", &PlayerData::levelUpBuildings,
             "addWarrior", &PlayerData::addWarrior,
@@ -61,6 +61,10 @@ void PlayerData::setInitialResources() {
     resources["wheat"] = 0;
     resources["flour"] = 0;
     resources["food"] = 60;
+}
+
+void PlayerData::interact() {
+
 }
 
 void PlayerData::update() {
@@ -350,17 +354,6 @@ MapObject *PlayerData::getChosenObject() {
 
 void PlayerData::setChosenObject(MapObject *object) {
     chosenObject = object;
-}
-
-void PlayerData::removeSelectedObject() {
-    for(auto &tileUnderObject : chosenObject->getTilesUnder())
-        tileUnderObject->setObjectOnTile(nullptr);
-
-    std::string id = chosenObject->getUniqueId();
-
-    mapHandle->removeObject(id);
-
-    chosenObject = nullptr;
 }
 
 void PlayerData::addBasicBuildings() {

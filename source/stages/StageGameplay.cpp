@@ -30,9 +30,8 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    hud.init(map, window->getSize(), player);
-
-    map.getInteraction().setChosenObject("cityHall");
+    hud.init(&player, window->getSize(), player);
+    player.setObjectToBuild("cityHall");
 
     enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map, &hud));
 
@@ -40,6 +39,15 @@ void StageGameplay::start() {
 }
 
 void StageGameplay::exit() {
+    for (EnemyPlayer* enemy : enemies) {
+        enemy->reset();
+
+        delete enemy;
+    }
+
+    enemies.clear();
+    player.reset();
+
     SoundManager::clearAll();
 }
 
@@ -82,7 +90,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            MapInteraction& interaction = map.getInteraction();
+            MapInteraction& interaction = player.getInteraction();
 
             bool isHudInteracted = hud.interact(map, windowMousePosition);
 
@@ -128,7 +136,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         }
 
                         else if (!hud.interact(map, windowMousePosition)) {
-                            map.interact(player);
+                            //map.interact(player);
+                            player.interact();
                         }
 
                         interaction.setSelectionMode(false);
@@ -167,13 +176,14 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
-    MapInteraction& interaction = map.getInteraction();
+    MapInteraction& interaction = player.getInteraction();
     if (interaction.isSelectionMode()) {
         interaction.setSecondMousePosition(fixedMousePosition);
     }
 
     this->updateCamera();
     player.update();
+    player.updateMouse(fixedMousePosition);
 
     for (auto& enemy : enemies) {
         enemy->update();
