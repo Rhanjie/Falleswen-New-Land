@@ -1,6 +1,5 @@
 #include "BasicPlayerInteraction.h"
 #include "../../maps/Map.h"
-#include "../PlayerData.h"
 #include "../../gui/hud/Hud.h"
 
 BasicPlayerInteraction::BasicPlayerInteraction(PlayerData* owner, Map* map)
@@ -9,21 +8,10 @@ BasicPlayerInteraction::BasicPlayerInteraction(PlayerData* owner, Map* map)
 }
 
 void BasicPlayerInteraction::selectTileAndObject(sf::Vector2f position) {
-    MapObject* chosenObject = nullptr;
-
-    for(auto &tile : *owner->getChosenTiles()) {
-        if (tile != nullptr) {
-            chosenObject = owner->getChosenObject();
-        }
-    }
-
     this->setNeighboringTiles(position);
     owner->setChosenObject(map->getObject(position));
 
-    chosenObject = owner->getChosenObject();
-
     canBuild = true;
-
     for(auto &tile : *owner->getChosenTiles()) {
         if (tile != nullptr) {
             if (!this->checkRequiredResources()) {
@@ -36,9 +24,7 @@ void BasicPlayerInteraction::selectTileAndObject(sf::Vector2f position) {
             }
         }
 
-        else {
-            canBuild = false;
-        }
+        else canBuild = false;
     }
 }
 

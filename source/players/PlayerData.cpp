@@ -2,11 +2,9 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
 
-PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle) {
+PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
     this->color = color;
-
     this->mapHandle = mapHandle;
-    this->hudHandle = hudHandle;
 
     this->setInitialResources();
 
@@ -17,7 +15,7 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
 void PlayerData::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<PlayerData>(
-            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*, Hud*)>(),
+            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*)>(),
             "money", sol::readonly_property(&PlayerData::getMoney),
             "people", sol::readonly_property(&PlayerData::getPeople),
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),

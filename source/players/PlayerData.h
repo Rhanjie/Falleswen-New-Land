@@ -16,7 +16,7 @@ struct ModifiableData {
 
 class PlayerData: public sf::Drawable {
 public:
-    PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
+    PlayerData(sf::Color color, int money, Map* mapHandle);
 
     virtual void interact();
 
@@ -77,7 +77,6 @@ protected:
 
     MapBuilding* cityHall = nullptr;
     Map* mapHandle = nullptr;
-    Hud* hudHandle = nullptr;
 
     std::map<std::string, Human*>humans;
     std::map<std::string, Human*>warriors;

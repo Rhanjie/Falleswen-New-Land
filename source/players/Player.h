@@ -29,6 +29,7 @@ public:
     static void registerForLua();
 
 private:
+    Hud* hudHandle = nullptr;
     UserInteraction interaction;
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

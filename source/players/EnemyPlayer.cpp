@@ -1,65 +1,43 @@
 #include "EnemyPlayer.h"
 
-EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
-        : PlayerData(color, money, mapHandle, hudHandle)
+EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle)
+        : PlayerData(color, money, mapHandle)
         , interaction(this, mapHandle) {
 
     this->init();
 }
 
 void EnemyPlayer::init() {
-    //...
-
     interaction.setChosenObject("cityHall");
-    interaction.selectTileAndObject(sf::Vector2f(1000, 1000));
 
-    interaction.interact();
+    //interaction.selectTileAndObject(sf::Vector2f(1000, 1000));
+    //interaction.interact();
 
     this->addWarrior("warrior", nullptr);
     this->addWarrior("warrior", nullptr);
+
+    //...
 }
-
-
 
 void EnemyPlayer::updateAI() {
+    //TODO: Change later
+    if (cityHall == nullptr) {
+        interaction.selectTileAndObject(sf::Vector2f(randInt(-500, 2000), randInt(-500, 2000)));
+        interaction.interact();
+    }
+
+    else if (cityHall != nullptr && buildings.size() < 5) {
+        interaction.setChosenObject("woodCamp");
+
+        sf::Vector2f centerPosition = cityHall->getCenterPosition();
+
+        interaction.selectTileAndObject(sf::Vector2f(
+                centerPosition.x + randInt(-200, 200),
+                centerPosition.y + randInt(-200, 200)
+        ));
+
+        interaction.interact();
+    }
+
     //...
-}
-
-void EnemyPlayer::createBuilding(const std::string &id) {
-    //TODO: Add it
-
-    auto object = mapHandle->setObject(id, *this);
-    if  (object == nullptr)
-        return;
-
-    auto building = dynamic_cast<MapBuilding*>(object);
-    if  (building == nullptr)
-        return;
-
-    this->registerBuilding(building);
-
-    /*auto& interaction = mapHandle->getInteraction();
-
-    MapObject* object = interaction.buildObject(*this, id);
-    if (object != nullptr){
-        auto building = dynamic_cast<MapBuilding*>(object);
-
-        for (auto tileUnder : chosenTiles) {
-            if (tileUnder != nullptr) {
-                auto tilePosition = mapHandle->getMapCoordsFromIndex(tileUnder->getIndex());
-
-                if (building != nullptr)
-                    hudHandle->getMinimap().setPixel(tilePosition.x, tilePosition.y, this->getColor());
-                else hudHandle->getMinimap().setPixel(tilePosition.x, tilePosition.y, sf::Color::Green);
-            }
-        }
-
-        if (building != nullptr) {
-            if (interaction.getChosenID() == "cityHall" && this->getCityHall() == nullptr) {
-                interaction.setChosenObject("");
-            }
-
-            this->registerBuilding(building);
-        }
-    }*/
 }

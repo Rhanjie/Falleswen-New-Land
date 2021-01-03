@@ -33,7 +33,7 @@ void StageGameplay::start() {
     hud.init(&player, window->getSize(), player);
     player.setObjectToBuild("cityHall");
 
-    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map, &hud));
+    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map));
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -92,12 +92,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             UserInteraction& interaction = player.getInteraction();
 
-            bool isHudInteracted = hud.interact(map, windowMousePosition);
-
             if (!hud.ShouldDiscardInput()) {
-                if (isHudInteracted == false) {
-                    (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
-                }
+                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 
                 if (event.type == sf::Event::MouseButtonPressed) {
                     if (event.mouseButton.button == sf::Mouse::Left) {
@@ -135,10 +131,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                             player.giveGoToOrder(clickedTile);
                         }
 
-                        else if (!hud.interact(map, windowMousePosition)) {
-                            //map.interact(player);
-                            player.interact();
-                        }
+                        else player.interact();
 
                         interaction.setSelectionMode(false);
                     }

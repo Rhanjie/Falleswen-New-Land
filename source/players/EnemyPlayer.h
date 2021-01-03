@@ -8,7 +8,7 @@
 
 class EnemyPlayer final: public PlayerData {
 public:
-    EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
+    EnemyPlayer(sf::Color color, int money, Map* mapHandle);
 
     void updateAI();
 
@@ -16,9 +16,6 @@ private:
     BasicPlayerInteraction interaction;
 
     void init();
-
-    //void chooseObject();
-    void createBuilding(const std::string& id);
 };
 
 

@@ -110,7 +110,11 @@ void UserInteraction::setObjectInfo() {
     if (chosenObject != nullptr) {
         auto building = dynamic_cast<MapBuilding*>(chosenObject);
         if  (building != nullptr) {
-            hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
+            if (building->getOwner() == player) {
+                hud->setTargetInfo(building->getName(), building->getFullDesc(), building);
+            }
+
+            else hud->setTargetInfo(building->getName(), "");
         }
 
         else hud->setTargetInfo(chosenObject->getType(), "");
