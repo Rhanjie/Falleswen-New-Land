@@ -145,6 +145,8 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
 void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
+    bool isSynchronized = false;
+
     if (lua[typeId] != sol::nil) {
         sol::table data = lua[typeId];
 
@@ -166,17 +168,16 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
             return;
         }
 
-        bool isSynchronized = false;
         if (data.get<std::string>("textureType") == "animation") {
             if (data["synchronizedAnim"] != sol::nil)
                 isSynchronized = data["synchronizedAnim"];
         }
-
-        objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
-                ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
-
-        objects[uniqueId]->init();
     }
+
+    objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
+            ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
+
+    objects[uniqueId]->init();
 }
 
 /**
@@ -185,7 +186,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 void Map::interact(PlayerData& member) {
     hud->setTargetInfo("", "");
 
-    std::string name = "";
     MapObject* object = nullptr;
 
     if (mapInteraction.getChosenID().empty())
