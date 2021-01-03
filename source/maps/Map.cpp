@@ -3,8 +3,7 @@
 #include "../players/Player.h"
 
 Map::Map(Player* player, Hud* hud)
-    : player(player)
-    , hud(hud) {
+    : hud(hud) {
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -18,8 +17,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     else if (this->size == VAST)    sizeX = sizeY = 300;
 
     /** [RESET ZONE] **/
-
-    player->reset();
 
     this->generate();
 }
@@ -171,7 +168,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
     objects[uniqueId]->init();
 
-
     /*
     for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
@@ -180,69 +176,6 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
     }
     */
-}
-
-//TODO: Move it to Interaction class
-void Map::interact(PlayerData& member) {
-    /*hud->setTargetInfo("", "");
-
-    std::string objectToCreateId = member.getObjectToCreateId();
-    MapObject* object = nullptr;
-
-    if (objectToCreateId.empty()) {
-        Player* player = dynamic_cast<Player*>(&member);
-        if (player != nullptr) {
-            this->openObjectInfo();
-        }
-    }
-
-    //TODO: Improve deleting objects
-    else if (objectToCreateId == "delete") {
-        auto chosenObject = member.getChosenObject();
-
-        if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
-            for (auto tileUnder : chosenObject->getTilesUnder()) {
-                if (tileUnder != nullptr) {
-                    auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
-
-                    tileUnder->resetColor();
-
-                    hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tileUnder);
-                }
-            }
-
-            auto building = dynamic_cast<MapBuilding*>(chosenObject);
-            if  (building != nullptr) {
-                member.deleteBuilding(building);
-            }
-
-            member.removeSelectedObject();
-        }
-    }
-
-    else if ((object = mapInteraction.buildObject(member, objectToCreateId)) != nullptr){
-        auto building = dynamic_cast<MapBuilding*>(object);
-
-        for (auto tileUnder : *member.getChosenTiles()) {
-            if (tileUnder != nullptr) {
-                auto tilePosition = getMapCoordsFromIndex(tileUnder->getIndex());
-
-                sf::Color pixelColor = (building != nullptr)
-                        ? member.getColor() : sf::Color(0, 150, 0);
-
-                hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, pixelColor);
-            }
-        }
-
-        if (building != nullptr) {
-            if (objectToCreateId == "cityHall" && member.getCityHall() == nullptr) {
-                member.setObjectToCreateId("");
-                mapInteraction.setChosenObject("");
-            }
-
-            member.registerBuilding(building);
-        }
-    }*/
 }
 
 void Map::clearObjectInfo() {

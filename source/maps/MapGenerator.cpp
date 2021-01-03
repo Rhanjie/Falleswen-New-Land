@@ -3,12 +3,8 @@
 #include "../utilities/external/Noise.h"
 #include "../players/Player.h"
 
-/**
- * Generating tiles on the map
- */
+//TODO: Refactor this method
 void Map::generate() {
-    player->reset();
-
     for (auto tile : tiles) {
         tile.setObjectOnTile(nullptr);
     }

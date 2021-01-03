@@ -487,10 +487,6 @@ sf::Vector2i Map::getMapSize() {
     return sf::Vector2i(sizeX, sizeY);
 }
 
-Player *Map::getPlayer() {
-    return player;
-}
-
 Hud *Map::getHud() {
     return hud;
 }

@@ -31,8 +31,6 @@ public:
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
 
-    void interact(PlayerData& owner);
-
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
@@ -56,7 +54,6 @@ public:
 
     void clearObjectInfo();
 
-    Player* getPlayer();
     Hud* getHud();
     sf::Vector2i getMapSize();
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
@@ -66,8 +63,6 @@ private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
-    //MapInteraction mapInteraction;
-    Player* player;
     Hud* hud;
 
     int firstIndex = 0;

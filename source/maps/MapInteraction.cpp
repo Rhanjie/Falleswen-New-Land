@@ -46,7 +46,7 @@ void MapInteraction::selectTileAndObject(sf::Vector2f position) {
         if (tile != nullptr) {
             tile->saveCurrentColor();
 
-            if (!this->checkRequiredResources(map->getPlayer())) {
+            if (!this->checkRequiredResources(player)) {
                 chosenSprite.setColor(sf::Color(255, 0, 0, 120));
             }
 
@@ -242,7 +242,7 @@ sf::Sprite MapInteraction::getChosenSprite() const {
 }
 
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
-    std::vector<MapTile*>& chosenTiles = *map->getPlayer()->getChosenTiles();
+    std::vector<MapTile*>& chosenTiles = *player->getChosenTiles();
 
     chosenTiles.clear();
 
