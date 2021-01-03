@@ -50,7 +50,7 @@ private:
 
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();
-    bool checkRequiredResources(PlayerData& owner, bool takeIt = false);
+    bool checkRequiredResources(PlayerData& owner, bool canTakeIt = false);
 };
 
 #endif //FALLESWEN_MAPINTERACTION_H

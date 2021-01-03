@@ -23,6 +23,9 @@ public:
 
     static void registerForLua();
 
+    virtual void addBasicBuildings();
+    virtual void addNewBuilding(const std::string& type);
+
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);

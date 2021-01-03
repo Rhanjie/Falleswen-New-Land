@@ -17,7 +17,7 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandl
 void PlayerData::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<PlayerData>(
-            "PlayerData", sol::constructors<>(),
+            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*, Hud*)>(),
             "money", sol::readonly_property(&PlayerData::getMoney),
             "people", sol::readonly_property(&PlayerData::getPeople),
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
@@ -25,8 +25,9 @@ void PlayerData::registerForLua() {
             "cityHall", sol::readonly_property(&PlayerData::getCityHall),
             //"messageLog", sol::readonly_property(&PlayerData::getMessageLog),
 
-            "addBasicBuildings", &PlayerData::addBasicBuildings,
-            "addNewBuilding", &PlayerData::addNewBuilding,
+            "addBasicBuildings", &Player::addBasicBuildings,
+            "addNewBuilding", &Player::addNewBuilding,
+
             "levelUpBuildings", &PlayerData::levelUpBuildings,
             "addWarrior", &PlayerData::addWarrior,
 
@@ -135,6 +136,10 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     std::string uniqueId = type + "_" + std::to_string(counter++);
 
     std::vector<MapTile*> tilesUnderSpawn;
+
+    if (cityHall == nullptr)
+        return;
+
     MapTile* spawnTile = cityHall->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
@@ -149,12 +154,12 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
         marchOrder->setBehaviourIfFail([unit]() {
             unit->finishCurrentTask();
         });
+
+        unit->defineTaskGoTo("marchOrder", *marchOrder);
+        unit->changeTask("marchOrder");
     }
 
     warriors[uniqueId] = unit;
-
-    unit->defineTaskGoTo("marchOrder", *marchOrder);
-    unit->changeTask("marchOrder");
 }
 
 void PlayerData::addMoney(int money) {
@@ -356,5 +361,15 @@ void PlayerData::removeSelectedObject() {
     mapHandle->removeObject(id);
 
     chosenObject = nullptr;
+}
+
+void PlayerData::addBasicBuildings() {
+    this->addNewBuilding("house");
+    this->addNewBuilding("woodCamp");
+    this->addNewBuilding("barracks");
+}
+
+void PlayerData::addNewBuilding(const std::string &type) {
+
 }
 

@@ -10,9 +10,9 @@ MapInteraction::MapInteraction(Map* map)
 }
 
 void MapInteraction::selectTileAndObject(sf::Vector2f position) {
-    auto player = map->getPlayer();
+    Player* player = map->getPlayer();
 
-    for(auto &tile : player->getChosenTiles()) {
+    for(auto &tile : *player->getChosenTiles()) {
         if (tile != nullptr) {
             if (player->getChosenObject() != nullptr) {
                 player->getChosenObject()->resetColor();
@@ -170,7 +170,9 @@ sf::Sprite &MapInteraction::getChosenObject() {
 }
 
 void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
-    map->getChosenTiles()->clear();
+    std::vector<MapTile*>& chosenTiles = *map->getPlayer()->getChosenTiles();
+
+    chosenTiles.clear();
 
     int tiledWidth = 1;
     int tiledHeight = 1;
@@ -189,7 +191,7 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
     //Or (ceil(WH / 2.0f) - 1)
 
     MapTile* firstTile = map->getTile(position, Map::WHOLE);
-    map->getChosenTiles()->emplace_back(firstTile);
+    chosenTiles.emplace_back(firstTile);
 
     if (firstTile == nullptr)
         return;
@@ -216,8 +218,9 @@ void MapInteraction::setNeighboringTiles(sf::Vector2f position) {
             if (nextTile == nullptr)
                 return;
 
-            if (find(map->getChosenTiles()->begin(), map->getChosenTiles()->end(), nextTile) == map->getChosenTiles()->end())
-                map->getChosenTiles()->emplace_back(nextTile);
+            if (find(chosenTiles.begin(), chosenTiles.end(), nextTile) == chosenTiles.end()) {
+                chosenTiles.emplace_back(nextTile);
+            }
         }
     }
 }
@@ -244,7 +247,7 @@ void MapInteraction::updateRequiredResourcesToBuild() {
         stoneCost = (int)data["stoneCost"];
 }
 
-bool MapInteraction::checkRequiredResources(PlayerData& owner, bool takeIt) {
+bool MapInteraction::checkRequiredResources(PlayerData& owner, bool canTakeIt) {
     if (owner.getCityHall() == nullptr)
         return true;
 
@@ -255,7 +258,7 @@ bool MapInteraction::checkRequiredResources(PlayerData& owner, bool takeIt) {
         owner.getResource("stone") < stoneCost)
         return false;
 
-    if (takeIt) {
+    if (canTakeIt) {
         owner.addMoney(-moneyCost);
         owner.addResource("wood", -woodCost);
         owner.addResource("stone", -stoneCost);

@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "../gui/hud/Hud.h"
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
     : PlayerData(color, money, mapHandle, hudHandle) {
@@ -13,12 +14,12 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void Player::addBasicBuildings() {
     hudHandle->resetBuildingsList();
 
-    this->addNewBuilding("house");
-    this->addNewBuilding("woodCamp");
-    this->addNewBuilding("barracks");
+    PlayerData::addBasicBuildings();
 }
 
 void Player::addNewBuilding(const std::string& type) {
+    PlayerData::addNewBuilding(type);
+
     if (buildingsData.find(type) == buildingsData.end()) {
         buildingsData[type] = ModifiableData();
 
@@ -60,4 +61,14 @@ void Player::clearChosenWarriors() {
     }
 
     chosenWarriors.clear();
+}
+
+void Player::registerForLua() {
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    lua.new_usertype<Player>(
+            "Player", sol::constructors<Player(sf::Color, int, Map*, Hud*)>()
+            //"money", sol::readonly_property(&PlayerData::getMoney),
+
+            //TODO: Register all properties and methods
+    );
 }

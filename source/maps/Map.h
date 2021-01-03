@@ -25,7 +25,7 @@ public:
     enum CheckType{RECT, WHOLE, SURFACE};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(PlayerData* player, Hud* hud);
+    Map(Player* player, Hud* hud);
     void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();
@@ -75,9 +75,6 @@ private:
 
     int firstIndex = 0;
     int lastIndex = 0;
-
-    //std::vector<MapTile*>chosenTiles;
-    //MapObject* chosenObject = nullptr;
 
     Size size = SMALL;
     Type type = CONTINENTS;

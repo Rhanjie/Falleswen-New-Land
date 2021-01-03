@@ -26,11 +26,11 @@ void EnemyPlayer::init() {
         }*/
 
         if (building != nullptr) {
-            if (mapInteraction.getChosenID() == "cityHall" && owner.getCityHall() == nullptr) {
+            if (mapInteraction.getChosenID() == "cityHall" && this->getCityHall() == nullptr) {
                 mapInteraction.setChosenObject("");
             }
 
-            owner.registerBuilding(building);
+            this->registerBuilding(building);
         }
     }
 

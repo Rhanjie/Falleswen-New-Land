@@ -6,8 +6,7 @@
  * Generating tiles on the map
  */
 void Map::generate() {
-    chosenTiles.clear();
-    chosenObject = nullptr;
+    player->reset();
 
     for (auto tile : tiles) {
         tile.setObjectOnTile(nullptr);

@@ -135,7 +135,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                     }
 
                     if (event.mouseButton.button == sf::Mouse::Right) {
-                        MapObject *object = map.getChosenObject();
+                        MapObject *object = player.getChosenObject();
                         if (object != nullptr && object->getType() != "cityHall") {
                             interaction.setChosenObject(object->getType());
                         }
