@@ -12,11 +12,14 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
-    std::string textureIds[] = {"sky", "clouds", "mountains_1", "mountains_2", "mountains_3", "mountains_4"};
-    for (int i = 0; i < 6; i++) {
-        sf::Vector2f scrollingSpeed = sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1));
-        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), scrollingSpeed);
+    std::string textureIds[] = {"mountains_1", "mountains_2", "mountains_3", "mountains_4", "mountains_5", "mountains_6", "mountains_7"};
+    for (int i = 0; i < 7; i++) {
+        sf::Vector2f scrollingSpeed = sf::Vector2f(0.12f * (i + 1), 0.12f * (i + 1));
+        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(0, -10.0f), scrollingSpeed);
+
+        newLayer->setSize(window->getView().getSize());
         newLayer->setPosition(window->getView().getSize());
+
         backgroundLayers.emplace_back(newLayer);
     }
 
@@ -49,6 +52,7 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             for (auto& backgroundLayer : backgroundLayers) {
                 sf::Vector2f viewPosition = window->getView().getSize();
 
+                backgroundLayer->setSize(viewPosition);
                 backgroundLayer->setPosition(viewPosition);
             }
         }
