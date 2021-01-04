@@ -13,7 +13,7 @@ public:
 
     void selectTileAndObject(sf::Vector2f position) override;
     void setChosenObject(const std::string& id) override;
-    void interact() override;
+    bool interact() override;
 
     void setSelectionMode(bool isSet);
     bool isSelectionMode() const;
@@ -41,10 +41,6 @@ private:
 
     bool selectionMode = false;
     bool isClicked = false;
-
-    //void setNeighboringTiles(sf::Vector2f position);
-    //void updateRequiredResourcesToBuild();
-    //bool checkRequiredResources(bool canTakeIt = false);
 
     void setObjectInfo();
 };

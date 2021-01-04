@@ -33,6 +33,7 @@ void StageGameplay::start() {
     hud.init(&player, window->getSize(), player);
     player.setObjectToBuild("cityHall");
 
+    map.update(fixedMousePosition, camera.getView());
     enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map));
 
     Logger::debug("Stage changed to gameplay!");

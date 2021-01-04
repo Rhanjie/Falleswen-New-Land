@@ -89,18 +89,20 @@ void UserInteraction::selectTileAndObject(sf::Vector2f position) {
     }
 }
 
-void UserInteraction::interact() {
+bool UserInteraction::interact() {
     hud->setTargetInfo("", "");
 
     if (chosenId.empty()) {
         this->setObjectInfo();
+
+        return true;
     }
 
     else if (chosenId == "delete") {
-        this->removeSelectedObject();
+        return this->removeSelectedObject();
     }
 
-    else this->buildObject();
+    else return this->buildObject();
 }
 
 void UserInteraction::setObjectInfo() {

@@ -12,6 +12,7 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
+    //TODO: Only for tests, change and move code later
     std::string textureIds[] = {"mountains_1", "mountains_2", "mountains_3", "mountains_4", "mountains_5", "mountains_6", "mountains_7"};
     for (int i = 0; i < 7; i++) {
         sf::Vector2f scrollingSpeed = sf::Vector2f(0.12f * (i + 1), 0.12f * (i + 1));

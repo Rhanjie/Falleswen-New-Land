@@ -16,6 +16,7 @@ private:
     BasicPlayerInteraction interaction;
 
     void init();
+    void createBasicBuildings();
 };
 
 

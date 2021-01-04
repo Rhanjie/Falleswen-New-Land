@@ -28,26 +28,26 @@ void BasicPlayerInteraction::selectTileAndObject(sf::Vector2f position) {
     }
 }
 
-void BasicPlayerInteraction::interact() {
+bool BasicPlayerInteraction::interact() {
     if (chosenId == "delete") {
-        this->removeSelectedObject();
+        return this->removeSelectedObject();
     }
 
-    else this->buildObject();
+    else return this->buildObject();
 }
 
-void BasicPlayerInteraction::buildObject() {
+bool BasicPlayerInteraction::buildObject() {
     if (chosenId.empty())
-        return;
+        return false;
 
     if (canBuild && this->checkRequiredResources()) {
         auto object = map->setObject(chosenId, *owner);
         if  (object == nullptr)
-            return;
+            return false;
 
         auto building = dynamic_cast<MapBuilding*>(object);
         if  (building == nullptr)
-            return;
+            return true;
 
         this->takeRequiredResources();
 
@@ -56,15 +56,22 @@ void BasicPlayerInteraction::buildObject() {
         }
 
         owner->registerBuilding(building);
+
+        return true;
     }
+
+    else return false;
 }
 
-void BasicPlayerInteraction::removeSelectedObject() {
+bool BasicPlayerInteraction::removeSelectedObject() {
     MapObject* chosenObject = owner->getChosenObject();
 
     if (chosenObject != nullptr && chosenObject->getType() != "cityHall") {
         auto building = dynamic_cast<MapBuilding*>(chosenObject);
         if  (building != nullptr) {
+            if (building->getOwner() != owner)
+                return false;
+
             owner->deleteBuilding(building);
         }
 
@@ -76,7 +83,11 @@ void BasicPlayerInteraction::removeSelectedObject() {
 
         map->removeObject(id);
         chosenObject = nullptr;
+
+        return true;
     }
+
+    else return false;
 }
 
 void BasicPlayerInteraction::setChosenObject(const std::string& id) {

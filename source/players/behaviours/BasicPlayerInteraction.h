@@ -14,7 +14,7 @@ public:
     virtual void selectTileAndObject(sf::Vector2f position);
     virtual void setChosenObject(const std::string& id);
 
-    virtual void interact();
+    virtual bool interact();
 
     std::string getChosenID();
 
@@ -34,8 +34,8 @@ protected:
     bool checkRequiredResources();
     void takeRequiredResources();
 
-    void buildObject();
-    void removeSelectedObject();
+    bool buildObject();
+    bool removeSelectedObject();
 
 private:
     PlayerData* owner;
