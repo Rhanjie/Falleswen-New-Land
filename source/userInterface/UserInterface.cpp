@@ -743,7 +743,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
         size_t str_length = strlen(buffer);
         Caret = Caret < 0 ? 0 : Caret > str_length ? str_length : Caret;
 
-        if (PressedKey == sf::Keyboard::Enter)
+        if (PressedKey == sf::Keyboard::Return)
         {
             result = 1;
             Caret = 1;

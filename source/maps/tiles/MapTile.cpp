@@ -89,11 +89,11 @@ int MapTile::getHeight() {
     return height;
 }
 
-void MapTile::setHeight(float height) {
-    sprite.move(0, this->height);
+void MapTile::setHeight(float newHeight) {
+    sprite.move(0, height);
 
-    this->height = (int)height;
-    sprite.move(0, -this->height);
+    this->height = (int)newHeight;
+    sprite.move(0, -height);
 }
 
 MapObject *MapTile::getObjectOnTile() {
