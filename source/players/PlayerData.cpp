@@ -111,7 +111,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
             buildings.back()->setEfficiency(buildingsData[type].efficiency);
         }
 
-        SoundManager::playRelativeSound("build_up", 0.0f);
+        //SoundManager::playRelativeSound("build_up", 0.0f);
     }
 }
 

@@ -99,10 +99,20 @@ bool UserInteraction::interact() {
     }
 
     else if (chosenId == "delete") {
-        return this->removeSelectedObject();
+        bool isDone = this->removeSelectedObject();
+        //if  (isDone)
+            //SoundManager::playRelativeSound("build_up", 0.0f);
+
+        return isDone;
     }
 
-    else return this->buildObject();
+    else {
+        bool isDone = this->buildObject();
+        if  (isDone)
+            SoundManager::playRelativeSound("build_up", 0.0f);
+
+        return isDone;
+    }
 }
 
 void UserInteraction::setObjectInfo() {
