@@ -34,7 +34,7 @@ public:
     bool getBuildBlock();
 
     int getHeight();
-    void setHeight(float height);
+    void setHeight(float newHeight);
     sf::Vector2f getCenterPosition() const override;
     sf::Vector2f getSurfaceCenter() const;
 

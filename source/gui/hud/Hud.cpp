@@ -32,6 +32,21 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
 
     this->windowSize = windowSize;
     Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
+
+    Interface::WindowIterator it = GUI.GetWindowList();
+    for (int32_t index = 0; index < it.count; index++)
+    {
+        Interface::Window *window = it.windows + index;
+
+        int buttonAmount = 2;
+        std::string windowNames[] = {"RESEARCH", "TERMINAL"};
+
+        for (int i = 0; i < buttonAmount; i++) {
+            if (window->Name == windowNames[i]) {
+                window->Closed = true;
+            }
+        }
+    }
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
