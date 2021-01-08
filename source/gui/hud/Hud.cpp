@@ -33,9 +33,11 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     this->windowSize = windowSize;
     Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
 
+    //TODO: Need to create windows before close them
+    this->UpdateAndDraw(0.0f, sf::Vector2f(0, 0));
+
     Interface::WindowIterator it = GUI.GetWindowList();
-    for (int32_t index = 0; index < it.count; index++)
-    {
+    for (int32_t index = 0; index < it.count; index++) {
         Interface::Window *window = it.windows + index;
 
         int buttonAmount = 2;
