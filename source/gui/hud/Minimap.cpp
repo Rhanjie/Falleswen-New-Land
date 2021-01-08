@@ -34,7 +34,7 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
     image.setPixel(x, y, sf::Color(color.r, color.g, color.b, alpha));
 
     texture.loadFromImage(image);
-    sprite.setTexture(texture, true);
+    sprite.setTexture(texture, false);
 }
 
 void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
@@ -48,7 +48,7 @@ void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
     image.setPixel(x, y, color);
 
     texture.loadFromImage(image);
-    sprite.setTexture(texture, true);
+    sprite.setTexture(texture, false);
 }
 
 void Minimap::setAlpha(unsigned int alpha) {
