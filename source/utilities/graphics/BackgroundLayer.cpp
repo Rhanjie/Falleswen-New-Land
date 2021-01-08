@@ -4,46 +4,51 @@ BackgroundLayer::BackgroundLayer(std::string textureId, sf::Vector2f offset, sf:
     this->offset = offset;
     this->scrollingSpeed = scrollingSpeed;
 
-    sprite.setTexture(ResourceManager::getTexture(textureId));
-    sf::Vector2f size = sf::Vector2f(sprite.getTextureRect().width, sprite.getTextureRect().height);
+    shape.setTexture(&ResourceManager::getTexture(textureId));
+    sf::Vector2f size = sf::Vector2f(shape.getTextureRect().width, shape.getTextureRect().height);
 
-    sprite.setOrigin(size.x / 2.0f, size.y / 2.0f);
+    shape.setOrigin(size.x / 2.0f, size.y / 2.0f);
 }
 
 void BackgroundLayer::setSize(sf::Vector2f viewSize) {
-    sf::Vector2f scaleFactor = sf::Vector2f();
+    shape.setSize(sf::Vector2f(viewSize.x * 1.5, viewSize.y * 1.5));
 
-    if (sprite.getTextureRect().width <= viewSize.x) {
-        scaleFactor.x = viewSize.x / sprite.getTextureRect().width;
-    }
+    sf::Vector2f size = sf::Vector2f(shape.getGlobalBounds().width, shape.getGlobalBounds().height);
+    shape.setOrigin(size.x / 2.0f, size.y / 2.0f);
 
-    if (sprite.getTextureRect().height <= viewSize.y) {
-        scaleFactor.y = viewSize.y / sprite.getTextureRect().height;
-    }
+    /*sf::Vector2f scaleFactor = sf::Vector2f();
+
+    //if (sprite.getTextureRect().width <= viewSize.x) {
+        scaleFactor.x = sprite.getGlobalBounds().width / viewSize.x;
+    //}
+
+    //if (sprite.getTextureRect().height <= viewSize.y) {
+        scaleFactor.y = sprite.getGlobalBounds().height / viewSize.y;
+    //}
 
     if (scaleFactor != sf::Vector2f()) {
-        sprite.setScale(viewSize.x / (sprite.getTextureRect().width / 2),
-                        viewSize.y / (sprite.getTextureRect().height / 2)
-        );
-    }
+        std::cout << scaleFactor.x << " , " << scaleFactor.y << "\n";
+
+        sprite.setScale(scaleFactor.x / sprite.getScale().x, scaleFactor.y / sprite.getScale().y);
+    }*/
 }
 
 void BackgroundLayer::setPosition(sf::Vector2f viewSize) {
     float newPositionX = viewSize.x / 2.0f + offset.x + currentScroll.x;
     float newPositionY = viewSize.y / 2.0f + offset.y + currentScroll.y;
 
-    newPositionX = std::clamp(newPositionX, viewSize.x - sprite.getOrigin().x, sprite.getOrigin().x);
-    newPositionY = std::clamp(newPositionY, viewSize.y - sprite.getOrigin().y, sprite.getOrigin().y);
+    newPositionX = std::clamp(newPositionX, viewSize.x - shape.getOrigin().x, shape.getOrigin().x);
+    newPositionY = std::clamp(newPositionY, viewSize.y - shape.getOrigin().y, shape.getOrigin().y);
 
-    if (sprite.getTextureRect().width <= viewSize.x) {
+    if (shape.getGlobalBounds().width <= viewSize.x) {
         newPositionX = 0;
     }
 
-    if (sprite.getTextureRect().height <= viewSize.y) {
+    if (shape.getGlobalBounds().height <= viewSize.y) {
         newPositionY = 0;
     }
 
-    sprite.setPosition(newPositionX, newPositionY);
+    shape.setPosition(newPositionX, newPositionY);
 }
 
 void BackgroundLayer::updatePosition(sf::Vector2f viewSize, sf::Vector2f mousePosition) {
@@ -54,5 +59,5 @@ void BackgroundLayer::updatePosition(sf::Vector2f viewSize, sf::Vector2f mousePo
 }
 
 void BackgroundLayer::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    target.draw(sprite);
+    target.draw(shape);
 }
