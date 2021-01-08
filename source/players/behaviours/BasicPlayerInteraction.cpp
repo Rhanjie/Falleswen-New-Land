@@ -7,9 +7,16 @@ BasicPlayerInteraction::BasicPlayerInteraction(PlayerData* owner, Map* map)
     , map(map) {
 }
 
-void BasicPlayerInteraction::selectTileAndObject(sf::Vector2f position) {
-    this->setNeighboringTiles(position);
-    owner->setChosenObject(map->getObject(position));
+void BasicPlayerInteraction::selectTileAndObject(sf::Vector2i tilePosition) {
+    int index = map->getIndexFromMapCoords(tilePosition);
+    sf::Vector2f mousePosition = map->getTile(index)->getCenterPosition();
+
+    this->selectTileAndObjectUnderMouse(mousePosition);
+}
+
+void BasicPlayerInteraction::selectTileAndObjectUnderMouse(sf::Vector2f mousePosition) {
+    this->setNeighboringTiles(mousePosition);
+    owner->setChosenObject(map->getObject(mousePosition));
 
     canBuild = true;
     for(auto &tile : *owner->getChosenTiles()) {

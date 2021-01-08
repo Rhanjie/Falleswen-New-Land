@@ -11,7 +11,7 @@ UserInteraction::UserInteraction(Player* player, Map* map, Hud* hud)
     selectionShape.setFillColor(sf::Color(0, 0, 100, 100));
 }
 
-void UserInteraction::selectTileAndObject(sf::Vector2f position) {
+void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
     MapObject* chosenObject = nullptr;
 
     for(auto &tile : *player->getChosenTiles()) {

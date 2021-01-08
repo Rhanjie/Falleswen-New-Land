@@ -15,41 +15,68 @@ void EnemyPlayer::init() {
 }
 
 void EnemyPlayer::createBasicBuildings() {
+    float edgeDistance = 30;
+
     while (cityHall == nullptr) {
         interaction.setChosenObject("cityHall");
-        interaction.selectTileAndObject(sf::Vector2f(randInt(-500, 2000), randInt(-500, 2000)));
+        interaction.selectTileAndObject(sf::Vector2i(
+                randInt(edgeDistance, mapHandle->getMapSize().x - edgeDistance),
+                randInt(edgeDistance, mapHandle->getMapSize().y - edgeDistance)
+        ));
+
         interaction.interact();
     }
+
+    int attemptsNumber = 0;
+    float index = cityHall->getEntranceTile()->getIndex();
 
     sf::Vector2f centerPosition = cityHall->getCenterPosition();
+    sf::Vector2i tiledPosition = mapHandle->getMapCoordsFromIndex(index);
 
-    while (buildings.size() < 5) {
+    std::cout << "Tiled position: " << tiledPosition.x << " , " << tiledPosition.y << "\n";
+
+    attemptsNumber = 0;
+    while (buildings.size() < 5 && attemptsNumber < 10) {
         interaction.setChosenObject("woodCamp");
-        interaction.selectTileAndObject(sf::Vector2f(
-                centerPosition.x + randInt(200, 500) * (randInt(100) < 50 ? 1 : -1),
-                centerPosition.y + randInt(200, 500) * (randInt(100) < 50 ? 1 : -1)
+        interaction.selectTileAndObject(sf::Vector2i(
+                tiledPosition.x + randInt(5, 12) * (randInt(100) < 50 ? 1 : -1),
+                tiledPosition.y + randInt(5, 12) * (randInt(100) < 50 ? 1 : -1)
         ));
 
-        interaction.interact();
+        if (chosenTiles.front()->getType() != "grass") {
+            continue;
+        }
+
+        if (!interaction.interact()) {
+            attemptsNumber += 1;
+        }
     }
 
-    while (buildings.size() < 10) {
+    attemptsNumber = 0;
+    while (buildings.size() < 10 && attemptsNumber < 10) {
         interaction.setChosenObject("house");
-        interaction.selectTileAndObject(sf::Vector2f(
-                centerPosition.x + randInt(-250, 250),
-                centerPosition.y + randInt(-250, 250)
+        interaction.selectTileAndObject(sf::Vector2i(
+                tiledPosition.x + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1),
+                tiledPosition.y + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1)
         ));
 
-        interaction.interact();
+        if (!interaction.interact()) {
+            attemptsNumber += 1;
+        }
     }
 
+    attemptsNumber = 0;
     do {
         interaction.setChosenObject("barracks");
-        interaction.selectTileAndObject(sf::Vector2f(
-                centerPosition.x + randInt(-400, 400),
-                centerPosition.y + randInt(-400, 400)
+        interaction.selectTileAndObject(sf::Vector2i(
+                tiledPosition.x + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1),
+                tiledPosition.y + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1)
         ));
-    } while(buildings.size() < 11 && !interaction.interact());
+
+        if (!interaction.interact()) {
+            attemptsNumber += 1;
+        }
+    } while(buildings.size() < 11 && attemptsNumber < 10);
 }
 
 void EnemyPlayer::updateAI() {

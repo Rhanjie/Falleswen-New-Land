@@ -23,7 +23,7 @@ void Player::update() {
 }
 
 void Player::updateMouse(sf::Vector2f mousePosition) {
-    interaction.selectTileAndObject(mousePosition);
+    interaction.selectTileAndObjectUnderMouse(mousePosition);
 }
 
 void Player::reset() {

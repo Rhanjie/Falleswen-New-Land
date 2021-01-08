@@ -11,7 +11,7 @@ class UserInteraction: public BasicPlayerInteraction {
 public:
     explicit UserInteraction(Player* player, Map* map, Hud* hud);
 
-    void selectTileAndObject(sf::Vector2f position) override;
+    void selectTileAndObjectUnderMouse(sf::Vector2f position) override;
     void setChosenObject(const std::string& id) override;
     bool interact() override;
 
