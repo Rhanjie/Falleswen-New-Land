@@ -17,16 +17,14 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 3. Download the latest SFML Library:<br>
 `sudo apt install libsfml-dev`
 4. Download the Lua using:<br>
-`sudo apt install lua5.1`<br>
-`sudo apt install liblua5.1-0`<br>
-`sudo apt install liblua5.1-0-dev`<br>
+`sudo apt install lua5.3`<br>
+`sudo apt install liblua5.3-dev`<br>
 5. Remove `.example` from `./cmake-modules/Config.cmake.example` file.
 6. Optionally modify library paths if you need.
 7. After this click `File -> Reload CMake Project`, if you using CLion
 8. Try compile and after that click stop
 9. Copy `assets` directory to `bin` directory.
-10. Create `logs` directory inside `./bin/assets`
-11. Now compile should work
+10. Now compile should work
 
 ### Acknowledgments
 - **Jakub '@seamonster131' Wegner** - Graphics and programming at the initial stage
