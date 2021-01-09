@@ -33,6 +33,12 @@ void StageMenu::start() {
 
 void StageMenu::exit() {
     SoundManager::clearAll();
+
+    for (auto& backgroundLayer : backgroundLayers) {
+        delete backgroundLayer;
+    }
+
+    backgroundLayers.clear();
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
