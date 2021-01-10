@@ -17,6 +17,8 @@ private:
 
     void init();
     void createBasicBuildings();
+
+    bool createBuilding(const std::string& name, sf::Vector2i position);
 };
 
 

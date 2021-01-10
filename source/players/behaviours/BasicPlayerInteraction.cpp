@@ -7,11 +7,22 @@ BasicPlayerInteraction::BasicPlayerInteraction(PlayerData* owner, Map* map)
     , map(map) {
 }
 
-void BasicPlayerInteraction::selectTileAndObject(sf::Vector2i tilePosition) {
-    int index = map->getIndexFromMapCoords(tilePosition);
-    sf::Vector2f mousePosition = map->getTile(index)->getCenterPosition();
+bool BasicPlayerInteraction::selectTileAndObject(sf::Vector2i tilePosition) {
+    if (tilePosition.x < 0 || tilePosition.x > map->getMapSize().x ||
+        tilePosition.y < 0 || tilePosition.y > map->getMapSize().y) {
+        return false;
+    }
 
+    unsigned int index = map->getIndexFromMapCoords(tilePosition);
+    MapTile* tile = map->getTile(index);
+
+    if (tile == nullptr)
+        return false;
+
+    sf::Vector2f mousePosition = tile->getCenterPosition();
     this->selectTileAndObjectUnderMouse(mousePosition);
+
+    return true;
 }
 
 void BasicPlayerInteraction::selectTileAndObjectUnderMouse(sf::Vector2f mousePosition) {

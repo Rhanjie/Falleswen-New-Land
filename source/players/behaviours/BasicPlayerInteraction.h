@@ -11,7 +11,7 @@ class BasicPlayerInteraction {
 public:
     explicit BasicPlayerInteraction(PlayerData* owner, Map* map);
 
-    virtual void selectTileAndObject(sf::Vector2i tilePosition);
+    virtual bool selectTileAndObject(sf::Vector2i tilePosition);
     virtual void selectTileAndObjectUnderMouse(sf::Vector2f mousePosition);
     virtual void setChosenObject(const std::string& id);
 
