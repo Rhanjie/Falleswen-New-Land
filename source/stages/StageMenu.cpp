@@ -14,7 +14,7 @@ void StageMenu::start() {
 
     //TODO: Only for tests, change and move code later
 
-    int backgroundLayersNumber = 9;
+    int backgroundLayersNumber = 10;
     for (int i = 0; i < backgroundLayersNumber; i++) {
         sf::Vector2f scrollingSpeed = sf::Vector2f(0.06f * (i + 1), 0.06f * (i + 1));
         BackgroundLayer* newLayer = new BackgroundLayer("background_" + std::to_string(i), sf::Vector2f(0, -10.0f), scrollingSpeed);

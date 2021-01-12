@@ -1,6 +1,6 @@
 #include "BackgroundLayer.h"
 
-BackgroundLayer::BackgroundLayer(std::string textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
+BackgroundLayer::BackgroundLayer(const std::string& textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
     this->offset = offset;
     this->scrollingSpeed = scrollingSpeed;
 
@@ -11,26 +11,10 @@ BackgroundLayer::BackgroundLayer(std::string textureId, sf::Vector2f offset, sf:
 }
 
 void BackgroundLayer::setSize(sf::Vector2f viewSize) {
-    shape.setSize(sf::Vector2f(viewSize.x * 1.5, viewSize.y * 1.5));
+    shape.setSize(sf::Vector2f(viewSize.x * 1.6, viewSize.y * 1.6));
 
     sf::Vector2f size = sf::Vector2f(shape.getGlobalBounds().width, shape.getGlobalBounds().height);
     shape.setOrigin(size.x / 2.0f, size.y / 2.0f);
-
-    /*sf::Vector2f scaleFactor = sf::Vector2f();
-
-    //if (sprite.getTextureRect().width <= viewSize.x) {
-        scaleFactor.x = sprite.getGlobalBounds().width / viewSize.x;
-    //}
-
-    //if (sprite.getTextureRect().height <= viewSize.y) {
-        scaleFactor.y = sprite.getGlobalBounds().height / viewSize.y;
-    //}
-
-    if (scaleFactor != sf::Vector2f()) {
-        std::cout << scaleFactor.x << " , " << scaleFactor.y << "\n";
-
-        sprite.setScale(scaleFactor.x / sprite.getScale().x, scaleFactor.y / sprite.getScale().y);
-    }*/
 }
 
 void BackgroundLayer::setPosition(sf::Vector2f viewSize) {
