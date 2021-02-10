@@ -39,6 +39,8 @@ public:
     bool isEnableDebugCamera() const;
 
     int32_t ShouldDiscardInput();
+
+    void PushMessage(const char* message);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -69,6 +71,16 @@ private:
 
     std::vector<BuildMenuItem>unlocked_items;
     int32_t ResearchWndOpen = 0;
+
+    // message log
+    typedef struct
+    {
+        static constexpr int32_t MAX_SIZE = 256;
+        char data[MAX_SIZE] = "";
+        double timestamp = 0.0f;
+    } MessageLogLine;
+    double ElapsedTime = 0.0f;
+    std::vector<MessageLogLine>MsgLines;
 };
 
 #endif //IZOGAME_HUD_H

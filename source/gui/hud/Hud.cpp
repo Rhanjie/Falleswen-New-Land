@@ -2,6 +2,14 @@
 
 #include <time.h>
 
+static float Lerp(float a, float b, float t)
+{
+    float result = t <= 0.0f ? a :
+        t >= 1.0f ? b :
+        (a * (1.0f - t) + b * t);
+    return result;
+}
+
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window)
 {
@@ -227,6 +235,14 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.Tooltip("You can press shift + WASD to move it around!");
         y += adv;
 
+        if (GUI.Button(x, y, w, h, "push message")) {
+            static int32_t index = 0;
+            char message[64] = "";
+            sprintf(message, "message %i", index++);
+            PushMessage(message);
+        }
+        y += adv;
+
         GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
         y += adv;
 
@@ -327,6 +343,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 strftime(line, 0x200, "> (%H:%M:%S)", tm_info);
                 strcat(line, buffer);
                 strcpy(TerminalLines[LineCount++], line);
+                PushMessage(line);
             }
 
             memset(buffer, 0, 256);
@@ -336,7 +353,70 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
+    // messagelog
+    {
+        static constexpr float MESSAGE_LIFETIME = 5.0f;
+        const float FADEIN = 0.5f;
+        const float FADEOUT = 1.0f;
+
+        ElapsedTime += deltaTime;
+        while (MsgLines.size() > 0)
+        {
+            MessageLogLine* line = MsgLines.begin()._Ptr;
+            if (ElapsedTime - line->timestamp >= MESSAGE_LIFETIME)
+            {
+                MsgLines.erase(MsgLines.begin());
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        if (GUI.BeginWindow(
+            "log",
+            sf::FloatRect(5.0f, 25.0f, 300.0f, 128.0f),
+            Transparent))
+        {
+            sf::FloatRect view = GUI.GetWindowRect();
+            GUI.BeginView(0.0f, 0.0f, 300.0f, 128.0f, 0.0f);
+            float line_height = 18.0f; // GetFontHeight
+            float y = view.height - line_height;
+            MessageLogLine* lines = MsgLines.begin()._Ptr;
+            for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
+            {
+                MessageLogLine* line = lines + index;
+                char message[256] = "";
+                float t = ElapsedTime - line->timestamp;
+                float a = t > MESSAGE_LIFETIME - FADEOUT ?
+                    Lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
+                    Lerp(0.0f, 1.0f, (t / FADEIN));
+                GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
+                    sf::Color(255, 255, 255, (sf::Uint8)floorf(a*255.0f)));
+                y -= line_height;
+            }
+            GUI.EndView();
+            GUI.EndWindow();
+        }
+    }
+
     GUI.End();
+}
+
+void Hud::PushMessage(const char* message)
+{
+    MsgLines.push_back(MessageLogLine());
+    MessageLogLine* line = &MsgLines.back();
+    line->timestamp = ElapsedTime;
+    size_t size = strlen(message);
+    if (size < MessageLogLine::MAX_SIZE)
+    {
+        strcpy(line->data, message);
+    }
+    else
+    {
+        sprintf(line->data, "MESSAGE TOO LONG");
+    }
 }
 
 void Hud::SetupDefaultTheme() {

@@ -182,6 +182,7 @@ namespace Interface {
         // If you want to avoid passing down coordinates manually,
         // check out the automatic equivalents in the "6. Layouting" section.
 
+        void Text(sf::FloatRect position, const char* text, sf::Color color);
         void Text(sf::FloatRect position, const char *text);
         void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
