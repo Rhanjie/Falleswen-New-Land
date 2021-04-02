@@ -360,16 +360,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         const float FADEOUT = 1.0f;
 
         ElapsedTime += deltaTime;
-        while (MsgLines.size() > 0)
+        if (MsgLines.size() > 0)
         {
             MessageLogLine* line = MsgLines.begin()._Ptr;
             if (ElapsedTime - line->timestamp >= MESSAGE_LIFETIME)
             {
                 MsgLines.erase(MsgLines.begin());
-            }
-            else
-            {
-                break;
             }
         }
 
