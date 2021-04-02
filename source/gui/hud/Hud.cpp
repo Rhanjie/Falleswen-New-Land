@@ -16,6 +16,11 @@ Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     isMapHovered = 0;
 }
 
+static void PushMessageForLua(Hud* hud, const char* message)
+{
+    hud->PushMessage(message);
+}
+
 void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
 {
     font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
@@ -55,6 +60,9 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
             }
         }
     }
+
+    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
+        "PushMessage", &Hud::PushMessage);
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {

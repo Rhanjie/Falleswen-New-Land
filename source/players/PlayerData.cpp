@@ -96,7 +96,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
 
     if (success) {
-        building->init();
+        building->init(hudHandle);
         buildings.emplace_back(building);
 
         std::string type = building->getType();

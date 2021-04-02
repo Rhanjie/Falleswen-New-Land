@@ -183,7 +183,7 @@ void Map::generatePlants() {
                 objects.insert(std::make_pair(uniqueId, new MapObject(id, uniqueId,
                         ResourceManager::getTexture(id), position, this, tileVector, true, isSynchronized)));
 
-                objects[uniqueId]->init();
+                objects[uniqueId]->init(hud);
             }
 
             /** Objects and plants **/

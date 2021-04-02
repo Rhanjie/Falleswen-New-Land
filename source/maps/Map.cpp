@@ -163,8 +163,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder)));
 
-            objects[uniqueId]->init();
-
+            objects[uniqueId]->init(hud);
             return;
         }
 
@@ -177,7 +176,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
                 ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
 
-        objects[uniqueId]->init();
+        objects[uniqueId]->init(hud);
     }
 }
 

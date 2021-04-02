@@ -13,7 +13,7 @@ public:
                 Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
     ~MapBuilding() override;
 
-    void init() override;
+    void init(Hud *hud) override;
     void update(bool exactUpdate) override;
     void drawUI(Interface::UserInterface *userInterface);
 
