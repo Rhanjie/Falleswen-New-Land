@@ -125,8 +125,8 @@ void Map::generate() {
 
 //TODO: Refactor this method
 void Map::generatePlants() {
-    for (auto& object : objects)
-        delete object.second;
+    /*for (auto& object : objects)
+        delete object.second;*/
 
     objects.clear();
 

@@ -50,7 +50,7 @@ private:
 
 	void drawCameraRegion();
 	void updateCamera();
-    void updatePauseMenu(GameManager &gameManager);
+    bool updatePauseMenu(GameManager &gameManager);
 
 	struct {
         Camera camera;

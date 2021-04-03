@@ -19,6 +19,7 @@ protected:
     sf::Event event;
 
     bool isActive = true;
+    bool stageChanged = false;
 
     explicit Stage(sf::RenderWindow* window);
 };

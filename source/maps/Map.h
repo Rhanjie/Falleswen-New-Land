@@ -27,6 +27,7 @@ public:
     void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();
+    void reset();
 
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);

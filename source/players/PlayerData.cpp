@@ -221,9 +221,9 @@ Map *PlayerData::getMapHandle() {
 }
 
 void PlayerData::reset() {
-    for (const auto& warrior : warriors) {
+    /*for (const auto& warrior : warriors) {
         delete warrior.second;
-    }
+    }*/
 
     buildings.clear();
     humans.clear();

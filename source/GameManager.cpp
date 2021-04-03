@@ -19,7 +19,7 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 	{
 		GameplayOptions options = {};
 		options.mapSize = Map::SMALL;
-		options.terrainType = Map::CONTINENTS;
+		options.terrainType = Map::LAKES;
 		options.resourcesNum = Map::LITTLE;
 
 		this->switchToGameplay(options);

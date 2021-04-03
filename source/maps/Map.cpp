@@ -111,6 +111,19 @@ void Map::render(sf::RenderWindow &window) {
     }
 }
 
+void Map::reset() {
+    for (auto tile : tiles) {
+        tile.setObjectOnTile(nullptr);
+    }
+
+    tiles.clear();
+
+    for (auto& object : objects)
+        delete object.second;
+
+    objects.clear();
+}
+
 /**
  * Check if object is visible
  * @param sf::Vector2i objPos

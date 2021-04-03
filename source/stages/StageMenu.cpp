@@ -10,6 +10,7 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 }
 
 void StageMenu::start() {
+    stageChanged = false;
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
     //TODO: Only for tests, change and move code later

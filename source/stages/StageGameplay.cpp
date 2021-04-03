@@ -40,6 +40,8 @@ void StageGameplay::start() {
 }
 
 void StageGameplay::exit() {
+    map.reset();
+
     for (EnemyPlayer* enemy : enemies) {
         enemy->reset();
 
@@ -158,7 +160,11 @@ void StageGameplay::serve(GameManager &gameManager) {
 }
 
 void StageGameplay::updateSection(GameManager &gameManager) {
-    this->updatePauseMenu(gameManager);
+    if (this->updatePauseMenu(gameManager)) {
+        stageChanged = true;
+        
+        return;
+    }
 
     sf::Vector2f cameraCenter = camera.getCenter();
 
@@ -189,6 +195,10 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 }
 
 void StageGameplay::renderSection() {
+    if (stageChanged) {
+        return;
+    }
+
     window->clear(sf::Color(0, 150, 255));
 
     map.render(*window);
@@ -211,7 +221,7 @@ void StageGameplay::renderSection() {
 }
 
 void StageGameplay::resetGameState() {
-
+    stageChanged = false;
 }
 
 void StageGameplay::updateCamera() {
@@ -255,7 +265,7 @@ void StageGameplay::drawCameraRegion() {
         window->draw(shape);
     }
 }
-void StageGameplay::updatePauseMenu(GameManager &gameManager) {
+bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     switch (hud.getMenuButtonStatus()) {
         case Hud::SAVE:
             //gameManager.save("name")
@@ -265,11 +275,14 @@ void StageGameplay::updatePauseMenu(GameManager &gameManager) {
             break;
         case Hud::MAIN_MENU:
             gameManager.switchToMenu();
-            break;
+
+            return true;
         case Hud::EXIT:
             window->close();
             break;
         default:
             break;
     }
+
+    return false;
 }
