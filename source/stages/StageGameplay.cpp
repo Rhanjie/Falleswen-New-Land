@@ -153,19 +153,16 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        this->updateSection(gameManager);
+        if (this->updatePauseMenu(gameManager)) {
+            return;
+        }
 
+        this->updateSection(gameManager);
         this->renderSection();
     }
 }
 
 void StageGameplay::updateSection(GameManager &gameManager) {
-    if (this->updatePauseMenu(gameManager)) {
-        stageChanged = true;
-        
-        return;
-    }
-
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -195,10 +192,6 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 }
 
 void StageGameplay::renderSection() {
-    if (stageChanged) {
-        return;
-    }
-
     window->clear(sf::Color(0, 150, 255));
 
     map.render(*window);
@@ -221,7 +214,6 @@ void StageGameplay::renderSection() {
 }
 
 void StageGameplay::resetGameState() {
-    stageChanged = false;
 }
 
 void StageGameplay::updateCamera() {
