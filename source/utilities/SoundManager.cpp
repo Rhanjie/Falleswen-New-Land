@@ -65,12 +65,12 @@ void SoundManager::loadNewMusic(std::vector<std::string> &titles) {
         songs.clear();
     }
 
-    if (titles.size() == 0) {
+    if (titles.empty()) {
         return;
     }
 
-    for (int i = 0; i < titles.size(); i++) {
-        sf::Music* song = &ResourceManager::getSong(titles[i]);
+    for (auto& title : titles) {
+        sf::Music* song = &ResourceManager::getSong(title);
 
         songs.emplace_back(song);
     }
@@ -90,7 +90,10 @@ void SoundManager::update() {
     while (sound != playingSounds.end()) {
         (*sound)->stop();
 
+        auto tempPointer = *sound;
         sound = playingSounds.erase(sound);
+
+        delete tempPointer;
         Logger::debug("A sound deleted");
     }
 
@@ -116,9 +119,18 @@ void SoundManager::clearAll() {
 
     for (auto playingSound : playingSounds) {
         playingSound->stop();
+
+        delete playingSound;
     }
 
     playingSounds.clear();
+
+    auto &songs = instance.songs;
+    if (!songs.empty()) {
+        songs.front()->stop();
+
+        songs.clear();
+    }
 }
 
 void SoundManager::registerForLua() {

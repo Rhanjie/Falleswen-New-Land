@@ -155,10 +155,11 @@ Hash UserInterface::GetHash(const void* data, size_t length) {
     return result;
 }
 
-Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name) {
+Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name, sf::Keyboard::Key key) {
     assert(WindowCount < MaxWindowCount);
     Window *result = WindowList + WindowCount++;
     result->Name = name;
+    result->Key = key;
     result->OutlineThickness = 2.0f;
     result->TitlebarHeight = 18.0f;
     result->ClientArea = position;
@@ -243,13 +244,13 @@ void UserInterface::DeinitializeWindow(void)
     Wnd = 0;
 }
 
-int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style) {
+int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key) {
     assert(!Wnd);
 
     // NOTE Early out and initialization stuff.
     Wnd = FindWindow(name);
     if (!Wnd) {
-        Wnd = CreateWindow(rect, name);
+        Wnd = CreateWindow(rect, name, key);
     }
 
     if (Wnd->Closed) {
@@ -273,7 +274,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     sf::Color border_color = sf::Color(64, 64, 64);
 
     if (style & WindowStyle::Transparent) {
-        Wnd->ClientArea.top = rect.top;
+        Wnd->ClientArea = rect;
         goto end;
     }
 
@@ -427,7 +428,7 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
         CmdBuffer.PushClipRect(GetItemPosition(view->Position).GetRectangle());
 
         //TODO: Only for debug purposes
-        Image(view->Position, 0, sf::Color(36, 36, 36));
+        Image(view->Position, 0, sf::Color(32, 32, 32));
     }
 
     ViewStackIndex++;
@@ -470,8 +471,10 @@ void UserInterface::Text(sf::FloatRect position, const char* text) {
     Window *window = Wnd;
     position = window->ClientToScreen(position);
 
+    float charSize = position.width != 0 ? position.width : CharacterSize;
+
     CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, CharacterSize, Font);
+    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, charSize, Font);
 }
 
 void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) {
@@ -740,7 +743,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
         size_t str_length = strlen(buffer);
         Caret = Caret < 0 ? 0 : Caret > str_length ? str_length : Caret;
 
-        if (PressedKey == sf::Keyboard::Enter)
+        if (PressedKey == sf::Keyboard::Return)
         {
             result = 1;
             Caret = 1;
@@ -929,7 +932,7 @@ int32_t UserInterface::ShouldDiscardMouseInput() {
     return result;
 }
 
-int32_t UserInterface::ShouldDiscardTextInput(void)
+int32_t UserInterface::ShouldDiscardTextInput()
 {
     int32_t result = ActiveEditBox != 0;
     return result;
@@ -957,10 +960,14 @@ Rect UserInterface::GetItemPosition(Rect r) {
     return r;
 }
 
-sf::Vector2f UserInterface::GetTextSize(const char* string) {
+sf::Vector2f UserInterface::GetTextSize(const char* string, int32_t characterSize) {
+    if (characterSize == 0) {
+        characterSize = CharacterSize;
+    }
+
     sf::Text text;
     text.setString(string);
-    text.setCharacterSize(CharacterSize);
+    text.setCharacterSize(characterSize);
     text.setFont(*Font);
     
     sf::Vector2f result;
@@ -989,6 +996,9 @@ void UserInterface::AutoText(const char* text) {
     r.SetSize(GetTextSize(text));
     r.SetPosition(Wnd->At);
     Wnd->At.x += r.w;
+
+    r.w = 0;
+    r.h = 0;
 
     Text(r.GetRectangle(), text);
 }

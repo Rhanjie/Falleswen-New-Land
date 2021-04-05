@@ -2,7 +2,7 @@
 #include "../GameManager.h"
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Red, 100, &map, &hud)
+    , player(sf::Color::Blue, 100, &map, &hud)
     , map(&player, &hud)
     , hud(*window, *window) {
 
@@ -30,15 +30,28 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    hud.init(map, window->getSize(), player);
+    hud.init(&player, window->getSize(), player);
+    player.setObjectToBuild("cityHall");
 
-    map.getInteraction().setChosenObject("cityHall");
+    map.update(fixedMousePosition, camera.getView());
+    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map));
 
     Logger::debug("Stage changed to gameplay!");
 }
 
 void StageGameplay::exit() {
+    map.reset();
 
+    for (EnemyPlayer* enemy : enemies) {
+        enemy->reset();
+
+        delete enemy;
+    }
+
+    enemies.clear();
+    player.reset();
+
+    SoundManager::clearAll();
 }
 
 void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
@@ -51,8 +64,11 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
     while (window->pollEvent(event)) {
         hud.processEvent(event);
 
-        if (event.type == sf::Event::Closed)
+        if (event.type == sf::Event::Closed) {
+            SoundManager::clearAll();
+
             window->close();
+        }
 
         if (event.type == sf::Event::LostFocus)
             isActive = false;
@@ -77,14 +93,10 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            MapInteraction& interaction = map.getInteraction();
-
-            bool isHudInteracted = hud.interact(map, windowMousePosition);
+            UserInteraction& interaction = player.getInteraction();
 
             if (!hud.ShouldDiscardInput()) {
-                if (isHudInteracted == false) {
-                    (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
-                }
+                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
 
                 if (event.type == sf::Event::MouseButtonPressed) {
                     if (event.mouseButton.button == sf::Mouse::Left) {
@@ -102,6 +114,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         interaction.setSelectionMode(false);
                         interaction.setChosenObject("");
                         player.clearChosenWarriors();
+
+                        map.clearObjectInfo();
                     }
                 }
 
@@ -120,16 +134,14 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                             player.giveGoToOrder(clickedTile);
                         }
 
-                        else if (!hud.interact(map, windowMousePosition)) {
-                            map.interact(player);
-                        }
+                        else player.interact();
 
                         interaction.setSelectionMode(false);
                     }
 
                     if (event.mouseButton.button == sf::Mouse::Right) {
-                        MapObject *object = map.getChosenObject();
-                        if (object) {
+                        MapObject *object = player.getChosenObject();
+                        if (object != nullptr && object->getType() != "cityHall") {
                             interaction.setChosenObject(object->getType());
                         }
                     }
@@ -141,15 +153,16 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        this->updateSection(gameManager);
+        if (this->updatePauseMenu(gameManager)) {
+            return;
+        }
 
+        this->updateSection(gameManager);
         this->renderSection();
     }
 }
 
 void StageGameplay::updateSection(GameManager &gameManager) {
-    this->updatePauseMenu(gameManager);
-
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -160,13 +173,20 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
-    MapInteraction& interaction = map.getInteraction();
+    UserInteraction& interaction = player.getInteraction();
     if (interaction.isSelectionMode()) {
         interaction.setSecondMousePosition(fixedMousePosition);
     }
 
     this->updateCamera();
     player.update();
+    player.updateMouse(fixedMousePosition);
+
+    for (auto& enemy : enemies) {
+        enemy->update();
+        enemy->updateAI();
+    }
+
     map.update(fixedMousePosition, camera.getView());
     SoundManager::update();
 }
@@ -194,7 +214,6 @@ void StageGameplay::renderSection() {
 }
 
 void StageGameplay::resetGameState() {
-
 }
 
 void StageGameplay::updateCamera() {
@@ -238,7 +257,7 @@ void StageGameplay::drawCameraRegion() {
         window->draw(shape);
     }
 }
-void StageGameplay::updatePauseMenu(GameManager &gameManager) {
+bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     switch (hud.getMenuButtonStatus()) {
         case Hud::SAVE:
             //gameManager.save("name")
@@ -248,11 +267,14 @@ void StageGameplay::updatePauseMenu(GameManager &gameManager) {
             break;
         case Hud::MAIN_MENU:
             gameManager.switchToMenu();
-            break;
+
+            return true;
         case Hud::EXIT:
             window->close();
             break;
         default:
             break;
     }
+
+    return false;
 }
