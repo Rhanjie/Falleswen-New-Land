@@ -1,5 +1,5 @@
 tree = {
-    colorVariation = {50, 50, 50},
+    --colorVariation = {50, 50, 50},
     textureType = "multi",
     rows = 4,
     maxColumns = 1,
