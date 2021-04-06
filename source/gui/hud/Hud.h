@@ -12,6 +12,13 @@
 
 #include "../../userInterface/UserInterface.h"
 
+struct MessageLogLine
+{
+    static constexpr int32_t MAX_SIZE = 256;
+    char data[MAX_SIZE] = "";
+    double timestamp = 0.0f;
+};
+
 class Map;
 class Hud {
 public:
@@ -73,12 +80,6 @@ private:
     int32_t ResearchWndOpen = 0;
 
     // message log
-    typedef struct
-    {
-        static constexpr int32_t MAX_SIZE = 256;
-        char data[MAX_SIZE] = "";
-        double timestamp = 0.0f;
-    } MessageLogLine;
     double ElapsedTime = 0.0f;
     std::vector<MessageLogLine>MsgLines;
 };
