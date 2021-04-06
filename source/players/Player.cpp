@@ -83,7 +83,7 @@ void Player::chooseWarriorsUnderSelection(sf::FloatRect rect) {
 
             chosenWarriors[id] = warrior;
 
-            SoundManager::playRelativeSound("warrior_select_1", 0.0f);
+            //SoundManager::playRelativeSound("warrior_select_1", 0.0f);
         }
     }
 }

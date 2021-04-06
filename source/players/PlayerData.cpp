@@ -147,21 +147,39 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
 
     auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
     if (building != nullptr) {
-        auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
-
-        marchOrder->setBehaviourIfSuccess([unit]() {
-            unit->finishCurrentTask();
-        });
-
-        marchOrder->setBehaviourIfFail([unit]() {
-            unit->finishCurrentTask();
-        });
-
-        unit->defineTaskGoTo("marchOrder", *marchOrder);
-        unit->changeTask("marchOrder");
+        registerBasicTasks(unit, building->getLowestTile()->getIndex());
     }
 
     warriors[uniqueId] = unit;
+}
+
+void PlayerData::registerBasicTasks(Human* executor, int index) {
+    auto marchOrder = new TaskGoTo("marchOrder", executor, index, "walk");
+
+    marchOrder->setBehaviourIfSuccess([executor]() {
+        executor->finishCurrentTask();
+    });
+
+    marchOrder->setBehaviourIfFail([executor]() {
+        executor->finishCurrentTask();
+
+        executor->changeTask("marchOrder");
+    });
+
+    //TODO: Add attack task
+    auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+
+    marchOrder->setBehaviourIfSuccess([executor]() {
+        executor->finishCurrentTask();
+        });
+
+    marchOrder->setBehaviourIfFail([executor]() {
+        executor->finishCurrentTask();
+
+        executor->changeTask("marchOrder");
+        });
+
+    executor->defineTaskGather("attackOrder", *attackOrder);
 }
 
 void PlayerData::addMoney(int money) {
@@ -285,6 +303,37 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
     }
 
     return true;
+}
+
+bool PlayerData::giveAttackOrder(MapBuilding* building) {
+    if (building != nullptr) {
+        return false;
+    }
+
+    if (chosenWarriors.empty()) {
+        return false;
+    }
+
+    for (auto const& [id, warrior] : chosenWarriors) {
+        //TODO: Add range
+
+        MapTile* tile = building->getLowestTile();
+        if (warrior->getLowestTile()->getIndex() == tile->getIndex()) {
+            warrior->changeTask("attackOrder");
+
+            SoundManager::playRelativeSound("warrior_2", 0.0f);
+        }
+
+        else {
+            auto task = warrior->getTask("marchOrder");
+            auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
+
+            int index = tile->getIndex();
+            marchTask->setIndex(index);
+            marchTask->setPosition(tile->getCenterPosition());
+            warrior->changeTask("marchOrder");
+        }
+    }
 }
 
 void PlayerData::levelUpBuildings(const std::string &type) {

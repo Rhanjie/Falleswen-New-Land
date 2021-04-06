@@ -18,7 +18,7 @@ farm = {
     buildTime = 0,
     workerType = "farmer",
 
-    init = function(building, owner)
+    init = function(building, owner, hud)
         local worker = building:createWorker()
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
@@ -89,7 +89,7 @@ farm = {
         worker:changeTask("backToWork")
     end,
 
-    update = function(building, worker, owner)
+    update = function(building, worker, owner, hud)
         if building.worker ~= nil and building.worker.isIdle then
             if building.occupiedSpace >= building.capacity then
                 building.worker:changeTask("backToStockpile")

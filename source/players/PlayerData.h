@@ -52,6 +52,7 @@ public:
     void removeHuman(const std::string& id);
 
     void addWarrior(const std::string& type, MapBuilding* building);
+    void registerBasicTasks(Human* executor, int index);
 
     void levelUpBuildings(const std::string& type = "");
     void updateEfficiency(const std::string& type, int value);
@@ -70,6 +71,7 @@ public:
     void setChosenObject(MapObject* object);
 
     bool giveGoToOrder(MapTile* tile);
+    bool giveAttackOrder(MapBuilding* building);
 
 protected:
     //MessageLog messageLog;
