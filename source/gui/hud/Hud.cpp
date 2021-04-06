@@ -4,6 +4,14 @@
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
 
+static float Lerp(float a, float b, float t)
+{
+    float result = t <= 0.0f ? a :
+        t >= 1.0f ? b :
+        (a * (1.0f - t) + b * t);
+    return result;
+}
+
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window) {
     isMapHovered = 0;
