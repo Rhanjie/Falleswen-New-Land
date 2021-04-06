@@ -3,14 +3,7 @@
 
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
-
-static float Lerp(float a, float b, float t)
-{
-    float result = t <= 0.0f ? a :
-        t >= 1.0f ? b :
-        (a * (1.0f - t) + b * t);
-    return result;
-}
+#include "../../shared.h"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window) {
@@ -392,8 +385,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 char message[256] = "";
                 float t = ElapsedTime - line->timestamp;
                 float a = t > MESSAGE_LIFETIME - FADEOUT ?
-                    Lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
-                    Lerp(0.0f, 1.0f, (t / FADEIN));
+                    lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
+                    lerp(0.0f, 1.0f, (t / FADEIN));
                 GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
                     sf::Color(255, 255, 255, (sf::Uint8)floorf(a*255.0f)));
                 y -= line_height;
