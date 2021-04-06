@@ -38,7 +38,6 @@ public:
     std::string getDesc();
     std::string getFullDesc();
     MapTile* getEntranceTile();
-    PlayerData* getOwner();
 
     int getHp();
 

@@ -65,12 +65,12 @@ void SoundManager::loadNewMusic(std::vector<std::string> &titles) {
         songs.clear();
     }
 
-    if (titles.empty()) {
+    if (titles.size() == 0) {
         return;
     }
 
-    for (auto& title : titles) {
-        sf::Music* song = &ResourceManager::getSong(title);
+    for (int i = 0; i < titles.size(); i++) {
+        sf::Music* song = &ResourceManager::getSong(titles[i]);
 
         songs.emplace_back(song);
     }

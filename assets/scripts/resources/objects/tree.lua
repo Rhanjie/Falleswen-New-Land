@@ -3,7 +3,7 @@ tree = {
     textureType = "multi",
     rows = 4,
     maxColumns = 1,
-    positionDiffY = 4,
+    positionDiffY = 6,
 
     objectType = "plant",
     growMinTime = 10,
@@ -12,7 +12,7 @@ tree = {
     rotationPower = 1.2,
     rotationRandomize = true,
 
-    buildBlock = true,
+    buildBlock = false,
     movingBlock = true,
 
     useShadow = true,

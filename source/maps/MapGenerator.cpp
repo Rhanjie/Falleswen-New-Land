@@ -1,10 +1,14 @@
 #include <cmath>
 #include "Map.h"
 #include "../utilities/external/Noise.h"
-#include "../players/Player.h"
 
-//TODO: Refactor this method
+/**
+ * Generating tiles on the map
+ */
 void Map::generate() {
+    chosenTiles.clear();
+    chosenObject = nullptr;
+
     for (auto tile : tiles) {
         tile.setObjectOnTile(nullptr);
     }
@@ -125,8 +129,8 @@ void Map::generate() {
 
 //TODO: Refactor this method
 void Map::generatePlants() {
-    /*for (auto& object : objects)
-        delete object.second;*/
+    for (auto& object : objects)
+        delete object.second;
 
     objects.clear();
 
@@ -135,7 +139,7 @@ void Map::generatePlants() {
     sf::Vector2f position;
 
     unsigned short random;
-    unsigned short probability[4];
+    unsigned short probability[3];
 
     int index = 0;
 
@@ -153,7 +157,6 @@ void Map::generatePlants() {
             type = tile->getType();
             position.y -= tile->getHeight();
 
-<<<<<<< HEAD
             /** Flowers and details **/
             id = "";
             random = (unsigned short) randInt(100);
@@ -183,29 +186,23 @@ void Map::generatePlants() {
                 objects[uniqueId]->init(hud);
             }
 
-=======
->>>>>>> master
             /** Objects and plants **/
             id = "";
 
-            //TODO: Move to lua scripts
             switch (resourcesNum) {
                 case LITTLE: {
                     if (type == "grass") {
                         probability[0] = 5;
                         probability[1] = 2;
                         probability[2] = 2;
-                        probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 5;
                         probability[2] = 5;
-                        probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
                         probability[1] = 0;
                         probability[2] = 0;
-                        probability[3] = 0;
                     }
 
                     break;
@@ -216,17 +213,14 @@ void Map::generatePlants() {
                         probability[0] = 20;
                         probability[1] = 5;
                         probability[2] = 5;
-                        probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 10;
                         probability[2] = 2;
-                        probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
                         probability[1] = 0;
                         probability[2] = 0;
-                        probability[3] = 0;
                     }
 
                     break;
@@ -237,24 +231,20 @@ void Map::generatePlants() {
                         probability[0] = 40;
                         probability[1] = 10;
                         probability[2] = 10;
-                        probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 20;
                         probability[2] = 5;
-                        probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
                         probability[1] = 0;
                         probability[2] = 0;
-                        probability[3] = 0;
                     }
 
                     break;
                 }
             }
 
-            //TODO: Move to lua scripts
             random = (unsigned short) randInt(100);
             if (random < probability[0])
                 id = "tree";
@@ -265,13 +255,9 @@ void Map::generatePlants() {
             else if (random <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
 
-            else if (random <= probability[0] + probability[1] + probability[2] + probability[3])
-                id = "flowers" + std::to_string(randInt(1,6));
-
             if (this->type == Map::DESERT) {
-                if (type == "sand" && randInt(100) < 5) {
+                if (type == "sand" && randInt(100) < 5)
                     id = "cactus";
-                }
             }
 
             if (!id.empty()) {

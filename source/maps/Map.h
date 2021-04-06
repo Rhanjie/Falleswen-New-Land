@@ -7,6 +7,9 @@
 #include "../utilities/graphics/ResourceManager.h"
 #include "../utilities/graphics/ExColor.h"
 
+#include "../players/PlayerData.h"
+
+#include "MapInteraction.h"
 #include "tiles/MapTile.h"
 #include "objects/MapObject.h"
 #include "objects/MapGrowablePlant.h"
@@ -14,7 +17,6 @@
 #include "Shadow.h"
 
 class Hud;
-class Player;
 class Map {
 public:
     enum Size{SMALL, MEDIUM, BIG, VAST};
@@ -23,14 +25,15 @@ public:
     enum CheckType{RECT, WHOLE, SURFACE};
     static const int TILE_WIDTH = 64, TILE_HEIGHT = 32;
 
-    Map(Player* player, Hud* hud);
+    Map(PlayerData* player, Hud* hud);
     void setOptions(Size size, Type type, ResourcesNum resourcesNum);
     void generate();
     void generatePlants();
-    void reset();
 
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderWindow &window);
+
+    void interact(PlayerData& owner);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
@@ -38,6 +41,8 @@ public:
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
+    MapTile* getLowestTile();
+    std::vector<MapTile*>* getChosenTiles();
 
     //void setChosenTile(std::string newId);
     //void setTile(const std::string newId, unsigned int index);
@@ -47,14 +52,19 @@ public:
     MapObject* getObject(sf::Vector2f position);
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
+    MapObject* getChosenObject();
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
+    void setChosenObject(MapObject* object);
 
+    void removeSelectedObject();
     void removeObject(const std::string &id);
 
     void clearObjectInfo();
 
+    MapInteraction &getInteraction();
+    PlayerData* getPlayer();
     Hud* getHud();
     sf::Vector2i getMapSize();
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
@@ -64,10 +74,15 @@ private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
+    MapInteraction mapInteraction;
+    PlayerData* player;
     Hud* hud;
 
     int firstIndex = 0;
     int lastIndex = 0;
+
+    std::vector<MapTile*>chosenTiles;
+    MapObject* chosenObject = nullptr;
 
     Size size = SMALL;
     Type type = CONTINENTS;
@@ -76,6 +91,8 @@ private:
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    void openObjectInfo();
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);

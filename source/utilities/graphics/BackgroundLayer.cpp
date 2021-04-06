@@ -1,38 +1,23 @@
 #include "BackgroundLayer.h"
 
-BackgroundLayer::BackgroundLayer(const std::string& textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
+BackgroundLayer::BackgroundLayer(std::string textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
     this->offset = offset;
     this->scrollingSpeed = scrollingSpeed;
 
-    shape.setTexture(&ResourceManager::getTexture(textureId));
-    sf::Vector2f size = sf::Vector2f(shape.getTextureRect().width, shape.getTextureRect().height);
+    sprite.setTexture(ResourceManager::getTexture(textureId));
+    sf::Vector2f size = sf::Vector2f(sprite.getTextureRect().width, sprite.getTextureRect().height);
 
-    shape.setOrigin(size.x / 2.0f, size.y / 2.0f);
-}
-
-void BackgroundLayer::setSize(sf::Vector2f viewSize) {
-    shape.setSize(sf::Vector2f(viewSize.x * 1.6, viewSize.y * 1.6));
-
-    sf::Vector2f size = sf::Vector2f(shape.getGlobalBounds().width, shape.getGlobalBounds().height);
-    shape.setOrigin(size.x / 2.0f, size.y / 2.0f);
+    sprite.setOrigin(size.x / 2.0f, size.y / 2.0f);
 }
 
 void BackgroundLayer::setPosition(sf::Vector2f viewSize) {
     float newPositionX = viewSize.x / 2.0f + offset.x + currentScroll.x;
     float newPositionY = viewSize.y / 2.0f + offset.y + currentScroll.y;
 
-    newPositionX = std::clamp(newPositionX, viewSize.x - shape.getOrigin().x, shape.getOrigin().x);
-    newPositionY = std::clamp(newPositionY, viewSize.y - shape.getOrigin().y, shape.getOrigin().y);
+    newPositionX = std::clamp(newPositionX, viewSize.x - sprite.getOrigin().x, sprite.getOrigin().x);
+    newPositionY = std::clamp(newPositionY, viewSize.y - sprite.getOrigin().y, sprite.getOrigin().y);
 
-    if (shape.getGlobalBounds().width <= viewSize.x) {
-        newPositionX = 0;
-    }
-
-    if (shape.getGlobalBounds().height <= viewSize.y) {
-        newPositionY = 0;
-    }
-
-    shape.setPosition(newPositionX, newPositionY);
+    sprite.setPosition(newPositionX, newPositionY);
 }
 
 void BackgroundLayer::updatePosition(sf::Vector2f viewSize, sf::Vector2f mousePosition) {
@@ -43,5 +28,5 @@ void BackgroundLayer::updatePosition(sf::Vector2f viewSize, sf::Vector2f mousePo
 }
 
 void BackgroundLayer::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    target.draw(shape);
+    target.draw(sprite);
 }

@@ -32,7 +32,8 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/gui/*"
     "${DIR_SOURCE}/gui/hud/*"
     "${DIR_SOURCE}/players/*"
-    "${DIR_SOURCE}/players/behaviours/*"
+    "${DIR_SOURCE}/people/*"
+    "${DIR_SOURCE}/people/test/*"
 )
 
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
@@ -44,12 +45,10 @@ include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
 target_link_libraries(${EXECUTABLE_NAME} stdc++fs)
 
 # SFML
+include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
 find_package(SFML COMPONENTS system window graphics network audio)
 if(SFML_FOUND)
     include_directories(${SFML_INCLUDE_DIR})
-    target_link_libraries(${EXECUTABLE_NAME} ${SFML_LIBRARIES})
-else()
-    include_directories("${CMAKE_CURRENT_LIST_DIR}/${SFML_ROOT}/include")
     target_link_libraries(${EXECUTABLE_NAME} ${SFML_LIBRARIES})
 endif()
 
@@ -58,7 +57,7 @@ find_package(OpenGL REQUIRED)
 target_link_libraries(${EXECUTABLE_NAME} ${OPENGL_LIBRARIES})
 
 # LUA
-find_package(Lua REQUIRED)
+find_package(Lua51 REQUIRED)
 if(LUA_FOUND)
     include_directories(${LUA_INCLUDE_DIR})
     target_link_libraries(${EXECUTABLE_NAME} ${LUA_LIBRARIES})

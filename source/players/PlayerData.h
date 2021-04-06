@@ -14,23 +14,19 @@ struct ModifiableData {
     float efficiency = 2;
 };
 
-class PlayerData: public sf::Drawable {
+class PlayerData {
 public:
-    PlayerData(sf::Color color, int money, Map* mapHandle);
+    PlayerData(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
 
-    virtual void interact();
-
-    virtual void update();
-    virtual void reset();
+    void update();
+    void reset();
 
     static void registerForLua();
-
-    virtual void addBasicBuildings();
-    virtual void addNewBuilding(const std::string& type);
 
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
+    void addBasicBuildings();
 
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
@@ -53,6 +49,7 @@ public:
 
     void levelUpBuildings(const std::string& type = "");
     void updateEfficiency(const std::string& type, int value);
+    void addNewBuilding(const std::string& type);
 
     sf::Color getColor();
     int getMoney() const;
@@ -61,12 +58,11 @@ public:
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
+    //MessageLog &getMessageLog();
 
-    MapTile* getLowestTile();
-    std::vector<MapTile*>* getChosenTiles();
-    MapObject* getChosenObject();
-    void setChosenObject(MapObject* object);
-
+    std::map<std::string, Human*> &getChosenWarriors();
+    void chooseWarriorsUnderSelection(sf::FloatRect rect);
+    void clearChosenWarriors();
     bool giveGoToOrder(MapTile* tile);
 
 protected:
@@ -77,16 +73,14 @@ protected:
 
     MapBuilding* cityHall = nullptr;
     Map* mapHandle = nullptr;
+    Hud* hudHandle = nullptr;
 
     std::map<std::string, Human*>humans;
     std::map<std::string, Human*>warriors;
 
     std::map<std::string, Human*>chosenWarriors;
+
     std::map<std::string, int>resources;
-
-    std::vector<MapTile*>chosenTiles;
-    MapObject* chosenObject = nullptr;
-
     int money = 0;
     int people = 0;
     int maxPeople = 5;

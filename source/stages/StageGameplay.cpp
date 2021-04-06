@@ -2,7 +2,7 @@
 #include "../GameManager.h"
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Blue, 100, &map, &hud)
+    , player(sf::Color::Red, 100, &map, &hud)
     , map(&player, &hud)
     , hud(*window, *window) {
 
@@ -30,27 +30,14 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    hud.init(&player, window->getSize(), player);
-    player.setObjectToBuild("cityHall");
+    hud.init(map, window->getSize(), player);
 
-    map.update(fixedMousePosition, camera.getView());
-    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map));
+    map.getInteraction().setChosenObject("cityHall");
 
     Logger::debug("Stage changed to gameplay!");
 }
 
 void StageGameplay::exit() {
-    map.reset();
-
-    for (EnemyPlayer* enemy : enemies) {
-        enemy->reset();
-
-        delete enemy;
-    }
-
-    enemies.clear();
-    player.reset();
-
     SoundManager::clearAll();
 }
 
@@ -93,10 +80,14 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            UserInteraction& interaction = player.getInteraction();
+            MapInteraction& interaction = map.getInteraction();
+
+            bool isHudInteracted = hud.interact(map, windowMousePosition);
 
             if (!hud.ShouldDiscardInput()) {
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                if (isHudInteracted == false) {
+                    (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                }
 
                 if (event.type == sf::Event::MouseButtonPressed) {
                     if (event.mouseButton.button == sf::Mouse::Left) {
@@ -134,13 +125,15 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                             player.giveGoToOrder(clickedTile);
                         }
 
-                        else player.interact();
+                        else if (!hud.interact(map, windowMousePosition)) {
+                            map.interact(player);
+                        }
 
                         interaction.setSelectionMode(false);
                     }
 
                     if (event.mouseButton.button == sf::Mouse::Right) {
-                        MapObject *object = player.getChosenObject();
+                        MapObject *object = map.getChosenObject();
                         if (object != nullptr && object->getType() != "cityHall") {
                             interaction.setChosenObject(object->getType());
                         }
@@ -153,16 +146,15 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
 void StageGameplay::serve(GameManager &gameManager) {
     if (isActive) {
-        if (this->updatePauseMenu(gameManager)) {
-            return;
-        }
-
         this->updateSection(gameManager);
+
         this->renderSection();
     }
 }
 
 void StageGameplay::updateSection(GameManager &gameManager) {
+    this->updatePauseMenu(gameManager);
+
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -173,20 +165,13 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
-    UserInteraction& interaction = player.getInteraction();
+    MapInteraction& interaction = map.getInteraction();
     if (interaction.isSelectionMode()) {
         interaction.setSecondMousePosition(fixedMousePosition);
     }
 
     this->updateCamera();
     player.update();
-    player.updateMouse(fixedMousePosition);
-
-    for (auto& enemy : enemies) {
-        enemy->update();
-        enemy->updateAI();
-    }
-
     map.update(fixedMousePosition, camera.getView());
     SoundManager::update();
 }
@@ -214,6 +199,7 @@ void StageGameplay::renderSection() {
 }
 
 void StageGameplay::resetGameState() {
+
 }
 
 void StageGameplay::updateCamera() {
@@ -257,7 +243,7 @@ void StageGameplay::drawCameraRegion() {
         window->draw(shape);
     }
 }
-bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
+void StageGameplay::updatePauseMenu(GameManager &gameManager) {
     switch (hud.getMenuButtonStatus()) {
         case Hud::SAVE:
             //gameManager.save("name")
@@ -267,14 +253,11 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
             break;
         case Hud::MAIN_MENU:
             gameManager.switchToMenu();
-
-            return true;
+            break;
         case Hud::EXIT:
             window->close();
             break;
         default:
             break;
     }
-
-    return false;
 }
