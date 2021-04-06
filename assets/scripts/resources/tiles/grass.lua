@@ -1,8 +1,8 @@
 grass = {
     customTextureName = "terrain",
-    colorBase = {41, 107, 72},
-    colorMin = {41, 107, 72},
-    colorMax = {39, 186, 54},
+    colorBase = {68, 86, 7},
+    colorMin = {68, 86, 7},
+    colorMax = {149, 188, 21},
     colorVariation = {20, 20, 20},
     colorReversed = true,
     colorHeightMultipler = 2.2,

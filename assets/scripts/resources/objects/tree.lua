@@ -1,7 +1,10 @@
 tree = {
-    --colorVariation = {50, 50, 50},
+    colorBase = {0, 0, 7},
+    colorMin = {0, 0, 7},
+    colorMax = {149, 255, 21},
+    colorVariation = {255, 255, 255},
     textureType = "multi",
-    rows = 4,
+    rows = 1,
     maxColumns = 1,
     positionDiffY = 4,
 
