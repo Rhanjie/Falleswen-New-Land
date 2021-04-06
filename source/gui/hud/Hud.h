@@ -60,7 +60,7 @@ private:
     Player* player = nullptr;
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
-    ResearchTree* researchTree = nullptr;
+    ResearchTree researchTree;
 
     bool debugMode = 0;
     bool enableDebugCamera = false;

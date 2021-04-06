@@ -29,8 +29,9 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     this->playerData = &playerData;
     this->player = player;
     this->target = nullptr;
-    this->researchTree = new ResearchTree();
-    this->researchTree->setPointersForLua(this->playerData);
+
+    researchTree.initialize();//this->researchTree = neww ResearchTree();
+    this->researchTree.setPointersForLua(this->playerData);
 
     unlocked_items.clear();
     pushBuildMenuItem("cityHall", "icon_cityhall");
@@ -207,18 +208,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
     {
-        for (auto const& [index, element] : researchTree->getElements())
+        std::map<std::string, ResearchElement>& elements = researchTree.getElements();
+        for (auto it = elements.begin(); it != elements.end(); it++)
         {
-            element->update(0.0f, GUI);
+            it->second.update(0.0f, GUI);
         }
 
-        ResearchElement *element = researchTree->getChosenElement();
+        ResearchElement *element = researchTree.getChosenElement();
         if (element)
         {
             GUI.Text(sf::FloatRect(8.0f, 5.0f, 15.0f, 0.0f), element->getDesc().c_str());
         }
 
-        researchTree->setChosenElement(0);
+        researchTree.setChosenElement(0);
 
         GUI.EndWindow();
     }
