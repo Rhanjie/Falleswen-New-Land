@@ -227,3 +227,7 @@ Human *MapBuilding::getWorker() {
 std::string MapBuilding::getFurtherDesc() {
     return furtherDesc;
 }
+
+PlayerData* MapBuilding::getOwner() {
+    return owner;
+}

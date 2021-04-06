@@ -12,11 +12,16 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
-    std::string textureIds[] = {"sky", "clouds", "mountains_1", "mountains_2", "mountains_3", "mountains_4"};
-    for (int i = 0; i < 6; i++) {
-        sf::Vector2f scrollingSpeed = sf::Vector2f(0.1f * (i + 1), 0.1f * (i + 1));
-        BackgroundLayer* newLayer = new BackgroundLayer(textureIds[i], sf::Vector2f(), scrollingSpeed);
+    //TODO: Only for tests, change and move code later
+
+    int backgroundLayersNumber = 10;
+    for (int i = 0; i < backgroundLayersNumber; i++) {
+        sf::Vector2f scrollingSpeed = sf::Vector2f(0.06f * (i + 1), 0.06f * (i + 1));
+        BackgroundLayer* newLayer = new BackgroundLayer("background_" + std::to_string(i), sf::Vector2f(0, -10.0f), scrollingSpeed);
+
+        newLayer->setSize(window->getView().getSize());
         newLayer->setPosition(window->getView().getSize());
+
         backgroundLayers.emplace_back(newLayer);
     }
 
@@ -28,6 +33,12 @@ void StageMenu::start() {
 
 void StageMenu::exit() {
     SoundManager::clearAll();
+
+    for (auto& backgroundLayer : backgroundLayers) {
+        delete backgroundLayer;
+    }
+
+    backgroundLayers.clear();
 }
 
 void StageMenu::pollEvent(GameManager &gameManager) {
@@ -49,6 +60,7 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             for (auto& backgroundLayer : backgroundLayers) {
                 sf::Vector2f viewPosition = window->getView().getSize();
 
+                backgroundLayer->setSize(viewPosition);
                 backgroundLayer->setPosition(viewPosition);
             }
         }
@@ -196,7 +208,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
     GUI.Begin((sf::Vector2f)sf::Mouse::getPosition(*window));
 
     sf::Vector2f windowSize = sf::Vector2f(window->getSize());
-    sf::Vector2f menuSize = sf::Vector2f(300.0f, 370.0f);
+    sf::Vector2f menuSize = sf::Vector2f(300.0f, 400.0f); //370
     sf::Vector2f centerPosition = sf::Vector2f(
             windowSize.x / 2 - menuSize.x / 2,
             windowSize.y / 2 - menuSize.y / 2
@@ -276,6 +288,11 @@ void StageMenu::drawMenu(GameManager &gameManager) {
             static char file_name[256] = "";
 
             y += adv;
+
+            elementRect = sf::FloatRect(centerX, y, 0, 0);
+
+            std::string fps = "FPS:" + std::to_string(DeltaTime::getFps());
+            GUI.Text(elementRect, fps.c_str());
         }
 
         if (menu == 1) {
@@ -319,6 +336,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
                 menu = 0;
             }
         }
+
         GUI.EndWindow();
     }
 

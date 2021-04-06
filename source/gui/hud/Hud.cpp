@@ -1,38 +1,25 @@
 #include "Hud.h"
-
 #include <time.h>
 
-static float Lerp(float a, float b, float t)
-{
-    float result = t <= 0.0f ? a :
-        t >= 1.0f ? b :
-        (a * (1.0f - t) + b * t);
-    return result;
-}
+#include "../../players/behaviours/UserInteraction.h"
+#include "../../players/Player.h"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
-    GUI(target, font), RenderWindow(window)
-{
+    GUI(target, font), RenderWindow(window) {
     isMapHovered = 0;
 }
 
-static void PushMessageForLua(Hud* hud, const char* message)
-{
-    hud->PushMessage(message);
-}
-
-void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
-{
+void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) {
     font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 
     this->SetupDefaultTheme();
 
     sf::Vector2u minimap_size = sf::Vector2u(210, 210);
     minimap.setMinimapSize(minimap_size);
-    minimap.generateImage(map, windowSize);
+    minimap.generateImage(*player->getMapHandle(), windowSize);
 
     this->playerData = &playerData;
-    this->map = &map;
+    this->player = player;
     this->target = nullptr;
     this->researchTree = new ResearchTree();
     this->researchTree->setPointersForLua(this->playerData);
@@ -46,9 +33,11 @@ void Hud::init(Map& map, sf::Vector2u windowSize, PlayerData &playerData)
     this->windowSize = windowSize;
     Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
 
+    //TODO: Need to create windows before close them
+    this->UpdateAndDraw(0.0f, sf::Vector2f(0, 0));
+
     Interface::WindowIterator it = GUI.GetWindowList();
-    for (int32_t index = 0; index < it.count; index++)
-    {
+    for (int32_t index = 0; index < it.count; index++) {
         Interface::Window *window = it.windows + index;
 
         int buttonAmount = 2;
@@ -179,7 +168,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         {
             if (GUI.AutoButton(item.name.c_str(), &item.texture))
             {
-                map->getInteraction().setChosenObject(item.name);
+                player->setObjectToBuild(item.name);
             }
 
             GUI.Tooltip(item.name.c_str());

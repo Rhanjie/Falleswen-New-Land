@@ -56,8 +56,6 @@ cityHall = {
     end,
 
     onDestroy = function(object, owner)
-        print("\"onDestroy\" activated!")
-
         -- GAME END
     end
 }

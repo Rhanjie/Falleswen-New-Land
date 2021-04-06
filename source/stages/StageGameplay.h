@@ -1,13 +1,15 @@
 #ifndef FALLESWEN_STAGEGAMEPLAY_H
 #define FALLESWEN_STAGEGAMEPLAY_H
 
+#include "sol.hpp"
+
 #include "Stage.h"
 #include "StageMenu.h"
 #include "../utilities/Camera.h"
 #include "../maps/Map.h"
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
-#include "sol.hpp"
+#include "../players/EnemyPlayer.h"
 
 struct GameplayOptions{
     Map::Size mapSize;
@@ -33,6 +35,8 @@ private:
     Map map;
     Hud hud;
 
+    std::vector<EnemyPlayer*> enemies;
+
     sf::View normalView;
 
     sf::Vector2f fixedMousePosition;
@@ -46,7 +50,7 @@ private:
 
 	void drawCameraRegion();
 	void updateCamera();
-    void updatePauseMenu(GameManager &gameManager);
+    bool updatePauseMenu(GameManager &gameManager);
 
 	struct {
         Camera camera;
