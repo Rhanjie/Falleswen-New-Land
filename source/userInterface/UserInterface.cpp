@@ -165,7 +165,7 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name, sf
     result->ClientArea = position;
     result->ID = NextWindowID++;
     result->SetPosition(sf::Vector2f(position.left, position.top));
-    
+
     MurmurHash3_x86_32(result->Name, strlen(result->Name), 0, &result->Hash);
     
     SortBuffer[WindowCount - 1].Wnd = result;
@@ -251,6 +251,10 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     Wnd = FindWindow(name);
     if (!Wnd) {
         Wnd = CreateWindow(rect, name, key);
+        if (style & WindowStyle::Modal) // close modal windows by default
+        {
+            Wnd->Closed = 1;
+        }
     }
 
     if (Wnd->Closed) {
@@ -342,6 +346,14 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
 
             if(style & WindowStyle::MinimizeButton)
             {
+                // zero-out scroll offset and restore it after drawing the buttons
+                // so that they don't move along with the scrollbar
+
+                sf::Vector2f scroll_offset = Wnd->ScrollOffset;
+                Wnd->ScrollOffset = sf::Vector2f(0.0f, 0.0f);
+
+                // draw close and minimize buttons
+
                 float padding = 2.0f;
                 float size = Wnd->TitlebarHeight - padding * 2;
                 float x = Wnd->ClientArea.width - size;
@@ -357,6 +369,8 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
                     Wnd->Minimized = !Wnd->Minimized;
                 }
                 x -= size;
+
+                Wnd->ScrollOffset = scroll_offset;
             }
 
             // NOTE The actual drag is handled BEFORE drawing the titlebar.  
@@ -428,7 +442,7 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
         CmdBuffer.PushClipRect(GetItemPosition(view->Position).GetRectangle());
 
         //TODO: Only for debug purposes
-        Image(view->Position, 0, sf::Color(32, 32, 32));
+        Image(view->Position, 0, sf::Color(32, 32, 32, 128));
     }
 
     ViewStackIndex++;
@@ -465,16 +479,21 @@ WindowIterator UserInterface::GetWindowList(void)
     return result;
 }
 
-void UserInterface::Text(sf::FloatRect position, const char* text) {
+void UserInterface::Text(sf::FloatRect position, const char* text, sf::Color color)
+{
     assert(Wnd);
 
-    Window *window = Wnd;
+    Window* window = Wnd;
     position = window->ClientToScreen(position);
 
     float charSize = position.width != 0 ? position.width : CharacterSize;
 
-    CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddText(text, sf::Vector2f(position.left, position.top), sf::Color::White, charSize, Font);
+    CommandBuffer* buffer = &CmdBuffer;
+    buffer->AddText(text, sf::Vector2f(position.left, position.top), color, charSize, Font);
+}
+
+void UserInterface::Text(sf::FloatRect position, const char* text) {
+    Text(position, text, sf::Color::White);
 }
 
 void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) {
@@ -1050,9 +1069,9 @@ int32_t UserInterface::AutoButton(const char* label, const sf::Texture* texture)
 }
 
 void UserInterface::SetupLuaCallbacks(sol::state* state) {
-    state->new_usertype<UserInterface>(
-        "UserInterface", sol::constructors<>(),
-        "Button", &UserInterface::Button,
-        "Image", &UserInterface::Image,
-        "Text", &UserInterface::Text);
+    //state->new_usertype<UserInterface>(
+    //    "UserInterface", sol::constructors<>(),
+    //    "Button", &UserInterface::Button,
+    //    "Image", &UserInterface::Image,
+    //    "Text", &UserInterface::Text);
 }

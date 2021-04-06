@@ -6,13 +6,15 @@
 #include "../tiles/MapTile.h"
 #include "../Shadow.h"
 
+class Hud;
+
 class MapObject: public MapRenderedObject {
 public:
     MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
               Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile = true, bool synchronized = false);
     ~MapObject();
 
-    virtual void init();
+    virtual void init(Hud *hud);
     void update(bool exactUpdate) override;
     //virtual void drawUI(UIWindow *window, UILayout *layout);
 

@@ -1,6 +1,8 @@
 #include "MapObject.h"
 #include "../Map.h"
 
+#include "../../gui/hud/Hud.h"
+
 MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                      Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile, bool synchronized)
     : MapRenderedObject(type, texture, position, mapHandle) {
@@ -71,9 +73,9 @@ void MapObject::registerForLua() {
     );
 }
 
-void MapObject::init() {
+void MapObject::init(Hud* hud) {
     if (initFunction) {
-        auto result = initFunction(*this);
+        auto result = initFunction(*this, *hud);
 
         if (!result.valid()) {
             sol::error err = result;

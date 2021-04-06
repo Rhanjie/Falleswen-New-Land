@@ -16,7 +16,7 @@ woodCamp = {
     stoneCost = 0,
     workerType = "woodcutter",
 
-    init = function(building, owner)
+    init = function(building, owner, hud)
         local worker = building:createWorker()
 
         --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
@@ -69,7 +69,7 @@ woodCamp = {
             local woodAmount = math.random(5, 10)
             owner:addResource("wood", woodAmount)
 
-            pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
+            hud:PushMessage("... gathered ... wood")
             worker:finishCurrentTask()
         end )
 

@@ -11,7 +11,15 @@
 #include "../../shared.h"
 #include "../../userInterface/UserInterface.h"
 
+struct MessageLogLine
+{
+    static constexpr int32_t MAX_SIZE = 256;
+    char data[MAX_SIZE] = "";
+    double timestamp = 0.0f;
+};
+
 class Player;
+class Map;
 class Hud {
 public:
     enum MenuButtonStatus {SAVE, LOAD, MAIN_MENU, EXIT, NONE};
@@ -38,6 +46,8 @@ public:
     bool isEnableDebugCamera() const;
 
     int32_t ShouldDiscardInput();
+
+    void PushMessage(const char* message);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -50,7 +60,7 @@ private:
     Player* player = nullptr;
     PlayerData *playerData = nullptr;
     MapBuilding* target = nullptr;
-    ResearchTree* researchTree = nullptr;
+    ResearchTree researchTree;
 
     bool debugMode = 0;
     bool enableDebugCamera = false;
@@ -68,6 +78,10 @@ private:
 
     std::vector<BuildMenuItem>unlocked_items;
     int32_t ResearchWndOpen = 0;
+
+    // message log
+    double ElapsedTime = 0.0f;
+    std::vector<MessageLogLine>MsgLines;
 };
 
 #endif //IZOGAME_HUD_H

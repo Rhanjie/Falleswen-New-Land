@@ -1,6 +1,11 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
+ResearchElement::ResearchElement(void)
+{
+
+}
+
 ResearchElement::ResearchElement(const std::string &id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree) {
     this->id = id;
     this->window = window;

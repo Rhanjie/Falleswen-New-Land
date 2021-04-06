@@ -35,7 +35,7 @@ private:
     Map map;
     Hud hud;
 
-    std::vector<EnemyPlayer*> enemies;
+    std::vector<EnemyPlayer> enemies;
 
     sf::View normalView;
 

@@ -2,7 +2,7 @@
 #include "../gui/hud/Hud.h"
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
-    : PlayerData(color, money, mapHandle)
+    : PlayerData(color, money, mapHandle, hudHandle)
     , interaction(this, mapHandle, hudHandle)
     , hudHandle(hudHandle) {
 

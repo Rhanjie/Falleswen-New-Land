@@ -11,6 +11,7 @@ class ResearchTree;
 class ResearchElement {
 public:
     enum Type{SUMMER, WINTER, BOTH};
+    ResearchElement(void);
     ResearchElement(const std::string& id, sf::FloatRect rect, void *window, sol::table& data, ResearchTree* tree);
 
     void addParent(ResearchElement* parent);

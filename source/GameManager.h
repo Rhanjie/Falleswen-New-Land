@@ -29,8 +29,8 @@ protected:
     sf::ContextSettings settings;
 
 private:
-	StageMenu *menu         = nullptr;
-	StageGameplay *gameplay = nullptr;
+	StageMenu menu;
+	StageGameplay gameplay;
 	Stage *stage            = nullptr;
 };
 
