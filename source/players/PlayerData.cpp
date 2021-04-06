@@ -2,10 +2,10 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
 
-PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
+PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle) {
     this->color = color;
     this->mapHandle = mapHandle;
-
+    HudHandle = hudHandle;
     this->setInitialResources();
 
     chosenTiles.clear();
@@ -15,7 +15,7 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle) {
 void PlayerData::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<PlayerData>(
-            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*)>(),
+            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*, Hud *)>(),
             "money", sol::readonly_property(&PlayerData::getMoney),
             "people", sol::readonly_property(&PlayerData::getPeople),
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
@@ -102,7 +102,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
 
     if (success) {
-        building->init(hudHandle);
+        building->init(HudHandle);
         buildings.emplace_back(building);
 
         std::string type = building->getType();
