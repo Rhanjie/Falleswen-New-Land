@@ -18,6 +18,7 @@ struct MessageLogLine
     double timestamp = 0.0f;
 };
 
+class Player;
 class Map;
 class Hud {
 public:
