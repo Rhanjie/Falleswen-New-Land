@@ -16,10 +16,6 @@ barracks = {
     stoneCost = 5,
 
     init = function(building, owner)
-        --owner:addWarrior("warrior", building)
-        --owner:addWarrior("warrior", building)
-        --owner:addWarrior("warrior", building)
-        --owner:addWarrior("warrior", building)
     end,
 
     update = function(building, worker, owner)

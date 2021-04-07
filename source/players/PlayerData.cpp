@@ -145,12 +145,42 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     MapTile* spawnTile = cityHall->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
+    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
     if (building != nullptr) {
-        registerBasicTasks(unit, building->getLowestTile()->getIndex());
+        //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
+
+        auto marchOrder = new TaskGoTo("marchOrder", executor, building->getLowestTile()->getIndex(), "walk");
+
+        marchOrder->setBehaviourIfSuccess([executor]() {
+            executor->finishCurrentTask();
+            });
+
+        marchOrder->setBehaviourIfFail([executor]() {
+            executor->finishCurrentTask();
+
+            executor->changeTask("marchOrder");
+            });
+
+        executor->defineTaskGoTo("marchOrder", *marchOrder);
+        executor->changeTask("marchOrder");
+
+        //TODO: Add attack task
+        auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+
+        marchOrder->setBehaviourIfSuccess([executor]() {
+            executor->finishCurrentTask();
+            });
+
+        marchOrder->setBehaviourIfFail([executor]() {
+            executor->finishCurrentTask();
+
+            executor->changeTask("marchOrder");
+            });
+
+        executor->defineTaskGather("attackOrder", *attackOrder);
     }
 
-    warriors[uniqueId] = unit;
+    warriors[uniqueId] = executor;
 }
 
 void PlayerData::registerBasicTasks(Human* executor, int index) {
@@ -166,18 +196,21 @@ void PlayerData::registerBasicTasks(Human* executor, int index) {
         executor->changeTask("marchOrder");
     });
 
+    executor->defineTaskGoTo("marchOrder", *marchOrder);
+    executor->changeTask("marchOrder");
+
     //TODO: Add attack task
     auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
 
     marchOrder->setBehaviourIfSuccess([executor]() {
         executor->finishCurrentTask();
-        });
+    });
 
     marchOrder->setBehaviourIfFail([executor]() {
         executor->finishCurrentTask();
 
         executor->changeTask("marchOrder");
-        });
+    });
 
     executor->defineTaskGather("attackOrder", *attackOrder);
 }
@@ -295,6 +328,13 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
         int index = newTile->getIndex();
+
+        if (marchTask == nullptr) {
+            std::cout << "Match task is null!\n";
+
+            return false;
+        }
+
         marchTask->setIndex(index);
         marchTask->setPosition(randomizePosition);
         warrior->changeTask("marchOrder");

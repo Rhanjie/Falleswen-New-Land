@@ -126,7 +126,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                         }
 
                         else if (!player.getChosenWarriors().empty()) {
-                            /*if (player.getChosenObject() != nullptr) {
+                            if (player.getChosenObject() != nullptr) {
                                 auto building = dynamic_cast<MapBuilding*>(player.getChosenObject());
                                 if (building != nullptr) {
                                     if (building->getOwner() != &player) {
@@ -134,7 +134,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
                                         player.giveAttackOrder(building);
                                     }
                                 }
-                            }*/
+                            }
 
                             //player.giveGoToOrder(player.getLowestTile());
                             MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);

@@ -50,7 +50,6 @@ void Human::registerForLua() {
 }
 
 Human::~Human() {
-    //TODO: Sometimes crash
     tilesUnder[0]->removeHuman(this);
     tilesUnder.clear();
 
