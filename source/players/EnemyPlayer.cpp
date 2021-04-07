@@ -81,6 +81,8 @@ bool EnemyPlayer::createBuilding(const std::string &name, sf::Vector2i position)
         return false;
 
     //TODO: Crashes sometimes
+    if (chosenTiles.empty())
+        return false;
 
     //TODO: Add list of excluded tiles in lua scripts
     if (name == "woodCamp" && chosenTiles.front()->getType() != "grass")
