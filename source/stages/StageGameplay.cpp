@@ -15,7 +15,7 @@ void StageGameplay::start() {
     sf::Listener::setGlobalVolume(50);
 
     std::vector<std::string> titles = {"shades_of_orange", "dawn"};
-    SoundManager::loadNewMusic(titles);
+    //SoundManager::loadNewMusic(titles);
 
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
