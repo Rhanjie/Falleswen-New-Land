@@ -156,15 +156,20 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
         shadow = new Shadow(sprite.getPosition(), shadowOffset, this->getMapHandle(), shadowScale);
     }
 
-    if (data["colorVariation"] != sol::nil) {
-        sol::table colorVariation = data["colorVariation"];
+    colorBase = getColorFromLua(data, "colorBase");
+    sf::Color colorScatter = getColorFromLua(data, "colorVariation");
+    sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::White);
+    sf::Color colorMaxLimit = getColorFromLua(data, "colorMax", sf::Color::White);
 
-        sf::Color color(200,200,200);
-        color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
-        color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
-        color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));
-        sprite.setColor(color);
-    }
+    int colorReversedInt = colorReversed ? -1 : 1;
+
+    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
+    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) * colorReversedInt);
+    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) * colorReversedInt);
+    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) * colorReversedInt);
+
+    this->setColor(color.getColor());
+    defaultColor = color.getColor();
 }
 
 void MapObject::setShadowAlpha(sf::Uint8 alpha) {

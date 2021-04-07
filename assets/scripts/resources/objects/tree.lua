@@ -1,8 +1,8 @@
 tree = {
-    colorBase = {0, 0, 7},
-    colorMin = {0, 0, 7},
-    colorMax = {149, 255, 21},
-    colorVariation = {255, 255, 255},
+    colorBase = {168, 186, 17},
+    colorMin = {148, 136, 8},
+    colorMax = {229, 235, 141},
+    colorVariation = {50, 30, 50},
     textureType = "multi",
     rows = 1,
     maxColumns = 1,

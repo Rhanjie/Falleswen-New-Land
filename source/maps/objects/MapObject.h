@@ -52,8 +52,12 @@ protected:
     Shadow* shadow = nullptr;
     Animation* animation = nullptr;
 
+    sf::Color defaultColor;
+    sf::Color colorBase = sf::Color::White;
+
     bool isDeleted = false;
     bool useShadow = false;
+    bool colorReversed = false;
 
     sol::protected_function initFunction;
     sol::protected_function updateFunction;
