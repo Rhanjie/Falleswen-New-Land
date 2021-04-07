@@ -169,13 +169,13 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
 
         marchOrder->setBehaviourIfSuccess([executor]() {
             executor->finishCurrentTask();
-            });
+        });
 
         marchOrder->setBehaviourIfFail([executor]() {
             executor->finishCurrentTask();
 
             executor->changeTask("marchOrder");
-            });
+        });
 
         executor->defineTaskGather("attackOrder", *attackOrder);
     }
@@ -346,7 +346,7 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
 }
 
 bool PlayerData::giveAttackOrder(MapBuilding* building) {
-    if (building != nullptr) {
+    if (building == nullptr) {
         return false;
     }
 
@@ -355,14 +355,14 @@ bool PlayerData::giveAttackOrder(MapBuilding* building) {
     }
 
     for (auto const& [id, warrior] : chosenWarriors) {
-        //TODO: Add range
+        //TODO: Add range and implement in A*
 
         MapTile* tile = building->getLowestTile();
-        if (warrior->getLowestTile()->getIndex() == tile->getIndex()) {
+        //if (warrior->getLowestTile()->getIndex() == tile->getIndex()) {
             warrior->changeTask("attackOrder");
 
             SoundManager::playRelativeSound("warrior_2", 0.0f);
-        }
+        /*}
 
         else {
             auto task = warrior->getTask("marchOrder");
@@ -372,7 +372,7 @@ bool PlayerData::giveAttackOrder(MapBuilding* building) {
             marchTask->setIndex(index);
             marchTask->setPosition(tile->getCenterPosition());
             warrior->changeTask("marchOrder");
-        }
+        }*/
     }
 }
 
