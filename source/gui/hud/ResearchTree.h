@@ -9,7 +9,7 @@ class ResearchTree{
 public:
     explicit ResearchTree();
 
-    std::map<std::string, ResearchElement*> &getElements();
+    std::map<std::string, ResearchElement> &getElements();
 
     void setPointersForLua(PlayerData* data);
     PlayerData* getData();
@@ -17,8 +17,9 @@ public:
     void setChosenElement(ResearchElement* chosenElement);
     ResearchElement* getChosenElement();
 
+    void initialize();
 private:
-    std::map<std::string, ResearchElement*>elements;
+    std::map<std::string, ResearchElement>elements;
     ResearchElement* chosenElement = nullptr;
 
     sf::Vector2f elementSize = vec2(134.0f, 64.0f);
@@ -26,7 +27,6 @@ private:
     // -- Pointers for lua --
     PlayerData* data;
 
-    void loadScript();
     void updateAllPositions(ResearchElement* element);
 };
 

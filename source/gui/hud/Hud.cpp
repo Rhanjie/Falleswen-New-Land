@@ -3,6 +3,7 @@
 
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
+#include "../../shared.h"
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window) {
@@ -21,8 +22,9 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     this->playerData = &playerData;
     this->player = player;
     this->target = nullptr;
-    this->researchTree = new ResearchTree();
-    this->researchTree->setPointersForLua(this->playerData);
+
+    researchTree.initialize();//this->researchTree = neww ResearchTree();
+    this->researchTree.setPointersForLua(this->playerData);
 
     unlocked_items.clear();
     pushBuildMenuItem("cityHall", "icon_cityhall");
@@ -49,6 +51,9 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
             }
         }
     }
+
+    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
+        "PushMessage", &Hud::PushMessage);
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -196,18 +201,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
     {
-        for (auto const& [index, element] : researchTree->getElements())
+        std::map<std::string, ResearchElement>& elements = researchTree.getElements();
+        for (auto it = elements.begin(); it != elements.end(); it++)
         {
-            element->update(0.0f, GUI);
+            it->second.update(0.0f, GUI);
         }
 
-        ResearchElement *element = researchTree->getChosenElement();
+        ResearchElement *element = researchTree.getChosenElement();
         if (element)
         {
             GUI.Text(sf::FloatRect(8.0f, 5.0f, 15.0f, 0.0f), element->getDesc().c_str());
         }
 
-        researchTree->setChosenElement(0);
+        researchTree.setChosenElement(0);
 
         GUI.EndWindow();
     }
@@ -227,6 +233,14 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
 
         GUI.Tooltip("You can press shift + WASD to move it around!");
+        y += adv;
+
+        if (GUI.Button(x, y, w, h, "push message")) {
+            static int32_t index = 0;
+            char message[64] = "";
+            sprintf(message, "message %i", index++);
+            PushMessage(message);
+        }
         y += adv;
 
         GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
@@ -329,6 +343,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 strftime(line, 0x200, "> (%H:%M:%S)", tm_info);
                 strcat(line, buffer);
                 strcpy(TerminalLines[LineCount++], line);
+                PushMessage(line);
             }
 
             memset(buffer, 0, 256);
@@ -338,7 +353,66 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
+    // messagelog
+    {
+        static constexpr float MESSAGE_LIFETIME = 5.0f;
+        const float FADEIN = 0.5f;
+        const float FADEOUT = 1.0f;
+
+        ElapsedTime += deltaTime;
+        if (MsgLines.size() > 0)
+        {
+            MessageLogLine* line = MsgLines.begin()._Ptr;
+            if (ElapsedTime - line->timestamp >= MESSAGE_LIFETIME)
+            {
+                MsgLines.erase(MsgLines.begin());
+            }
+        }
+
+        if (GUI.BeginWindow(
+            "log",
+            sf::FloatRect(5.0f, 25.0f, 300.0f, 128.0f),
+            Transparent))
+        {
+            sf::FloatRect view = GUI.GetWindowRect();
+            GUI.BeginView(0.0f, 0.0f, 300.0f, 128.0f, 0.0f);
+            float line_height = 18.0f; // GetFontHeight
+            float y = view.height - line_height;
+            MessageLogLine* lines = MsgLines.begin()._Ptr;
+            for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
+            {
+                MessageLogLine* line = lines + index;
+                char message[256] = "";
+                float t = ElapsedTime - line->timestamp;
+                float a = t > MESSAGE_LIFETIME - FADEOUT ?
+                    lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
+                    lerp(0.0f, 1.0f, (t / FADEIN));
+                GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
+                    sf::Color(255, 255, 255, (sf::Uint8)floorf(a*255.0f)));
+                y -= line_height;
+            }
+            GUI.EndView();
+            GUI.EndWindow();
+        }
+    }
+
     GUI.End();
+}
+
+void Hud::PushMessage(const char* message)
+{
+    MsgLines.push_back(MessageLogLine());
+    MessageLogLine* line = &MsgLines.back();
+    line->timestamp = ElapsedTime;
+    size_t size = strlen(message);
+    if (size < MessageLogLine::MAX_SIZE)
+    {
+        strcpy(line->data, message);
+    }
+    else
+    {
+        sprintf(line->data, "MESSAGE TOO LONG");
+    }
 }
 
 void Hud::SetupDefaultTheme() {

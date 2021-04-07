@@ -54,7 +54,7 @@ private:
 	void drawMenu(GameManager &gameManager);
 	void drawBackground();
 
-	std::vector<BackgroundLayer*>backgroundLayers;
+	std::vector<BackgroundLayer>backgroundLayers;
 };
 
 #endif //FALLESWEN_STAGEMENU_H

@@ -17,10 +17,10 @@ void StageMenu::start() {
     int backgroundLayersNumber = 10;
     for (int i = 0; i < backgroundLayersNumber; i++) {
         sf::Vector2f scrollingSpeed = sf::Vector2f(0.06f * (i + 1), 0.06f * (i + 1));
-        BackgroundLayer* newLayer = new BackgroundLayer("background_" + std::to_string(i), sf::Vector2f(0, -10.0f), scrollingSpeed);
+        BackgroundLayer newLayer = BackgroundLayer("background_" + std::to_string(i), sf::Vector2f(0, -10.0f), scrollingSpeed);
 
-        newLayer->setSize(window->getView().getSize());
-        newLayer->setPosition(window->getView().getSize());
+        newLayer.setSize(window->getView().getSize());
+        newLayer.setPosition(window->getView().getSize());
 
         backgroundLayers.emplace_back(newLayer);
     }
@@ -33,11 +33,6 @@ void StageMenu::start() {
 
 void StageMenu::exit() {
     SoundManager::clearAll();
-
-    for (auto& backgroundLayer : backgroundLayers) {
-        delete backgroundLayer;
-    }
-
     backgroundLayers.clear();
 }
 
@@ -60,8 +55,8 @@ void StageMenu::pollEvent(GameManager &gameManager) {
             for (auto& backgroundLayer : backgroundLayers) {
                 sf::Vector2f viewPosition = window->getView().getSize();
 
-                backgroundLayer->setSize(viewPosition);
-                backgroundLayer->setPosition(viewPosition);
+                backgroundLayer.setSize(viewPosition);
+                backgroundLayer.setPosition(viewPosition);
             }
         }
 
@@ -115,7 +110,7 @@ void StageMenu::serve(GameManager &gameManager) {
     for (auto &backgroundLayer : backgroundLayers) {
         sf::Vector2f viewPosition = window->getView().getSize();
 
-        backgroundLayer->updatePosition(viewPosition, mousePosition);
+        backgroundLayer.updatePosition(viewPosition, mousePosition);
     }
 
     window->clear(sf::Color(25, 25, 25));
@@ -345,6 +340,6 @@ void StageMenu::drawMenu(GameManager &gameManager) {
 
 void StageMenu::drawBackground() {
     for (auto& backgroundLayer : backgroundLayers) {
-        window->draw(*backgroundLayer);
+        window->draw(backgroundLayer);
     }
 }

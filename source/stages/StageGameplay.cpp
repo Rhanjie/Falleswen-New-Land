@@ -34,18 +34,15 @@ void StageGameplay::start() {
     player.setObjectToBuild("cityHall");
 
     map.update(fixedMousePosition, camera.getView());
-    enemies.emplace_back(new EnemyPlayer(sf::Color::Red, 1000, &map));
-
+    enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
     Logger::debug("Stage changed to gameplay!");
 }
 
 void StageGameplay::exit() {
     map.reset();
 
-    for (EnemyPlayer* enemy : enemies) {
-        enemy->reset();
-
-        delete enemy;
+    for (EnemyPlayer& enemy : enemies) {
+        enemy.reset();
     }
 
     enemies.clear();
@@ -183,8 +180,8 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     player.updateMouse(fixedMousePosition);
 
     for (auto& enemy : enemies) {
-        enemy->update();
-        enemy->updateAI();
+        enemy.update();
+        enemy.updateAI();
     }
 
     map.update(fixedMousePosition, camera.getView());

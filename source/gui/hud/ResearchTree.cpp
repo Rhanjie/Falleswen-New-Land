@@ -1,10 +1,10 @@
 #include "ResearchTree.h"
 
 ResearchTree::ResearchTree() {
-    this->loadScript();
+
 }
 
-void ResearchTree::loadScript() {
+void ResearchTree::initialize() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->script_file("assets/scripts/Research.lua");
 
@@ -16,18 +16,19 @@ void ResearchTree::loadScript() {
             sf::FloatRect rect = sf::FloatRect(30, 0.0f, elementSize.x, elementSize.y);
 
             sol::table elementData = (*lua)["research"][id];
-            elements[id] = new ResearchElement(id, rect, 0, elementData, this);
+            elements[id] = ResearchElement(id, rect, 0, elementData, this);
+            //elements.try_emplace(id, id, rect, 0, elementData, this);
         }
 
         for(auto& [id, element] : elements) {
             if (table[id]["parents"] != sol::nil) {
-                sol::table parents = table[element->getId()]["parents"];
+                sol::table parents = table[element.getId()]["parents"];
 
                 for(auto& pair : parents) {
                     std::string parentId = pair.second.as<std::string>();
-                    element->addParent(elements[parentId]);
+                    element.addParent(&elements[parentId]);
 
-                    elements[parentId]->addChildren(element);
+                    elements[parentId].addChildren(&element);
                 }
             }
         }
@@ -35,8 +36,8 @@ void ResearchTree::loadScript() {
         //Find the first element without parents
         ResearchElement* firstElement = nullptr;
         for(auto& [id, element] : elements) {
-            if (element->getParents().empty()) {
-                firstElement = element;
+            if (element.getParents().empty()) {
+                firstElement = &element;
                 break;
             }
         }
@@ -47,7 +48,7 @@ void ResearchTree::loadScript() {
     }
 }
 
-std::map<std::string, ResearchElement*> &ResearchTree::getElements() {
+std::map<std::string, ResearchElement> &ResearchTree::getElements() {
     return elements;
 }
 

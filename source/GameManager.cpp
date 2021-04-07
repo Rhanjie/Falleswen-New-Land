@@ -3,7 +3,8 @@
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
 
-GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) {
+GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) :
+	menu(&window), gameplay(&window) {
     Logger::setDebugMode(true);
 
     ResourceManager::getInstance().loadAll();
@@ -11,9 +12,6 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     settings.antialiasingLevel = 8;
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
     //window.setFramerateLimit(120);
-
-	menu     = new StageMenu(&window);
-	gameplay = new StageGameplay(&window);
 
 #ifdef _DEBUG
 	{
@@ -52,11 +50,11 @@ Stage* GameManager::getStage() {
 }
 
 void GameManager::switchToMenu() {
-	this->setStage(menu);
+	this->setStage(&menu);
 }
 
 void GameManager::switchToGameplay(GameplayOptions &options) {
-    gameplay->setMapSettings(options);
+    gameplay.setMapSettings(options);
 
-	this->setStage(gameplay);
+	this->setStage(&gameplay);
 }

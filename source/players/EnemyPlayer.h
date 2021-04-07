@@ -8,7 +8,7 @@
 
 class EnemyPlayer final: public PlayerData {
 public:
-    EnemyPlayer(sf::Color color, int money, Map* mapHandle);
+    EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud *hudHandle);
 
     void updateAI();
 

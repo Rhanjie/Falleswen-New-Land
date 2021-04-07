@@ -1,5 +1,7 @@
 #include "MapBuilding.h"
 
+#include "../../../gui/hud/Hud.h"
+
 MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                          Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
         : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
@@ -35,9 +37,9 @@ void MapBuilding::registerForLua() {
     );
 }
 
-void MapBuilding::init() {
+void MapBuilding::init(Hud *hud) {
     if (initFunction) {
-        auto result = initFunction(*this, owner);
+        auto result = initFunction(*this, owner, *hud);
 
         if (!result.valid()) {
             sol::error err = result;
