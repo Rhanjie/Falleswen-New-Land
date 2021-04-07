@@ -479,7 +479,7 @@ WindowIterator UserInterface::GetWindowList(void)
     return result;
 }
 
-void UserInterface::Text(sf::FloatRect position, const char* text, sf::Color color)
+void UserInterface::TextColor(sf::FloatRect position, const char* text, sf::Color color)
 {
     assert(Wnd);
 
@@ -493,7 +493,7 @@ void UserInterface::Text(sf::FloatRect position, const char* text, sf::Color col
 }
 
 void UserInterface::Text(sf::FloatRect position, const char* text) {
-    Text(position, text, sf::Color::White);
+    TextColor(position, text, sf::Color::White);
 }
 
 void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) {
@@ -651,7 +651,7 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     CaretEnd = Caret = min;
 }
 
-int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
+int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
 {
     // TODO unicode
     int32_t result = 0;
@@ -1069,9 +1069,13 @@ int32_t UserInterface::AutoButton(const char* label, const sf::Texture* texture)
 }
 
 void UserInterface::SetupLuaCallbacks(sol::state* state) {
-    //state->new_usertype<UserInterface>(
-    //    "UserInterface", sol::constructors<>(),
-    //    "Button", &UserInterface::Button,
-    //    "Image", &UserInterface::Image,
-    //    "Text", &UserInterface::Text);
+    state->new_usertype<UserInterface>(
+        "UserInterface", sol::constructors<>(),
+        "Button", &UserInterface::Button,
+        "Image", &UserInterface::Image,
+        "Text", &UserInterface::Text,
+        "TextColor", &UserInterface::TextColor,
+        //"InputField", &UserInterface::InputField //compilation error
+        "InputFieldC", &UserInterface::InputFieldC
+   );
 }

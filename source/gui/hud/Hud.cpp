@@ -247,7 +247,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         y += adv;
 
         static char buffer[64] = ">";
-        if (GUI.InputField(x, y, w, h, "Input", 64, buffer)) {
+        if (GUI.InputFieldC(x, y, w, h, "Input", 64, buffer)) {
             printf("%s", buffer);
             memset(buffer, 0, 64);
             strcpy(buffer, ">");
@@ -334,7 +334,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
 
         static char buffer[256] = ">";
-        if (GUI.InputField(x, y, width, 20.0f, "Input", 256, buffer)) {
+        if (GUI.InputFieldC(x, y, width, 20.0f, "Input", 256, buffer)) {
             {
                 char line[0x200] = {};
                 time_t tim = time(0);
@@ -387,7 +387,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 float a = t > MESSAGE_LIFETIME - FADEOUT ?
                     lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
                     lerp(0.0f, 1.0f, (t / FADEIN));
-                GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
+                GUI.TextColor(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
                     sf::Color(255, 255, 255, (sf::Uint8)floorf(a*255.0f)));
                 y -= line_height;
             }
