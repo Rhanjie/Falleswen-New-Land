@@ -383,18 +383,20 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             GUI.BeginView(0.0f, 0.0f, 300.0f, 128.0f, 0.0f);
             float line_height = 18.0f; // GetFontHeight
             float y = view.height - line_height;
-            MessageLogLine* lines = &MsgLines[0];
-            for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
+            if (MsgLines.size() > 0)
             {
-                MessageLogLine* line = lines + index;
-                char message[256] = "";
-                float t = ElapsedTime - line->timestamp;
-                float a = t > MESSAGE_LIFETIME - FADEOUT ?
-                    lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
-                    lerp(0.0f, 1.0f, (t / FADEIN));
-                GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
-                    sf::Color(255, 255, 255, (sf::Uint8)floorf(a*255.0f)));
-                y -= line_height;
+                for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
+                {
+                    MessageLogLine* line = &MsgLines[index];
+                    char message[256] = "";
+                    float t = ElapsedTime - line->timestamp;
+                    float a = t > MESSAGE_LIFETIME - FADEOUT ?
+                        lerp(0.0f, 1.0f, (MESSAGE_LIFETIME - t) / FADEOUT) :
+                        lerp(0.0f, 1.0f, (t / FADEIN));
+                    GUI.Text(sf::FloatRect(view.left, y, 0.0f, 0.0f), line->data,
+                        sf::Color(255, 255, 255, (sf::Uint8)floorf(a * 255.0f)));
+                    y -= line_height;
+                }
             }
             GUI.EndView();
             GUI.EndWindow();
