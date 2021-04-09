@@ -459,13 +459,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             static ScenarioObjectiveCondition condition_type = Condition_Null;
             condition_type = (ScenarioObjectiveCondition)GUI.ComboBox(0.0f, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t)condition_type);
             y += h;
-            if (GUI.Button(0.0f, y, w / 2.0f, h, "Add"))
+            if (GUI.Button(0.0f, y, w / 3.0f, h, "Add"))
             {
                 ScenarioObjective* objective = ScenarioMode->PushObjective(condition_type);
             }
-            if (GUI.Button(w / 2.0f, y, w / 2.0f, h, "Remove"))
+            if (GUI.Button(w / 3.0f, y, w / 3.0f, h, "Remove"))
             {
 
+            }
+            if (GUI.Button((w / 3.0f) * 2.0f, y, w / 3.0f, h, "Execute"))
+            {
+                ScenarioMode->Mode = Scenario_Execute;
+                ScenarioMode->State = 0;
+                ScenarioMode->UnlockBasicBuildingsAfterPlacingTheCityHall = true;
             }
             y += h;
 
@@ -473,10 +479,13 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             {
                 ScenarioObjective* objective = &ScenarioMode->Objectives[index];
 
+                char name[64];
+                objective->GetName(name, 64);
+
                 char buffer[8] = {};
                 sprintf(buffer, "%i", index);
                 GUI.PushID(buffer); // TODO(Arc) Add PushId that takes an index.
-                if (GUI.Button(0.0f, y, w, h, ScenarioConditionNames[objective->Header.Condition]))
+                if (GUI.Button(0.0f, y, w, h, name))
                 {
                     selected_objective = index;
                     GUI.OpenDialog(objective_settings_window_name);
@@ -489,10 +498,37 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 #endif
         if (GUI.BeginWindow(objective_settings_window_name, sf::FloatRect(300.0f, 250.0f, 200.0f, 200.0f), Modal | MinimizeButton))
         {
+            sf::FloatRect window_position = GUI.GetWindowRect();
+            float w = window_position.width;
+            float h = 15.0f;
+            float y = 0.0f;
+
             ScenarioObjective* objective = (ScenarioObjective*)ScenarioMode->GetObjectiveIfExist(selected_objective);
             if (objective)
             {
+                GUI.ComboBox(0.0f, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t)objective->Header.Condition);
+                y += h;
+                switch (objective->Header.Condition)
+                {
+                    case Condition_PlaceAnObject:
+                    {
+                        ConditionPlaceAnObject* condition = (ConditionPlaceAnObject*)objective;
+                        condition->ObjectName = (ScenarioObjectName)GUI.ComboBox(0.0f, y, w, h, "ObjectName", ScenarioObjectNames, ObjectName_Max, (int32_t)condition->ObjectName);
+                    } break;
 
+                    case Condition_GatherResources:
+                    {
+                        ConditionGatherResources* condition = (ConditionGatherResources*)objective;
+                        static const char* numbers[] =
+                        {
+                            "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100",
+                        };
+                        condition->Resource = (ScenarioResourceName)GUI.ComboBox(0.0f, y, w, h, "ResourceType", ScenarioResourceNames, ResourceName_Max, (int32_t)condition->Resource);
+                        y += h;
+                        condition->RequiredAmount = GUI.ComboBox(0.0f, y, w, h, "RequiredAmount", numbers, 100, condition->RequiredAmount);
+                        y += h;
+                    } break;
+                }
             }
             GUI.EndWindow();
         }

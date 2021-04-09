@@ -878,7 +878,7 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
             rect.width *= 1.25f;
             rect.left += 2.0f;
             rect.top += height;
-            
+
             ComboBoxPopUp = rect;
             // TODO CommandBuffer::OutlineRect
             FrontBuffer.AddQuad(rect, sf::Color(49, 49, 49), 0);
@@ -899,6 +899,12 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
                 }
                 FrontBuffer.AddText(fields[index], sf::Vector2f(rect.left + text_padding, rect.top), sf::Color::White, 13, Font);
                 rect.top += height;
+
+                if (rect.top - rect.height > 720.0f)
+                {
+                    rect.top = 0.0f;
+                    rect.left += rect.width;
+                }
             }
             
             ActiveComboBox = hash;

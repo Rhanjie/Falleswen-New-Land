@@ -38,7 +38,7 @@ void StageGameplay::start() {
     Logger::debug("Stage changed to gameplay!");
 
     
-#if 1
+#if 0
     switch (ScenarioIndex)
     {
     case 0:
@@ -375,7 +375,7 @@ void StageGameplay::HostCustomScenario(void)
         }
         else
         {
-            ScenarioMode.Mode = Scenario_Completed;
+            ScenarioMode.Mode = Scenario_Edit;
             hud.PushMessage("Scenario completed!!");
             hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
         }

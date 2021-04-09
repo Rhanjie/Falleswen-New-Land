@@ -40,6 +40,8 @@ enum ScenarioResourceName
 {
 	ResourceName_Empty,
 	ResourceName_Wood,
+	ResourceName_Money,
+	ResourceName_Stone,
 	ResourceName_Max,
 };
 
@@ -56,6 +58,8 @@ static const char* ScenarioResourceNames[ResourceName_Max]
 {
 	"empty",
 	"wood",
+	"money",
+	"stone",
 };
 
 static const char *ScenarioConditionNames[Condition_Max] =
