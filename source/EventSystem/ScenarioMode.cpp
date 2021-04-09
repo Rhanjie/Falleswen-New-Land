@@ -14,13 +14,13 @@ void ScenarioObjective::GetName(char* buffer, size_t buffer_size)
 
 		case Condition_PlaceAnObject:
 		{
-			sprintf(buffer, "Build A %s", PlaceAnObject.ObjectName);
+			sprintf(buffer, "Build A %s", ScenarioObjectNames[PlaceAnObject.ObjectName]);
 		} break;
 
 		case Condition_GatherResources:
 		{
 			sprintf(buffer, "Gather %i Amount of %s",
-				GatherResources.RequiredAmount, GatherResources.ResourceName);
+				GatherResources.RequiredAmount, ScenarioResourceNames[GatherResources.Resource]);
 		} break;
 
 		case Condition_DefeatTheEnemy:
@@ -92,13 +92,13 @@ void CustomScenario::MakeTutorialScenario1(void)
 	static constexpr char* AboutBarracks = "";
 
 	AddEmptyObjective(Introduction);
-	AddPlaceAnObjectObjective(AboutCityHall, "City Hall");
-	AddObjectiveReward("woodCamp");
-	AddGatherResourcesObjective(AboutWoodcamp, "wood", 15);
-	AddObjectiveReward("house");
-	AddPlaceAnObjectObjective(AboutHouses, "House");
-	AddObjectiveReward("barracks");
-	AddPlaceAnObjectObjective(AboutBarracks, "Barracks");
+	AddPlaceAnObjectObjective(AboutCityHall, ObjectName_CityHall);
+	AddObjectiveReward(ObjectName_WoodCamp);
+	AddGatherResourcesObjective(AboutWoodcamp, ResourceName_Wood, 15);
+	AddObjectiveReward(ObjectName_House);
+	AddPlaceAnObjectObjective(AboutHouses, ObjectName_House);
+	AddObjectiveReward(ObjectName_Barracks);
+	AddPlaceAnObjectObjective(AboutBarracks, ObjectName_Barracks);
 
 	Mode = Scenario_Execute;
 }
@@ -129,22 +129,22 @@ void CustomScenario::AddEmptyObjective(const char* details)
 	objective->Header.Details = details;
 }
 
-void CustomScenario::AddPlaceAnObjectObjective(const char* details, const char* object_name)
+void CustomScenario::AddPlaceAnObjectObjective(const char* details, ScenarioObjectName object_name)
 {
 	ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)PushObjective(Condition_PlaceAnObject);
 	objective->Details = details;
 	objective->ObjectName = object_name;
 }
 
-void CustomScenario::AddGatherResourcesObjective(const char *details, const char* resource_name, int32_t amount)
+void CustomScenario::AddGatherResourcesObjective(const char *details, ScenarioResourceName resource_name, int32_t amount)
 {
 	ConditionGatherResources* objective = (ConditionGatherResources*)PushObjective(Condition_GatherResources);
 	objective->Details = details;
-	objective->ResourceName = resource_name;
+	objective->Resource = resource_name;
 	objective->RequiredAmount = amount;
 }
 
-void CustomScenario::AddObjectiveReward(const char* building_name)
+void CustomScenario::AddObjectiveReward(ScenarioObjectName building_name)
 {
 	if (Objectives.size() > 0)
 	{
@@ -180,6 +180,16 @@ ObjectiveHeader* CustomScenario::GetObjectiveIfExist(void)
 	if (State < Objectives.size())
 	{
 		result = (ObjectiveHeader *)&Objectives[State];
+	}
+	return result;
+}
+
+ObjectiveHeader* CustomScenario::GetObjectiveIfExist(int32_t index)
+{
+	ObjectiveHeader* result = 0;
+	if (index < Objectives.size())
+	{
+		result = (ObjectiveHeader*)&Objectives[index];
 	}
 	return result;
 }

@@ -442,6 +442,60 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
+    if (ScenarioMode->Mode == Scenario_Edit)
+    {
+        static const char* objective_settings_window_name = "Objective Settings";
+        static int32_t selected_objective = 0;
+#if 1
+        if (GUI.BeginWindow("Events", sf::FloatRect(300.0f, 40.0f, 250.0f, 500.0f), Modal | MinimizeButton | Resizable, sf::Keyboard::F3))
+        {
+            sf::FloatRect window_position = GUI.GetWindowRect();
+            float w = window_position.width;
+            float h = 15.0f;
+            float y = 0.0f;
+
+            static ScenarioObjectiveCondition condition_type = Condition_Null;
+            condition_type = (ScenarioObjectiveCondition)GUI.ComboBox(0.0f, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t)condition_type);
+            y += h;
+            if (GUI.Button(0.0f, y, w / 2.0f, h, "Add"))
+            {
+                ScenarioObjective* objective = ScenarioMode->PushObjective(condition_type);
+            }
+            if (GUI.Button(w / 2.0f, y, w / 2.0f, h, "Remove"))
+            {
+
+            }
+            y += h;
+
+            for (int32_t index = 0; index < ScenarioMode->Objectives.size(); index++)
+            {
+                ScenarioObjective* objective = &ScenarioMode->Objectives[index];
+
+                char buffer[8] = {};
+                sprintf(buffer, "%i", index);
+                GUI.PushID(buffer); // TODO(Arc) Add PushId that takes an index.
+                if (GUI.Button(0.0f, y, w, h, ScenarioConditionNames[objective->Header.Condition]))
+                {
+                    selected_objective = index;
+                    GUI.OpenDialog(objective_settings_window_name);
+                }
+                GUI.PopID();
+                y += h;
+            }
+            GUI.EndWindow();
+        }
+#endif
+        if (GUI.BeginWindow(objective_settings_window_name, sf::FloatRect(300.0f, 250.0f, 200.0f, 200.0f), Modal | MinimizeButton))
+        {
+            ScenarioObjective* objective = (ScenarioObjective*)ScenarioMode->GetObjectiveIfExist(selected_objective);
+            if (objective)
+            {
+
+            }
+            GUI.EndWindow();
+        }
+    }
+
     GUI.End();
 }
 

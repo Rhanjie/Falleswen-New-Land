@@ -422,6 +422,16 @@ void UserInterface::EndWindow() {
     DeinitializeWindow();
 }
 
+void UserInterface::OpenDialog(const char* name)
+{
+    Interface::Window* window = FindWindow(name);
+    if (window)
+    {
+        window->Closed = false;
+        FocusWindow(window); // TODO(Arc) Not sure if this is valid here...
+    }
+}
+
 void UserInterface::ToggleWindow(const char *name)
 {
     Interface::Window *window = FindWindow(name);

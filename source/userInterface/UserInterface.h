@@ -157,6 +157,7 @@ namespace Interface {
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key = sf::Keyboard::Key::Unknown);
         void EndWindow();
 
+        void OpenDialog(const char* name);
         void ToggleWindow(const char *name);
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.

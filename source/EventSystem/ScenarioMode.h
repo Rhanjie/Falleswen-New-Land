@@ -24,6 +24,38 @@ enum ScenarioObjectiveCondition
 	Condition_Max,
 };
 
+enum ScenarioObjectName
+{
+	ObjectName_Empty,
+	ObjectName_CityHall,
+	ObjectName_WoodCamp,
+	ObjectName_House,
+	ObjectName_Barracks,
+	ObjectName_Max,
+};
+
+enum ScenarioResourceName
+{
+	ResourceName_Empty,
+	ResourceName_Wood,
+	ResourceName_Max,
+};
+
+static const char* ScenarioObjectNames[ObjectName_Max]
+{
+	"empty",
+	"cityHall",
+	"woodCamp",
+	"house",
+	"barracks",
+};
+
+static const char* ScenarioResourceNames[ResourceName_Max]
+{
+	"empty",
+	"wood",
+};
+
 static const char *ScenarioConditionNames[Condition_Max] =
 {
 	"Condition_Null",
@@ -37,26 +69,26 @@ struct ObjectiveHeader
 	ScenarioObjectiveCondition Condition;
 	int32_t IsInitialized;
 	int32_t IsAccomplished;
+	ScenarioObjectName BuildingToUnlock;
 	const char* Details;
-	const char* BuildingToUnlock;
+	char DetailsFileName[16];
 };
 
 struct ConditionPlaceAnObject : ObjectiveHeader
 {
-	const char *ObjectName;
+	ScenarioObjectName ObjectName;
 };
 
 struct ConditionGatherResources : ObjectiveHeader
 {
 	int32_t GatheredAmount;
 	int32_t RequiredAmount;
-	const char *ResourceName;
+	ScenarioResourceName Resource;
 	int32_t InitialAmount;
 };
 
 struct ConditionDefeatTheEnemy : ObjectiveHeader
 {
-	const char* EnemyName;
 	int32_t PlayerIndex;
 };
 
@@ -106,14 +138,15 @@ public:
 	void MakeTutorialScenario2(void);
 	ScenarioObjective*PushObjective(ScenarioObjectiveCondition condition);
 	void AddEmptyObjective(const char * details);
-	void AddPlaceAnObjectObjective(const char * details, const char* object_name);
-	void AddGatherResourcesObjective(const char * details, const char* resource_name, int32_t amount);;
-	void AddObjectiveReward(const char* building_name);
+	void AddPlaceAnObjectObjective(const char * details, ScenarioObjectName object_name);
+	void AddGatherResourcesObjective(const char * details, ScenarioResourceName resource_name, int32_t amount);;
+	void AddObjectiveReward(ScenarioObjectName building_name);
 
 	void LoadFromFile(const char* path);
 	void Clear(void);
 
 	ObjectiveHeader* GetObjectiveIfExist(void);
+	ObjectiveHeader* GetObjectiveIfExist(int32_t index);
 private:
 	StackAllocator Stack = {};
 };

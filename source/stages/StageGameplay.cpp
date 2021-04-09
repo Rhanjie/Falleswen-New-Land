@@ -38,6 +38,7 @@ void StageGameplay::start() {
     Logger::debug("Stage changed to gameplay!");
 
     
+#if 1
     switch (ScenarioIndex)
     {
     case 0:
@@ -53,6 +54,9 @@ void StageGameplay::start() {
         ScenarioMode.MakeTutorialScenario2();
     } break;
     }
+#else
+    ScenarioMode.Mode = Scenario_Edit;
+#endif
 }
 
 void StageGameplay::exit() {
@@ -302,7 +306,7 @@ void StageGameplay::HostCustomScenario(void)
     GameplayEvents* events = player.GetInteractionEvents();
     if (ScenarioMode.Mode == Scenario_Execute)
     {
-        if (events->PlacedBuilding == "City Hall")
+        if (events->PlacedBuilding == "cityHall")
         {
             hud.resetBuildingsList();
             if (ScenarioMode.UnlockBasicBuildingsAfterPlacingTheCityHall)
@@ -335,7 +339,7 @@ void StageGameplay::HostCustomScenario(void)
                 case Condition_PlaceAnObject:
                 {
                     ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)header;
-                    if (events->PlacedBuilding.compare(objective->ObjectName) == 0)
+                    if (events->PlacedBuilding.compare(ScenarioObjectNames[objective->ObjectName]) == 0)
                     {
                         objective->IsAccomplished = true;
                     }
@@ -344,7 +348,7 @@ void StageGameplay::HostCustomScenario(void)
                 case Condition_GatherResources:
                 {
                     ConditionGatherResources* objective = (ConditionGatherResources*)header;
-                    objective->GatheredAmount += events->GatheredResources[objective->ResourceName];
+                    objective->GatheredAmount += events->GatheredResources[ScenarioResourceNames[objective->Resource]];
                     if (objective->GatheredAmount >= objective->RequiredAmount)
                     {
                         objective->IsAccomplished = true;
@@ -364,7 +368,7 @@ void StageGameplay::HostCustomScenario(void)
             {
                 if (header->BuildingToUnlock)
                 {
-                    player.addNewBuilding(header->BuildingToUnlock);
+                    player.addNewBuilding(ScenarioObjectNames[header->BuildingToUnlock]);
                 }
                 ScenarioMode.State++;
             }

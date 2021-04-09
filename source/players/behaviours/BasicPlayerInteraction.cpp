@@ -55,6 +55,7 @@ bool BasicPlayerInteraction::interact() {
 }
 
 bool BasicPlayerInteraction::buildObject() {
+    std::string name = chosenId;
     if (chosenId.empty())
         return false;
 
@@ -74,7 +75,7 @@ bool BasicPlayerInteraction::buildObject() {
         }
 
         owner->registerBuilding(building);
-        owner->Events.PlacedBuilding = building->getName();
+        owner->Events.PlacedBuilding = name;
 
         return true;
     }
