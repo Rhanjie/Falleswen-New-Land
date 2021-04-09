@@ -33,6 +33,7 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/gui/hud/*"
     "${DIR_SOURCE}/players/*"
     "${DIR_SOURCE}/players/behaviours/*"
+    "${DIR_SOURCE}/EventSystem/*"
 )
 
 add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})

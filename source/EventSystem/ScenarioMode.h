@@ -1,4 +1,6 @@
-#pragma once
+#ifndef FALLESWEN_SCENARIOMODE_H
+#define FALLESWEN_SCENARIOMODE_H
+
 #include <inttypes.h>
 #include <vector>
 #include <string>
@@ -117,3 +119,5 @@ public:
 private:
 	StackAllocator Stack = {};
 };
+
+#endif //FALLESWEN_SCENARIOMODE_H
