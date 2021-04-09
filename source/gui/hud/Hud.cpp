@@ -465,7 +465,16 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             }
             if (GUI.Button(w / 3.0f, y, w / 3.0f, h, "Remove"))
             {
-
+                if (selected_objective < ScenarioMode->Objectives.size())
+                {
+                    ScenarioMode->Objectives.erase(ScenarioMode->Objectives.begin() + selected_objective);
+                    if (selected_objective > 0)
+                    {
+                        selected_objective--;
+                    }
+                }
+                
+                GUI.CloseDialog(objective_settings_window_name);
             }
             if (GUI.Button((w / 3.0f) * 2.0f, y, w / 3.0f, h, "Execute"))
             {
@@ -485,7 +494,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 char buffer[8] = {};
                 sprintf(buffer, "%i", index);
                 GUI.PushID(buffer); // TODO(Arc) Add PushId that takes an index.
-                if (GUI.Button(0.0f, y, w, h, name))
+                if (GUI.Button(0.0f, y, w, h, name, 0, index == selected_objective))
                 {
                     selected_objective = index;
                     GUI.OpenDialog(objective_settings_window_name);

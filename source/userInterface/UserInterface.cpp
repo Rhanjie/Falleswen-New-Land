@@ -432,6 +432,15 @@ void UserInterface::OpenDialog(const char* name)
     }
 }
 
+void UserInterface::CloseDialog(const char* name)
+{
+    Interface::Window* window = FindWindow(name);
+    if (window)
+    {
+        window->Closed = true;
+    }
+}
+
 void UserInterface::ToggleWindow(const char *name)
 {
     Interface::Window *window = FindWindow(name);
@@ -528,7 +537,7 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
     buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture, tex_rect);
 }
 
-bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture) {
+bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture, bool highlight) {
     sf::FloatRect position = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
 
     int32_t result = 0;
@@ -537,9 +546,10 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
     ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
     
     sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
+    if (highlight) { color = sf::Color(92, 37, 153); }
     if (hovered) { color = sf::Color(80, 80, 80); }
     if (pressed) { color = sf::Color(91, 37, 151); };
-
+    
     CommandBuffer *buffer = &CmdBuffer;
     buffer->AddQuad(position, color, texture);
 

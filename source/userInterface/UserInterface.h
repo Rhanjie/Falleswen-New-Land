@@ -158,6 +158,7 @@ namespace Interface {
         void EndWindow();
 
         void OpenDialog(const char* name);
+        void CloseDialog(const char* name);
         void ToggleWindow(const char *name);
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
@@ -187,7 +188,7 @@ namespace Interface {
         void Text(sf::FloatRect position, const char *text);
         void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
-        bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0);
+        bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0, bool highlight = false);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
