@@ -71,7 +71,8 @@ void StageMenu::pollEvent(GameManager &gameManager) {
 		    options.mapSize         = mapSize.second;
 		    options.terrainType     = terrainType.second;
 		    options.resourcesNum    = resourcesNum.second;
-
+            options.scenario        = scenarioIndex;
+            assert(0);
 			gameManager.switchToGameplay(options);
 		}
 
@@ -241,10 +242,16 @@ void StageMenu::drawMenu(GameManager &gameManager) {
                 options.mapSize         = (Map::Size)sizeIdx;
                 options.terrainType     = (Map::Type)typeIdx;
                 options.resourcesNum    = (Map::ResourcesNum)resourceIdx;;
+                options.scenario = scenarioIndex;
 
                 gameManager.switchToGameplay(options);
             }
 
+            y += adv;
+
+            const int32_t scenario_count = 3;
+            const char* scenarios[scenario_count] { "NORMAL GAME", "TUTORIAL", "ADVANCED TUTORIAL"};
+            scenarioIndex = GUI.ComboBox(centerX, y, buttonWidth, height, "Scenario", scenarios, scenario_count, scenarioIndex);
             y += adv;
 
             if (GUI.Button(centerX, y, buttonWidth, height, "LOAD")) {

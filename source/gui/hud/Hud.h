@@ -18,6 +18,7 @@ struct MessageLogLine
     double timestamp = 0.0f;
 };
 
+class CustomScenario;
 class Player;
 class Map;
 class Hud {
@@ -26,7 +27,7 @@ public:
 
     Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
-    void init(Player* player, sf::Vector2u windowSize, PlayerData &playerData);
+    void init(Player* player, CustomScenario *scenario, sf::Vector2u windowSize, PlayerData &playerData);
     void UpdateAndDraw(float DeltaTime, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
@@ -48,6 +49,7 @@ public:
     int32_t ShouldDiscardInput();
 
     void PushMessage(const char* message);
+    Interface::UserInterface *GetUserInteraceHandle(void);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -59,6 +61,7 @@ private:
 
     Player* player = nullptr;
     PlayerData *playerData = nullptr;
+    CustomScenario* ScenarioMode = nullptr;
     MapBuilding* target = nullptr;
     ResearchTree researchTree;
 

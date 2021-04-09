@@ -74,6 +74,7 @@ bool BasicPlayerInteraction::buildObject() {
         }
 
         owner->registerBuilding(building);
+        owner->Events.PlacedBuilding = building->getName();
 
         return true;
     }

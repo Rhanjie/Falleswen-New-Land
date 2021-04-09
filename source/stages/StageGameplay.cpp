@@ -30,12 +30,29 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    hud.init(&player, window->getSize(), player);
+    hud.init(&player, &ScenarioMode, window->getSize(), player);
     player.setObjectToBuild("cityHall");
 
     map.update(fixedMousePosition, camera.getView());
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
     Logger::debug("Stage changed to gameplay!");
+
+    
+    switch (ScenarioIndex)
+    {
+    case 0:
+    {
+        ScenarioMode.MakeDefaultScenario();
+    } break;
+    case 1:
+    {
+        ScenarioMode.MakeTutorialScenario1();
+    } break;
+    case 2:
+    {
+        ScenarioMode.MakeTutorialScenario2();
+    } break;
+    }
 }
 
 void StageGameplay::exit() {
@@ -48,11 +65,14 @@ void StageGameplay::exit() {
     enemies.clear();
     player.reset();
 
+    ScenarioMode.Clear();
+
     SoundManager::clearAll();
 }
 
 void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
     map.setOptions(gameplayOptions.mapSize, gameplayOptions.terrainType, gameplayOptions.resourcesNum);
+    ScenarioIndex = gameplayOptions.scenario;
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
@@ -154,6 +174,7 @@ void StageGameplay::serve(GameManager &gameManager) {
             return;
         }
 
+        HostCustomScenario();
         this->updateSection(gameManager);
         this->renderSection();
     }
@@ -274,4 +295,87 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     }
 
     return false;
+}
+
+void StageGameplay::HostCustomScenario(void)
+{
+    GameplayEvents* events = player.GetInteractionEvents();
+    if (ScenarioMode.Mode == Scenario_Execute)
+    {
+        if (events->PlacedBuilding == "City Hall")
+        {
+            hud.resetBuildingsList();
+            if (ScenarioMode.UnlockBasicBuildingsAfterPlacingTheCityHall)
+            {
+                player.addBasicBuildings();
+            }
+        }
+
+        ObjectiveHeader* header = (ObjectiveHeader*)ScenarioMode.GetObjectiveIfExist();
+        if (header)
+        {
+            if (!header->IsInitialized)
+            {
+                header->IsInitialized = true;
+                if (header->Details)
+                {
+                    ScenarioMode.IsDescriptionDialogOpen = true;
+                }
+                char buffer[64] = "";
+                ((ScenarioObjective*)header)->GetName(buffer, 64);
+
+                char message[128] = "";
+                sprintf(message, "New Objective - %s", buffer);
+
+                hud.PushMessage(message);
+            }
+
+            switch (header->Condition)
+            {
+                case Condition_PlaceAnObject:
+                {
+                    ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)header;
+                    if (events->PlacedBuilding.compare(objective->ObjectName) == 0)
+                    {
+                        objective->IsAccomplished = true;
+                    }
+                } break;
+            
+                case Condition_GatherResources:
+                {
+                    ConditionGatherResources* objective = (ConditionGatherResources*)header;
+                    objective->GatheredAmount += events->GatheredResources[objective->ResourceName];
+                    if (objective->GatheredAmount >= objective->RequiredAmount)
+                    {
+                        objective->IsAccomplished = true;
+                    }
+                } break;
+
+                case Condition_Null:
+                {
+                    if (ScenarioMode.IsDescriptionDialogOpen == false)
+                    {
+                        header->IsAccomplished = true;
+                    }
+                } break;
+            }
+            
+            if (header->IsAccomplished)
+            {
+                if (header->BuildingToUnlock)
+                {
+                    player.addNewBuilding(header->BuildingToUnlock);
+                }
+                ScenarioMode.State++;
+            }
+        }
+        else
+        {
+            ScenarioMode.Mode = Scenario_Completed;
+            hud.PushMessage("Scenario completed!!");
+            hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
+        }
+    }
+
+    events->Clear();
 }

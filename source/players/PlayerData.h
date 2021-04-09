@@ -14,6 +14,14 @@ struct ModifiableData {
     float efficiency = 2;
 };
 
+struct GameplayEvents
+{
+    std::map<std::string, int32_t>GatheredResources;
+    std::string PlacedBuilding;
+
+    void Clear(void);
+};
+
 class PlayerData: public sf::Drawable {
 public:
     Hud* HudHandle;
@@ -71,6 +79,7 @@ public:
 
     bool giveGoToOrder(MapTile* tile);
 
+    GameplayEvents Events;
 protected:
     //MessageLog messageLog;
     std::vector<MapBuilding*>buildings;

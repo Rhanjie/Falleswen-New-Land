@@ -36,6 +36,7 @@ private:
 	int mapSizeSelection = 0;
 	int terrainTypeSelection = 0;
 	int numOfResSelection = 0;
+	int scenarioIndex = 0;
 
 	// Animation
 	float animation = 0.0f;

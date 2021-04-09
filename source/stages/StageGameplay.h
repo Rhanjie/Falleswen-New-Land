@@ -10,12 +10,16 @@
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
 #include "../players/EnemyPlayer.h"
+#include "../EventSystem/ScenarioMode.h"
 
 struct GameplayOptions{
     Map::Size mapSize;
     Map::Type terrainType;
     Map::ResourcesNum resourcesNum;
+    int32_t scenario;
 };
+
+
 
 class StageGameplay: public Stage {
 public:
@@ -34,6 +38,10 @@ private:
     Player player;
     Map map;
     Hud hud;
+
+    int32_t ScenarioIndex;
+    CustomScenario ScenarioMode;
+    void HostCustomScenario(void);
 
     std::vector<EnemyPlayer> enemies;
 

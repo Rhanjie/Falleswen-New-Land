@@ -20,7 +20,6 @@ public:
     std::string getChosenID();
 
     bool canBuild = false;
-
 protected:
     std::string chosenId = "";
 

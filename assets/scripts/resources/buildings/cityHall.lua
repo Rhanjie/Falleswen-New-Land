@@ -19,7 +19,6 @@ cityHall = {
 
     init = function(building, owner)
         owner:addMaxPeople(5)
-        owner:addBasicBuildings()
     end,
 
     update = function(building, worker, owner)

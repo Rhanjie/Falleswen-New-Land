@@ -2,6 +2,12 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
 
+void GameplayEvents::Clear(void)
+{
+    PlacedBuilding.clear();
+    GatheredResources.clear();
+}
+
 PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle) {
     this->color = color;
     this->mapHandle = mapHandle;
@@ -205,6 +211,11 @@ int PlayerData::getResource(const std::string& id) {
 void PlayerData::addResource(const std::string& id, int amount) {
     if (resources.find(id) != resources.end())
         resources[id] += amount;
+
+    if (amount > 0)
+    {
+        Events.GatheredResources[id] += amount;
+    }
 }
 
 void PlayerData::setResource(const std::string& id, int amount) {

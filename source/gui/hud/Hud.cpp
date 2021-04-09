@@ -5,12 +5,14 @@
 #include "../../players/Player.h"
 #include "../../shared.h"
 
+#include "../../EventSystem/ScenarioMode.h"
+
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window) {
     isMapHovered = 0;
 }
 
-void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) {
+void Hud::init(Player* player, CustomScenario* scenario, sf::Vector2u windowSize, PlayerData &playerData) {
     font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 
     this->SetupDefaultTheme();
@@ -19,6 +21,7 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     minimap.setMinimapSize(minimap_size);
     minimap.generateImage(*player->getMapHandle(), windowSize);
 
+    this->ScenarioMode = scenario;
     this->playerData = &playerData;
     this->player = player;
     this->target = nullptr;
@@ -51,6 +54,8 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
             }
         }
     }
+
+    MsgLines.clear();
 
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "PushMessage", &Hud::PushMessage);
@@ -396,7 +401,53 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
+    if (ScenarioMode->Mode == Scenario_Execute)
+    {
+        ScenarioObjective* objective = (ScenarioObjective *)ScenarioMode->GetObjectiveIfExist();
+        if (objective)
+        {
+            if (ScenarioMode->IsDescriptionDialogOpen)
+            {
+                    if (GUI.BeginWindow("Tutorial", sf::FloatRect(500.0f, 80.0f, 550.0f, 300.0f), Modal | MinimizeButton, sf::Keyboard::Key::F2))
+                    {
+                        if (objective->Header.Details)
+                        {
+                            if (GUI.Button(450.0f, 300.0f-18.0f, 100.0f, 18.0f, "Proceed"))
+                            {
+                                ScenarioMode->IsDescriptionDialogOpen = false;
+                            }
+                            GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), objective->Header.Details);
+                        }
+                        GUI.EndWindow();
+                    }    
+            }
+
+            if (GUI.BeginWindow("Objective", sf::FloatRect(24.0f, 167.0f, 300.0f, 150.0f), Transparent))
+            {           
+                GUI.BeginView(0.0f, 0.0f, 250.0f, 17.0f, 0.0f);
+                char name[64] = "";
+                objective->GetName(name, 64);
+
+                char buffer[128] = "";
+                sprintf(buffer, "%s", name);
+
+                if (objective->Header.Condition == Condition_GatherResources)
+                {
+                    sprintf(buffer, "%s %i/%i", name, objective->GatherResources.GatheredAmount, objective->GatherResources.RequiredAmount);
+                }
+                GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), buffer);
+                GUI.EndView();
+                GUI.EndWindow();
+            }
+        }
+    }
+
     GUI.End();
+}
+
+Interface::UserInterface* Hud::GetUserInteraceHandle(void)
+{
+    return &GUI;
 }
 
 void Hud::PushMessage(const char* message)
