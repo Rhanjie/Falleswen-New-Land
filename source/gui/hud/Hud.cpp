@@ -456,6 +456,15 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             float h = 15.0f;
             float y = 0.0f;
 
+            static constexpr int32_t max_filename_length = 32;
+            static char filename[max_filename_length] = "scenario_name";
+            GUI.InputField(0.0f, y, w / 2.0f, h, "Filename", max_filename_length, filename);
+            if (GUI.Button(w / 2.0f, y, w / 2.0f, h, "Save"))
+            {
+                //ScenarioMode->SaveToFile(filename);
+            }
+            y += h;
+
             static ScenarioObjectiveCondition condition_type = Condition_Null;
             condition_type = (ScenarioObjectiveCondition)GUI.ComboBox(0.0f, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t)condition_type);
             y += h;
@@ -473,8 +482,6 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                         selected_objective--;
                     }
                 }
-                
-                GUI.CloseDialog(objective_settings_window_name);
             }
             if (GUI.Button((w / 3.0f) * 2.0f, y, w / 3.0f, h, "Execute"))
             {
