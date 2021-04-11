@@ -5,9 +5,9 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 
 ### Technology
 - C++17
-- Lua 5.1
+- Lua 5.3
 - SFML 2.5.1 (https://www.sfml-dev.org/)
-- Sol2 2.20.6 (https://github.com/ThePhD/sol2/)
+- Sol2 3.2.2 (https://github.com/ThePhD/sol2/)
 
 ### How to start (Ubuntu) /By RhAnjiE
 1. Install Git:<br>
@@ -38,8 +38,8 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 6. Download the sol2 library from:<br>
 `https://github.com/ThePhD/sol2/releases/tag/v2.20.6`<br>
 7. Create empty console app in visual studio<br>
-8. Change x86 to x64 and then compile `Hello World` first time<br>
-9. Copy files from downloaded repo to main directory in visual project<br>
+8. Important! Change x86 mode to x64 and then compile `Hello World` first time<br>
+9. Copy files from downloaded repo to subdirectory with project name in visual project<br>
 10. Select all files from source directory and drag them to project name in Solution Explorer<br>
 11. Click PPM to project name in solution explorer and choose properties<br>
 12. In additional window go to C/C++ -> General -> Additional Include Directories and add path to all external libraries<br>
@@ -66,9 +66,10 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 `opengl32.lib`<br>
 `Winmm.lib`<br>
 `lua.lib`<br>
-16. Try compile
-17. If you did everything correct, you should see compiled game.
+16. Try compile.<br>
+17. If you did everything correct, you should see compiled game.<br>
 
 ### Acknowledgments
 - **Jakub '@seamonster131' Wegner** - Graphics and programming at the initial stage
 - **Bartłomiej '@Arc' Piet** - Graphical user interface and compiling the project on windows
+- **Natalia '@Esmira' Praska** - Current graphics and ideas
