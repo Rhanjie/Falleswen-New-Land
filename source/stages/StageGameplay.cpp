@@ -178,7 +178,11 @@ void StageGameplay::serve(GameManager &gameManager) {
             return;
         }
 
-        HostCustomScenario();
+        if (ScenarioMode.Mode == Scenario_Execute)
+        {
+            HostCustomScenario();
+        }
+
         this->updateSection(gameManager);
         this->renderSection();
     }
@@ -304,81 +308,82 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
 void StageGameplay::HostCustomScenario(void)
 {
     GameplayEvents* events = player.GetInteractionEvents();
-    if (ScenarioMode.Mode == Scenario_Execute)
+    if (events->PlacedBuilding == "cityHall")
     {
-        if (events->PlacedBuilding == "cityHall")
+        hud.resetBuildingsList();
+        if (ScenarioMode.UnlockBasicBuildingsAfterPlacingTheCityHall)
         {
-            hud.resetBuildingsList();
-            if (ScenarioMode.UnlockBasicBuildingsAfterPlacingTheCityHall)
+            player.addBasicBuildings();
+        }
+    }
+
+    ObjectiveHeader* header = (ObjectiveHeader*)ScenarioMode.GetObjectiveIfExist();
+    if (header)
+    {
+        if (!header->IsInitialized)
+        {
+            header->IsInitialized = true;
+            if (header->Details)
             {
-                player.addBasicBuildings();
+#if 0
+                ScenarioMode.IsDescriptionDialogOpen = true;
+#endif
             }
+            char buffer[64] = "";
+            ((ScenarioObjective*)header)->GetName(buffer, 64);
+
+            char message[128] = "";
+            sprintf(message, "New Objective - %s", buffer);
+
+            hud.PushMessage(message);
         }
 
-        ObjectiveHeader* header = (ObjectiveHeader*)ScenarioMode.GetObjectiveIfExist();
-        if (header)
+        switch (header->Condition)
         {
-            if (!header->IsInitialized)
+            case Condition_PlaceAnObject:
             {
-                header->IsInitialized = true;
-                if (header->Details)
+                ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)header;
+                if (events->PlacedBuilding.compare(ScenarioObjectNames[objective->ObjectName]) == 0)
                 {
-                    ScenarioMode.IsDescriptionDialogOpen = true;
+                    objective->IsAccomplished = true;
                 }
-                char buffer[64] = "";
-                ((ScenarioObjective*)header)->GetName(buffer, 64);
-
-                char message[128] = "";
-                sprintf(message, "New Objective - %s", buffer);
-
-                hud.PushMessage(message);
-            }
-
-            switch (header->Condition)
+            } break;
+        
+            case Condition_GatherResources:
             {
-                case Condition_PlaceAnObject:
+                ConditionGatherResources* objective = (ConditionGatherResources*)header;
+                objective->GatheredAmount += events->GatheredResources[ScenarioResourceNames[objective->Resource]];
+                if (objective->GatheredAmount >= objective->RequiredAmount)
                 {
-                    ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)header;
-                    if (events->PlacedBuilding.compare(ScenarioObjectNames[objective->ObjectName]) == 0)
-                    {
-                        objective->IsAccomplished = true;
-                    }
-                } break;
-            
-                case Condition_GatherResources:
-                {
-                    ConditionGatherResources* objective = (ConditionGatherResources*)header;
-                    objective->GatheredAmount += events->GatheredResources[ScenarioResourceNames[objective->Resource]];
-                    if (objective->GatheredAmount >= objective->RequiredAmount)
-                    {
-                        objective->IsAccomplished = true;
-                    }
-                } break;
-
-                case Condition_Null:
-                {
-                    if (ScenarioMode.IsDescriptionDialogOpen == false)
-                    {
-                        header->IsAccomplished = true;
-                    }
-                } break;
-            }
-            
-            if (header->IsAccomplished)
-            {
-                if (header->BuildingToUnlock)
-                {
-                    player.addNewBuilding(ScenarioObjectNames[header->BuildingToUnlock]);
+                    objective->IsAccomplished = true;
                 }
-                ScenarioMode.State++;
-            }
+            } break;
+
+            case Condition_Null:
+            {
+#if 0
+                if (ScenarioMode.IsDescriptionDialogOpen == false)
+                {
+                    header->IsAccomplished = true;
+                }
+#endif
+            } break;
         }
-        else
+        
+        if (header->IsAccomplished)
         {
-            ScenarioMode.Mode = Scenario_Edit;
-            hud.PushMessage("Scenario completed!!");
-            hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
+            if (header->BuildingToUnlock)
+            {
+                player.addNewBuilding(ScenarioObjectNames[header->BuildingToUnlock]);
+            }
+            ScenarioMode.State++;
         }
+    }
+    else
+    {
+        ScenarioMode.Mode = Scenario_Edit;
+        hud.PushMessage("Scenario completed!!");
+        hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
     }
 
     events->Clear();

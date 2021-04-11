@@ -170,7 +170,6 @@ void CustomScenario::Clear(void)
 	Stack.Free();
 	Objectives.clear();
 	State = 0;
-	IsDescriptionDialogOpen = 0;
 	UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
 }
 

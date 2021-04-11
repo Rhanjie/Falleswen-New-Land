@@ -136,8 +136,6 @@ public:
 	int32_t State = 0;
 	int32_t _ShouldExecute = 0;
 	ScenarioMode Mode = Scenario_Edit;
-
-	int32_t IsDescriptionDialogOpen = 0;
 	int32_t UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
 	void MakeDefaultScenario(void);
 	void MakeTutorialScenario1(void);

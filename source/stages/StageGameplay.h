@@ -19,8 +19,6 @@ struct GameplayOptions{
     int32_t scenario;
 };
 
-
-
 class StageGameplay: public Stage {
 public:
     explicit StageGameplay(sf::RenderWindow* window);

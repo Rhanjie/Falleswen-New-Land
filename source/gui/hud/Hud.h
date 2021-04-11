@@ -18,6 +18,11 @@ struct MessageLogLine
     double timestamp = 0.0f;
 };
 
+struct MenuItem {
+    std::string name;
+    const sf::Texture& texture;
+};
+
 class CustomScenario;
 class Player;
 class Map;
@@ -74,12 +79,7 @@ private:
 
     void SetupDefaultTheme();
 
-    struct BuildMenuItem {
-        std::string name;
-        const sf::Texture &texture;
-    };
-
-    std::vector<BuildMenuItem>unlocked_items;
+    std::vector<MenuItem>unlocked_items;
     int32_t ResearchWndOpen = 0;
 
     // message log
