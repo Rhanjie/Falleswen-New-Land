@@ -76,18 +76,18 @@ void CustomScenario::MakeDefaultScenario()
 void CustomScenario::MakeTutorialScenario1()
 {
 	assert(Objectives.size() == 0);
-	static constexpr char* Introduction =
+	static const char* Introduction =
 		"Welcome to Falleswen: New Land\n"
 		"In this tutorial you will be introduced to all of the basic gameplay mechanics.\n"
 		"Your objective is displayed in the top-left corner.\n\n"
 		"Press the proceed button to continue with the rest of the tutorial.";
-	static constexpr char *AboutCityHall =
+	static const char *AboutCityHall =
 		"A city hall is ...\n"
 		"\n";
-	static constexpr char* AboutWoodcamp =
+	static const char* AboutWoodcamp =
 		"Try to gather at least 15 units of wood.\n";
-	static constexpr char *AboutHouses = "";
-	static constexpr char* AboutBarracks = "";
+	static const char *AboutHouses = "";
+	static const char* AboutBarracks = "";
 
 	AddEmptyObjective(Introduction);
 	AddPlaceAnObjectObjective(AboutCityHall, ObjectName_CityHall);
@@ -102,10 +102,10 @@ void CustomScenario::MakeTutorialScenario1()
 void CustomScenario::MakeTutorialScenario2()
 {
 	assert(Objectives.size() == 0);
-	static constexpr char* Introduction1 =
+	static const char* Introduction1 =
 		"Welcome to the advanced tutorial.\n"
 		"Press the proceed button to continue with the rest of the tutorial.";
-	static constexpr char* Introduction2 = "...";
+	static const char* Introduction2 = "...";
 	AddEmptyObjective(Introduction1);
 	AddEmptyObjective(Introduction2);
 }
