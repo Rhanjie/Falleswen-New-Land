@@ -173,6 +173,21 @@ void ResourceManager::findAndLoadLuaFiles() {
                     syncAnimations[file]->loadAnimationsFromLua(file);
                 }
             }
+
+            std::string objectType = luaHandle[file]["objectType"];
+            std::string iconName = luaHandle[file]["iconTexture"];
+
+            if (objectType == "tile")
+                listOfTiles.emplace_back(std::make_pair(file, iconName));
+
+            else if (objectType == "normal")
+                listOfNormalObjects.emplace_back(std::make_pair(file, iconName));
+
+            else if (objectType == "plant")
+                listOfPlants.emplace_back(std::make_pair(file, iconName));
+
+            else if (objectType == "building")
+                listOfBuildings.emplace_back(std::make_pair(file, iconName));
         }
     }
 }
@@ -226,6 +241,22 @@ sf::Music &ResourceManager::getSong(std::string id) {
     }
 
     return *ResourceManager::getInstance().songs[id];
+}
+
+std::vector<std::string> ResourceManager::getListOfTiles() {
+    return ResourceManager::getInstance().listOfTiles;
+}
+
+std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfNormalObjects() {
+    return ResourceManager::getInstance().listOfNormalObjects;
+}
+
+std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfPlants() {
+    return ResourceManager::getInstance().listOfPlants;
+}
+
+std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfBuildings() {
+    return ResourceManager::getInstance().listOfBuildings;
 }
 
 ResourceManager &ResourceManager::getInstance() {

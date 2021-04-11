@@ -1,3 +1,4 @@
 smallBush = {
-    centerPosition = true
+    centerPosition = true,
+    objectType = "normal"
 }

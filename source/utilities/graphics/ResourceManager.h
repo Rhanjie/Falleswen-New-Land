@@ -19,13 +19,17 @@ public:
     static sf::SoundBuffer &getSound(std::string id);
     static sf::Music &getSong(std::string id);
 
+    static std::vector<std::string> getListOfTiles();
+    static std::vector<std::pair<std::string, std::string>> getListOfNormalObjects();
+    static std::vector<std::pair<std::string, std::string>> getListOfPlants();
+    static std::vector<std::pair<std::string, std::string>> getListOfBuildings();
+
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();
 
     static void registerForLua();
     sol::state* getLuaHandle();
-
 
     void loadAll();
 
@@ -35,6 +39,11 @@ private:
     std::map<std::string, Animation*> syncAnimations;
     std::map<std::string, sf::SoundBuffer*> sounds;
     std::map<std::string, sf::Music*> songs;
+
+    std::vector<std::string> listOfTiles;
+    std::vector<std::pair<std::string, std::string>> listOfNormalObjects;
+    std::vector<std::pair<std::string, std::string>> listOfPlants;
+    std::vector<std::pair<std::string, std::string>> listOfBuildings;
 
     sol::state luaHandle;
 

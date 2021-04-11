@@ -152,8 +152,9 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
     if (lua[typeId] != sol::nil) {
         sol::table data = lua[typeId];
 
+        std::string objectType = data.get<std::string>("objectType");
         if (owner != nullptr) {
-            if (data.get<std::string>("objectType") == "building") {
+            if (objectType == "building") {
                 objects.insert(std::make_pair(uniqueId, new MapBuilding(typeId, uniqueId,
                         ResourceManager::getTexture(typeId), position, this, tilesUnder, owner)));
 
@@ -161,7 +162,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
             }
         }
 
-        if (data.get<std::string>("objectType") == "plant") {
+        if (objectType == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
                     ResourceManager::getTexture(typeId), position, this, tilesUnder)));
 
@@ -169,16 +170,22 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
             return;
         }
 
-        if (data.get<std::string>("textureType") == "animation") {
-            if (data["synchronizedAnim"] != sol::nil)
-                isSynchronized = data["synchronizedAnim"];
+        if (objectType == "normal") {
+            if (data.get<std::string>("textureType") == "animation") {
+                if (data["synchronizedAnim"] != sol::nil) {
+                    isSynchronized = data["synchronizedAnim"];
+                }
+            }
+
+            objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
+
+            objects[uniqueId]->init(hud);
+            return;
         }
     }
 
-    objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
-            ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
-
-    objects[uniqueId]->init(hud);
+    Logger::error("Not found object type in lua script for [" + typeId + "]!");
 }
 
 void Map::clearObjectInfo() {

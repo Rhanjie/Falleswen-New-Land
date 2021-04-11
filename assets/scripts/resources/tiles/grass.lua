@@ -6,6 +6,7 @@ grass = {
     colorVariation = {20, 20, 20},
     colorReversed = true,
     colorHeightMultipler = 2.2,
+    objectType = "tile",
     textureType = "multi",
     rows = 1,
     maxColumns = 3
