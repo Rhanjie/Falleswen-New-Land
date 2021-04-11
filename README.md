@@ -50,7 +50,7 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 `_CRT_SECURE_NO_WARNINGS`<br>
 16. Go to Linker -> General -> Additional Library Directories and add path to all external libraries<br>
 17. Go to Linker -> Input -> Additional Dependencies and add these names:<br>
-`ac.lib`<br>
+`flac.lib`<br>
 `freetype.lib`<br>
 `ogg.lib`<br>
 `openal32.lib`<br>
