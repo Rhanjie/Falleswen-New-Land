@@ -185,7 +185,12 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
         }
     }
 
-    Logger::error("Not found object type in lua script for [" + typeId + "]!");
+    objects.insert(std::make_pair(uniqueId, new MapObject(typeId, uniqueId,
+                                                          ResourceManager::getTexture(typeId), position, this, tilesUnder, true, isSynchronized)));
+
+    objects[uniqueId]->init(hud);
+
+    //Logger::error("Not found object type in lua script for [" + typeId + "]!");
 }
 
 void Map::clearObjectInfo() {

@@ -44,6 +44,12 @@ void Editor::pollEvent(GameManager& gameManager)
 	while (window->pollEvent(event))
 	{
 		UserInterface.DispatchEvent(event);
+
+        if (event.type == sf::Event::Closed) {
+            SoundManager::clearAll();
+
+            window->close();
+        }
 	}
 }
 
@@ -216,7 +222,12 @@ void Editor::HostScenarioEditor(int32_t *execute)
             {
                 // TODO(Arc) Cache the textures on load time.
                 MapObjectMetadata* item = &MapObjects[index];
-                if (UI->Button(x, y, item_w, item_w, item->StringID.c_str(), &ResourceManager::getTexture(item->IconTextureName)))
+
+                ExTexture& iconTexture = (!item->IconTextureName.empty())
+                        ? ResourceManager::getTexture(item->IconTextureName)
+                        : ResourceManager::getTexture(item->StringID);
+
+                if (UI->Button(x, y, item_w, item_w, item->StringID.c_str(), &iconTexture))
                 {
 
                 }
