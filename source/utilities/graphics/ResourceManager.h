@@ -10,6 +10,14 @@
 #include "ManySprites.h"
 #include "../SoundManager.h"
 
+struct MapObjectMetadata
+{
+    std::string StringID;
+    std::string IconTextureName;
+
+    MapObjectMetadata(const char *string_id, const char *icon_texture_name);
+};
+
 class Animation;
 class ResourceManager {
 public:
@@ -19,10 +27,10 @@ public:
     static sf::SoundBuffer &getSound(std::string id);
     static sf::Music &getSong(std::string id);
 
-    static std::vector<std::string> getListOfTiles();
-    static std::vector<std::pair<std::string, std::string>> getListOfNormalObjects();
-    static std::vector<std::pair<std::string, std::string>> getListOfPlants();
-    static std::vector<std::pair<std::string, std::string>> getListOfBuildings();
+    static const std::vector<std::string> &getListOfTiles();
+    static const std::vector<MapObjectMetadata> &getListOfNormalObjects();
+    static const std::vector<MapObjectMetadata> &getListOfPlants();
+    static const std::vector<MapObjectMetadata> &getListOfBuildings();
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
@@ -41,9 +49,9 @@ private:
     std::map<std::string, sf::Music*> songs;
 
     std::vector<std::string> listOfTiles;
-    std::vector<std::pair<std::string, std::string>> listOfNormalObjects;
-    std::vector<std::pair<std::string, std::string>> listOfPlants;
-    std::vector<std::pair<std::string, std::string>> listOfBuildings;
+    std::vector<MapObjectMetadata> listOfNormalObjects;
+    std::vector<MapObjectMetadata> listOfPlants;
+    std::vector<MapObjectMetadata> listOfBuildings;
 
     sol::state luaHandle;
 

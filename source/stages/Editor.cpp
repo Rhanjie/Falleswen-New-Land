@@ -17,6 +17,19 @@ void Editor::start()
 {
     GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     GameMap.generate();
+
+    MapObjects.clear();
+    for (auto& object : ResourceManager::getListOfNormalObjects()) {
+        MapObjects.emplace_back(object);
+    }
+
+    for (auto& plant : ResourceManager::getListOfPlants()) {
+        MapObjects.emplace_back(plant);
+    }
+
+    for (auto& building : ResourceManager::getListOfBuildings()) {
+        MapObjects.emplace_back(building);
+    }
 }
 
 void Editor::exit()
@@ -71,35 +84,9 @@ void Editor::HostScenarioEditor(int32_t *execute)
     static int32_t selected_objective = 0;
 
     // TODO(Arc) Get the list of all the items set from somewhere else.
-    struct MenuItem
-    {
-        std::string Name;
-        sf::Texture* Texture;
-    };
-    const constexpr int32_t map_object_count = (ObjectName_Max - 1);
+   // auto listOfTiles = ResourceManager::getListOfTiles();
 
-    auto listOfTiles = ResourceManager::getListOfTiles();
-
-    for (auto& object : ResourceManager::getListOfNormalObjects()) {
-        map_objects.emplace_back(object.first, &ResourceManager::getTexture(object.second));
-    }
-
-    for (auto& plant : ResourceManager::getListOfPlants()) {
-        map_objects.emplace_back(plant.first, &ResourceManager::getTexture(plant.second));
-    }
-
-    for (auto& building : ResourceManager::getListOfBuildings()) {
-        map_objects.emplace_back(building.first, &ResourceManager::getTexture(building.second));
-    }
-
-    /*static MenuItem map_objects[size] =
-    {
-        { "cityHall", &ResourceManager::getTexture("icon_cityhall") },
-        { "woodcamp", &ResourceManager::getTexture("icon_woodcamp") },
-        { "house", &ResourceManager::getTexture("icon_house") },
-        { "barracks", &ResourceManager::getTexture("barracks") },
-    };*/
-
+   
     using namespace Interface::WindowStyle;
     if (1/*scenario->Mode == Scenario_Edit*/)
     {
@@ -229,10 +216,11 @@ void Editor::HostScenarioEditor(int32_t *execute)
             float x = 0.0f;
             float y = 0.0f;
             int32_t col = 0;
-            for (int32_t index = 0; index < map_object_count; index++)
+            for (int32_t index = 0; index < MapObjects.size(); index++)
             {
-                MenuItem* item = map_objects + index;
-                if (UI->Button(x, y, item_w, item_w, item->Name, item->Texture))
+                // TODO(Arc) Cache the textures on load time.
+                MapObjectMetadata* item = &MapObjects[index];
+                if (UI->Button(x, y, item_w, item_w, item->StringID.c_str(), &ResourceManager::getTexture(item->IconTextureName)))
                 {
 
                 }

@@ -6,6 +6,12 @@
 
 namespace fs = std::experimental::filesystem;
 
+MapObjectMetadata::MapObjectMetadata(const char* string_id, const char* icon_texture_name)
+{
+    StringID = string_id;
+    IconTextureName = icon_texture_name;
+}
+
 void ResourceManager::loadAll() {
     this->registerAllParametersForLua();
 
@@ -177,17 +183,19 @@ void ResourceManager::findAndLoadLuaFiles() {
             std::string objectType = luaHandle[file]["objectType"];
             std::string iconName = luaHandle[file]["iconTexture"];
 
+#if 1
             if (objectType == "tile")
-                listOfTiles.emplace_back(std::make_pair(file, iconName));
+                listOfTiles.emplace_back(iconName);
 
             else if (objectType == "normal")
-                listOfNormalObjects.emplace_back(std::make_pair(file, iconName));
+                listOfNormalObjects.emplace_back(file.c_str(), iconName.c_str());
 
             else if (objectType == "plant")
-                listOfPlants.emplace_back(std::make_pair(file, iconName));
+                listOfPlants.emplace_back(file.c_str(), iconName.c_str());
 
             else if (objectType == "building")
-                listOfBuildings.emplace_back(std::make_pair(file, iconName));
+                listOfBuildings.emplace_back(file.c_str(), iconName.c_str());
+#endif
         }
     }
 }
@@ -243,19 +251,19 @@ sf::Music &ResourceManager::getSong(std::string id) {
     return *ResourceManager::getInstance().songs[id];
 }
 
-std::vector<std::string> ResourceManager::getListOfTiles() {
+const std::vector<std::string> &ResourceManager::getListOfTiles() {
     return ResourceManager::getInstance().listOfTiles;
 }
 
-std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfNormalObjects() {
+const std::vector<MapObjectMetadata>& ResourceManager::getListOfNormalObjects() {
     return ResourceManager::getInstance().listOfNormalObjects;
 }
 
-std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfPlants() {
+const std::vector<MapObjectMetadata>& ResourceManager::getListOfPlants() {
     return ResourceManager::getInstance().listOfPlants;
 }
 
-std::vector<std::pair<std::string, std::string>> ResourceManager::getListOfBuildings() {
+const std::vector<MapObjectMetadata>& ResourceManager::getListOfBuildings() {
     return ResourceManager::getInstance().listOfBuildings;
 }
 

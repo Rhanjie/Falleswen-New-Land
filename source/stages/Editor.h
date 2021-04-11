@@ -6,7 +6,6 @@
 #include "../EventSystem/ScenarioMode.h"
 #include "../maps/Map.h"
 #include "../players/Player.h"
-#include "StageGameplay.h"
 
 class Editor : public Stage
 {
@@ -27,7 +26,7 @@ public:
 	Camera Cam;
 	Interface::UserInterface UserInterface;
 
-    std::vector<MenuItem> map_objects;
+    std::vector<MapObjectMetadata> MapObjects;
 };
 
 #endif //FALLESWEN_EDITOR_H
