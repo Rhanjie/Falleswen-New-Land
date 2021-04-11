@@ -231,6 +231,7 @@ void Editor::HostScenarioEditor(int32_t *execute)
                 {
 
                 }
+                UI->Tooltip(item->StringID.c_str());
                 x += item_w;
                 col++;
                 if (col >= items_per_row)
