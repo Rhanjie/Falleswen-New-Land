@@ -9,7 +9,7 @@ using namespace Interface;
 #include <stdarg.h>
 
 UserInterface::UserInterface() {
-    ()(!!(0));
+    //()(!!(0));
     assert(0);
 }
 

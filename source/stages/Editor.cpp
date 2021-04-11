@@ -73,17 +73,32 @@ void Editor::HostScenarioEditor(int32_t *execute)
     // TODO(Arc) Get the list of all the items set from somewhere else.
     struct MenuItem
     {
-        const char* Name;
+        std::string Name;
         sf::Texture* Texture;
     };
     const constexpr int32_t map_object_count = (ObjectName_Max - 1);
-    static MenuItem map_objects[map_object_count] =
+
+    auto listOfTiles = ResourceManager::getListOfTiles();
+
+    for (auto& object : ResourceManager::getListOfNormalObjects()) {
+        map_objects.emplace_back(object.first, &ResourceManager::getTexture(object.second));
+    }
+
+    for (auto& plant : ResourceManager::getListOfPlants()) {
+        map_objects.emplace_back(plant.first, &ResourceManager::getTexture(plant.second));
+    }
+
+    for (auto& building : ResourceManager::getListOfBuildings()) {
+        map_objects.emplace_back(building.first, &ResourceManager::getTexture(building.second));
+    }
+
+    /*static MenuItem map_objects[size] =
     {
         { "cityHall", &ResourceManager::getTexture("icon_cityhall") },
         { "woodcamp", &ResourceManager::getTexture("icon_woodcamp") },
         { "house", &ResourceManager::getTexture("icon_house") },
         { "barracks", &ResourceManager::getTexture("barracks") },
-    };
+    };*/
 
     using namespace Interface::WindowStyle;
     if (1/*scenario->Mode == Scenario_Edit*/)
