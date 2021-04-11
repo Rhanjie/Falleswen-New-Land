@@ -13,13 +13,13 @@ Editor::Editor(sf::RenderWindow* window) :
     Font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 }
 
-void Editor::start(void)
+void Editor::start()
 {
     GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     GameMap.generate();
 }
 
-void Editor::exit(void)
+void Editor::exit()
 {
     // NOTE(Arc) As we want to preserve the editor state in case
     // of switching between the game and editor, we don't free anything.

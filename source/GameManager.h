@@ -25,7 +25,7 @@ public:
 	
 	void switchToMenu();
 	void switchToGameplay(GameplayOptions &options, const CustomScenario *scenario_to_copy = 0);
-    void switchToEditor(void);
+    void switchToEditor();
 protected:
     sf::RenderWindow window;
     sf::ContextSettings settings;

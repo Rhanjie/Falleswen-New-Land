@@ -2,7 +2,7 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
 
-void GameplayEvents::Clear(void)
+void GameplayEvents::Clear()
 {
     PlacedBuilding.clear();
     GatheredResources.clear();

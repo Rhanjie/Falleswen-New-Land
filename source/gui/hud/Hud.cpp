@@ -449,7 +449,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     GUI.End();
 }
 
-Interface::UserInterface* Hud::GetUserInteraceHandle(void)
+Interface::UserInterface* Hud::GetUserInteraceHandle()
 {
     return &GUI;
 }

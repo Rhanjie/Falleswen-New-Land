@@ -8,8 +8,8 @@ using namespace Interface;
 
 #include <stdarg.h>
 
-UserInterface::UserInterface(void) {
-    (void)(!!(0));
+UserInterface::UserInterface() {
+    ()(!!(0));
     assert(0);
 }
 
@@ -242,7 +242,7 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
     LastHash = hash;
 }
 
-void UserInterface::DeinitializeWindow(void)
+void UserInterface::DeinitializeWindow()
 {
     PopID();
 
@@ -473,7 +473,7 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
     ViewStackIndex++;
 }
 
-void UserInterface::EndView(void) {
+void UserInterface::EndView() {
     assert(Wnd);
     assert(ViewStackIndex > 0);
     View *view = ViewStack + --ViewStackIndex;
@@ -489,14 +489,14 @@ sf::Vector2f UserInterface::GetWindowSize() {
     return result;
 }
 
-sf::FloatRect UserInterface::GetWindowRect(void)
+sf::FloatRect UserInterface::GetWindowRect()
 {
     assert(Wnd);
     sf::FloatRect result(Wnd->ClientArea);
     return result;
 }
 
-WindowIterator UserInterface::GetWindowList(void)
+WindowIterator UserInterface::GetWindowList()
 {
     WindowIterator result = {};
     result.windows = WindowList;
@@ -691,7 +691,7 @@ static int32_t PickCaret(const sf::Font* font, unsigned char char_size, const ch
     return result;
 }
 
-void UserInterface::ValidateCaretPosition(void)
+void UserInterface::ValidateCaretPosition()
 {
     assert(0);
 }

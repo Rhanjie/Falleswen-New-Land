@@ -19,7 +19,7 @@ struct GameplayEvents
     std::map<std::string, int32_t>GatheredResources;
     std::string PlacedBuilding;
 
-    void Clear(void);
+    void Clear();
 };
 
 class PlayerData: public sf::Drawable {

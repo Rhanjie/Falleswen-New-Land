@@ -116,22 +116,22 @@ struct StackAllocator
 
 	const char* PushString(const char* string);
 	void Reserve(size_t capacity);
-	void Free(void);
-	~StackAllocator(void);
+	void Free();
+	~StackAllocator();
 };
 
 class CustomScenario
 {
 public:
-	CustomScenario(void);
+	CustomScenario();
 
 	std::vector<ScenarioObjective>Objectives;
 	int32_t State = 0;
 	int32_t _ShouldExecute = 0;
 	int32_t UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
-	void MakeDefaultScenario(void);
-	void MakeTutorialScenario1(void);
-	void MakeTutorialScenario2(void);
+	void MakeDefaultScenario();
+	void MakeTutorialScenario1();
+	void MakeTutorialScenario2();
 	ScenarioObjective*PushObjective(ScenarioObjectiveCondition condition);
 	void AddEmptyObjective(const char * details);
 	void AddPlaceAnObjectObjective(const char * details, ScenarioObjectName object_name);
@@ -139,9 +139,9 @@ public:
 	void AddObjectiveReward(ScenarioObjectName building_name);
 
 	void LoadFromFile(const char* path);
-	void Clear(void);
+	void Clear();
 
-	ObjectiveHeader* GetObjectiveIfExist(void);
+	ObjectiveHeader* GetObjectiveIfExist();
 	ObjectiveHeader* GetObjectiveIfExist(int32_t index);
 private:
 	StackAllocator Stack = {};

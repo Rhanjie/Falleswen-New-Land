@@ -318,7 +318,7 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     return false;
 }
 
-void StageGameplay::HostCustomScenario(void)
+void StageGameplay::HostCustomScenario()
 {
     GameplayEvents* events = player.GetInteractionEvents();
     if (events->PlacedBuilding == "cityHall")

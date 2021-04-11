@@ -106,7 +106,7 @@ void Player::registerForLua() {
     );
 }
 
-GameplayEvents* Player::GetInteractionEvents(void)
+GameplayEvents* Player::GetInteractionEvents()
 {
     return &Events;
 }

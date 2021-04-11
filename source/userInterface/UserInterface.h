@@ -102,14 +102,14 @@ namespace Interface {
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
-        void DeinitializeWindow(void);
+        void DeinitializeWindow();
         
-        void ValidateCaretPosition(void);
+        void ValidateCaretPosition();
         void RemoveChars(char *buffer, int32_t length);
     public:
         sf::Keyboard::Key PressedKey;
 
-        UserInterface(void);
+        UserInterface();
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
@@ -164,18 +164,18 @@ namespace Interface {
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
-        sf::FloatRect GetWindowRect(void);
+        sf::FloatRect GetWindowRect();
 
         // Returns count and pointer to the beginning of the window list sorted in creation order.
         // Does NOT copy any memory.
-        WindowIterator GetWindowList(void);
+        WindowIterator GetWindowList();
 
         // 4. COORDINATE SYSTEMS
 
         // Changes coordinate system and clips controls according to the passed coordinates. 
         // NOTE It may support nesting.
         void BeginView(float x, float y, float width, float height, float scroll);
-        void EndView(void);
+        void EndView();
 
         // 5. CONTROLS
 

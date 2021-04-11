@@ -41,13 +41,13 @@ void StackAllocator::Reserve(size_t capacity)
 	memset(Memory, 0, Capacity);
 }
 
-void StackAllocator::Free(void)
+void StackAllocator::Free()
 {
 	free(Memory);
 	Memory = 0;
 }
 
-StackAllocator::~StackAllocator(void)
+StackAllocator::~StackAllocator()
 {
 	free(Memory);
 }
@@ -61,19 +61,19 @@ const char* StackAllocator::PushString(const char* string)
 	return result;
 }
 
-CustomScenario::CustomScenario(void)
+CustomScenario::CustomScenario()
 {
 
 }
 
-void CustomScenario::MakeDefaultScenario(void)
+void CustomScenario::MakeDefaultScenario()
 {
 	assert(Objectives.size() == 0);
 	PushObjective(Condition_DefeatTheEnemy);
 	UnlockBasicBuildingsAfterPlacingTheCityHall = true;
 }
 
-void CustomScenario::MakeTutorialScenario1(void)
+void CustomScenario::MakeTutorialScenario1()
 {
 	assert(Objectives.size() == 0);
 	static constexpr char* Introduction =
@@ -99,7 +99,7 @@ void CustomScenario::MakeTutorialScenario1(void)
 	AddPlaceAnObjectObjective(AboutBarracks, ObjectName_Barracks);
 }
 
-void CustomScenario::MakeTutorialScenario2(void)
+void CustomScenario::MakeTutorialScenario2()
 {
 	assert(Objectives.size() == 0);
 	static constexpr char* Introduction1 =
@@ -157,7 +157,7 @@ void CustomScenario::LoadFromFile(const char *path)
 	// ???
 }
 
-void CustomScenario::Clear(void)
+void CustomScenario::Clear()
 {
 	Stack.Free();
 	Objectives.clear();
@@ -165,7 +165,7 @@ void CustomScenario::Clear(void)
 	UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
 }
 
-ObjectiveHeader* CustomScenario::GetObjectiveIfExist(void)
+ObjectiveHeader* CustomScenario::GetObjectiveIfExist()
 {
 	ObjectiveHeader* result = 0;
 	if (State < Objectives.size())

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef FALLESWEN_EDITOR_H
+#define FALLESWEN_EDITOR_H
 
 #include "Stage.h"
 #include "../userInterface/UserInterface.h"
@@ -10,8 +11,8 @@ class Editor : public Stage
 {
 public:
 	explicit Editor(sf::RenderWindow *window);
-	void start(void) override;
-	void exit(void) override;
+	void start() override;
+	void exit() override;
 	void pollEvent(GameManager& gameManager) override;
 	void serve(GameManager& gameManager) override;
 
@@ -25,3 +26,5 @@ public:
 	Camera Cam;
 	Interface::UserInterface UserInterface;
 };
+
+#endif //FALLESWEN_EDITOR_H

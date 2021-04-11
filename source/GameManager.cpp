@@ -63,7 +63,7 @@ void GameManager::switchToGameplay(GameplayOptions &options, const CustomScenari
 	this->setStage(&gameplay);
 }
 
-void GameManager::switchToEditor(void)
+void GameManager::switchToEditor()
 {
 	this->setStage(&editor);
 }

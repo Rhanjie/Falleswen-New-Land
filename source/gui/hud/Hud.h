@@ -54,7 +54,7 @@ public:
     int32_t ShouldDiscardInput();
 
     void PushMessage(const char* message);
-    Interface::UserInterface *GetUserInteraceHandle(void);
+    Interface::UserInterface *GetUserInteraceHandle();
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

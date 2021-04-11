@@ -40,7 +40,7 @@ private:
 
     int32_t ScenarioIndex;   
     CustomScenario ScenarioMode;
-    void HostCustomScenario(void);
+    void HostCustomScenario();
 
     std::vector<EnemyPlayer> enemies;
 

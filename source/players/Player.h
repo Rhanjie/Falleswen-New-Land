@@ -28,7 +28,7 @@ public:
 
     static void registerForLua();
 
-    GameplayEvents *GetInteractionEvents(void);
+    GameplayEvents *GetInteractionEvents();
 private:
     Hud* hudHandle = nullptr;
     UserInteraction interaction;
