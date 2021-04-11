@@ -22,6 +22,7 @@ UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font) {
 
     Font = &font;
     RenderTarget = &target;
+    ScreenSize = (sf::Vector2f)target.getSize();
 
     CharacterSize = 13;
 }
@@ -66,6 +67,11 @@ void UserInterface::DispatchEvent(const sf::Event& event) {
             {
                 CharBuffer[CharCount++] = event.text.unicode;
             }
+        } break;
+
+        case sf::Event::Resized:
+        {
+            ScreenSize = sf::Vector2f(event.size.width, event.size.height);
         } break;
     }
 }
@@ -565,39 +571,83 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
     return result;
 }
 
-float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float content_size, float view_size, float value) {
-    assert(Wnd);
-    Window *window = Wnd;
-    position = window->ClientToScreen(position);
+#define Scrollbar(rect, name, content_size, view_size, value) 
 
-    sf::Color thumb_color = sf::Color(104, 104, 104);
-    sf::FloatRect thumb_rect = position;
-    if (content_size > view_size)
+float UserInterface::ScrollbarH(sf::FloatRect _position, const char* name, float content_size, float view_size, float value) {
     {
-        thumb_rect.width *= (1.0f - ((content_size - view_size) / view_size));
-        thumb_rect.width = fmaxf(thumb_rect.width, 20.0f);
+        assert(Wnd); 
+        Window* window = Wnd; 
+        sf::FloatRect position = _position;
+        position = window->ClientToScreen(position); 
+        
+        sf::Color thumb_color = sf::Color(104, 104, 104); 
+        sf::FloatRect thumb_rect = position; 
+        if (content_size > view_size)
+        {
+            thumb_rect.width *= (1.0f - ((content_size - view_size) / view_size)); 
+            thumb_rect.width = fmaxf(thumb_rect.width, 20.0f); \
+        }
+            
+        float scroll_area = position.width - thumb_rect.width; 
+        thumb_rect.left += scroll_area * value; 
+        
+        int32_t pressed = 0; 
+        ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0); 
+        if (pressed) {
+            
+                thumb_color = sf::Color(239, 235, 239); 
+                
+                sf::Vector2f relative = CursorPosition - RectPos(position); 
+                value = (relative.x - CursorOffset.x) / scroll_area; 
+                
+                value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value; 
+        }
+            
+        CommandBuffer* buffer = &CmdBuffer; 
+        buffer->AddQuad(position, sf::Color(62, 62, 62), 0); 
+        buffer->AddQuad(thumb_rect, thumb_color, 0); 
+        
+        return content_size <= view_size ? 0.0f : value; 
     }
+}
 
-    float scroll_area = position.width - thumb_rect.width;
-    thumb_rect.left += scroll_area * value;
+float UserInterface::ScrollbarV(sf::FloatRect _position, const char* name, float content_size, float view_size, float value)
+{
+    {
+        assert(Wnd);
+        Window* window = Wnd;
+        sf::FloatRect position = _position;
+        position = window->ClientToScreen(position);
 
-    int32_t pressed = 0;
-    ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0);
-    if (pressed) {
-        thumb_color = sf::Color(239, 235, 239);
+        sf::Color thumb_color = sf::Color(104, 104, 104);
+        sf::FloatRect thumb_rect = position;
+        if (content_size > view_size)
+        {
+            thumb_rect.height *= (1.0f - ((content_size - view_size) / view_size));
+            thumb_rect.height = fmaxf(thumb_rect.width, 20.0f); \
+        }
 
-        sf::Vector2f relative = CursorPosition - RectPos(position);
-        value = (relative.x - CursorOffset.x) / scroll_area;
+        float scroll_area = position.height - thumb_rect.height;
+        thumb_rect.top += scroll_area * value;
 
-        // clamp
-        value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+        int32_t pressed = 0;
+        ButtonBehaviour(GetHash(name), thumb_rect, 0, &pressed, 0);
+        if (pressed) {
+
+            thumb_color = sf::Color(239, 235, 239);
+
+            sf::Vector2f relative = CursorPosition - RectPos(position);
+            value = (relative.y - CursorOffset.y) / scroll_area;
+
+            value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
+        }
+
+        CommandBuffer* buffer = &CmdBuffer;
+        buffer->AddQuad(position, sf::Color(62, 62, 62), 0);
+        buffer->AddQuad(thumb_rect, thumb_color, 0);
+
+        return content_size <= view_size ? 0.0f : value;
     }
-
-    CommandBuffer *buffer = &CmdBuffer;
-    buffer->AddQuad(position, sf::Color(62, 62, 62), 0);
-    buffer->AddQuad(thumb_rect, thumb_color, 0);
-
-    return content_size <= view_size ? 0.0f : value;
 }
 
 // TODO multi-line support
@@ -910,7 +960,7 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
                 FrontBuffer.AddText(fields[index], sf::Vector2f(rect.left + text_padding, rect.top), sf::Color::White, 13, Font);
                 rect.top += height;
 
-                if (rect.top - rect.height > 720.0f)
+                if (rect.top - rect.height > ScreenSize.y)
                 {
                     rect.top = 0.0f;
                     rect.left += rect.width;

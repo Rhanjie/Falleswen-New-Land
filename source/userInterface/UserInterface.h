@@ -68,7 +68,8 @@ namespace Interface {
         Window *Wnd; // NOTE Current window
 
         sf::RenderTarget *RenderTarget;
-        
+        sf::Vector2f ScreenSize;
+
         // FONT
         const sf::Font *Font;
         int32_t CharacterSize;
@@ -190,6 +191,7 @@ namespace Interface {
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0, bool highlight = false);
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
+        float ScrollbarV(sf::FloatRect position, const char* name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
         // NOTE "Fields" should be an array of NULL-terminated C strings
