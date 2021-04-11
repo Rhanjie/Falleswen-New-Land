@@ -82,10 +82,6 @@ void Editor::HostScenarioEditor(int32_t *execute)
     static const char* Editor_Tiles = "Objects";
 
     static int32_t selected_objective = 0;
-
-    // TODO(Arc) Get the list of all the items set from somewhere else.
-   // auto listOfTiles = ResourceManager::getListOfTiles();
-
    
     using namespace Interface::WindowStyle;
     if (1/*scenario->Mode == Scenario_Edit*/)
