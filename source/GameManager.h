@@ -24,7 +24,7 @@ public:
     inline Stage* getStage();
 	
 	void switchToMenu();
-	void switchToGameplay(GameplayOptions &options);
+	void switchToGameplay(GameplayOptions &options, const CustomScenario *scenario_to_copy = 0);
     void switchToEditor(void);
 protected:
     sf::RenderWindow window;

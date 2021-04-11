@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "../GameManager.h"
 
 Editor::Editor(sf::RenderWindow* window) :
 	Stage(window),
@@ -39,16 +40,24 @@ void Editor::serve(GameManager& gameManager)
     Cam.updateSize((sf::Vector2f)Window->getSize());
     Cam.handleInput((sf::Vector2f)sf::Mouse::getPosition(*Window));
 #endif
-    Window->setView(Cam.getView());
 
 	Window->clear();
     GameMap.render(*Window);
     Window->draw(Players);
-    HostScenarioEditor();
+    int32_t execute = 0;
+    HostScenarioEditor(&execute);
 	Window->display();
+    if (execute)
+    {
+        GameplayOptions options;
+        options.mapSize = Map::SMALL;
+        options.terrainType = Map::CONTINENTS;
+        options.resourcesNum = Map::NORMAL;
+        gameManager.switchToGameplay(options, &Scenario);
+    }
 }
 
-void Editor::HostScenarioEditor(void)
+void Editor::HostScenarioEditor(int32_t *execute)
 {
     // TODO(Arc) Get rid of all the static variables.
     Interface::UserInterface* UI = &UserInterface;
@@ -247,6 +256,7 @@ void Editor::HostScenarioEditor(void)
                 Scenario.State = 0;
                 Scenario.UnlockBasicBuildingsAfterPlacingTheCityHall = true;
 
+                *execute = true;
                 // TOOD(Arc) This should somehow cause the game to setup the default gameplay state,
                 // do the cleanup, load the scenario map etc.
             }

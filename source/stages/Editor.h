@@ -15,7 +15,7 @@ public:
 	void pollEvent(GameManager& gameManager) override;
 	void serve(GameManager& gameManager) override;
 
-	void HostScenarioEditor(void);
+	void HostScenarioEditor(int32_t *execute);
 
 	sf::RenderWindow* Window;
 	sf::Font Font;

@@ -31,13 +31,14 @@ public:
 
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
+    const CustomScenario* ScenarioToCopy;
 private:
 	Camera camera;
     Player player;
     Map map;
     Hud hud;
 
-    int32_t ScenarioIndex;
+    int32_t ScenarioIndex;   
     CustomScenario ScenarioMode;
     void HostCustomScenario(void);
 

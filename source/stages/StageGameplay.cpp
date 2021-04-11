@@ -38,20 +38,29 @@ void StageGameplay::start() {
     Logger::debug("Stage changed to gameplay!");
 
     
-    switch (ScenarioIndex)
+    if (ScenarioToCopy)
     {
-    case 0:
+        // TODO(Arc) This should be fine for now, though
+        // there are variables that shouldn't really be serialized.
+        ScenarioMode = *ScenarioToCopy;
+    }
+    else
     {
-        ScenarioMode.MakeDefaultScenario();
-    } break;
-    case 1:
-    {
-        ScenarioMode.MakeTutorialScenario1();
-    } break;
-    case 2:
-    {
-        ScenarioMode.MakeTutorialScenario2();
-    } break;
+        switch (ScenarioIndex)
+        {
+        case 0:
+        {
+            ScenarioMode.MakeDefaultScenario();
+        } break;
+        case 1:
+        {
+            ScenarioMode.MakeTutorialScenario1();
+        } break;
+        case 2:
+        {
+            ScenarioMode.MakeTutorialScenario2();
+        } break;
+        }
     }
 }
 
@@ -66,6 +75,7 @@ void StageGameplay::exit() {
     player.reset();
 
     ScenarioMode.Clear();
+    ScenarioToCopy = 0;
 
     SoundManager::clearAll();
 }
@@ -80,6 +90,15 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
     while (window->pollEvent(event)) {
         hud.processEvent(event);
+        
+        //
+
+        if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
+        {
+            gameManager.switchToEditor();
+        }
+
+        //
 
         if (event.type == sf::Event::Closed) {
             SoundManager::clearAll();
@@ -372,11 +391,6 @@ void StageGameplay::HostCustomScenario(void)
             }
             ScenarioMode.State++;
         }
-    }
-    else
-    {
-        hud.PushMessage("Scenario completed!!");
-        hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
     }
 
     events->Clear();

@@ -36,15 +36,6 @@ enum ScenarioObjectName
 	ObjectName_Max,
 };
 
-enum ScenarioResourceName
-{
-	ResourceName_Empty,
-	ResourceName_Wood,
-	ResourceName_Money,
-	ResourceName_Stone,
-	ResourceName_Max,
-};
-
 static const char* ScenarioObjectNames[ObjectName_Max]
 {
 	"empty",
@@ -52,6 +43,15 @@ static const char* ScenarioObjectNames[ObjectName_Max]
 	"woodCamp",
 	"house",
 	"barracks",
+};
+
+enum ScenarioResourceName
+{
+	ResourceName_Empty,
+	ResourceName_Wood,
+	ResourceName_Money,
+	ResourceName_Stone,
+	ResourceName_Max,
 };
 
 static const char* ScenarioResourceNames[ResourceName_Max]

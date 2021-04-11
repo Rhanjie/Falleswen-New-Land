@@ -57,9 +57,9 @@ void GameManager::switchToMenu() {
 	this->setStage(&menu);
 }
 
-void GameManager::switchToGameplay(GameplayOptions &options) {
+void GameManager::switchToGameplay(GameplayOptions &options, const CustomScenario* scenario_to_copy) {
     gameplay.setMapSettings(options);
-
+	gameplay.ScenarioToCopy = scenario_to_copy;
 	this->setStage(&gameplay);
 }
 
