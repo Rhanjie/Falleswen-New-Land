@@ -1,4 +1,4 @@
-#include "editor.h"
+#include "Editor.h"
 #include "../GameManager.h"
 
 Editor::Editor(sf::RenderWindow* window) :
