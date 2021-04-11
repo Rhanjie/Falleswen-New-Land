@@ -960,11 +960,13 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
                 FrontBuffer.AddText(fields[index], sf::Vector2f(rect.left + text_padding, rect.top), sf::Color::White, 13, Font);
                 rect.top += height;
 
+#if 0
                 if (rect.top - rect.height > ScreenSize.y)
                 {
                     rect.top = 0.0f;
                     rect.left += rect.width;
                 }
+#endif
             }
             
             ActiveComboBox = hash;

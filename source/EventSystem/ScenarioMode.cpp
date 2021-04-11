@@ -63,7 +63,7 @@ const char* StackAllocator::PushString(const char* string)
 
 CustomScenario::CustomScenario(void)
 {
-	Mode = Scenario_Edit;
+
 }
 
 void CustomScenario::MakeDefaultScenario(void)
@@ -71,8 +71,6 @@ void CustomScenario::MakeDefaultScenario(void)
 	assert(Objectives.size() == 0);
 	PushObjective(Condition_DefeatTheEnemy);
 	UnlockBasicBuildingsAfterPlacingTheCityHall = true;
-
-	Mode = Scenario_Execute;
 }
 
 void CustomScenario::MakeTutorialScenario1(void)
@@ -99,8 +97,6 @@ void CustomScenario::MakeTutorialScenario1(void)
 	AddPlaceAnObjectObjective(AboutHouses, ObjectName_House);
 	AddObjectiveReward(ObjectName_Barracks);
 	AddPlaceAnObjectObjective(AboutBarracks, ObjectName_Barracks);
-
-	Mode = Scenario_Execute;
 }
 
 void CustomScenario::MakeTutorialScenario2(void)
@@ -112,8 +108,6 @@ void CustomScenario::MakeTutorialScenario2(void)
 	static constexpr char* Introduction2 = "...";
 	AddEmptyObjective(Introduction1);
 	AddEmptyObjective(Introduction2);
-
-	Mode = Scenario_Execute;
 }
 
 ScenarioObjective* CustomScenario::PushObjective(ScenarioObjectiveCondition condition)
@@ -161,8 +155,6 @@ void CustomScenario::LoadFromFile(const char *path)
 	State = 0;
 
 	// ???
-
-	Mode = Scenario_Execute;
 }
 
 void CustomScenario::Clear(void)

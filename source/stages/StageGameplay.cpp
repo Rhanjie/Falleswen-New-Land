@@ -38,7 +38,6 @@ void StageGameplay::start() {
     Logger::debug("Stage changed to gameplay!");
 
     
-#if 0
     switch (ScenarioIndex)
     {
     case 0:
@@ -54,9 +53,6 @@ void StageGameplay::start() {
         ScenarioMode.MakeTutorialScenario2();
     } break;
     }
-#else
-    ScenarioMode.Mode = Scenario_Edit;
-#endif
 }
 
 void StageGameplay::exit() {
@@ -178,10 +174,8 @@ void StageGameplay::serve(GameManager &gameManager) {
             return;
         }
 
-        if (ScenarioMode.Mode == Scenario_Execute)
-        {
-            HostCustomScenario();
-        }
+        
+        HostCustomScenario();
 
         this->updateSection(gameManager);
         this->renderSection();
@@ -381,7 +375,6 @@ void StageGameplay::HostCustomScenario(void)
     }
     else
     {
-        ScenarioMode.Mode = Scenario_Edit;
         hud.PushMessage("Scenario completed!!");
         hud.PushMessage("PRESS ESC TO RETURN TO THE MAIN MENU");
     }

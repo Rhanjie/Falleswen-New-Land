@@ -120,13 +120,6 @@ struct StackAllocator
 	~StackAllocator(void);
 };
 
-enum ScenarioMode
-{
-	Scenario_Edit,
-	Scenario_Execute,
-	Scenario_Completed,
-};
-
 class CustomScenario
 {
 public:
@@ -135,7 +128,6 @@ public:
 	std::vector<ScenarioObjective>Objectives;
 	int32_t State = 0;
 	int32_t _ShouldExecute = 0;
-	ScenarioMode Mode = Scenario_Edit;
 	int32_t UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
 	void MakeDefaultScenario(void);
 	void MakeTutorialScenario1(void);

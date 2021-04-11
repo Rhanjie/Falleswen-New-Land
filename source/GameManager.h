@@ -8,6 +8,7 @@
 
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
+#include "stages/Editor.h"
 
 //TODO: How can I remove this declaration?
 class Stage;
@@ -24,11 +25,13 @@ public:
 	
 	void switchToMenu();
 	void switchToGameplay(GameplayOptions &options);
+    void switchToEditor(void);
 protected:
     sf::RenderWindow window;
     sf::ContextSettings settings;
 
 private:
+    Editor editor;
 	StageMenu menu;
 	StageGameplay gameplay;
 	Stage *stage            = nullptr;

@@ -4,7 +4,7 @@
 #include "stages/StageGameplay.h"
 
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) :
-	menu(&window), gameplay(&window) {
+	menu(&window), gameplay(&window), editor(&window) {
     Logger::setDebugMode(true);
 
     ResourceManager::getInstance().loadAll();
@@ -15,12 +15,16 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
 #ifdef _DEBUG
 	{
+#if 0
 		GameplayOptions options = {};
 		options.mapSize = Map::SMALL;
 		options.terrainType = Map::LAKES;
 		options.resourcesNum = Map::LITTLE;
 
 		this->switchToGameplay(options);
+#else
+		this->switchToEditor();
+#endif
 	}
 #else
 	this->switchToMenu();
@@ -57,4 +61,9 @@ void GameManager::switchToGameplay(GameplayOptions &options) {
     gameplay.setMapSettings(options);
 
 	this->setStage(&gameplay);
+}
+
+void GameManager::switchToEditor(void)
+{
+	this->setStage(&editor);
 }

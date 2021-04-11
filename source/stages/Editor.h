@@ -1,0 +1,27 @@
+#pragma once
+
+#include "Stage.h"
+#include "../userInterface/UserInterface.h"
+#include "../EventSystem/ScenarioMode.h"
+#include "../maps/Map.h"
+#include "../players/Player.h"
+
+class Editor : public Stage
+{
+public:
+	explicit Editor(sf::RenderWindow *window);
+	void start(void) override;
+	void exit(void) override;
+	void pollEvent(GameManager& gameManager) override;
+	void serve(GameManager& gameManager) override;
+
+	void HostScenarioEditor(void);
+
+	sf::RenderWindow* Window;
+	sf::Font Font;
+	CustomScenario Scenario;
+	Player Players;
+	Map GameMap;
+	Camera Cam;
+	Interface::UserInterface UserInterface;
+};
