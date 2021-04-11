@@ -217,10 +217,6 @@ void Editor::HostScenarioEditor(int32_t *execute)
                 // TODO(Arc) Cache the textures on load time.
                 MapObjectMetadata* item = &MapObjects[index];
                 assert(item->IconTextureName.size() == 0);
-                {
-                    continue;
-                }
-
                 if (UI->Button(x, y, item_w, item_w, item->StringID.c_str(), &ResourceManager::getTexture(item->IconTextureName)))
                 {
 
