@@ -23,11 +23,10 @@ class StageGameplay: public Stage {
 public:
     explicit StageGameplay(sf::RenderWindow* window);
 
-	void start() override;
+	void start(bool forceReset = true) override;
 	void exit() override;
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
-	void resetGameState();
 
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
@@ -52,6 +51,7 @@ private:
 
     sf::Sound sound;
 
+    void resetGameState();
     void updateSection(GameManager &gameManager);
     void renderSection();
 

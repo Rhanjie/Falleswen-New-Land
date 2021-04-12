@@ -5,7 +5,9 @@
 
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) :
 	menu(&window), gameplay(&window), editor(&window) {
+#ifdef _DEBUG
     Logger::setDebugMode(true);
+#endif
 
     ResourceManager::getInstance().loadAll();
 
@@ -60,6 +62,12 @@ void GameManager::switchToMenu() {
 void GameManager::switchToGameplay(GameplayOptions &options, const CustomScenario* scenario_to_copy) {
     gameplay.setMapSettings(options);
 	gameplay.ScenarioToCopy = scenario_to_copy;
+	this->setStage(&gameplay);
+}
+
+void GameManager::switchToGameplayFromEditor(const CustomScenario* scenario_to_copy) {
+	gameplay.ScenarioToCopy = scenario_to_copy;
+
 	this->setStage(&gameplay);
 }
 

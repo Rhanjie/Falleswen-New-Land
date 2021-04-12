@@ -10,7 +10,7 @@ class StageMenu: public Stage {
 public:
     explicit StageMenu(sf::RenderWindow* window);
 
-	void start() override;
+	void start(bool forceReset = true) override;
 	void exit() override;
     void pollEvent(GameManager &gameManager) override;
     void serve(GameManager &gameManager) override;
@@ -48,6 +48,7 @@ private:
 
 	bool mouseInsideWindow = false;
 	
+	void resetGameState();
 	void setMapConfiguration();
 	int pushMenuElement(sf::String string, int element_selection, int max,
 	int characterSize = 64);

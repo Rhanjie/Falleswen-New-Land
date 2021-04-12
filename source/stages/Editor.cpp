@@ -14,7 +14,9 @@ Editor::Editor(sf::RenderWindow* window) :
     normalView = window->getDefaultView();
 }
 
-void Editor::start() {
+void Editor::start(bool forceReset) {
+    Stage::start(forceReset);
+
     GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     GameMap.generate();
 
@@ -41,6 +43,9 @@ void Editor::start() {
     for (auto& building : ResourceManager::getListOfBuildings()) {
         MapObjects.emplace_back(building);
     }
+}
+
+void Editor::resetGameState() {
 }
 
 void Editor::exit() {
@@ -130,11 +135,7 @@ void Editor::serve(GameManager& gameManager) {
         Window->display();
 
         if (execute) {
-            GameplayOptions options;
-            options.mapSize = Map::SMALL;
-            options.terrainType = Map::CONTINENTS;
-            options.resourcesNum = Map::NORMAL;
-            gameManager.switchToGameplay(options, &Scenario);
+            gameManager.switchToGameplayFromEditor(&Scenario);
         }
     }
 }

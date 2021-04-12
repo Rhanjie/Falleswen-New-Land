@@ -11,7 +11,7 @@ class Editor : public Stage
 {
 public:
 	explicit Editor(sf::RenderWindow *window);
-	void start() override;
+	void start(bool forceReset = true) override;
 	void exit() override;
 	void pollEvent(GameManager& gameManager) override;
 	void serve(GameManager& gameManager) override;
@@ -35,6 +35,8 @@ private:
 	sf::Vector2f fixedMousePosition;
 	sf::Vector2f windowMousePosition;
 	sf::Vector2i centerTilePosition;
+
+	void resetGameState();
 };
 
 #endif //FALLESWEN_EDITOR_H

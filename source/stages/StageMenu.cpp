@@ -9,7 +9,9 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 	interfaceFont.loadFromFile("assets/fonts/Roboto-Regular.ttf");
 }
 
-void StageMenu::start() {
+void StageMenu::start(bool forceReset) {
+    Stage::start(forceReset);
+
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
 
     //TODO: Only for tests, change and move code later
@@ -29,6 +31,9 @@ void StageMenu::start() {
     SoundManager::loadNewMusic(titles);
 
 	Logger::debug("Stage changed to menu!");
+}
+
+void StageMenu::resetGameState() {
 }
 
 void StageMenu::exit() {

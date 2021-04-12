@@ -10,11 +10,13 @@ class GameManager;
 
 class Stage {
 public:
-	virtual void start() = 0;
+	virtual void start(bool forceReset = true);
 	virtual void exit() = 0;
     virtual void pollEvent(GameManager &gameManager) = 0;
     virtual void serve(GameManager &gameManager) = 0;
 protected:
+    virtual void resetGameState() = 0;
+
     sf::RenderWindow* window;
     sf::Event event;
 

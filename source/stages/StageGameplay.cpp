@@ -9,8 +9,8 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     normalView = window->getDefaultView();
 }
 
-void StageGameplay::start() {
-	this->resetGameState();
+void StageGameplay::start(bool forceReset) {
+    Stage::start(forceReset);
 
     sf::Listener::setGlobalVolume(50);
 
@@ -62,6 +62,9 @@ void StageGameplay::start() {
         } break;
         }
     }
+}
+
+void StageGameplay::resetGameState() {
 }
 
 void StageGameplay::exit() {
@@ -250,9 +253,6 @@ void StageGameplay::renderSection() {
     hud.UpdateAndDraw(deltaTime, debugMousePosition);
 
     window->display();
-}
-
-void StageGameplay::resetGameState() {
 }
 
 void StageGameplay::updateCamera() {
