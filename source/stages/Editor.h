@@ -11,22 +11,23 @@ class Editor : public Stage
 {
 public:
 	explicit Editor(sf::RenderWindow *window);
+
 	void start(bool forceReset = true) override;
 	void exit() override;
 	void pollEvent(GameManager& gameManager) override;
 	void serve(GameManager& gameManager) override;
 
-	void HostScenarioEditor(int32_t *execute);
+	sf::RenderWindow* window;
+	sf::Font font;
 
-	sf::RenderWindow* Window;
-	sf::Font Font;
-	CustomScenario Scenario;
-	Player Players;
-	Map GameMap;
-	Camera Cam;
-	Interface::UserInterface UserInterface;
+	Player player;
+	Camera camera;
+	Map map;
+	
+	Interface::UserInterface userInterface;
+	CustomScenario scenario;
 
-    std::vector<MapObjectMetadata> MapObjects;
+    std::vector<MapObjectMetadata> mapObjects;
 
 private:
 	sf::Event event;
@@ -37,6 +38,7 @@ private:
 	sf::Vector2i centerTilePosition;
 
 	void resetGameState();
+	void hostScenarioEditor(int32_t* execute);
 };
 
 #endif //FALLESWEN_EDITOR_H

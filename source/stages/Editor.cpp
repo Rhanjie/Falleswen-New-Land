@@ -3,22 +3,22 @@
 
 Editor::Editor(sf::RenderWindow* window) :
 	Stage(window),
-    UserInterface(*window, Font),
+    userInterface(*window, font),
 
     // TODO(Arc) Let's just hope any of these aren't *actually* calling the HUD when drawing.
-    Players(sf::Color::Blue, 100, &GameMap, 0),
-    GameMap(&Players, 0)
+    player(sf::Color::Blue, 100, &map, 0),
+    map(&player, 0)
 {
-    Window = window;
-    Font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
+    this->window = window;
+    font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
     normalView = window->getDefaultView();
 }
 
 void Editor::start(bool forceReset) {
     Stage::start(forceReset);
 
-    GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
-    GameMap.generate();
+    map.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
+    map.generate();
 
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
@@ -26,22 +26,22 @@ void Editor::start(bool forceReset) {
     normalView.setSize(newWidth, newHeight);
     normalView.setCenter(newWidth / 2, newHeight / 2);
 
-    int index = GameMap.getIndexFromMapCoords(GameMap.getMapSize() / 2);
-    sf::Vector2f mapCenter = GameMap.getTile(index)->getCenterPosition();
+    int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
+    sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
 
-    Cam.init(sf::Vector2f(newWidth, newHeight), mapCenter);
+    camera.init(sf::Vector2f(newWidth, newHeight), mapCenter);
 
-    MapObjects.clear();
+    mapObjects.clear();
     for (auto& object : ResourceManager::getListOfNormalObjects()) {
-        MapObjects.emplace_back(object);
+        mapObjects.emplace_back(object);
     }
 
     for (auto& plant : ResourceManager::getListOfPlants()) {
-        MapObjects.emplace_back(plant);
+        mapObjects.emplace_back(plant);
     }
 
     for (auto& building : ResourceManager::getListOfBuildings()) {
-        MapObjects.emplace_back(building);
+        mapObjects.emplace_back(building);
     }
 }
 
@@ -57,7 +57,7 @@ void Editor::pollEvent(GameManager& gameManager) {
     DeltaTime::get().update();
 
 	while (window->pollEvent(event)) {
-		UserInterface.DispatchEvent(event);
+		userInterface.DispatchEvent(event);
 
         if (event.type == sf::Event::Closed) {
             SoundManager::clearAll();
@@ -80,7 +80,7 @@ void Editor::pollEvent(GameManager& gameManager) {
             normalView.setSize(newSize);
             normalView.setCenter(newSize / 2.0f);
 
-            Cam.updateSize(newSize);
+            camera.updateSize(newSize);
 
             //hud.updateSize(sf::Vector2u(newSize));
         }
@@ -92,17 +92,17 @@ void Editor::pollEvent(GameManager& gameManager) {
         if (isActive) {
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
-            UserInteraction& interaction = Players.getInteraction();
+            UserInteraction& interaction = player.getInteraction();
 
-            Cam.handleEvent(event);
+            camera.handleEvent(event);
 
             if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
-                    //Players.interact(); //sigsegv
+                    //player.interact(); //sigsegv
                 }
 
                 if (event.mouseButton.button == sf::Mouse::Right) {
-                    MapObject* object = Players.getChosenObject();
+                    MapObject* object = player.getChosenObject();
                     if (object != nullptr && object->getType() != "cityHall") {
                         //interaction.setChosenObject(object->getType()); //sigsegv
                     }
@@ -114,36 +114,43 @@ void Editor::pollEvent(GameManager& gameManager) {
 
 void Editor::serve(GameManager& gameManager) {
     if (isActive) {
-        window->setView(Cam.getView());
-        Cam.handleInput(fixedMousePosition);
+        window->setView(camera.getView());
+        camera.handleInput(fixedMousePosition);
 
-        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), Cam.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(Cam.getCenter()));
+        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getCenter()));
 
-        Players.update();
-        Players.updateMouse(fixedMousePosition);
-        GameMap.update(fixedMousePosition, Cam.getView());
+        player.update();
+        player.updateMouse(fixedMousePosition);
+        map.update(fixedMousePosition, camera.getView());
 
-        Window->clear();
-        GameMap.render(*Window);
-        Window->draw(Players);
+        window->clear();
+        map.render(*window);
+        window->draw(player);
 
         window->setView(normalView);
 
         int32_t execute = 0;
-        HostScenarioEditor(&execute);
-        Window->display();
+        hostScenarioEditor(&execute);
+        window->display();
 
         if (execute) {
-            gameManager.switchToGameplayFromEditor(&Scenario);
+            GameplayOptions options;
+            options.mapSize = Map::SMALL;
+            options.terrainType = Map::CONTINENTS;
+            options.resourcesNum = Map::NORMAL;
+            gameManager.switchToGameplay(options, &scenario);
+
+            //TODO: Find a way to transfer map
+            //gameManager.switchToGameplayFromEditor(&scenario);
         }
     }
 }
 
-void Editor::HostScenarioEditor(int32_t *execute)
+void Editor::hostScenarioEditor(int32_t *execute)
 {
     // TODO(Arc) Get rid of all the static variables.
-    Interface::UserInterface* UI = &UserInterface;
+    Interface::UserInterface* UI = &userInterface;
     
     static const char* Editor_ObjectiveSettings = "Objective Settings";
     static const char* Editor_Toolbar = "Toolbar";
@@ -179,13 +186,13 @@ void Editor::HostScenarioEditor(int32_t *execute)
             y += h;
             if (UI->Button(0.0f, y, w / 3.0f, h, "Add"))
             {
-                ScenarioObjective* objective = Scenario.PushObjective(condition_type);
+                ScenarioObjective* objective = scenario.PushObjective(condition_type);
             }
             if (UI->Button(w / 3.0f, y, w / 3.0f, h, "Remove"))
             {
-                if (selected_objective < Scenario.Objectives.size())
+                if (selected_objective < scenario.Objectives.size())
                 {
-                    Scenario.Objectives.erase(Scenario.Objectives.begin() + selected_objective);
+                    scenario.Objectives.erase(scenario.Objectives.begin() + selected_objective);
                     if (selected_objective > 0)
                     {
                         selected_objective--;
@@ -209,9 +216,9 @@ void Editor::HostScenarioEditor(int32_t *execute)
 
             UI->BeginView(0.0f, y, w, scrollbar_height, 0.0f);
             y = 0.0f;
-            for (int32_t index = 0; index < Scenario.Objectives.size(); index++)
+            for (int32_t index = 0; index < scenario.Objectives.size(); index++)
             {
-                ScenarioObjective* objective = &Scenario.Objectives[index];
+                ScenarioObjective* objective = &scenario.Objectives[index];
 
                 char name[64];
                 objective->GetName(name, 64);
@@ -240,7 +247,7 @@ void Editor::HostScenarioEditor(int32_t *execute)
             float h = 15.0f;
             float y = 0.0f;
 
-            ScenarioObjective* objective = (ScenarioObjective*)Scenario.GetObjectiveIfExist(selected_objective);
+            ScenarioObjective* objective = (ScenarioObjective*)scenario.GetObjectiveIfExist(selected_objective);
             if (objective)
             {
                 UI->ComboBox(0.0f, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t)objective->Header.Condition);
@@ -282,10 +289,10 @@ void Editor::HostScenarioEditor(int32_t *execute)
             float x = 0.0f;
             float y = 0.0f;
             int32_t col = 0;
-            for (int32_t index = 0; index < MapObjects.size(); index++)
+            for (int32_t index = 0; index < mapObjects.size(); index++)
             {
                 // TODO(Arc) Cache the textures on load time.
-                MapObjectMetadata* item = &MapObjects[index];
+                MapObjectMetadata* item = &mapObjects[index];
 
                 ExTexture& iconTexture = (!item->IconTextureName.empty())
                         ? ResourceManager::getTexture(item->IconTextureName)
@@ -328,8 +335,8 @@ void Editor::HostScenarioEditor(int32_t *execute)
             }
             if (UI->AutoButton(w, h, "Execute [F9]"))
             {
-                Scenario.State = 0;
-                Scenario.UnlockBasicBuildingsAfterPlacingTheCityHall = true;
+                scenario.State = 0;
+                scenario.UnlockBasicBuildingsAfterPlacingTheCityHall = true;
 
                 *execute = true;
                 // TOOD(Arc) This should somehow cause the game to setup the default gameplay state,
