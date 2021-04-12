@@ -14,8 +14,7 @@ Editor::Editor(sf::RenderWindow* window) :
     normalView = window->getDefaultView();
 }
 
-void Editor::start()
-{
+void Editor::start() {
     GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     GameMap.generate();
 
@@ -44,17 +43,15 @@ void Editor::start()
     }
 }
 
-void Editor::exit()
-{
+void Editor::exit() {
     // NOTE(Arc) As we want to preserve the editor state in case
     // of switching between the game and editor, we don't free anything.
 }
 
-void Editor::pollEvent(GameManager& gameManager)
-{
-	sf::Event event;
-	while (window->pollEvent(event))
-	{
+void Editor::pollEvent(GameManager& gameManager) {
+    DeltaTime::get().update();
+
+	while (window->pollEvent(event)) {
 		UserInterface.DispatchEvent(event);
 
         if (event.type == sf::Event::Closed) {
@@ -91,6 +88,8 @@ void Editor::pollEvent(GameManager& gameManager)
             windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
 
             UserInteraction& interaction = Players.getInteraction();
+
+            Cam.handleEvent(event);
 
             if (event.type == sf::Event::MouseButtonReleased) {
                 if (event.mouseButton.button == sf::Mouse::Left) {
@@ -129,7 +128,6 @@ void Editor::serve(GameManager& gameManager) {
         int32_t execute = 0;
         HostScenarioEditor(&execute);
         Window->display();
-
 
         if (execute) {
             GameplayOptions options;

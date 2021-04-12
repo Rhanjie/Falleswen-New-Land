@@ -29,6 +29,7 @@ public:
     std::vector<MapObjectMetadata> MapObjects;
 
 private:
+	sf::Event event;
 	sf::View normalView;
 
 	sf::Vector2f fixedMousePosition;
