@@ -27,6 +27,13 @@ public:
 	Interface::UserInterface UserInterface;
 
     std::vector<MapObjectMetadata> MapObjects;
+
+private:
+	sf::View normalView;
+
+	sf::Vector2f fixedMousePosition;
+	sf::Vector2f windowMousePosition;
+	sf::Vector2i centerTilePosition;
 };
 
 #endif //FALLESWEN_EDITOR_H

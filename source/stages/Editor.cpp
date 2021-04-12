@@ -11,12 +11,24 @@ Editor::Editor(sf::RenderWindow* window) :
 {
     Window = window;
     Font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
+    normalView = window->getDefaultView();
 }
 
 void Editor::start()
 {
     GameMap.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     GameMap.generate();
+
+    unsigned int newWidth = window->getSize().x;
+    unsigned int newHeight = window->getSize().y;
+
+    normalView.setSize(newWidth, newHeight);
+    normalView.setCenter(newWidth / 2, newHeight / 2);
+
+    int index = GameMap.getIndexFromMapCoords(GameMap.getMapSize() / 2);
+    sf::Vector2f mapCenter = GameMap.getTile(index)->getCenterPosition();
+
+    Cam.init(sf::Vector2f(newWidth, newHeight), mapCenter);
 
     MapObjects.clear();
     for (auto& object : ResourceManager::getListOfNormalObjects()) {
@@ -50,29 +62,82 @@ void Editor::pollEvent(GameManager& gameManager)
 
             window->close();
         }
+
+        if (event.type == sf::Event::LostFocus)
+            isActive = false;
+
+        if (event.type == sf::Event::GainedFocus)
+            isActive = true;
+
+        if (event.type == sf::Event::Resized) {
+            unsigned int newWidth = event.size.width;
+            unsigned int newHeight = event.size.height;
+
+            sf::Vector2f newSize = sf::Vector2f(newWidth, newHeight);
+
+            normalView.setSize(newSize);
+            normalView.setCenter(newSize / 2.0f);
+
+            Cam.updateSize(newSize);
+
+            //hud.updateSize(sf::Vector2u(newSize));
+        }
+
+        if (event.type == sf::Event::MouseButtonPressed) {
+            //...
+        }
+
+        if (isActive) {
+            windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
+
+            UserInteraction& interaction = Players.getInteraction();
+
+            if (event.type == sf::Event::MouseButtonReleased) {
+                if (event.mouseButton.button == sf::Mouse::Left) {
+                    //Players.interact(); //sigsegv
+                }
+
+                if (event.mouseButton.button == sf::Mouse::Right) {
+                    MapObject* object = Players.getChosenObject();
+                    if (object != nullptr && object->getType() != "cityHall") {
+                        //interaction.setChosenObject(object->getType()); //sigsegv
+                    }
+                }
+            }
+        }
 	}
 }
 
-void Editor::serve(GameManager& gameManager)
-{
-#if 0
-    Cam.updateSize((sf::Vector2f)Window->getSize());
-    Cam.handleInput((sf::Vector2f)sf::Mouse::getPosition(*Window));
-#endif
+void Editor::serve(GameManager& gameManager) {
+    if (isActive) {
+        window->setView(Cam.getView());
+        Cam.handleInput(fixedMousePosition);
 
-	Window->clear();
-    GameMap.render(*Window);
-    Window->draw(Players);
-    int32_t execute = 0;
-    HostScenarioEditor(&execute);
-	Window->display();
-    if (execute)
-    {
-        GameplayOptions options;
-        options.mapSize = Map::SMALL;
-        options.terrainType = Map::CONTINENTS;
-        options.resourcesNum = Map::NORMAL;
-        gameManager.switchToGameplay(options, &Scenario);
+        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), Cam.getView());
+        centerTilePosition = Camera::getMapPosition(sf::Vector2f(Cam.getCenter()));
+
+        Players.update();
+        Players.updateMouse(fixedMousePosition);
+        GameMap.update(fixedMousePosition, Cam.getView());
+
+        Window->clear();
+        GameMap.render(*Window);
+        Window->draw(Players);
+
+        window->setView(normalView);
+
+        int32_t execute = 0;
+        HostScenarioEditor(&execute);
+        Window->display();
+
+
+        if (execute) {
+            GameplayOptions options;
+            options.mapSize = Map::SMALL;
+            options.terrainType = Map::CONTINENTS;
+            options.resourcesNum = Map::NORMAL;
+            gameManager.switchToGameplay(options, &Scenario);
+        }
     }
 }
 
