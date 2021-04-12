@@ -31,7 +31,7 @@ public:
     static const std::vector<MapObjectMetadata> &getListOfNormalObjects();
     static const std::vector<MapObjectMetadata> &getListOfPlants();
     static const std::vector<MapObjectMetadata> &getListOfBuildings();
-
+    static const std::vector<MapObjectMetadata>& getUnorderedObjectList(void);
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();
@@ -52,6 +52,7 @@ private:
     std::vector<MapObjectMetadata> listOfNormalObjects;
     std::vector<MapObjectMetadata> listOfPlants;
     std::vector<MapObjectMetadata> listOfBuildings;
+    std::vector<MapObjectMetadata> unorderedObjectList;
 
     sol::state luaHandle;
 

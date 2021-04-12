@@ -26,19 +26,13 @@ public:
 	
 	Interface::UserInterface userInterface;
 	CustomScenario scenario;
-
-    std::vector<MapObjectMetadata> mapObjects;
-
 private:
-	sf::Event event;
-	sf::View normalView;
-
-	sf::Vector2f fixedMousePosition;
-	sf::Vector2f windowMousePosition;
-	sf::Vector2i centerTilePosition;
+	sf::View WindowView;
 
 	void resetGameState();
 	void hostScenarioEditor(int32_t* execute);
+
+	void ResizeViews(sf::Vector2f size);
 };
 
 #endif //FALLESWEN_EDITOR_H

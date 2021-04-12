@@ -21,16 +21,11 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->generate();
 }
 
-/**
- * Updating the map
- * @param view
- */
-void Map::update(sf::Vector2f mousePosition, sf::View &view) {
-    hud->setStatement("");
-
+void Map::ComputeVisibilityRangeForView(const sf::View& view)
+{
     sf::Vector2 rightUpperCorner = sf::Vector2f(
-            view.getCenter().x + view.getSize().x / 2 + TILE_WIDTH,
-            view.getCenter().y - view.getSize().y / 2 - TILE_HEIGHT
+        view.getCenter().x + view.getSize().x / 2 + TILE_WIDTH,
+        view.getCenter().y - view.getSize().y / 2 - TILE_HEIGHT
     );
 
     firstIndex = this->getTileIndex(rightUpperCorner);
@@ -40,14 +35,27 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
 
     sf::Vector2 leftDownCorner = sf::Vector2f(
-            view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
-            view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT
+        view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,
+        view.getCenter().y + view.getSize().y / 2 + TILE_HEIGHT
     );
 
-    lastIndex  = this->getTileIndex(leftDownCorner);
+    lastIndex = this->getTileIndex(leftDownCorner);
     height = tiles[lastIndex].getHeight();
     leftDownCorner.y += height;
     lastIndex = this->getTileIndex(leftDownCorner);
+
+    viewableArea = view.getCenter();
+    viewableAreaSize = view.getSize();
+}
+
+/**
+ * Updating the map
+ * @param view
+ */
+void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+    hud->setStatement("");
+
+    ComputeVisibilityRangeForView(view);
 
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
@@ -60,9 +68,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
         object->update(exactUpdate);
     }
-
-    viewableArea = view.getCenter();
-    viewableAreaSize = view.getSize();
 }
 
 /**

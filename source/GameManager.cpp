@@ -44,6 +44,8 @@ void GameManager::runGame() {
 };
 
 void GameManager::setStage(Stage* newStage) {
+	// TODO(Arc) IMPORTANT??? The actual state change should propably be defered
+	// to the end of the frame. It can cause issues with the function call order otherwise.
 	if (stage)
 	    stage->exit();
 
@@ -66,9 +68,11 @@ void GameManager::switchToGameplay(GameplayOptions &options, const CustomScenari
 }
 
 void GameManager::switchToGameplayFromEditor(const CustomScenario* scenario_to_copy) {
-	gameplay.ScenarioToCopy = scenario_to_copy;
-
-	this->setStage(&gameplay);
+	GameplayOptions options;
+	options.mapSize = Map::SMALL;
+	options.terrainType = Map::CONTINENTS;
+	options.resourcesNum = Map::NORMAL;
+	switchToGameplay(options, scenario_to_copy);
 }
 
 void GameManager::switchToEditor()

@@ -16,6 +16,7 @@ public:
     virtual void serve(GameManager &gameManager) = 0;
 protected:
     virtual void resetGameState() = 0;
+    void DispatchEvent(sf::Event Event);
 
     sf::RenderWindow* window;
     sf::Event event;

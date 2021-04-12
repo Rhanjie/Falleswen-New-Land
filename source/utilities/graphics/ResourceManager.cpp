@@ -198,6 +198,22 @@ void ResourceManager::findAndLoadLuaFiles() {
 #endif
         }
     }
+
+    unorderedObjectList.clear();
+    for (auto& object : ResourceManager::getListOfNormalObjects())
+    {
+        unorderedObjectList.emplace_back(object);
+    }
+
+    for (auto& plant : ResourceManager::getListOfPlants())
+    {
+        unorderedObjectList.emplace_back(plant);
+    }
+
+    for (auto& building : ResourceManager::getListOfBuildings())
+    {
+        unorderedObjectList.emplace_back(building);
+    }
 }
 
 
@@ -265,6 +281,10 @@ const std::vector<MapObjectMetadata>& ResourceManager::getListOfPlants() {
 
 const std::vector<MapObjectMetadata>& ResourceManager::getListOfBuildings() {
     return ResourceManager::getInstance().listOfBuildings;
+}
+
+const std::vector<MapObjectMetadata>& ResourceManager::getUnorderedObjectList(void) {
+    return ResourceManager::getInstance().unorderedObjectList;
 }
 
 ResourceManager &ResourceManager::getInstance() {

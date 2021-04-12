@@ -11,138 +11,83 @@ Editor::Editor(sf::RenderWindow* window) :
 {
     this->window = window;
     font.loadFromFile("assets/fonts/Roboto-Regular.ttf");
-    normalView = window->getDefaultView();
+    WindowView = window->getDefaultView();
 }
 
-void Editor::start(bool forceReset) {
+void Editor::ResizeViews(sf::Vector2f size)
+{
+    WindowView.setSize(size);
+    WindowView.setCenter(size / 2.0f);
+    camera.updateSize(size);
+
+}
+
+void Editor::start(bool forceReset)
+{
     Stage::start(forceReset);
 
+    camera.init(sf::Vector2f(), sf::Vector2f());
     map.setOptions(Map::SMALL, Map::Type::CONTINENTS, Map::NORMAL);
     map.generate();
 
-    unsigned int newWidth = window->getSize().x;
-    unsigned int newHeight = window->getSize().y;
-
-    normalView.setSize(newWidth, newHeight);
-    normalView.setCenter(newWidth / 2, newHeight / 2);
-
-    int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
-    sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
-
-    camera.init(sf::Vector2f(newWidth, newHeight), mapCenter);
-
-    mapObjects.clear();
-    for (auto& object : ResourceManager::getListOfNormalObjects()) {
-        mapObjects.emplace_back(object);
-    }
-
-    for (auto& plant : ResourceManager::getListOfPlants()) {
-        mapObjects.emplace_back(plant);
-    }
-
-    for (auto& building : ResourceManager::getListOfBuildings()) {
-        mapObjects.emplace_back(building);
-    }
+    ResizeViews((sf::Vector2f)window->getSize());
 }
 
-void Editor::resetGameState() {
-}
-
-void Editor::exit() {
+void Editor::exit()
+{
     // NOTE(Arc) As we want to preserve the editor state in case
     // of switching between the game and editor, we don't free anything.
 }
 
-void Editor::pollEvent(GameManager& gameManager) {
-    DeltaTime::get().update();
+void Editor::resetGameState(void)
+{
 
-	while (window->pollEvent(event)) {
+}
+
+void Editor::pollEvent(GameManager& gameManager)
+{
+    sf::Event event;
+	while (window->pollEvent(event))
+    {
 		userInterface.DispatchEvent(event);
+        DispatchEvent(event);
 
-        if (event.type == sf::Event::Closed) {
-            SoundManager::clearAll();
-
-            window->close();
+        if (event.type == sf::Event::Resized)
+        {
+            ResizeViews((sf::Vector2f)sf::Vector2u(event.size.width, event.size.height));
         }
 
-        if (event.type == sf::Event::LostFocus)
-            isActive = false;
-
-        if (event.type == sf::Event::GainedFocus)
-            isActive = true;
-
-        if (event.type == sf::Event::Resized) {
-            unsigned int newWidth = event.size.width;
-            unsigned int newHeight = event.size.height;
-
-            sf::Vector2f newSize = sf::Vector2f(newWidth, newHeight);
-
-            normalView.setSize(newSize);
-            normalView.setCenter(newSize / 2.0f);
-
-            camera.updateSize(newSize);
-
-            //hud.updateSize(sf::Vector2u(newSize));
-        }
-
-        if (event.type == sf::Event::MouseButtonPressed) {
-            //...
-        }
-
-        if (isActive) {
-            windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
-
-            UserInteraction& interaction = player.getInteraction();
-
+        if (isActive) 
+        {
             camera.handleEvent(event);
-
-            if (event.type == sf::Event::MouseButtonReleased) {
-                if (event.mouseButton.button == sf::Mouse::Left) {
-                    //player.interact(); //sigsegv
-                }
-
-                if (event.mouseButton.button == sf::Mouse::Right) {
-                    MapObject* object = player.getChosenObject();
-                    if (object != nullptr && object->getType() != "cityHall") {
-                        //interaction.setChosenObject(object->getType()); //sigsegv
-                    }
-                }
-            }
         }
 	}
 }
 
 void Editor::serve(GameManager& gameManager) {
-    if (isActive) {
+    if (isActive)
+    {     
+        DeltaTime::get().update();
+
+        window->clear();  
+
+        camera.handleInput(window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView()));
         window->setView(camera.getView());
-        camera.handleInput(fixedMousePosition);
 
-        fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
-        centerTilePosition = Camera::getMapPosition(sf::Vector2f(camera.getCenter()));
-
-        player.update();
-        player.updateMouse(fixedMousePosition);
-        map.update(fixedMousePosition, camera.getView());
-
-        window->clear();
+        map.ComputeVisibilityRangeForView(camera.getView());
         map.render(*window);
         window->draw(player);
 
-        window->setView(normalView);
-
+        window->setView(WindowView);
         int32_t execute = 0;
         hostScenarioEditor(&execute);
+
         window->display();
 
-        if (execute) {
-            GameplayOptions options;
-            options.mapSize = Map::SMALL;
-            options.terrainType = Map::CONTINENTS;
-            options.resourcesNum = Map::NORMAL;
-            gameManager.switchToGameplay(options, &scenario);
-
+        if (execute)
+        {
             //TODO: Find a way to transfer map
-            //gameManager.switchToGameplayFromEditor(&scenario);
+            gameManager.switchToGameplayFromEditor(&scenario);
         }
     }
 }
@@ -285,14 +230,15 @@ void Editor::hostScenarioEditor(int32_t *execute)
             float item_w = 40.0f;
             int32_t items_per_row = (int32_t)floorf(window_size.x / item_w);
 
-
             float x = 0.0f;
             float y = 0.0f;
             int32_t col = 0;
-            for (int32_t index = 0; index < mapObjects.size(); index++)
+
+            std::vector<MapObjectMetadata>objects = ResourceManager::getInstance().getUnorderedObjectList();
+            for (int32_t index = 0; index < objects.size(); index++)
             {
                 // TODO(Arc) Cache the textures on load time.
-                MapObjectMetadata* item = &mapObjects[index];
+                MapObjectMetadata* item = &objects[index];
 
                 ExTexture& iconTexture = (!item->IconTextureName.empty())
                         ? ResourceManager::getTexture(item->IconTextureName)

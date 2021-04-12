@@ -60,6 +60,7 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
+    void ComputeVisibilityRangeForView(const sf::View &view);
 private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
