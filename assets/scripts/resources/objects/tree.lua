@@ -4,7 +4,7 @@ tree = {
     colorMax = {229, 235, 141},
     colorVariation = {50, 30, 50},
     textureType = "multi",
-    rows = 1,
+    rows = 4,
     maxColumns = 1,
     positionDiffY = 4,
 
@@ -18,7 +18,7 @@ tree = {
     buildBlock = true,
     movingBlock = true,
 
-    useShadow = true,
+    useShadow = false,
     shadowX = -8,
     shadowY = -10,
     shadowScale = 1.2,
