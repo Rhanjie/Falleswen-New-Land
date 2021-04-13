@@ -145,7 +145,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     MapTile* spawnTile = cityHall->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
+    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 50);
     if (building != nullptr) {
         //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
 

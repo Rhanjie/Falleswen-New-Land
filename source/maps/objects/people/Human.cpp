@@ -5,7 +5,7 @@
 #include "../../Map.h"
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
-             MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner)
+             MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner, float range)
     : MapObject(type, uniqueId, ResourceManager::getTexture(type), tilesUnder.back()->getCenterPosition(), mapHandle, tilesUnder, false) {
     this->loadLuaValues(ResourceManager::getTexture(type));
 
@@ -24,6 +24,8 @@ Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandl
 
     this->name = names[randInt(10)] + " " + surnames[randInt(10)];
     //this->sprite.setColor(this->owner->getColor());
+
+    this->range = range;
 
     this->setPosition(tilesUnder.back()->getCenterPosition());
     this->setTileUnderFeet(tilesUnder.back());
@@ -132,6 +134,10 @@ float Human::getSpeed() const {
 
 int Human::getTileIndex() {
     return tilesUnder.back()->getIndex();
+}
+
+float Human::getRange() {
+    return range;
 }
 
 PlayerData *Human::getOwner() {

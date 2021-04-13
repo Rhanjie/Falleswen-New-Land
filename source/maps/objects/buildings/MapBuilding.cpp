@@ -214,7 +214,7 @@ Human* MapBuilding::createWorker() {
     MapTile* spawnTile = owner->getCityHall()->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
-    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner);
+    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner, 10);
     owner->addHuman(worker->getUniqueId(), worker);
 
     return worker;

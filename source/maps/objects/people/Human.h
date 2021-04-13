@@ -16,7 +16,7 @@ class Map;
 class Human: public MapObject {
 public:
     Human(const std::string &type, const std::string &uniqueId, Map* mapHandle, MapBuilding* building,
-          std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+          std::vector<MapTile*> &tilesUnder, PlayerData* owner, float range);
     ~Human() override;
 
     void update(bool exactUpdate) override;
@@ -45,6 +45,7 @@ public:
     std::string getName();
     float getSpeed() const;
     int getTileIndex();
+    float getRange();
 
     void wait(float seconds);
 
@@ -69,6 +70,7 @@ private:
     bool targetable = false;
     int health = 100;
     float speed = 50;
+    float range = 10;
 
     void loadLuaValues(const ExTexture &texture) override;
 };

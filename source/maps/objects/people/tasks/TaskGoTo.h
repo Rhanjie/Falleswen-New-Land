@@ -11,6 +11,7 @@ class TaskGoTo: public Task {
 public:
     TaskGoTo(const std::string& id, Human* executor, int index, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, MapObject* target, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;
@@ -18,6 +19,7 @@ public:
     static void registerForLua();
 
     void setIndex(int index);
+    void setTarget(MapObject* target);
     void setPosition(sf::Vector2f position);
     void setTargetId(const std::string& targetId);
     void setRange(unsigned int range);
@@ -45,6 +47,8 @@ private:
     float probability = 0;
     bool found = false;
     int range = 1;
+
+    float operatingRange = 10.0f;
 
     void moveToPosition(sf::Vector2f position);
     void eliminateSpeedInccuracy(sf::Vector2f position);
