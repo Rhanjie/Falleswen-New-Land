@@ -3,27 +3,27 @@
 #include <stdlib.h>
 #include <string.h>
 
-void ScenarioObjective::GetName(char* buffer, size_t buffer_size)
+void ScenarioCondition::GetName(char* buffer, size_t buffer_size)
 {
-	switch (Header.Condition)
+	switch (Type)
 	{
 		case Condition_Null:
 		{
-			sprintf(buffer, "Proceed With The Tutorial");
+			sprintf(buffer, "Empty");
 		} break;
 
-		case Condition_PlaceAnObject:
+		case Condition_ObjectPlaced:
 		{
 			sprintf(buffer, "Build A %s", ScenarioObjectNames[PlaceAnObject.ObjectName]);
 		} break;
 
-		case Condition_GatherResources:
+		case Condition_ResourceAcquired:
 		{
 			sprintf(buffer, "Gather %i Amount of %s",
 				GatherResources.RequiredAmount, ScenarioResourceNames[GatherResources.Resource]);
 		} break;
 
-		case Condition_DefeatTheEnemy:
+		case Condition_EnemyDefeated:
 		{
 			sprintf(buffer, "Defeat The Enemy");
 		} break;
@@ -66,11 +66,11 @@ CustomScenario::CustomScenario()
 
 }
 
+#if 0
 void CustomScenario::MakeDefaultScenario()
 {
 	assert(Objectives.size() == 0);
-	PushObjective(Condition_DefeatTheEnemy);
-	UnlockBasicBuildingsAfterPlacingTheCityHall = true;
+	PushObjective(Condition_EnemyDefeated);
 }
 
 void CustomScenario::MakeTutorialScenario1()
@@ -110,48 +110,53 @@ void CustomScenario::MakeTutorialScenario2()
 	AddEmptyObjective(Introduction2);
 }
 
-ScenarioObjective* CustomScenario::PushObjective(ScenarioObjectiveCondition condition)
+#if 0
+ScenarioObjective* CustomScenario::PushObjective(ScenarioConditionType condition)
 {
 	ScenarioObjective *objective = &Objectives.emplace_back();
-	objective->Header.Condition = condition;
+	objective->Condition.Type = condition;
 	return objective;
 }
 
 void CustomScenario::AddEmptyObjective(const char* details)
 {
-	ScenarioObjective *objective = (ScenarioObjective*)PushObjective(Condition_Null);
-	objective->Header.Details = details;
+	ScenarioCondition *objective = (ScenarioCondition*)PushObjective(Condition_Null);
+	//objective->Details = details;
 }
 
 void CustomScenario::AddPlaceAnObjectObjective(const char* details, ScenarioObjectName object_name)
 {
-	ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)PushObjective(Condition_PlaceAnObject);
-	objective->Details = details;
+	ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)PushObjective(Condition_ObjectPlaced);
+	//objective->Details = details;
 	objective->ObjectName = object_name;
 }
 
 void CustomScenario::AddGatherResourcesObjective(const char *details, ScenarioResourceName resource_name, int32_t amount)
 {
-	ConditionGatherResources* objective = (ConditionGatherResources*)PushObjective(Condition_GatherResources);
-	objective->Details = details;
+	ConditionGatherResources* objective = (ConditionGatherResources*)PushObjective(Condition_ResourceAcquired);
+	//objective->Details = details;
 	objective->Resource = resource_name;
 	objective->RequiredAmount = amount;
 }
 
 void CustomScenario::AddObjectiveReward(ScenarioObjectName building_name)
 {
+#if 0
 	if (Objectives.size() > 0)
 	{
 		ScenarioObjective *objective = &Objectives.back();
 		objective->Header.BuildingToUnlock = building_name;
 	}
+#endif
 }
+
+#endif
+#endif
 
 void CustomScenario::LoadFromFile(const char *path)
 {
 	Stack.Free();
 	Stack.Reserve(0x100000); // 1MB
-	Objectives.clear();
 	State = 0;
 
 	// ???
@@ -160,27 +165,15 @@ void CustomScenario::LoadFromFile(const char *path)
 void CustomScenario::Clear()
 {
 	Stack.Free();
-	Objectives.clear();
 	State = 0;
-	UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
 }
 
-ObjectiveHeader* CustomScenario::GetObjectiveIfExist()
+ScenarioVariableData* CustomScenario::GetVariable(ScenarioVariable variable)
 {
-	ObjectiveHeader* result = 0;
-	if (State < Objectives.size())
+	ScenarioVariableData* result = 0;
+	if (Variables.find(variable) != Variables.end())
 	{
-		result = (ObjectiveHeader *)&Objectives[State];
-	}
-	return result;
-}
-
-ObjectiveHeader* CustomScenario::GetObjectiveIfExist(int32_t index)
-{
-	ObjectiveHeader* result = 0;
-	if (index < Objectives.size())
-	{
-		result = (ObjectiveHeader*)&Objectives[index];
+		result = &Variables[variable];
 	}
 	return result;
 }

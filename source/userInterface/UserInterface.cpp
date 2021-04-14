@@ -293,7 +293,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     {
         if(style & WindowStyle::Modal) {
             if(just_activated) {
-                Wnd->ClientArea = rect;
+                //Wnd->ClientArea = rect;
                 FocusWindow(Wnd);
             }
 
@@ -1017,6 +1017,12 @@ void UserInterface::Tooltip(const char* text) {
 void UserInterface::PushID(const char* str) {
     assert(HashStackIndex < HashStackSize);
     HashStack[HashStackIndex++] = GetHash(str);
+}
+
+void UserInterface::PushID(void* data, size_t size)
+{
+    assert(HashStackIndex < HashStackSize);
+    HashStack[HashStackIndex++] = GetHash(data, size);
 }
 
 void UserInterface::PopID() {

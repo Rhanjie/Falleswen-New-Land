@@ -55,6 +55,8 @@ public:
 
     void PushMessage(const char* message);
     Interface::UserInterface *GetUserInteraceHandle();
+
+    void OpenTutorialDialog(const char* dialog_text);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -85,6 +87,7 @@ private:
     // message log
     double ElapsedTime = 0.0f;
     std::vector<MessageLogLine>MsgLines;
+    std::string DialogText;
 };
 
 #endif //IZOGAME_HUD_H

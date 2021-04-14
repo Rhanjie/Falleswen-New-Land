@@ -23,9 +23,12 @@ public:
 	Player player;
 	Camera camera;
 	Map map;
-	
+
 	Interface::UserInterface userInterface;
 	CustomScenario scenario;
+
+	static constexpr float RowHeight = 14.0f;
+	static constexpr float ScrollbarWidth = 12.0f;
 private:
 	sf::View WindowView;
 
@@ -33,6 +36,14 @@ private:
 	void hostScenarioEditor(int32_t* execute);
 
 	void ResizeViews(sf::Vector2f size);
+
+	int32_t EventTab = 0;
+
+	int32_t SelectedEvent = 0;
+	float EventListScrollValue = 0.0f;
+
+	int32_t SelectedAction = 0;
+	float ActionListScrollValue = 0.0f;
 };
 
 #endif //FALLESWEN_EDITOR_H

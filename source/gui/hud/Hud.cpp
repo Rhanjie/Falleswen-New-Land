@@ -30,7 +30,6 @@ void Hud::init(Player* player, CustomScenario* scenario, sf::Vector2u windowSize
     this->researchTree.setPointersForLua(this->playerData);
 
     unlocked_items.clear();
-    pushBuildMenuItem("cityHall", "icon_cityhall");
 
     menuButtonStatus = NONE;
     debugMode = true;
@@ -405,38 +404,39 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             }
         }
 
+        if (GUI.BeginWindow("Tutorial", sf::FloatRect(500.0f, 80.0f, 550.0f, 300.0f), Modal | MinimizeButton | Resizable))
+        {
+ 
+                if (GUI.Button(450.0f, 300.0f - 18.0f, 100.0f, 18.0f, "Close"))
+                {
+                    GUI.CloseDialog("Tutorial");
+                    player->Events.DialogClosed = true;
+                }
+                if (!DialogText.empty())
+                {
+                    GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), DialogText.c_str());
+                }
+            GUI.EndWindow();
+        }
+
+#if 0 // SHOW OBJECTIVE LIST
         if (1)
         {
-            ScenarioObjective* objective = (ScenarioObjective*)ScenarioMode->GetObjectiveIfExist();
+            ScenarioObjective* objective = ScenarioMode->GetCurrentState();
             if (objective)
             {
-                if (GUI.BeginWindow("Tutorial", sf::FloatRect(500.0f, 80.0f, 550.0f, 300.0f), Modal | MinimizeButton, sf::Keyboard::Key::F2))
-                {
-                    if (objective->Header.Details)
-                    {
-                        if (GUI.Button(450.0f, 300.0f - 18.0f, 100.0f, 18.0f, "Proceed"))
-                        {
-#if 0
-                            ScenarioMode->IsDescriptionDialogOpen = false;
-#endif
-                        }
-                        GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), objective->Header.Details);
-                    }
-                    GUI.EndWindow();
-                }
-
                 if (GUI.BeginWindow("Objective", sf::FloatRect(24.0f, 167.0f, 300.0f, 150.0f), Transparent))
                 {
                     GUI.BeginView(0.0f, 0.0f, 250.0f, 17.0f, 0.0f);
                     char name[64] = "";
-                    objective->GetName(name, 64);
+                    objective->Condition.GetName(name, 64);
 
                     char buffer[128] = "";
                     sprintf(buffer, "%s", name);
-
-                    if (objective->Header.Condition == Condition_GatherResources)
+                    ScenarioCondition* condition = &objective->Condition;
+                    if (condition->Type == Condition_ResourceAcquired)
                     {
-                        sprintf(buffer, "%s %i/%i", name, objective->GatherResources.GatheredAmount, objective->GatherResources.RequiredAmount);
+                        sprintf(buffer, "%s %i/%i", name, condition->GatherResources.GatheredAmount, condition->GatherResources.RequiredAmount);
                     }
                     GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), buffer);
                     GUI.EndView();
@@ -444,6 +444,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 }
             }
         }
+#endif
     }
 
     GUI.End();
@@ -452,6 +453,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 Interface::UserInterface* Hud::GetUserInteraceHandle()
 {
     return &GUI;
+}
+
+void Hud::OpenTutorialDialog(const char* dialog_text)
+{
+    DialogText = dialog_text;
+    GUI.OpenDialog("Tutorial");
 }
 
 void Hud::PushMessage(const char* message)

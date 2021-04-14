@@ -146,6 +146,7 @@ namespace Interface {
         // Should be used in case of multiple controls with the same name present in the same window.
         // Example usage can be found at the end of the documentation.
         void PushID(const char *str);
+        void PushID(void *data, size_t size);
         void PopID();
 
         // 3. WINDOW MANAGEMENT

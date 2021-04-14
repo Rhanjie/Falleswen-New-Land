@@ -4,26 +4,24 @@
 #include <inttypes.h>
 #include <vector>
 #include <string>
+#include <map>
 
-enum EventType
-{
-	EventType_Null,
-	EventType_UnlockBuilding,
-	EventType_SpawnUnit,
-};
+#include <inttypes.h>
 
-struct ScenarioEvent
-{
-	EventType Type;
-};
+typedef uint32_t ScenarioVariable;
 
-enum ScenarioObjectiveCondition
+struct ScenarioVariableData
 {
-	Condition_Null,
-	Condition_PlaceAnObject,
-	Condition_GatherResources,
-	Condition_DefeatTheEnemy,
-	Condition_Max,
+	static constexpr int32_t MaxStringSize = 256;
+	static constexpr int32_t MaxVariableNameSize = 64;
+
+	char String[MaxStringSize] = ""; // Data
+	char Name[MaxVariableNameSize] = "";
+	ScenarioVariable SelfReference = 0;
+
+	// Objective
+	int32_t Discovered = 0;
+	ScenarioVariableData(ScenarioVariable self_reference = 0);
 };
 
 enum ScenarioObjectName
@@ -62,45 +60,92 @@ static const char* ScenarioResourceNames[ResourceName_Max]
 	"stone",
 };
 
-static const char *ScenarioConditionNames[Condition_Max] =
+enum ScenarioActionType
 {
-	"Condition_Null",
-	"Condition_PlaceAnObject",
-	"Condition_GatherResources",
-	"Condition_DefeatTheEnemy",
+	Action_Null,
+	Action_UnlockBuilding,
+	Action_AddResources,
+	Action_OpenDialog,
+	Action_Max,
 };
 
-struct ObjectiveHeader
+static const char* ScenarioActionNames[Action_Max] =
 {
-	ScenarioObjectiveCondition Condition;
-	int32_t IsInitialized;
-	int32_t IsAccomplished;
-	ScenarioObjectName BuildingToUnlock;
-	const char* Details;
-	char DetailsFileName[16];
+	"None",
+	"Unlock Building",
+	"Add Resource",
+	"Open Dialog",
 };
 
-struct ConditionPlaceAnObject : ObjectiveHeader
+struct ActionUnlockBuilding
 {
+	ScenarioActionType Type;
 	ScenarioObjectName ObjectName;
 };
 
-struct ConditionGatherResources : ObjectiveHeader
+struct ActionAddResources
 {
+	ScenarioActionType Type;
+	ScenarioResourceName Resource;
+	int32_t Amount;
+};
+
+struct ActionOpenDialog
+{
+	ScenarioActionType Type;
+	ScenarioVariable String;
+};
+
+union ScenarioAction
+{
+	ScenarioActionType Type;
+	ActionUnlockBuilding UnlockBuilding;
+	ActionAddResources AddResources;
+	ActionOpenDialog OpenDialog;
+};
+
+enum ScenarioConditionType
+{
+	Condition_Null,
+	Condition_ObjectPlaced,
+	Condition_ResourceAcquired,
+	Condition_EnemyDefeated,
+	Condition_ObjectiveCompleted,
+	Condition_Max,
+};
+
+static const char* ScenarioConditionNames[Condition_Max] =
+{
+	"None",
+	"Object Placed",
+	"Resource Acquired",
+	"Objective Completed",
+	"Enemy Defeated",
+};
+
+struct ConditionPlaceAnObject
+{
+	ScenarioConditionType Type;
+	ScenarioObjectName ObjectName;
+};
+
+struct ConditionGatherResources
+{
+	ScenarioConditionType Type;
 	int32_t GatheredAmount;
 	int32_t RequiredAmount;
 	ScenarioResourceName Resource;
-	int32_t InitialAmount;
 };
 
-struct ConditionDefeatTheEnemy : ObjectiveHeader
+struct ConditionDefeatTheEnemy
 {
+	ScenarioConditionType Type;
 	int32_t PlayerIndex;
 };
 
-union ScenarioObjective
+union ScenarioCondition
 {
-	ObjectiveHeader Header;
+	ScenarioConditionType Type;
 	ConditionPlaceAnObject PlaceAnObject;
 	ConditionGatherResources GatherResources;
 	ConditionDefeatTheEnemy DefeatTheEnemy;
@@ -120,31 +165,42 @@ struct StackAllocator
 	~StackAllocator();
 };
 
+struct ScenarioEvent
+{
+	static constexpr int32_t MaxNameLength = 32;
+	char Name[MaxNameLength] = {};
+	ScenarioCondition Condition = {};
+	std::vector<ScenarioAction>Action;
+};
+
 class CustomScenario
 {
 public:
 	CustomScenario();
 
-	std::vector<ScenarioObjective>Objectives;
+	ScenarioVariable VariableReferenceCounter = 1;
+	std::map<ScenarioVariable, ScenarioVariableData>Variables;
+	//std::vector<ScenarioObjective>Objectives;
+	std::vector<ScenarioEvent>Events;
 	int32_t State = 0;
-	int32_t _ShouldExecute = 0;
-	int32_t UnlockBasicBuildingsAfterPlacingTheCityHall = 0;
+
+	ScenarioVariableData* GetVariable(ScenarioVariable variable);
+#if 0
 	void MakeDefaultScenario();
 	void MakeTutorialScenario1();
 	void MakeTutorialScenario2();
-	ScenarioObjective*PushObjective(ScenarioObjectiveCondition condition);
-	void AddEmptyObjective(const char * details);
-	void AddPlaceAnObjectObjective(const char * details, ScenarioObjectName object_name);
-	void AddGatherResourcesObjective(const char * details, ScenarioResourceName resource_name, int32_t amount);;
-	void AddObjectiveReward(ScenarioObjectName building_name);
-
+	ScenarioObjective*PushObjective(ScenarioConditionType condition);
+#endif
 	void LoadFromFile(const char* path);
 	void Clear();
-
-	ObjectiveHeader* GetObjectiveIfExist();
-	ObjectiveHeader* GetObjectiveIfExist(int32_t index);
 private:
 	StackAllocator Stack = {};
+#if 0
+	void AddEmptyObjective(const char* details);
+	void AddPlaceAnObjectObjective(const char* details, ScenarioObjectName object_name);
+	void AddGatherResourcesObjective(const char* details, ScenarioResourceName resource_name, int32_t amount);;
+	void AddObjectiveReward(ScenarioObjectName building_name);
+#endif
 };
 
 #endif //FALLESWEN_SCENARIOMODE_H

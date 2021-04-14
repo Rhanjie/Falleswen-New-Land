@@ -6,6 +6,7 @@ void GameplayEvents::Clear()
 {
     PlacedBuilding.clear();
     GatheredResources.clear();
+    DialogClosed = 0;
 }
 
 PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle) {

@@ -18,7 +18,7 @@ struct GameplayEvents
 {
     std::map<std::string, int32_t>GatheredResources;
     std::string PlacedBuilding;
-
+    int32_t DialogClosed;
     void Clear();
 };
 
