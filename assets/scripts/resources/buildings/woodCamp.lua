@@ -22,7 +22,7 @@ woodCamp = {
         --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
         --owner.messageLog.pushMessage("%s gathered %i wood!", worker.name, woodAmount)
 
-        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
+        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, true, "walk")
         backToWork:setBehaviourIfSuccess(function()
             worker:changeTask("findTree")
         end )
@@ -32,7 +32,7 @@ woodCamp = {
             worker:resetCurrentTask()
         end )
 
-        local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, "walk")
+        local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, false, "walk")
         findTree:setBehaviourIfSuccess(function()
             worker:changeTask("cutTree")
         end )
@@ -52,7 +52,7 @@ woodCamp = {
             worker:changeTask("backToWork")
         end )
 
-        local bringWood = TaskGoTo.new("Carrying the wood logs", worker, building.entranceTile.index, "walkWithStuff")
+        local bringWood = TaskGoTo.new("Carrying the wood logs", worker, building.entranceTile.index, true, "walkWithStuff")
         bringWood:setBehaviourIfSuccess(function()
             worker:wait(2)
             worker:changeTask("bringPlanks")
@@ -64,7 +64,7 @@ woodCamp = {
         end )
 
         local stockpileIndex = owner.cityHall.entranceTile.index
-        local bringPlanks = TaskGoTo.new("Taking wood planks to the stockpile", worker, stockpileIndex, "walkWithStuff")
+        local bringPlanks = TaskGoTo.new("Taking wood planks to the stockpile", worker, stockpileIndex, true, "walkWithStuff")
         bringPlanks:setBehaviourIfSuccess(function()
             local woodAmount = math.random(5, 10)
             owner:addResource("wood", woodAmount)

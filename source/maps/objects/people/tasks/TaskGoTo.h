@@ -9,19 +9,19 @@
 class Human;
 class TaskGoTo: public Task {
 public:
-    TaskGoTo(const std::string& id, Human* executor, int index, const std::string& animationId = "walk");
-    TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, const std::string& animationId = "walk");
-    TaskGoTo(const std::string& id, Human* executor, MapObject* target, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, bool ignoreOperatingRange, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, MapObject* target, bool ignoreOperatingRange, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;
 
     static void registerForLua();
 
-    void setIndex(int index);
-    void setTarget(MapObject* target);
-    void setPosition(sf::Vector2f position);
-    void setTargetId(const std::string& targetId);
+    void setIndex(int index, bool ignoreOperatingRange);
+    void setTarget(MapObject* target, bool ignoreOperatingRange);
+    void setPosition(sf::Vector2f position, bool ignoreOperatingRange);
+    void setTargetId(const std::string& targetId, bool ignoreOperatingRange);
     void setRange(unsigned int range);
 
     void reset() override;
@@ -48,6 +48,8 @@ private:
     bool found = false;
     int range = 1;
 
+    sf::Vector2f targetPosition;
+    bool ignoreOperatingRange = false;
     float operatingRange = 10.0f;
 
     void moveToPosition(sf::Vector2f position);
