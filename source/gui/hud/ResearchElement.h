@@ -6,6 +6,7 @@
 #include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
 #include "../../userInterface/UserInterface.h"
+#include "../../EventSystem/GameplayEvents.h"
 
 class ResearchTree;
 class ResearchElement {
@@ -20,7 +21,7 @@ public:
     std::vector<ResearchElement*>& getParents();
     std::vector<ResearchElement*>& getChildrens();
 
-    void update(float scrollValue, Interface::UserInterface &GUI);
+    void update(float scrollValue, Interface::UserInterface &GUI, GameplayEvents *events);
     void activate();
 
     void updatePosition();

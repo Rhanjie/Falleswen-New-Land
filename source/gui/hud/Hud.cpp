@@ -210,7 +210,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             std::map<std::string, ResearchElement>& elements = researchTree.getElements();
             for (auto it = elements.begin(); it != elements.end(); it++)
             {
-                it->second.update(0.0f, GUI);
+                it->second.update(0.0f, GUI, &player->Events);
             }
 
             ResearchElement* element = researchTree.getChosenElement();

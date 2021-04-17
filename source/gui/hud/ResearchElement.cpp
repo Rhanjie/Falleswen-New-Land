@@ -26,7 +26,7 @@ void ResearchElement::loadFromLua(sol::table& data) {
     effectFunction = data["effect"];
 }
 
-void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
+void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI, GameplayEvents *events) {
     //TODO: Get content size when research tree was based on grid system
     sf::Rect fixedRect = rect;
     fixedRect.top += 115.0f;
@@ -35,6 +35,9 @@ void ResearchElement::update(float scrollValue, Interface::UserInterface &GUI) {
     if (GUI.Button(fixedRect.left, fixedRect.top, fixedRect.width, fixedRect.height, name.c_str(), &ResourceManager::getTexture("research")))
     {
         activate();
+
+        events->ResearchButtonPressed = 1;
+        events->ResearchedElement = name;
     }
     GUI.Tooltip(name.c_str());
     if (GUI.IsHovered())

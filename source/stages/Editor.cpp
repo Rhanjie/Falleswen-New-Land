@@ -566,7 +566,7 @@ void Editor::hostScenarioEditor(int32_t *execute)
     static const char* Editor_MapGenerator = "Generator";
     static const char* Editor_Tiles = "Objects";
     static const char* Editor_Events = "Events";
-    static const char* Editor_Variables = "Dialog";
+    static const char* Editor_Variables = "Text Editor";
     static const char* Editor_Scenario = "Scenario";
 
     static int32_t EditedObjective = 0;
@@ -600,7 +600,7 @@ void Editor::hostScenarioEditor(int32_t *execute)
             {
                 UI->ToggleWindow(Editor_Tiles);
             }
-            if (UI->AutoButton(w, h, "Variables [F6]"))
+            if (UI->AutoButton(w, h, "Text Editor [F6]"))
             {
                 UI->ToggleWindow(Editor_Variables);
             }

@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "../maps/objects/people/Human.h"
+#include "../EventSystem/GameplayEvents.h"
 
 class MapBuilding;
 class MapCityHall;
@@ -12,14 +13,6 @@ class Hud;
 struct ModifiableData {
     unsigned int level = 1;
     float efficiency = 2;
-};
-
-struct GameplayEvents
-{
-    std::map<std::string, int32_t>GatheredResources;
-    std::string PlacedBuilding;
-    int32_t DialogClosed;
-    void Clear();
 };
 
 class PlayerData: public sf::Drawable {
