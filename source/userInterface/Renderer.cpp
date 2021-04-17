@@ -18,6 +18,7 @@ void CommandBuffer::Create(int32_t capacity) {
     Size = 0;
     Capacity = capacity == 0 ? 5 * 1024 * 1024 : capacity;
     Commands = (int8_t *)malloc(Capacity);
+    Transparency = 1.0f;
 
     std::string mbText = std::to_string(Capacity / 1024 / 1024);
     Logger::debug("CommandBuffer::Create() Size=" + mbText + "MB");
@@ -122,7 +123,7 @@ void* CommandBuffer::PushCommand(RenderCommandType type, size_t size) {
 void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture, sf::IntRect tex_rect) {
     RenCommandQuad *command = Push(Quad);
     command->Bounds = bounds;
-    command->FillColor = color;
+    command->FillColor = sf::Color(color.r, color.g, color.b, (uint8_t)floorf((float)color.a * Transparency));
     command->Texture = texture;
     command->TexRect = tex_rect;
 }
@@ -131,7 +132,7 @@ void CommandBuffer::AddText(const char* text, sf::Vector2f position, sf::Color c
     RenCommandText *command = (RenCommandText *)PushCommand(RenderCommandType::Text, sizeof(RenCommandText) + strlen(text));
 
     command->Font = font;
-    command->FillColor = color;
+    command->FillColor = sf::Color(color.r, color.g, color.b, (uint8_t)floorf((float)color.a * Transparency));
     command->Position = position;
     command->CharacterSize = character_size;
     
@@ -169,4 +170,9 @@ void CommandBuffer::PopClipRect() {
     ClipRectStackIndex--;
 
     AddClipRect(bounds);
+}
+
+void CommandBuffer::SetTransparency(float a)
+{
+    Transparency = a;
 }

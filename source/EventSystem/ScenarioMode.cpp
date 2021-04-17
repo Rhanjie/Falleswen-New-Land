@@ -3,36 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-void ScenarioCondition::GetName(char* buffer, size_t buffer_size)
-{
-	switch (Type)
-	{
-		case Condition_Null:
-		{
-			sprintf(buffer, "Empty");
-		} break;
-
-		case Condition_ObjectPlaced:
-		{
-			sprintf(buffer, "Build A %s", ScenarioObjectNames[PlaceAnObject.ObjectName]);
-		} break;
-
-		case Condition_ResourceAcquired:
-		{
-			sprintf(buffer, "Gather %i Amount of %s",
-				GatherResources.RequiredAmount, ScenarioResourceNames[GatherResources.Resource]);
-		} break;
-
-		case Condition_EnemyDefeated:
-		{
-			sprintf(buffer, "Defeat The Enemy");
-		} break;
-
-		default:
-			assert(0);
-	}
-}
-
 void StackAllocator::Reserve(size_t capacity)
 {
 	assert(!Memory);
@@ -63,7 +33,10 @@ const char* StackAllocator::PushString(const char* string)
 
 CustomScenario::CustomScenario()
 {
-
+	for (int32_t index = 0; index < BuildingAvailability.size(); index++)
+	{
+		BuildingAvailability[index] = true;
+	}
 }
 
 #if 0
@@ -157,7 +130,6 @@ void CustomScenario::LoadFromFile(const char *path)
 {
 	Stack.Free();
 	Stack.Reserve(0x100000); // 1MB
-	State = 0;
 
 	// ???
 }
@@ -165,7 +137,6 @@ void CustomScenario::LoadFromFile(const char *path)
 void CustomScenario::Clear()
 {
 	Stack.Free();
-	State = 0;
 }
 
 ScenarioVariableData* CustomScenario::GetVariable(ScenarioVariable variable)
@@ -174,6 +145,17 @@ ScenarioVariableData* CustomScenario::GetVariable(ScenarioVariable variable)
 	if (Variables.find(variable) != Variables.end())
 	{
 		result = &Variables[variable];
+	}
+	return result;
+}
+
+const char* CustomScenario::GetCString(ScenarioVariable variable)
+{
+	const char* result = "NULL";
+	ScenarioVariableData* data = GetVariable(variable);
+	if (data)
+	{
+		result = data->String;
 	}
 	return result;
 }

@@ -404,10 +404,11 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             }
         }
 
-        if (GUI.BeginWindow("Tutorial", sf::FloatRect(500.0f, 80.0f, 550.0f, 300.0f), Modal | MinimizeButton | Resizable))
+        // scenario
+
+        if (GUI.BeginWindow("Tutorial", sf::FloatRect(windowSize.x - 365.0f, 50.0f, 350.0f, 200.0f), Popup | Hidden))
         {
- 
-                if (GUI.Button(450.0f, 300.0f - 18.0f, 100.0f, 18.0f, "Close"))
+                if (GUI.Button(350.0f - 105.0f, 200.0f - 25.0f, 100.0f, 18.0f, "OK"))
                 {
                     GUI.CloseDialog("Tutorial");
                     player->Events.DialogClosed = true;
@@ -418,33 +419,34 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 }
             GUI.EndWindow();
         }
-
-#if 0 // SHOW OBJECTIVE LIST
-        if (1)
+        if (GUI.BeginWindow("Objective", sf::FloatRect(24.0f, 167.0f, 300.0f, 350.0f), Transparent))
         {
-            ScenarioObjective* objective = ScenarioMode->GetCurrentState();
-            if (objective)
-            {
-                if (GUI.BeginWindow("Objective", sf::FloatRect(24.0f, 167.0f, 300.0f, 150.0f), Transparent))
-                {
-                    GUI.BeginView(0.0f, 0.0f, 250.0f, 17.0f, 0.0f);
-                    char name[64] = "";
-                    objective->Condition.GetName(name, 64);
+            float y = 0.0f;
+            float x = 15.0f;
+            float h = 14.0f;
 
-                    char buffer[128] = "";
-                    sprintf(buffer, "%s", name);
-                    ScenarioCondition* condition = &objective->Condition;
-                    if (condition->Type == Condition_ResourceAcquired)
-                    {
-                        sprintf(buffer, "%s %i/%i", name, condition->GatherResources.GatheredAmount, condition->GatherResources.RequiredAmount);
-                    }
-                    GUI.Text(sf::FloatRect(0.0f, 0.0f, 0.0f, 0.0f), buffer);
-                    GUI.EndView();
-                    GUI.EndWindow();
+            GUI.BeginView(0.0f, 0.0f, 250.0f, 200.0f, 0.0f);
+            GUI.Text(sf::FloatRect(0.0f, y, 0.0f, 0.0f), "Active Objectives");
+            y += h;
+            ScenarioObjective* objectives = ScenarioMode->Objectives.data();
+            for (int32_t index = 0; index < ScenarioMode->Objectives.size(); index++)
+            {
+                ScenarioObjective* objective = objectives + index;
+                char text[256] = "";
+                sprintf(text, "%s %s", objective->Name, objective->Completed ? "- Completed" : "");
+                sf::Color color = objective->Completed ? sf::Color(70, 70, 70) : sf::Color::White;
+                GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f), objective->Name, color);
+                y += h;
+                if (!objective->Completed)
+                {
+                    GUI.Text(sf::FloatRect(x + 10.0f, y, 0.0f, 0.0f), objective->Description);
+                    y += h * 1.3f;
                 }
             }
+            GUI.EndView();
+            GUI.EndWindow();
         }
-#endif
+
     }
 
     GUI.End();

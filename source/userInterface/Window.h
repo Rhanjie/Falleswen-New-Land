@@ -10,6 +10,8 @@ namespace Interface {
             NoTitlebar        = 1 << 4,
             Scrollbar         = 1 << 5,
             MinimizeButton    = 1 << 7,
+            Popup             = 1 << 8,
+            Hidden            = 1 << 9,
         };
     }
 
@@ -20,6 +22,7 @@ namespace Interface {
 
         float ScrollSize;
         float ScrollValue;
+        float tPopUp;
 
         sf::Vector2f ScrollOffset;
         sf::Vector2f ContentSize;

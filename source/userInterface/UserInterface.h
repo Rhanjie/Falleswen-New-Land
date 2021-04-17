@@ -188,6 +188,8 @@ namespace Interface {
 
         void Text(sf::FloatRect position, const char* text, sf::Color color);
         void Text(sf::FloatRect position, const char *text);
+        void TextF(float x, float y, const char* text, sf::Color color);
+
         void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0, bool highlight = false);
@@ -195,8 +197,10 @@ namespace Interface {
         float ScrollbarV(sf::FloatRect position, const char* name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        void Checkbox(float x, float y, float width, float height, const char* name, int32_t *value);
         // NOTE "Fields" should be an array of NULL-terminated C strings
-        int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
+        int32_t ComboBoxPtr(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t *index);
+        int32_t ComboBox(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t index);
 
         // Call after the corresponding widget to get a tooltip displayed above it.
         void Tooltip(const char *text);

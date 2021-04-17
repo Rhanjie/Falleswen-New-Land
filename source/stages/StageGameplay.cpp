@@ -37,13 +37,14 @@ void StageGameplay::start(bool forceReset) {
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
     Logger::debug("Stage changed to gameplay!");
 
-#if 0
     if (ScenarioToCopy)
     {
         // TODO(Arc) This should be fine for now, though
         // there are variables that shouldn't really be serialized.
         ScenarioMode = *ScenarioToCopy;
     }
+
+#if 0
     else
     {
         switch (ScenarioIndex)
@@ -64,9 +65,7 @@ void StageGameplay::start(bool forceReset) {
     }
 #endif
 
-    player.setResource("wood", 0);
-    player.setResource("stone", 0);
-    player.setResource("money", 0);
+    InitializeScenario();
 }
 
 void StageGameplay::resetGameState() {
@@ -325,84 +324,139 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
 
 void StageGameplay::HostCustomScenario()
 {
-    GameplayEvents* events = player.GetInteractionEvents();
-    // ScenarioObjectives
-
-#if 0
-    ScenarioObjective* objective = ScenarioMode.GetCurrentState();
-    if (objective)
+    GameplayEvents* game_events = player.GetInteractionEvents();
+    if (game_events->PlacedBuilding.compare("cityHall") == 0)
     {
-        ScenarioCondition* condition = &objective->Condition;
-        int32_t result = 0;
-        switch (condition->Type)
+        hud.resetBuildingsList();
+        for (int32_t index = ObjectName_Empty + 1; index < ObjectName_Max; index++)
         {
-            case Condition_Null:
+            if (index != ObjectName_CityHall)
             {
-                result = true;
-            } break;
-
-            case Condition_ObjectPlaced:
-            {
-                ConditionPlaceAnObject* data = (ConditionPlaceAnObject*)condition;
-                if (events->PlacedBuilding.compare(ScenarioObjectNames[data->ObjectName]) == 0)
+                if (ScenarioMode.BuildingAvailability[index])
                 {
-                    result = true;
+                    player.addNewBuilding(ScenarioObjectNames[index]);
                 }
-            } break;
-        
-            case Condition_ResourceAcquired:
-            {
-                ConditionGatherResources* data = (ConditionGatherResources*)condition;
-                data->GatheredAmount += events->GatheredResources[ScenarioResourceNames[data->Resource]];
-                if (data->GatheredAmount >= data->RequiredAmount)
-                {
-                    result = true;
-                }
-            } break;
+            }
         }
-     
-        if (result)
+    }
+
+    // execute events
+
+    ScenarioObjective* objectives = ScenarioMode.Objectives.data();
+    for (int32_t objective_index = 0; objective_index < ScenarioMode.Objectives.size(); objective_index++)
+    {
+        ScenarioObjective* objective = objectives + objective_index;
+        if (objective->Active)
         {
-            ScenarioAction* event = &objective->Action;
-            switch (event->Type)
+            ScenarioEvent* events = objective->Events.data();
+            for (int32_t event_index = 0; event_index < objective->Events.size(); event_index++)
             {
-            case Action_UnlockBuilding:
-            {
-                const char* name = ScenarioObjectNames[event->UnlockBuilding.ObjectName];
-                player.addNewBuilding(name);
-
-                // TODO(Arc) PushMessageFormat
-                char buffer[64];
-                sprintf(buffer, "New Building Unlocked!! %s", name);
-                hud.PushMessage(buffer);
-            } break;
-            case Action_AddResources:
-            {
-                player.addResource(ScenarioResourceNames[event->AddResources.Resource], event->AddResources.Amount);
-            } break;
-            case Action_OpenDialog:
-            {
-                // TODO(Arc) GetString()
-                ScenarioVariableData* variable = ScenarioMode.GetVariable(event->OpenDialog.String);
-                if (variable)
+                // TODO conditionless events should take the highest priority
+                ScenarioEvent* event = events + event_index;
+                if (ConditionMet(&event->Condition, game_events)) // check for condition -> execute actions
                 {
-                    hud.OpenTutorialDialog(variable->String);
+                    ScenarioAction* actions = event->Action.data();
+                    for (int32_t action_index = 0; action_index < event->Action.size(); action_index++)
+                    {
+                        ExecuteAction(actions + action_index, objective);
+                    }
                 }
-            } break;
-            case Action_Null:
-            {
-
-            } break;
-            default:
-            {
-                assert(0);
-            } break;
             }
 
-            ScenarioMode.State++;
+            if (objective->Completed)
+            {
+                // execute objective complete events
+            }
+        }
+    }
+#if 0
+    ScenarioEvent* events = ScenarioMode.Events.data();
+    for (int32_t index = 0; index < ScenarioMode.Events.size(); index++)
+    {
+        ScenarioEvent *event = events + index;
+        if (event->Active) // TODO(Arc) should inactive events be removed??
+        {
+            if (ConditionMet(&event->Condition, game_events))
+            {
+                event->Active = 0;
+                ScenarioAction* actions = event->Action.data();
+                for (int32_t index = 0; index < event->Action.size(); index++)
+                {
+                    ExecuteAction(actions + index);
+                }
+            }
         }
     }
 #endif
-    // ScenarioEvents
-    events->Clear();
+    game_events->Clear();
+}
+
+int32_t StageGameplay::ConditionMet(const ScenarioCondition* condition, const GameplayEvents *game_events)
+{
+    int32_t result = 0;
+    switch (condition->Type)
+    {
+    case Condition_Null:
+    {
+        result = true;
+    } break;
+    case Condition_ObjectPlaced:
+    {
+        // TODO GetObjectName
+        if (game_events->PlacedBuilding.compare(ScenarioObjectNames[condition->ObjectPlaced.ObjectName]) == 0)
+        {
+            result = true;
+        }
+    } break;
+    default:
+        printf("[SCENARIO] UNDEFINED CONDITION: %i\n", (int32_t)condition->Type);
+    }
+    return result;
+}
+void StageGameplay::ExecuteAction(const ScenarioAction* action, ScenarioObjective *objective)
+{
+    switch (action->Type)
+    {
+    case Action_UnlockBuilding:
+    {
+        // TODO GetObjectName
+        const char* object_name = ScenarioObjectNames[action->UnlockBuilding.ObjectName];
+        player.addNewBuilding(object_name);
+
+        // TODO(Arc) PushMessageFormat
+        char buffer[64];
+        sprintf(buffer, "New Building Unlocked!! %s", object_name);
+        hud.PushMessage(buffer);
+    } break;
+
+    case Action_OpenDialog:
+    {
+        hud.OpenTutorialDialog(ScenarioMode.GetCString(action->OpenDialog.String));
+    } break;
+    case Action_CompleteObjective:
+    {
+        objective->Active = false;
+        objective->Completed = true;
+        // TODO(Arc) PushMessageFormat
+        char buffer[64];
+        sprintf(buffer, "Objective Completed: %s", objective->Name);
+        hud.PushMessage(buffer);
+    } break;
+    default:
+        printf("[SCENARIO] UNDEFINED ACTION: %i\n", (int32_t)action->Type);
+    }
+}
+
+void StageGameplay::InitializeScenario(void)
+{
+    if (ScenarioMode.StartWithCityHall)
+    {
+        player.addNewBuilding("cityHall");
+        player.setObjectToBuild("cityHall");
+    }
+
+    for (int32_t index = 0; index < ResourceName_Max; index++)
+    {
+        player.setResource(ScenarioResourceNames[index], ScenarioMode.InitialResourceAmounts[index]);
+    }
 }

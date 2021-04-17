@@ -257,7 +257,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     Wnd = FindWindow(name);
     if (!Wnd) {
         Wnd = CreateWindow(rect, name, key);
-        if (style & WindowStyle::Modal) // close modal windows by default
+        if (style & WindowStyle::Modal | style & WindowStyle::Hidden) // close modal windows by default
         {
             Wnd->Closed = 1;
         }
@@ -273,7 +273,11 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     // TODO An activated window will get its position reseted to the original state. A flag that lets you modify this behaviour?
     uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
     Wnd->LastFrameActive = FrameCount;
-    
+    if (just_activated)
+    {
+        Wnd->tPopUp = 0.0f;
+    }
+
     PushID(Wnd->Name);
     Wnd->At = sf::Vector2f(0.0f, 0.0f);
 
@@ -287,6 +291,16 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
         Wnd->ClientArea = rect;
         goto end;
     }
+
+    float transparency = 1.0f;
+    if (style & WindowStyle::Popup)
+    {
+        transparency = Wnd->tPopUp;
+        Wnd->tPopUp += 1.0f / 100.0f; // TODO delta time
+        Wnd->tPopUp = fminf(Wnd->tPopUp, 1.0f);
+    }
+    
+    buffer->SetTransparency(transparency);
 
     // NOTE Titlebar and focus is handled here    
 
@@ -521,6 +535,11 @@ void UserInterface::Text(sf::FloatRect position, const char* text) {
     Text(position, text, sf::Color::White);
 }
 
+void UserInterface::TextF(float x, float y, const char* text, sf::Color color)
+{
+    Text(sf::FloatRect(x, y, 0.0f, 0.0f), text);
+}
+
 void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) {
     constexpr int32_t max_length = 256;
     char text[max_length] = {};
@@ -721,6 +740,14 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     CaretEnd = Caret = min;
 }
 
+void UserInterface::Checkbox(float x, float y, float width, float height, const char* name, int32_t *value)
+{
+    if (Button(x, y, width, height, name, 0, *value == true))
+    {
+        *value = !(*value);
+    }
+}
+
 int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
 {
     // TODO unicode
@@ -907,10 +934,11 @@ static sf::FloatRect ShrinkRect(sf::FloatRect rect, float amount)
     return result;
 }
 
-int32_t UserInterface::ComboBox(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t index)
+int32_t UserInterface::ComboBoxPtr(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t *index)
 {
     assert(Wnd);
-    int32_t result = index;
+    int32_t result = 0;
+    int32_t new_index = *index;
 
     Hash hash = GetHash(name);
     sf::FloatRect r = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
@@ -954,7 +982,8 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
                     if (MouseButtonReleased[0])
                     {
                         Focus = 0;
-                        result = index;
+                        new_index = index;
+                        result = 1;
                     }
                 }
                 FrontBuffer.AddText(fields[index], sf::Vector2f(rect.left + text_padding, rect.top), sf::Color::White, 13, Font);
@@ -994,13 +1023,21 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
     CmdBuffer.AddQuad(r, border_color, 0);
     CmdBuffer.AddQuad(ShrinkRect(r, 1.0f), color, 0);
     
-    CmdBuffer.AddText(fields[index], sf::Vector2f(r.left + text_padding, r.top), sf::Color::White, 13, Font);
+    CmdBuffer.AddText(fields[new_index], sf::Vector2f(r.left + text_padding, r.top), sf::Color::White, 13, Font);
 
     if (clear_focus)
     {
         Focus = 0;
     }
 
+    *index = new_index;
+    return result;
+}
+
+int32_t UserInterface::ComboBox(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t index)
+{
+    int32_t result = index;
+    ComboBoxPtr(x, y, width, height, name, fields, count, &result);
     return result;
 }
 

@@ -37,9 +37,14 @@ private:
     Map map;
     Hud hud;
 
-    int32_t ScenarioIndex;   
+    // scenario stuff
+    int32_t ScenarioIndex;
     CustomScenario ScenarioMode;
     void HostCustomScenario();
+    int32_t ConditionMet(const ScenarioCondition* condition, const GameplayEvents* game_events);
+    void ExecuteAction(const ScenarioAction* action, ScenarioObjective *objective);
+    void InitializeScenario(void);
+    //
 
     std::vector<EnemyPlayer> enemies;
 

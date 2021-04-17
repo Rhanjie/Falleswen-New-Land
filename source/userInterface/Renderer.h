@@ -56,6 +56,7 @@ namespace Interface {
         int32_t ClipRectStackIndex;
         sf::FloatRect ClipRectStack[ClipRectStackSize];
 
+        float Transparency;
     public:       
         void Create(int32_t capacity = 0);
         void Destroy();
@@ -70,6 +71,8 @@ namespace Interface {
 
         void PushClipRect(sf::FloatRect bounds);
         void PopClipRect();
+
+        void SetTransparency(float a);
 
         static void Draw(sf::RenderTarget &target, RenderCommand *first, RenderCommand *last);
         RenderCommand *End();
