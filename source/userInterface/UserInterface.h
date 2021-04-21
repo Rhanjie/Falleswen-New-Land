@@ -54,16 +54,16 @@ namespace Interface {
 
         // CONTEXT MENU
         int32_t InContextMenu = 0;
-        Hash ActiveContextMenu;
-
-        sf::Vector2f ContextMenuPos;
-        int32_t MouseAboveContextMenu;
-
-        sf::FloatRect ContextMenuHitTestTempRect; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
-        int32_t ContextWindowFrameActivated = 0;
-
-        int32_t ContextMenuItemIndex; // NOTE index of the next item in the context menu
-        float ContextMenuY; // NOTE Y position of the next context menu item
+        //Hash ActiveContextMenu;
+        //
+        //sf::Vector2f ContextMenuPos;
+        //int32_t MouseAboveContextMenu;
+        //
+        //sf::FloatRect ContextMenuHitTestTempRect; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
+        //int32_t ContextWindowFrameActivated = 0;
+        //
+        //int32_t ContextMenuItemIndex; // NOTE index of the next item in the context menu
+        //float ContextMenuY; // NOTE Y position of the next context menu item
         //
 
         Hash Focus;
@@ -179,6 +179,28 @@ namespace Interface {
         void OpenDialog(const char* name);
         void CloseDialog(const char* name);
         void ToggleWindow(const char *name);
+
+        // 4. CONTEXT WINDOWS        
+    private:
+        Hash PrevFrameHoveredContextWindow = 0;
+        Hash HoveredContextWindow = 0;
+        Hash ActiveContextWindow = 0;
+        uint64_t ContextWindowJustActivated = 0;
+        sf::Vector2f ContextWindowContentSize;
+        sf::Vector2f ContextWindowPos;
+
+        
+        void UpdateContextWindows(void);
+    public:
+
+        // Opens context window identified by the specified hash at the cursor position
+        void OpenContextWindow(Hash hash);
+        void SetContextWindowPos(sf::Vector2f position);
+        int32_t BeginContextMenu(Hash hash);
+        void EndContextMenu(void);
+        int32_t ContextMenuItem(const char* text);
+        //
+        
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
@@ -217,10 +239,6 @@ namespace Interface {
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
         void Checkbox(float x, float y, float width, float height, const char* name, int32_t *value);
         void Selectable(float x, float y, float width, float height, const char* nam, int32_t* state);
-
-        int32_t BeginContextMenu(Hash hash);
-        void EndContextMenu(void);
-        int32_t ContextMenuItem(const char* text);
 
         // NOTE "Fields" should be an array of NULL-terminated C strings
         int32_t ComboBoxPtr(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t *index);

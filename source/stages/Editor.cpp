@@ -408,7 +408,7 @@ static int32_t BeginTreeViewNode(TreeView* view, const char* name, int32_t* stat
         selectable_rect = view->UI->GetItemPosition(selectable_rect).GetRectangle();
         if (view->UI->MouseButtonPressed[0] || view->UI->MouseButtonPressed[1])
         {
-            if (selectable_rect.contains(view->UI->CursorPosition) && !view->UI->MouseAboveContextMenu) // TODO UI->MouseAboveContextMenu -> UI->CanBeHovered()
+            if (selectable_rect.contains(view->UI->CursorPosition) && view->UI->CanBeHovered(hash)) // TODO UI->MouseAboveContextMenu -> UI->CanBeHovered()
             {
                 *view->SelectedNode = hash;
             }
@@ -420,9 +420,7 @@ static int32_t BeginTreeViewNode(TreeView* view, const char* name, int32_t* stat
         {
             if (selectable_rect.contains(view->UI->CursorPosition))
             {
-                view->UI->ActiveContextMenu = *view->SelectedNode;
-                view->UI->ContextMenuPos = view->UI->CursorPosition;
-                view->UI->ContextMenuItemIndex = 0;
+                view->UI->OpenContextWindow((Interface::Hash)*view->SelectedNode);
             }
         }
     }
