@@ -65,6 +65,7 @@ namespace Interface {
 
         void *PushCommand(RenderCommandType type, size_t size);
 
+        void AddQuadOutline(sf::FloatRect bounds, sf::Color color, sf::Color outline_color);
         void AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture *texture, sf::IntRect tex_rect = sf::IntRect());
         void AddText(const char *text, sf::Vector2f position, sf::Color color, int32_t character_size, const sf::Font *font);
         void AddClipRect(sf::FloatRect bounds);

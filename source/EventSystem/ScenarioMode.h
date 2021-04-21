@@ -8,6 +8,7 @@
 #include <array>
 
 #include <inttypes.h>
+#include "RTTI.h"
 
 typedef uint32_t ScenarioVariable;
 
@@ -59,24 +60,8 @@ static const char* ScenarioResourceNames[ResourceName_Max]
 	"stone",
 };
 
-enum ScenarioActionType
-{
-	Action_Null,
-	Action_UnlockBuilding,
-	Action_AddResources,
-	Action_OpenDialog,
-	Action_CompleteObjective,
-	Action_Max,
-};
-
-static const char* ScenarioActionNames[Action_Max] =
-{
-	"None",
-	"Unlock Building",
-	"Add Resource",	
-	"Open Dialog",
-	"Complete Objective",
-};
+enum ScenarioActionType;
+enum ScenarioConditionType;
 
 struct ActionUnlockBuilding
 {
@@ -97,31 +82,9 @@ struct ActionOpenDialog
 	ScenarioVariable String;
 };
 
-union ScenarioAction
+struct ActionCompleteObjective
 {
 	ScenarioActionType Type;
-	ActionUnlockBuilding UnlockBuilding;
-	ActionAddResources AddResources;
-	ActionOpenDialog OpenDialog;
-};
-
-enum ScenarioConditionType
-{
-	Condition_Null,
-	Condition_ObjectPlaced,
-	Condition_ResourceAcquired,
-	Condition_EnemyDefeated,
-	Condition_ObjectiveCompleted,
-	Condition_Max,
-};
-
-static const char* ScenarioConditionNames[Condition_Max] =
-{
-	"None",
-	"Object Placed",
-	"Resource Acquired",
-	"Objective Completed",
-	"Enemy Defeated",
 };
 
 struct ConditionPlaceAnObject
@@ -142,14 +105,41 @@ struct ConditionDefeatTheEnemy
 {
 	ScenarioConditionType Type;
 	int32_t PlayerIndex;
+	int32_t EnemyIndex;
 };
+
+struct ConditionTest
+{
+	ScenarioConditionType Type;
+	int32_t A;
+	int32_t B;
+	int32_t C;
+	int32_t ABCD;
+
+	ScenarioResourceName Name;
+};
+
+#include "../EventSystem/ScenarioMode_Types.h"
+
+// NOTE format macro: the $ identifiers will be replaced with offset into the member table at build time
+#define FORMAT(...)
 
 union ScenarioCondition
 {
-	ScenarioConditionType Type;
-	ConditionPlaceAnObject ObjectPlaced;
-	ConditionGatherResources GatherResources;
-	ConditionDefeatTheEnemy DefeatTheEnemy;
+	ScenarioConditionType Type;               FORMAT("New Conditionn")
+	ConditionPlaceAnObject ObjectPlaced;      FORMAT("Place $ObjectName")
+	ConditionGatherResources GatherResources; FORMAT("Gather $RequiredAmount of $Resource")
+	ConditionDefeatTheEnemy DefeatTheEnemy;   FORMAT("Defeat The Enemy $EnemyIndex")
+	ConditionTest Test;					      FORMAT("$ABCD Test $C ing $B")
+};
+
+union ScenarioAction
+{
+	ScenarioActionType Type;			       FORMAT("New Action")
+	ActionUnlockBuilding UnlockBuilding;       FORMAT("Unlock $ObjectName")
+	ActionAddResources AddResources;           FORMAT("Add $Amount of $Resource")
+	ActionOpenDialog OpenDialog;               FORMAT("Open Dialog")
+	ActionCompleteObjective CompleteObjective; FORMAT("Complete Objective")
 };
 
 struct StackAllocator

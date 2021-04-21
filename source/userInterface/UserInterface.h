@@ -33,6 +33,7 @@ namespace Interface {
     // 6. Layouting
 
     class UserInterface {
+    public:
         // INPUT
         sf::Vector2f CursorPosition;
         static constexpr int32_t MouseButtonCount = 2;
@@ -51,10 +52,19 @@ namespace Interface {
         int32_t CaretEnd;
         Hash ActiveEditBox;
 
-        // COMBO BOX
-        Hash ActiveComboBox;
-        sf::FloatRect ComboBoxPopUp; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
-        int32_t MouseAbovePopUp;
+        // CONTEXT MENU
+        int32_t InContextMenu = 0;
+        Hash ActiveContextMenu;
+
+        sf::Vector2f ContextMenuPos;
+        int32_t MouseAboveContextMenu;
+
+        sf::FloatRect ContextMenuHitTestTempRect; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
+        int32_t ContextWindowFrameActivated = 0;
+
+        int32_t ContextMenuItemIndex; // NOTE index of the next item in the context menu
+        float ContextMenuY; // NOTE Y position of the next context menu item
+        //
 
         Hash Focus;
         CommandBuffer CmdBuffer;
@@ -85,6 +95,8 @@ namespace Interface {
         int32_t ViewStackIndex;
         View ViewStack[ViewStackSize];
 
+        uint8_t TempBuffer[0x1000]; // NOTE buffer for temporary results, big enough so that we won't overflow it
+
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
         int32_t Hovered;
@@ -99,20 +111,25 @@ namespace Interface {
         Window *FindWindow(const char *name);
         void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
 
+        int32_t CanBeHovered(Hash hash);
         Rect GetItemPosition(Rect r);
+        sf::FloatRect GetItemPosition(float x, float y, float width, float height);
+
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
         void DeinitializeWindow();
         
         void ValidateCaretPosition();
         void RemoveChars(char *buffer, int32_t length);
-    public:
+    
         sf::Keyboard::Key PressedKey;
 
         UserInterface();
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
         ~UserInterface();
 
+        // API
+        
         // 1. FLOW CONTROL
 
         // Call DispatchEvent per every single received event.
@@ -177,6 +194,7 @@ namespace Interface {
         // NOTE It may support nesting.
         void BeginView(float x, float y, float width, float height, float scroll);
         void EndView();
+        sf::FloatRect GetViewRect(void);
 
         // 5. CONTROLS
 
@@ -198,9 +216,19 @@ namespace Interface {
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
         void Checkbox(float x, float y, float width, float height, const char* name, int32_t *value);
+        void Selectable(float x, float y, float width, float height, const char* nam, int32_t* state);
+
+        int32_t BeginContextMenu(Hash hash);
+        void EndContextMenu(void);
+        int32_t ContextMenuItem(const char* text);
+
         // NOTE "Fields" should be an array of NULL-terminated C strings
         int32_t ComboBoxPtr(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t *index);
         int32_t ComboBox(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t index);
+
+        int32_t BeginComboBox(float x, float y, float width, float height, const char* name, const char *text);
+        void EndComboBox(void);
+        int32_t ComboBoxItem(const char* format, ...);
 
         // Call after the corresponding widget to get a tooltip displayed above it.
         void Tooltip(const char *text);
@@ -209,6 +237,7 @@ namespace Interface {
         // NOTE As of now it will work only for interactive controls, eg. buttons and the likes.
         // Don't use it for things like static images or text fields.
         int32_t IsHovered();
+        int32_t IsPressed(void);
 
         // 6. LAYOUTING
 

@@ -54,7 +54,7 @@ private:
 	float ActionListScrollValue = 0.0f;
 
 	int32_t SelectedNode = 0;
-	int32_t DummyTreeNodeState = 0;
+	int32_t DummyTreeNodeState = 1;
 };
 
 #endif //FALLESWEN_EDITOR_H

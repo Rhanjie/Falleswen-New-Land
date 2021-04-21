@@ -12,6 +12,16 @@ using namespace Interface;
 
 #include "Rect.h"
 
+static sf::FloatRect ShrinkRect(sf::FloatRect rect, float amount)
+{
+    sf::FloatRect result = rect;
+    result.left += amount;
+    result.top += amount;
+    result.width -= amount * 2.0f;
+    result.height -= amount * 2.0f;
+    return result;
+}
+
 void CommandBuffer::Create(int32_t capacity) {
     assert(!Commands);
 
@@ -118,6 +128,12 @@ void* CommandBuffer::PushCommand(RenderCommandType type, size_t size) {
     CommandCount++;
 
     return result;
+}
+
+void CommandBuffer::AddQuadOutline(sf::FloatRect bounds, sf::Color color, sf::Color outline_color)
+{
+    AddQuad(bounds, outline_color, 0);
+    AddQuad(ShrinkRect(bounds, 1.0f), color, 0);
 }
 
 void CommandBuffer::AddQuad(sf::FloatRect bounds, sf::Color color, const sf::Texture* texture, sf::IntRect tex_rect) {

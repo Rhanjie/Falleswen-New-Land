@@ -112,77 +112,14 @@ static void EditResourceName(Interface::UserInterface* UI, ScenarioResourceName*
     *name = (ScenarioResourceName)UI->ComboBox(x, y, w, h, "ResourceType", ScenarioResourceNames, ResourceName_Max, (int32_t)*name);
 }
 
-static void EditInt32(Interface::UserInterface* UI, int32_t* value, float y, float w, float h, float x = 0.0f)
+static const char* Numbers[] =
 {
-    static const char* numbers[] =
-    {
-        "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100",
-    }; // This is fine.
-    *value = UI->ComboBox(x, y, w, h, "Int32", numbers, 100, *value);
-}
+    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100",
+}; // This is fine.
 
-static void EditCondition(Interface::UserInterface* UI, ScenarioCondition* condition, float y, float w, float h, float x = 0.0f)
+static void EditNumber(Interface::UserInterface* UI, int32_t* value, float y, float w, float h, float x = 0.0f, const char *name = 0)
 {
-    if (UI->ComboBoxPtr(x, y, w, h, "ConditionType", ScenarioConditionNames, Condition_Max, (int32_t*)&condition->Type))
-    {
-        ScenarioConditionType type = condition->Type;
-        *condition = {};
-        condition->Type = type;
-    }
-
-    y += h;
-
-    switch (condition->Type)
-    {
-    case Condition_ObjectPlaced:
-    {
-        EditObjectName(UI, &condition->ObjectPlaced.ObjectName, y, w, h, x);
-    } break;
-
-    case Condition_ResourceAcquired:
-    {
-        EditResourceName(UI, &condition->GatherResources.Resource, y, w, h, x);
-        y += h;
-        EditInt32(UI, &condition->GatherResources.RequiredAmount, y, w, h, x);
-        y += h;
-    } break;
-    }
-}
-
-static void EditAction(Interface::UserInterface* UI, CustomScenario *scenario, ScenarioVariable variable, ScenarioAction *event, float y, float w, float h, float x = 0.0f)
-{
-    event->Type = (ScenarioActionType)UI->ComboBox(x, y, w, h, "EventType", ScenarioActionNames, Action_Max, (int32_t)event->Type);
-    
-    y += h;
-
-    switch (event->Type)
-    {
-        case Action_UnlockBuilding:
-        {
-            EditObjectName(UI, &event->UnlockBuilding.ObjectName, y, w, h, x);
-            y += h;
-        } break;
-        case Action_AddResources:
-        {
-            EditResourceName(UI, &event->AddResources.Resource, y, w, h, x);
-            y += h;
-            EditInt32(UI, &event->AddResources.Amount, y, w, h, x);
-        } break;
-        case Action_OpenDialog:
-        {
-            const char* name = "NULL";
-            ScenarioVariableData* data = scenario->GetVariable(event->OpenDialog.String);
-            if (data)
-            {
-                name = data->Name;
-            }
-
-            if (UI->Button(x, y, w, h, name))
-            {
-                event->OpenDialog.String = variable;
-            }
-        } break;
-    }
+    *value = UI->ComboBox(x, y, w, h, name ? name : "Int32", Numbers, 100, *value);
 }
 
 struct Cursor
@@ -276,7 +213,6 @@ static void List(Interface::UserInterface* UI, Cursor* cursor, const char *name,
     UI->PopID();
 }
 
-// vector bound checks - coming in C++22
 template<typename Type>
 static int32_t InBounds(int32_t index, const std::vector<Type> *vector)
 {
@@ -331,65 +267,10 @@ static void EditList(Interface::UserInterface* UI, Cursor* cursor, const char* n
 }
 #endif
 
-static const char* GetObjectCString(ScenarioObjectName name)
+static const char* GetObjectName(ScenarioObjectName name)
 {
     assert(name < ObjectName_Max);
     const char* result = ScenarioObjectNames[name];
-    return result;
-}
-
-static void FormatConditionName(const ScenarioCondition *condition, char* buffer, size_t length)
-{
-    // TODO check if buffer isn't too small
-
-    switch (condition->Type)
-    {
-    case Condition_Null:
-    {
-        sprintf(buffer, "None");
-    } break;
-    case Condition_ObjectPlaced:
-    {
-        sprintf(buffer, "%s placed", GetObjectCString(condition->ObjectPlaced.ObjectName));
-    } break;
-    default:
-        sprintf(buffer, "Unknown Format");
-    }
-}
-
-static const char* GetScenarioEventItemText(const void *data, int32_t index)
-{
-    ScenarioEvent* event = (ScenarioEvent*)data + index;
-
-    char buffer[64] = {};
-    FormatConditionName(&event->Condition, event->TempName, ScenarioEvent::MaxNameLength);
-    
-    const char* result = event->TempName;// ScenarioConditionNames[event->Condition.Type];
-    return result;
-}
-
-static const char* GetScenarioActionItemText(const void* data, int32_t index)
-{
-    ScenarioAction* action = (ScenarioAction*)data + index;
-    const char* result = ScenarioActionNames[action->Type];
-    return result;
-}
-
-static const char* GetScenarioBuildingItemText(const void* data, int32_t index)
-{
-    ScenarioObjectName* object = (ScenarioObjectName*)data + index;
-    const char* result = ScenarioObjectNames[*object];
-    return result;
-}
-
-static const char* GetScenarioObjectiveItemText(const void* data, int32_t index)
-{
-    ScenarioObjective* objective = (ScenarioObjective*)data + index;
-    const char* result = objective->Name;
-    if (objective->Name[0] == 0)
-    {
-        result = "Unnamed Objective";
-    }
     return result;
 }
 
@@ -414,18 +295,28 @@ struct TreeView
     float LineHeight;
     float X;
     float Y;
+    float Width;
+    float InspectorWidth;
+    float StartX;
+    float StartY;
 
     static constexpr int32_t NodeStackDepth = 8;
     int32_t NodeStackIndex;
     TreeViewNode NodeStack[NodeStackDepth];
 
+    const void* SelectedNodePtr;
+
     int32_t PrevHash;
     int32_t *SelectedNode;
     int32_t UserDataType;
     void* UserData;
+    void* Parent;
+
+    const Cursor* Cur;
 };
 
-static int32_t HashPointer(const void *ptr)
+// TODO move to UserInterface.h
+static int32_t HashPointer(const void* ptr)
 {
     int32_t result = 0;
     size_t value = (size_t)ptr;
@@ -433,23 +324,38 @@ static int32_t HashPointer(const void *ptr)
     return result;
 }
 
+static int32_t IsNodeSelected(TreeView* view, const void* data)
+{
+    int32_t result = view->SelectedNodePtr == data;
+    return result;
+}
+
+static Cursor MakeInspectorCursor(TreeView* view, const char *name)
+{
+    float width = 230.0f;
+    Cursor cursor = MakeCursor(view->Width + Editor::ScrollbarWidth, 0.0f, sf::Vector2f(view->InspectorWidth, view->Cur->FullHeight), view->LineHeight);
+    //Section(view->UI, &cursor, name);
+    return cursor;
+}
+
 static TreeView BeginTreeView(Interface::UserInterface* UI, float height, const char *name, const Cursor *cursor, int32_t *SelectedNode)
 {
     TreeView result = {};
     result.UI = UI;
     result.LineHeight = cursor->RowHeight;
-    result.X = cursor->X;
-    result.Y = cursor->Y;
+    result.X = result.StartX = cursor->X;
+    result.Y = result.StartY = cursor->Y;
     result.SelectedNode = SelectedNode;
+    result.InspectorWidth = 245.0f;
+    result.Width = fmaxf(50.0f, cursor->RowWidth - result.InspectorWidth) - Editor::ScrollbarWidth;
+    result.Cur = cursor;
 
     {
-        float width = cursor->RowWidth - Editor::ScrollbarWidth;
-
-        result.UI->ScrollbarV(sf::FloatRect(width, result.Y, Editor::ScrollbarWidth, height),
+        result.UI->ScrollbarV(sf::FloatRect(result.Width, result.Y, Editor::ScrollbarWidth, height),
             name, height * 2.0f, height, 0.0f);
-        result.UI->BeginView(result.X, result.Y, width, height, 0.0f);
+        //result.UI->BeginView(result.X, result.Y, result.Width, height, 0.0f);
         // TODO SetBackground?
-        result.UI->Image(sf::FloatRect(0.0f, 0.0f, width, height), 0, sf::Color(37, 37, 37));
+        result.UI->Image(sf::FloatRect(0.0f, 0.0f, result.Width, height), 0, sf::Color(37, 37, 37));
     }
 
     return result;
@@ -457,25 +363,23 @@ static TreeView BeginTreeView(Interface::UserInterface* UI, float height, const 
 
 static void EndTreeView(TreeView* view)
 {
-    view->UI->EndView();
+    //view->UI->EndView();
 }
 
-static void Section(TreeView* view, const char* name)
+static void TreeViewSection(TreeView* view, const char* name)
 {
     view->UI->TextF(view->X, view->Y, name, sf::Color::White);
     view->Y += view->LineHeight;
 }
 
-static void Space(TreeView* view)
+static void TreeViewSpace(TreeView* view)
 {
     view->Y += view->LineHeight * 0.5f;
 }
 
-static int32_t BeginTreeViewNode(TreeView *view, const char* name, int32_t *state, void *data, int32_t node_type)
-{  
-    assert(view->NodeStackIndex < view->NodeStackDepth);
-    TreeViewNode* node = &view->NodeStack[view->NodeStackIndex++];
-    node->PosY = view->Y;
+static int32_t BeginTreeViewNode(TreeView* view, const char* name, int32_t* state, const void *data)
+{
+    int32_t result = 0;;
 
     view->UI->PushID(&view->Index, sizeof(view->Index));
 
@@ -484,11 +388,49 @@ static int32_t BeginTreeViewNode(TreeView *view, const char* name, int32_t *stat
     {
         float half_height = view->LineHeight / 2.0f;
         view->UI->Image(sf::FloatRect(view->X - half_height, view->Y + half_height, half_height, 0.5f), 0);
+    } 
+
+    // selectable
+
+    {
+        // TODO move to UserInterface.h
+        int32_t hash = HashPointer(data);
+        sf::FloatRect selectable_rect = sf::FloatRect(0.0f, view->Y, view->Width, view->LineHeight);
+        
+        if (hash == *view->SelectedNode)
+        {
+            view->UI->Image(selectable_rect, 0, sf::Color(0, 122, 204));
+            view->SelectedNodePtr = data;
+        }     
+
+        int32_t pressed = 0;
+
+        selectable_rect = view->UI->GetItemPosition(selectable_rect).GetRectangle();
+        if (view->UI->MouseButtonPressed[0] || view->UI->MouseButtonPressed[1])
+        {
+            if (selectable_rect.contains(view->UI->CursorPosition) && !view->UI->MouseAboveContextMenu) // TODO UI->MouseAboveContextMenu -> UI->CanBeHovered()
+            {
+                *view->SelectedNode = hash;
+            }
+        }
+
+        // open the context menu
+
+        if (*view->SelectedNode && view->UI->MouseButtonReleased[1])
+        {
+            if (selectable_rect.contains(view->UI->CursorPosition))
+            {
+                view->UI->ActiveContextMenu = *view->SelectedNode;
+                view->UI->ContextMenuPos = view->UI->CursorPosition;
+                view->UI->ContextMenuItemIndex = 0;
+            }
+        }
     }
+
+    //
 
     // collapse button
 
-    int32_t result = 0;
     float x = view->X;
     if (state)
     {
@@ -497,39 +439,34 @@ static int32_t BeginTreeViewNode(TreeView *view, const char* name, int32_t *stat
             *state = !(*state);
         }
         x += view->LineHeight;
-        result = *state;
+
+        if (*state)
+        {
+            assert(view->NodeStackIndex < view->NodeStackDepth);
+            TreeViewNode* node = &view->NodeStack[view->NodeStackIndex++];
+            node->PosY = view->Y;
+
+            // intend
+
+            view->X += view->LineHeight;
+
+            result = true;
+        }
     }
 
-    // selectable
+    view->UI->Text(sf::FloatRect(x, view->Y, 0.0f, 0.0f), name);
 
-    int32_t hash = HashPointer(data);
-    if (view->UI->Button(x, view->Y, 165.0f, view->LineHeight, name, 0, hash == *view->SelectedNode))
-    {
-        *view->SelectedNode = hash;
-    }
-
-    // set the user data for the selected node
-
-    if (hash == *view->SelectedNode)
-    {
-        view->UserData = data;
-        view->UserDataType = node_type;
-    }
+    view->UI->PopID();
 
     // advance to the next line
 
-    view->X += view->LineHeight;
     view->Y += view->LineHeight;
-
-    //
-
     view->Index++;
-    view->UI->PopID();
 
     return result;
 }
 
-static void EndTreeViewNode(TreeView *view)
+static void EndTreeViewNode(TreeView* view)
 {
     assert(view->NodeStackIndex > 0);
     TreeViewNode* node = &view->NodeStack[--view->NodeStackIndex];
@@ -547,13 +484,273 @@ static void EndTreeViewNode(TreeView *view)
     view->X -= view->LineHeight;
 }
 
-enum NodeType
+static void _ParseFormat(void* data, const RTTI::StructInfo* type, char* buffer)
 {
-    NodeType_Null,
-    NodeType_Objective,
-    NodeType_Event,
-    NodeType_Action,
-};
+    const char* at = type->format;
+    while (*at)
+    {
+        switch (*at)
+        {
+        case '$':
+        {
+            at++;
+            int32_t offset = atoi(at);
+            while (*at && isdigit(*at)) // skip the numbers
+            {
+                at++;
+            }
+
+            const RTTI::StructMember* member = type->members + offset;
+            void* member_data = (uint8_t*)data + member->offset;
+            switch (member->type)
+            {
+            case RTTI::Type_int32_t:
+            {
+                buffer += sprintf(buffer, "%i ", *(int32_t*)member_data);
+            } break;
+            case RTTI::Type_ScenarioResourceName:
+            {
+                ScenarioResourceName* value = (ScenarioResourceName*)member_data;
+                buffer += sprintf(buffer, "%s ", ScenarioResourceNames[*value]);
+            } break;
+            case RTTI::Type_ScenarioObjectName:
+            {
+                ScenarioObjectName* value = (ScenarioObjectName*)member_data;
+                buffer += sprintf(buffer, "%s ", ScenarioObjectNames[*value]);
+            } break;
+            default:
+                buffer += sprintf(buffer, "(Unsupported Type): %s", member->name);
+            }
+        } break;
+        default:
+            *buffer++ = *at;
+        }
+
+        at++;
+    }
+}
+
+#define ParseFormat(T, Ptr, Buffer) _ParseFormat(Ptr, &T ## _RTTI[((Ptr))->Type], Buffer)
+
+static void InspectCondition(Interface::UserInterface* UI, ScenarioCondition* condition, Cursor* cursor)
+{
+    assert(condition->Type < ScenarioCondition_Max);
+
+    // TODO RTTI - define sizes for static arrays
+    const RTTI::StructInfo* TI = &ScenarioCondition_RTTI[(int32_t)condition->Type];
+
+    char section_name[64] = "";
+    sprintf(section_name, "Inspector -> %s", TI->name);
+    Section(UI, cursor, section_name);
+
+    // NOTE the first member is required to be a type field
+    //type_value = UI->ComboBox(cursor->X, cursor->Y, cursor->RowWidth, cursor->RowHeight, "Condition Type", Numbers, ScenarioCondition_Max, type_value);
+    if (UI->BeginComboBox(cursor->X, cursor->Y, cursor->RowWidth, cursor->RowHeight, "Condition Type", ScenarioCondition_RTTI[condition->Type].name))
+    {
+        for (int32_t index = 0; index < ScenarioCondition_RTTI_TypeCount; index++)
+        {
+            const RTTI::StructInfo* type = &ScenarioCondition_RTTI[index];
+            if (UI->ComboBoxItem(type->name))
+            {
+                // NOTE conditions and the likes shouldn't alocate any memory, so we can just zero it out
+                memset(condition, 0, sizeof(*condition));
+                condition->Type = (ScenarioConditionType)index;
+            }
+        }
+        UI->EndComboBox();
+    }
+
+    cursor->Y += cursor->RowHeight;
+
+    for (int32_t index = 1; index < TI->member_count; index++)
+    {
+        const RTTI::StructMember* member = TI->members + index;
+        switch (member->type)
+        {
+        case RTTI::Type_int32_t:
+        {
+            EditNumber(UI, (int32_t*)((uint8_t*)condition + member->offset), cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X, member->name);
+        } break;
+        default:
+            char error_message[64] = "";
+            sprintf(error_message, "Unsupported Type, Field: %s", member->name);
+
+            UI->Text(sf::FloatRect(cursor->X, cursor->Y, 0.0f, 0.0f), error_message);
+        }
+        cursor->Y += cursor->RowHeight;
+    }
+}
+
+#define Inspect(UI, Cursor, T, Ptr) _InspectUnion(UI, Cursor, ((Ptr))->Type, RTTI::Type_ ## T ##Type, T ##_RTTI, T ##_RTTI_TypeCount, Ptr)
+static void _InspectUnion(Interface::UserInterface* UI, Cursor* cursor, int32_t type_index, RTTI::Type union_type, const RTTI::StructInfo* types, int32_t type_count, void* data)
+{
+    assert(type_index < type_count);
+    char section_name[128] = "";
+    sprintf(section_name, "Inspector -> %s", (types + type_index)->name);
+    Section(UI, cursor, section_name);
+
+    {
+        const RTTI::StructInfo* info = types + type_index;
+        if (UI->BeginComboBox(cursor->X, cursor->Y, cursor->RowWidth, cursor->RowHeight, "Type", info->name))
+        {
+            for (int32_t index = 0; index < type_count; index++)
+            {
+                const RTTI::StructInfo* type_info = types + index;
+                if (UI->ComboBoxItem(type_info->name))
+                {
+                    switch (union_type)
+                    {
+                    case RTTI::Type_ScenarioActionType:
+                    {
+                        ScenarioAction* action = (ScenarioAction*)data;
+                        memset(action, 0, sizeof(*action));
+                        action->Type = (ScenarioActionType)index;
+                    } break;
+                    case RTTI::Type_ScenarioConditionType:
+                    {
+                        ScenarioCondition* condition = (ScenarioCondition*)data;
+                        memset(condition, 0, sizeof(*condition));
+                        condition->Type = (ScenarioConditionType)index;
+                    } break;
+                    default:
+                    {
+                        assert(0); // unimplemented union type
+                    }
+                    }
+                }
+            }
+            UI->EndComboBox();
+        }
+        cursor->Y += cursor->RowHeight;
+    }
+
+    const RTTI::StructInfo* info = types + type_index;
+    for (int32_t index = 1; index < info->member_count; index++)
+    {
+        const RTTI::StructMember* member = info->members + index;
+        void* member_data = (void *)((uint8_t*)data + member->offset);
+        switch (member->type)
+        {      
+            case RTTI::Type_int32_t:
+            {
+                EditNumber(UI, (int32_t*)member_data, cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X, member->name);
+            } break;
+            
+            case RTTI::Type_ScenarioObjectName:
+            {
+                EditObjectName(UI, (ScenarioObjectName*)member_data, cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X);
+            } break;
+            
+            case RTTI::Type_ScenarioResourceName:
+            {
+                EditResourceName(UI, (ScenarioResourceName*)member_data, cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X);
+            } break;
+
+            default:
+                UI->Text(sf::FloatRect(cursor->X, cursor->Y, 0.0f, 0.0f), "Unsupported Inspector Type");
+        }
+        cursor->Y += cursor->RowHeight;
+    }
+
+}
+
+static void ActionNodes(std::vector<ScenarioAction>* actions, TreeView* view)
+{
+    TreeViewSection(view, "--- ACTIONS ---");
+    for (int32_t index = 0; index < actions->size(); index++)
+    {
+        ScenarioAction* action = actions->data() + index;
+        char formatted_name[128] = "";
+        ParseFormat(ScenarioAction, action, formatted_name);
+        if (BeginTreeViewNode(view, formatted_name, 0, action))
+        {
+            EndTreeViewNode(view);
+        }
+        if (IsNodeSelected(view, action))
+        {
+            Cursor cursor = MakeInspectorCursor(view, "Node -> Event");
+            Inspect(view->UI, &cursor, ScenarioAction, action);
+            if (view->UI->BeginContextMenu(*view->SelectedNode))
+            {
+                if (view->UI->ContextMenuItem("Remove"))
+                {
+                    actions->erase(actions->begin() + index--);
+                }
+
+                view->UI->EndContextMenu();
+            }
+        }
+    }
+}
+
+static void EventNodes(std::vector<ScenarioEvent>* events, TreeView* view)
+{
+    TreeViewSection(view, "--- EVENTS ---");
+    for (int32_t index = 0; index < events->size(); index++)
+    {
+        ScenarioEvent* event = events->data() + index;
+        char formatted_name[128] = "";
+        ParseFormat(ScenarioCondition, &event->Condition, formatted_name); 
+        if (BeginTreeViewNode(view, formatted_name, &event->EditorViewNodeState, event))
+        {
+            ActionNodes(&event->Action, view);
+            EndTreeViewNode(view);
+            TreeViewSpace(view);
+        }
+        if (IsNodeSelected(view, event))
+        {
+            Cursor cursor = MakeInspectorCursor(view, "Node -> Event");
+            Inspect(view->UI, &cursor, ScenarioCondition, &event->Condition);
+            if (view->UI->BeginContextMenu(*view->SelectedNode))
+            {
+                if (view->UI->ContextMenuItem("Add Action"))
+                {
+                    event->Action.emplace_back();
+                    event->EditorViewNodeState = true;
+                }
+
+                if (view->UI->ContextMenuItem("Remove"))
+                {
+                    events->erase(events->begin() + index--);
+                }
+
+                view->UI->EndContextMenu();
+            }
+        }
+    }
+}
+
+static void ObjectiveNodes(std::vector<ScenarioObjective>* objectives, TreeView* view)
+{
+    for (int32_t index = 0; index < objectives->size(); index++)
+    {
+        ScenarioObjective* objective = objectives->data() + index;
+        TreeViewSection(view, "--- OBJECTIVE ---");
+        if (BeginTreeViewNode(view, objective->Name, &objective->EditorViewNodeState, objective))
+        {         
+            EventNodes(&objective->Events, view);
+            EndTreeViewNode(view);
+        }
+        if (IsNodeSelected(view, objective))
+        {
+            if (view->UI->BeginContextMenu(*view->SelectedNode))
+            {
+                if (view->UI->ContextMenuItem("Add Event"))
+                {
+                    objective->Events.emplace_back();
+                    objective->EditorViewNodeState = true;
+                }
+
+                if (view->UI->ContextMenuItem("Remove"))
+                {
+                    objectives->erase(objectives->begin() + index--);
+                }
+
+                view->UI->EndContextMenu();
+            }
+        }
+    }
+}
 
 void Editor::hostScenarioEditor(int32_t *execute)
 {
@@ -625,75 +822,6 @@ void Editor::hostScenarioEditor(int32_t *execute)
         {
             Row row = {};
             Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
-
-            // separator
-            cursor.RowWidth /= 2.0f;
-            Section(UI, &cursor, "Objective");
-            UI->Image(sf::FloatRect(cursor.RowWidth, cursor.Y, 0.5f, cursor.FullHeight), 0);
-            UI->Image(sf::FloatRect(0.0f, 0.0f, cursor.RowWidth, 0.5f), 0);
-
-            EditList(UI, &cursor, "Objectives", 200.0f, &Scenario.Objectives, GetScenarioObjectiveItemText, &SelectedObjective, &ObjectiveListScroll);
-            
-            cursor.Y += 0.5f;
-
-            Section(UI, &cursor, "Settings");
-            ScenarioObjective* objective = GetIfInBounds(SelectedObjective, &Scenario.Objectives);
-            if (objective)
-            {
-                
-                UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Name", ScenarioObjective::MaxNameSize, objective->Name);
-                cursor.Y += cursor.RowHeight;
-                UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Description", ScenarioObjective::MaxNameSize, objective->Description);
-                cursor.Y += cursor.RowHeight;
-                UI->Checkbox(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Active", &objective->Active);
-                cursor.Y += cursor.RowHeight;
-                UI->Checkbox(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Show Progress", &objective->ShowProgress);
-                cursor.Y += cursor.RowHeight;
-                if (objective->ShowProgress)
-                {
-                    EditResourceName(UI, &objective->ProgressResource, cursor.Y, cursor.RowWidth, cursor.RowHeight);
-                    cursor.Y += cursor.RowHeight;
-                }
-
-                // events
-                
-                //cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
-                cursor.Y = 0.0f;
-                cursor.X = cursor.RowWidth;
-                Section(UI, &cursor, "Events");
-
-                ScenarioObjective* objective = GetIfInBounds(SelectedObjective, &Scenario.Objectives);
-                if (objective)
-                {
-                    EditList<ScenarioEvent>(UI, &cursor, "Event List", 200.0f, &objective->Events, GetScenarioEventItemText, &SelectedEvent, &EventListScrollValue);
-
-                    UI->Image(sf::FloatRect(0.0f, cursor.Y, cursor.RowWidth, 0.5f), 0);
-                    cursor.Y += 0.5f;
-
-                    Section(UI, &cursor, "Condition");
-
-                    ScenarioEvent* event = GetIfInBounds(SelectedEvent, &objective->Events);
-                    if (event)
-                    {
-                        UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Event Name", ScenarioEvent::MaxNameLength, event->Name);
-                        cursor.Y += cursor.RowHeight;
-                        EditCondition(UI, &event->Condition, cursor.Y, cursor.RowWidth, cursor.RowHeight, cursor.X);
-                        cursor.Y += cursor.RowHeight * 5.0f;
-
-                        Section(UI, &cursor, "Actions");
-
-                        EditList<ScenarioAction>(UI, &cursor, "Action List", 100.0f, &event->Action, GetScenarioActionItemText, &SelectedAction, &ActionListScrollValue);
-                        UI->Image(sf::FloatRect(cursor.X, cursor.Y, cursor.RowWidth, 0.5f), 0);
-                        
-                        ScenarioAction* action = GetIfInBounds(SelectedAction, &event->Action);
-                        if (action)
-                        {
-                            EditAction(UI, &Scenario, EditedVariable, action, cursor.Y, cursor.RowWidth, cursor.RowHeight, cursor.X);
-                        }
-                    }
-                }
-            }
-
             UI->EndWindow();
         }
 #endif
@@ -812,11 +940,28 @@ strcpy_s(data->Name, buffer);
 
         if (UI->BeginWindow(Editor_Events, Vec4(300.0f, 250.0f, 200.0f, 400.0f), WindowStyle))
         {
-            Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
-            const float InspectorWidth = 245.0f;
-            float tree_view_width = fmaxf(50.0f, cursor.RowWidth - InspectorWidth);
-            cursor.RowWidth = tree_view_width;
-            
+            Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);            
+
+            TreeView view = BeginTreeView(UI, cursor.FullHeight, "TreeView", &cursor, &SelectedNode);
+            if (BeginTreeViewNode(&view, "Scenario", &DummyTreeNodeState, &Scenario))
+            {
+                ObjectiveNodes(&Scenario.Objectives, &view);
+                EndTreeViewNode(&view);
+            }
+            if (IsNodeSelected(&view, &Scenario))
+            {
+                if (UI->BeginContextMenu(*view.SelectedNode))
+                {
+                    if (UI->ContextMenuItem("Add Objective"))
+                    {
+                        Scenario.Objectives.emplace_back();
+                    }
+
+                    UI->EndContextMenu();
+                }
+            }
+            EndTreeView(&view);
+#if 0
             TreeView view = BeginTreeView(UI, cursor.FullHeight, "TreeView", &cursor, &SelectedNode);
             ScenarioObjective* objectives = Scenario.Objectives.data();
             for (int32_t objective_index = 0; objective_index < Scenario.Objectives.size(); objective_index++)
@@ -827,7 +972,7 @@ strcpy_s(data->Name, buffer);
                 sprintf(node_name, "%s%s", objective->Name, objective->Active ? " -- Active" : "");
              
                 Section(&view, "--- OBJECTIVE ---");
-                if (BeginTreeViewNode(&view, node_name, &objective->EditorViewNodeState, objective, NodeType_Objective))
+                if (__BeginTreeViewNode(&view, node_name, &objective->EditorViewNodeState, objective, NodeType_Objective, 0))
                 {
                     Section(&view, " --- EVENTS ---");
                     ScenarioEvent* events = objective->Events.data();
@@ -837,23 +982,22 @@ strcpy_s(data->Name, buffer);
                         char event_name[64] = {};
                         FormatConditionName(&event->Condition, event_name, 64);
 
-                        if (BeginTreeViewNode(&view, event_name, &event->EditorViewNodeState, event, NodeType_Event))
+                        if (__BeginTreeViewNode(&view, event_name, &event->EditorViewNodeState, event, NodeType_Event, objective))
                         {
                             Section(&view, " --- ACTIONS ---");
                             ScenarioAction* actions = event->Action.data();
                             for (int32_t action_index = 0; action_index < event->Action.size(); action_index++)
                             {
                                 ScenarioAction* action = actions + action_index;
-                                if (BeginTreeViewNode(&view, ScenarioActionNames[action->Type], 0, action, NodeType_Action))
+                                if (__BeginTreeViewNode(&view, ScenarioActionNames[action->Type], 0, action, NodeType_Action, event))
                                 {
                                     
                                 }
-                                EndTreeViewNode(&view);
+                                __EndTreeViewNode(&view);
                             }
                         }
 
-                        EndTreeViewNode(&view);
-
+                        __EndTreeViewNode(&view);
                         //
                         if (event->Action.size() > 0 && event->EditorViewNodeState)
                         {
@@ -863,11 +1007,12 @@ strcpy_s(data->Name, buffer);
                     }               
                 }
 
-                EndTreeViewNode(&view);
+                __EndTreeViewNode(&view);
             }
             EndTreeView(&view);
-
+#endif
             //
+#if 0
             cursor.X = tree_view_width;
             cursor.Y = 0.0f;
             cursor.RowWidth = UI->GetWindowSize().x - cursor.X;
@@ -905,7 +1050,7 @@ strcpy_s(data->Name, buffer);
             {
                 Section(UI, &cursor, "Node -> Not Selected");
             }
-
+#endif
             UI->EndWindow();
         }
 
@@ -917,7 +1062,7 @@ strcpy_s(data->Name, buffer);
 
             EditResourceName(UI, &SelectedResource, cursor.Y, cursor.RowWidth, cursor.RowHeight);
             cursor.Y += cursor.RowHeight;
-            EditInt32(UI, &Scenario.InitialResourceAmounts[SelectedResource], cursor.Y, cursor.RowWidth, cursor.RowHeight);
+            EditNumber(UI, &Scenario.InitialResourceAmounts[SelectedResource], cursor.Y, cursor.RowWidth, cursor.RowHeight);
             cursor.Y += cursor.RowHeight;
             cursor.Y += cursor.RowHeight;
 
@@ -939,6 +1084,7 @@ strcpy_s(data->Name, buffer);
             }
             UI->EndWindow();
         }
+
         UI->End();
     }
 }

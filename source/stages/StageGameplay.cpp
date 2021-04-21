@@ -396,11 +396,11 @@ int32_t StageGameplay::ConditionMet(const ScenarioCondition* condition, const Ga
     int32_t result = 0;
     switch (condition->Type)
     {
-    case Condition_Null:
+    case ScenarioCondition_Null:
     {
         result = true;
     } break;
-    case Condition_ObjectPlaced:
+    case ScenarioCondition_ObjectPlaced:
     {
         // TODO GetObjectName
         if (game_events->PlacedBuilding.compare(ScenarioObjectNames[condition->ObjectPlaced.ObjectName]) == 0)
@@ -417,7 +417,7 @@ void StageGameplay::ExecuteAction(const ScenarioAction* action, ScenarioObjectiv
 {
     switch (action->Type)
     {
-    case Action_UnlockBuilding:
+    case ScenarioAction_UnlockBuilding:
     {
         // TODO GetObjectName
         const char* object_name = ScenarioObjectNames[action->UnlockBuilding.ObjectName];
@@ -429,11 +429,11 @@ void StageGameplay::ExecuteAction(const ScenarioAction* action, ScenarioObjectiv
         hud.PushMessage(buffer);
     } break;
 
-    case Action_OpenDialog:
+    case ScenarioAction_OpenDialog:
     {
         hud.OpenTutorialDialog(ScenarioMode.GetCString(action->OpenDialog.String));
     } break;
-    case Action_CompleteObjective:
+    case ScenarioAction_CompleteObjective:
     {
         objective->Active = false;
         objective->Completed = true;
