@@ -252,14 +252,6 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
             y += adv;
 
-            static char buffer[64] = ">";
-            if (GUI.InputField(x, y, w, h, "Input", 64, buffer)) {
-                printf("%s", buffer);
-                memset(buffer, 0, 64);
-                strcpy(buffer, ">");
-            }
-            y += adv;
-
             y += adv;
             GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f), "Map Settings");
             y += adv;
@@ -339,6 +331,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 y += height + 5;
             }
 
+#if 0
             static char buffer[256] = ">";
             if (GUI.InputField(x, y, width, 20.0f, "Input", 256, buffer)) {
                 {
@@ -355,7 +348,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 memset(buffer, 0, 256);
                 strcpy(buffer, ">");
             }
-
+#endif
             GUI.EndWindow();
         }
 
@@ -419,6 +412,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 }
             GUI.EndWindow();
         }
+
         if (GUI.BeginWindow("Objective", sf::FloatRect(24.0f, 167.0f, 300.0f, 350.0f), Transparent))
         {
             float y = 0.0f;
@@ -428,10 +422,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             GUI.BeginView(0.0f, 0.0f, 250.0f, 200.0f, 0.0f);
             GUI.Text(sf::FloatRect(0.0f, y, 0.0f, 0.0f), "Active Objectives");
             y += h;
-            ScenarioObjective* objectives = ScenarioMode->Objectives.data();
-            for (int32_t index = 0; index < ScenarioMode->Objectives.size(); index++)
+            ScenarioObjective* objective = ScenarioMode->GetActiveObjectiveOrNull();
+            if(objective)
             {
-                ScenarioObjective* objective = objectives + index;
                 char text[256] = "";
                 sprintf(text, "%s %s", objective->Name, objective->Completed ? "- Completed" : "");
                 sf::Color color = objective->Completed ? sf::Color(70, 70, 70) : sf::Color::White;

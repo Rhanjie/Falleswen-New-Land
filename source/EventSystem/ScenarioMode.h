@@ -12,18 +12,10 @@
 
 typedef uint32_t ScenarioVariable;
 
-struct ScenarioVariableData
+struct MapPosition
 {
-	static constexpr int32_t MaxStringSize = 256;
-	static constexpr int32_t MaxVariableNameSize = 64;
-
-	char String[MaxStringSize] = ""; // Data
-	char Name[MaxVariableNameSize] = "";
-	ScenarioVariable SelfReference = 0;
-
-	// Objective
-	int32_t Discovered = 0;
-	ScenarioVariableData(ScenarioVariable self_reference = 0);
+	int32_t x;
+	int32_t y;
 };
 
 enum ScenarioObjectName
@@ -96,7 +88,6 @@ struct ConditionPlaceAnObject
 struct ConditionGatherResources
 {
 	ScenarioConditionType Type;
-	int32_t GatheredAmount;
 	int32_t RequiredAmount;
 	ScenarioResourceName Resource;
 };
@@ -119,27 +110,34 @@ struct ConditionTest
 	ScenarioResourceName Name;
 };
 
-#include "../EventSystem/ScenarioMode_Types.h"
+struct ActionCreateObject
+{
+	ScenarioActionType type;
+	int32_t player_index;
+	ScenarioObjectName name;
+	MapPosition position;
+};
 
-// NOTE format macro: the $ identifiers will be replaced with offset into the member table at build time
+#include "../EventSystem/ScenarioMode_Types.h"
 #define FORMAT(...)
 
 union ScenarioCondition
 {
-	ScenarioConditionType Type;               FORMAT("New Conditionn")
-	ConditionPlaceAnObject ObjectPlaced;      FORMAT("Place $ObjectName")
-	ConditionGatherResources GatherResources; FORMAT("Gather $RequiredAmount of $Resource")
-	ConditionDefeatTheEnemy DefeatTheEnemy;   FORMAT("Defeat The Enemy $EnemyIndex")
-	ConditionTest Test;					      FORMAT("$ABCD Test $C ing $B")
+	ScenarioConditionType    Type;               FORMAT("None")
+	ConditionPlaceAnObject   ObjectPlaced;       FORMAT("Place $ObjectName")
+	ConditionGatherResources GatherResources;    FORMAT("Gather $RequiredAmount of $Resource")
+	ConditionDefeatTheEnemy  DefeatTheEnemy;     FORMAT("Defeat The Enemy $EnemyIndex")
+	ConditionTest            Test;			     FORMAT("$ABCD Test $C ing $B")
 };
 
 union ScenarioAction
 {
-	ScenarioActionType Type;			       FORMAT("New Action")
-	ActionUnlockBuilding UnlockBuilding;       FORMAT("Unlock $ObjectName")
-	ActionAddResources AddResources;           FORMAT("Add $Amount of $Resource")
-	ActionOpenDialog OpenDialog;               FORMAT("Open Dialog")
-	ActionCompleteObjective CompleteObjective; FORMAT("Complete Objective")
+	ScenarioActionType      Type;			     FORMAT("None")
+	ActionUnlockBuilding    UnlockBuilding;      FORMAT("Unlock $ObjectName")
+	ActionAddResources      AddResources;        FORMAT("Add $Amount of $Resource")
+	ActionOpenDialog        OpenDialog;          FORMAT("Open Dialog")
+	ActionCompleteObjective CompleteObjective;   FORMAT("Complete Objective")
+	ActionCreateObject      CreateObject;        FORMAT("Create $name for player $player_index at $position")
 };
 
 struct StackAllocator
@@ -161,12 +159,18 @@ enum EventExecutionType
 	EventExecution_LoopCondition,
 };
 
+struct ObjectiveRequirement
+{
+	std::string description;
+};
+
 struct ScenarioEvent
 {
 	int32_t Active = 1;	
 	static constexpr int32_t MaxNameLength = 64;
 	char Name[MaxNameLength] = {};
-	ScenarioCondition Condition = {};
+	//ScenarioCondition Condition = {};
+	std::vector<ScenarioCondition>Conditions;
 	std::vector<ScenarioAction>Action;
 	EventExecutionType ExecutionType;
 
@@ -174,23 +178,43 @@ struct ScenarioEvent
 
 	// editor
 	int32_t EditorViewNodeState = 0;
+	int32_t ActionsNodeState = 0;
+	int32_t ConditionsNodeState = 0;
 };
 
 struct ScenarioObjective
 {
 	static constexpr int32_t MaxNameSize = 64;
-	static constexpr int32_t MaxDescriptionSize = 128;
+	static constexpr int32_t MaxDescriptionSize = 1024;
+
 	char Name[MaxNameSize] = "New Objective";
+
 	char Description[MaxDescriptionSize] = "Objective Description";
+	char RequirementDesc[MaxNameSize];
+
+	int32_t ShowNotification = 1;
+
 	int32_t Active = 1;
 	int32_t Completed = 0;
-	int32_t Progress[ResourceName_Max] = {};
+	int32_t AccumulatedResources[ResourceName_Max] = {};
 	int32_t ShowProgress = 0;
 	ScenarioResourceName ProgressResource = ResourceName_Wood;
+
+	int32_t InitializationNodeCollapsed;
+	int32_t CompletedNodeCollapsed;
+
+	// events
+	ScenarioCondition Requirement;
 	std::vector<ScenarioEvent>Events;
+	std::vector<ScenarioAction>CompleteActions;
 
 	// editor
 	int32_t EditorViewNodeState = 0;
+	int32_t CompleteActionsNodeState = 0;
+	int32_t EventsNodeState = 0;
+
+	float DescriptionScroll = 0.0f;
+	float NameScroll = 0.0f;
 };
 
 class CustomScenario
@@ -201,18 +225,14 @@ public:
 	std::array<bool, ObjectName_Max> BuildingAvailability;
 	int32_t InitialResourceAmounts[ResourceName_Max] = {};
 	bool StartWithCityHall = 1;
-	
-	ScenarioVariable VariableReferenceCounter = 1;
-	std::map<ScenarioVariable, ScenarioVariableData>Variables;
-	//std::vector<ScenarioEvent>Events;
-	std::vector<ScenarioObjective>Objectives;
 
-	ScenarioVariableData* GetVariable(ScenarioVariable variable);
+	std::vector<ScenarioObjective>Objectives;
 
 	void LoadFromFile(const char* path);
 	void Clear();
 
-	const char* GetCString(ScenarioVariable variable);
+	int32_t ActiveObjectiveIndex = 0;
+	ScenarioObjective* GetActiveObjectiveOrNull(void);
 private:
 	StackAllocator Stack = {};
 };

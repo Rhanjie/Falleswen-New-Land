@@ -342,18 +342,28 @@ void StageGameplay::HostCustomScenario()
 
     // execute events
 
-    ScenarioObjective* objectives = ScenarioMode.Objectives.data();
-    for (int32_t objective_index = 0; objective_index < ScenarioMode.Objectives.size(); objective_index++)
+    ScenarioObjective* objective = ScenarioMode.GetActiveObjectiveOrNull();
+    if (objective)
     {
-        ScenarioObjective* objective = objectives + objective_index;
         if (objective->Active)
         {
+#if 0
             ScenarioEvent* events = objective->Events.data();
             for (int32_t event_index = 0; event_index < objective->Events.size(); event_index++)
             {
                 // TODO conditionless events should take the highest priority
                 ScenarioEvent* event = events + event_index;
-                if (ConditionMet(&event->Condition, game_events)) // check for condition -> execute actions
+                int32_t result = true;
+                for (int32_t condition_index = 0; condition_index < event->Conditions.size(); condition_index++)
+                {
+                    ScenarioCondition* condition = event->Conditions.data() + condition_index;
+                    if (!ConditionMet(condition, game_events))
+                    {
+                        result = false;
+                    }
+                }
+
+                if (result) // check for condition -> execute actions
                 {
                     ScenarioAction* actions = event->Action.data();
                     for (int32_t action_index = 0; action_index < event->Action.size(); action_index++)
@@ -365,29 +375,13 @@ void StageGameplay::HostCustomScenario()
 
             if (objective->Completed)
             {
-                // execute objective complete events
+                
+                ScenarioMode.ActiveObjectiveIndex++;
             }
-        }
-    }
-#if 0
-    ScenarioEvent* events = ScenarioMode.Events.data();
-    for (int32_t index = 0; index < ScenarioMode.Events.size(); index++)
-    {
-        ScenarioEvent *event = events + index;
-        if (event->Active) // TODO(Arc) should inactive events be removed??
-        {
-            if (ConditionMet(&event->Condition, game_events))
-            {
-                event->Active = 0;
-                ScenarioAction* actions = event->Action.data();
-                for (int32_t index = 0; index < event->Action.size(); index++)
-                {
-                    ExecuteAction(actions + index);
-                }
-            }
-        }
-    }
 #endif
+        }
+    }
+
     game_events->Clear();
 }
 
@@ -431,7 +425,7 @@ void StageGameplay::ExecuteAction(const ScenarioAction* action, ScenarioObjectiv
 
     case ScenarioAction_OpenDialog:
     {
-        hud.OpenTutorialDialog(ScenarioMode.GetCString(action->OpenDialog.String));
+        hud.OpenTutorialDialog("");
     } break;
     case ScenarioAction_CompleteObjective:
     {

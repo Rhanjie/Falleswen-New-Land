@@ -14,6 +14,8 @@ namespace RTTI
 		Type_ScenarioObjectName,
 		Type_ScenarioActionType,
 		Type_ScenarioConditionType,
+		Type_MapPosition,
+		Type_ScenarioObjective,
 		Type_Max,
 	};
 

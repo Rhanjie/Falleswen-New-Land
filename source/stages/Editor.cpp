@@ -4,11 +4,6 @@
 
 typedef sf::FloatRect Vec4;
 
-ScenarioVariableData::ScenarioVariableData(ScenarioVariable self)
-{
-    SelfReference = self;
-}
-
 Editor::Editor(sf::RenderWindow* window) :
 	Stage(window),
     userInterface(*window, font),
@@ -86,6 +81,7 @@ void Editor::serve(GameManager& gameManager) {
 
         map.ComputeVisibilityRangeForView(camera.getView());
         map.render(*window);
+
         window->draw(player);
 
         window->setView(WindowView);
@@ -158,12 +154,23 @@ static void EndRow(Cursor *cursor, const Row *row)
     cursor->Y += row->ItemHeight;
 }
 
+static void AdvanceRow(Row* row)
+{
+    row->X += row->ItemWidth;
+    row->CurrentIndex++;
+}
+
 static int32_t Button(Interface::UserInterface *UI, Row* row, const char* text, int32_t highlight = 0)
 {
     int32_t result = UI->Button(row->X, row->Y, row->ItemWidth, row->ItemHeight, text, 0, highlight);
-    row->X += row->ItemWidth;
-    row->CurrentIndex++;
+    AdvanceRow(row);
     return result;
+}
+
+static void EditNumber(Interface::UserInterface* UI, Row* row, int32_t* value, const char *name)
+{
+    EditNumber(UI, value, row->Y, row->ItemWidth, row->ItemHeight, row->X, name);
+    AdvanceRow(row);
 }
 
 static Cursor MakeCursor(float x, float y, sf::Vector2f view_size, float row_height)
@@ -482,6 +489,11 @@ static void EndTreeViewNode(TreeView* view)
     view->X -= view->LineHeight;
 }
 
+static void _DrawFormat(Interface::UserInterface *UI, Cursor *cursor, void* data, const RTTI::StructInfo* type)
+{
+
+}
+
 static void _ParseFormat(void* data, const RTTI::StructInfo* type, char* buffer)
 {
     const char* at = type->format;
@@ -516,6 +528,11 @@ static void _ParseFormat(void* data, const RTTI::StructInfo* type, char* buffer)
                 ScenarioObjectName* value = (ScenarioObjectName*)member_data;
                 buffer += sprintf(buffer, "%s ", ScenarioObjectNames[*value]);
             } break;
+            case RTTI::Type_MapPosition:
+            {
+                MapPosition* value = (MapPosition*)member_data;
+                buffer += sprintf(buffer, "%i, %i", value->x, value->y);
+            } break;
             default:
                 buffer += sprintf(buffer, "(Unsupported Type): %s", member->name);
             }
@@ -529,55 +546,6 @@ static void _ParseFormat(void* data, const RTTI::StructInfo* type, char* buffer)
 }
 
 #define ParseFormat(T, Ptr, Buffer) _ParseFormat(Ptr, &T ## _RTTI[((Ptr))->Type], Buffer)
-
-static void InspectCondition(Interface::UserInterface* UI, ScenarioCondition* condition, Cursor* cursor)
-{
-    assert(condition->Type < ScenarioCondition_Max);
-
-    // TODO RTTI - define sizes for static arrays
-    const RTTI::StructInfo* TI = &ScenarioCondition_RTTI[(int32_t)condition->Type];
-
-    char section_name[64] = "";
-    sprintf(section_name, "Inspector -> %s", TI->name);
-    Section(UI, cursor, section_name);
-
-    // NOTE the first member is required to be a type field
-    //type_value = UI->ComboBox(cursor->X, cursor->Y, cursor->RowWidth, cursor->RowHeight, "Condition Type", Numbers, ScenarioCondition_Max, type_value);
-    if (UI->BeginComboBox(cursor->X, cursor->Y, cursor->RowWidth, cursor->RowHeight, "Condition Type", ScenarioCondition_RTTI[condition->Type].name))
-    {
-        for (int32_t index = 0; index < ScenarioCondition_RTTI_TypeCount; index++)
-        {
-            const RTTI::StructInfo* type = &ScenarioCondition_RTTI[index];
-            if (UI->ComboBoxItem(type->name))
-            {
-                // NOTE conditions and the likes shouldn't alocate any memory, so we can just zero it out
-                memset(condition, 0, sizeof(*condition));
-                condition->Type = (ScenarioConditionType)index;
-            }
-        }
-        UI->EndComboBox();
-    }
-
-    cursor->Y += cursor->RowHeight;
-
-    for (int32_t index = 1; index < TI->member_count; index++)
-    {
-        const RTTI::StructMember* member = TI->members + index;
-        switch (member->type)
-        {
-        case RTTI::Type_int32_t:
-        {
-            EditNumber(UI, (int32_t*)((uint8_t*)condition + member->offset), cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X, member->name);
-        } break;
-        default:
-            char error_message[64] = "";
-            sprintf(error_message, "Unsupported Type, Field: %s", member->name);
-
-            UI->Text(sf::FloatRect(cursor->X, cursor->Y, 0.0f, 0.0f), error_message);
-        }
-        cursor->Y += cursor->RowHeight;
-    }
-}
 
 #define Inspect(UI, Cursor, T, Ptr) _InspectUnion(UI, Cursor, ((Ptr))->Type, RTTI::Type_ ## T ##Type, T ##_RTTI, T ##_RTTI_TypeCount, Ptr)
 static void _InspectUnion(Interface::UserInterface* UI, Cursor* cursor, int32_t type_index, RTTI::Type union_type, const RTTI::StructInfo* types, int32_t type_count, void* data)
@@ -644,6 +612,18 @@ static void _InspectUnion(Interface::UserInterface* UI, Cursor* cursor, int32_t 
                 EditResourceName(UI, (ScenarioResourceName*)member_data, cursor->Y, cursor->RowWidth, cursor->RowHeight, cursor->X);
             } break;
 
+            case RTTI::Type_MapPosition:
+            {
+                MapPosition* position = (MapPosition *)member_data;
+                Row row = BeginRow(cursor, 3);
+                EditNumber(UI, &row, &position->x, "X");
+                EditNumber(UI, &row, &position->y, "Y");              
+                static int32_t PickPosition = 0;
+                if (Button(UI, &row, "Pick Position", PickPosition == 1))
+                {
+                }
+            } break;
+
             default:
                 UI->Text(sf::FloatRect(cursor->X, cursor->Y, 0.0f, 0.0f), "Unsupported Inspector Type");
         }
@@ -652,68 +632,147 @@ static void _InspectUnion(Interface::UserInterface* UI, Cursor* cursor, int32_t 
 
 }
 
-static void ActionNodes(std::vector<ScenarioAction>* actions, TreeView* view)
+static void TreeViewItem(TreeView* view, const char* name, void *data)
 {
-    TreeViewSection(view, "--- ACTIONS ---");
-    for (int32_t index = 0; index < actions->size(); index++)
+    if (BeginTreeViewNode(view, name, 0, data))
     {
-        ScenarioAction* action = actions->data() + index;
-        char formatted_name[128] = "";
-        ParseFormat(ScenarioAction, action, formatted_name);
-        if (BeginTreeViewNode(view, formatted_name, 0, action))
-        {
-            EndTreeViewNode(view);
-        }
-        if (IsNodeSelected(view, action))
-        {
-            Cursor cursor = MakeInspectorCursor(view, "Node -> Event");
-            Inspect(view->UI, &cursor, ScenarioAction, action);
-            if (view->UI->BeginContextMenu(*view->SelectedNode))
-            {
-                if (view->UI->ContextMenuItem("Remove"))
-                {
-                    actions->erase(actions->begin() + index--);
-                }
+        EndTreeView(view);
+    }
+}
 
-                view->UI->EndContextMenu();
+static void ActionNodes(std::vector<ScenarioAction>* actions, TreeView* view, int32_t *is_open, const char *name = "Actions")
+{
+    if (BeginTreeViewNode(view, name, is_open, actions))
+    {
+        for (int32_t index = 0; index < actions->size(); index++)
+        {
+            ScenarioAction* action = actions->data() + index;
+            char formatted_name[128] = "";
+            ParseFormat(ScenarioAction, action, formatted_name);
+            TreeViewItem(view, formatted_name, action);
+            if (IsNodeSelected(view, action))
+            {
+                Cursor cursor = MakeInspectorCursor(view, "Node -> Action");
+                Inspect(view->UI, &cursor, ScenarioAction, action);
+                if (view->UI->BeginContextMenu(*view->SelectedNode))
+                {
+                    if (view->UI->ContextMenuItem("Remove"))
+                    {
+                        actions->erase(actions->begin() + index--);
+                    }
+
+                    view->UI->EndContextMenu();
+                }
             }
+        }
+        EndTreeViewNode(view);
+    }
+    if (IsNodeSelected(view, actions))
+    {
+        if (view->UI->BeginContextMenu(*view->SelectedNode))
+        {
+            if (view->UI->ContextMenuItem("Add Action"))
+            {
+                actions->emplace_back();
+                *is_open = true;
+            }
+            view->UI->EndContextMenu();
         }
     }
 }
 
-static void EventNodes(std::vector<ScenarioEvent>* events, TreeView* view)
+static void ConditionNode(ScenarioCondition* condition, TreeView* view)
 {
-    TreeViewSection(view, "--- EVENTS ---");
-    for (int32_t index = 0; index < events->size(); index++)
+    char formatted_name[128] = "";
+    ParseFormat(ScenarioCondition, condition, formatted_name);
+    TreeViewItem(view, formatted_name, condition);
+    if (IsNodeSelected(view, condition))
     {
-        ScenarioEvent* event = events->data() + index;
-        char formatted_name[128] = "";
-        ParseFormat(ScenarioCondition, &event->Condition, formatted_name); 
-        if (BeginTreeViewNode(view, formatted_name, &event->EditorViewNodeState, event))
+        Cursor cursor = MakeInspectorCursor(view, "Node -> Condition");
+        Inspect(view->UI, &cursor, ScenarioCondition, condition);
+    }
+}
+
+static void ConditionNodes(std::vector<ScenarioCondition>* conditions, int32_t *is_open, TreeView* view)
+{
+    if (BeginTreeViewNode(view, "Conditions", is_open, conditions))
+    {
+        for (int32_t index = 0; index < conditions->size(); index++)
         {
-            ActionNodes(&event->Action, view);
-            EndTreeViewNode(view);
-            TreeViewSpace(view);
-        }
-        if (IsNodeSelected(view, event))
-        {
-            Cursor cursor = MakeInspectorCursor(view, "Node -> Event");
-            Inspect(view->UI, &cursor, ScenarioCondition, &event->Condition);
-            if (view->UI->BeginContextMenu(*view->SelectedNode))
+            ScenarioCondition* condition = conditions->data() + index;
+            ConditionNode(condition, view);
+            if (IsNodeSelected(view, condition))
             {
-                if (view->UI->ContextMenuItem("Add Action"))
+                if (view->UI->BeginContextMenu(*view->SelectedNode))
                 {
-                    event->Action.emplace_back();
-                    event->EditorViewNodeState = true;
-                }
+                    if (view->UI->ContextMenuItem("Remove"))
+                    {
+                        conditions->erase(conditions->begin() + index--);
+                    }
 
-                if (view->UI->ContextMenuItem("Remove"))
-                {
-                    events->erase(events->begin() + index--);
+                    view->UI->EndContextMenu();
                 }
-
-                view->UI->EndContextMenu();
             }
+        }
+
+        EndTreeViewNode(view);
+    }
+    if (IsNodeSelected(view, conditions))
+    {
+        if (view->UI->BeginContextMenu(*view->SelectedNode))
+        {
+            if (view->UI->ContextMenuItem("Add Condition"))
+            {
+                conditions->emplace_back();
+                *is_open = true;
+            }
+
+            view->UI->EndContextMenu();
+        }
+    }
+;}
+
+static void EventNodes(std::vector<ScenarioEvent>* events, int32_t *is_open, TreeView* view)
+{
+    if (BeginTreeViewNode(view, "Events", is_open, events))
+    {
+        for (int32_t index = 0; index < events->size(); index++)
+        {
+            ScenarioEvent* event = events->data() + index;
+            if (BeginTreeViewNode(view, event->Name, &event->EditorViewNodeState, event))
+            {
+                ConditionNodes(&event->Conditions, &event->ConditionsNodeState, view);
+                ActionNodes(&event->Action, view, &event->ActionsNodeState);
+                EndTreeViewNode(view);
+                TreeViewSpace(view);
+            }
+            if (IsNodeSelected(view, event))
+            {
+                Cursor cursor = MakeInspectorCursor(view, "Node -> Event");
+                if (view->UI->BeginContextMenu(*view->SelectedNode))
+                {
+                    if (view->UI->ContextMenuItem("Remove"))
+                    {
+                        events->erase(events->begin() + index--);
+                    }
+
+                    view->UI->EndContextMenu();
+                }
+            }
+        }
+
+        EndTreeViewNode(view);
+    }
+    if (IsNodeSelected(view, events))
+    {
+        if (view->UI->BeginContextMenu(*view->SelectedNode))
+        {
+            if (view->UI->ContextMenuItem("Add Event"))
+            {
+                events->emplace_back();
+                *is_open = true;
+            }
+            view->UI->EndContextMenu();
         }
     }
 }
@@ -723,22 +782,46 @@ static void ObjectiveNodes(std::vector<ScenarioObjective>* objectives, TreeView*
     for (int32_t index = 0; index < objectives->size(); index++)
     {
         ScenarioObjective* objective = objectives->data() + index;
-        TreeViewSection(view, "--- OBJECTIVE ---");
+        TreeViewSection(view, "OBJECTIVE");
         if (BeginTreeViewNode(view, objective->Name, &objective->EditorViewNodeState, objective))
-        {         
-            EventNodes(&objective->Events, view);
+        {   
+            {
+                TreeViewSection(view, "REQUIREMENT");
+                ConditionNode(&objective->Requirement, view);
+                TreeViewSpace(view);
+            }
+            
+            ActionNodes(&objective->CompleteActions, view, &objective->CompleteActionsNodeState, "Actions: On Complete");
+            TreeViewSpace(view);
+            EventNodes(&objective->Events, &objective->EventsNodeState, view);
             EndTreeViewNode(view);
         }
         if (IsNodeSelected(view, objective))
         {
+            Cursor cursor = MakeInspectorCursor(view, "");
+            //view->UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Name", ScenarioObjective::MaxNameSize, objective->Name);
+            cursor.Y += cursor.RowHeight;
+
+            {
+                view->UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight,
+                    "Objective Description", ScenarioObjective::MaxDescriptionSize, objective->Description, &objective->DescriptionScroll);
+                cursor.Y += cursor.RowHeight;
+
+                char buffer[64] = "";
+                sprintf(buffer, "%i/%i", strlen(objective->Description), ScenarioObjective::MaxDescriptionSize);
+                view->UI->TextF(cursor.X, cursor.Y, buffer, sf::Color::White);
+                cursor.Y += cursor.RowHeight;
+                if (view->UI->ActiveEditBox == view->UI->GetHash("Objective Description")) // TODO UserInterface::IsActive()
+                {
+                    view->UI->TextWrapped(cursor.X, cursor.Y, cursor.RowWidth, objective->Description, sf::Color::White);
+                    cursor.Y += 150.0f;
+                }
+            }
+
+            cursor.Y += cursor.RowHeight;
+
             if (view->UI->BeginContextMenu(*view->SelectedNode))
             {
-                if (view->UI->ContextMenuItem("Add Event"))
-                {
-                    objective->Events.emplace_back();
-                    objective->EditorViewNodeState = true;
-                }
-
                 if (view->UI->ContextMenuItem("Remove"))
                 {
                     objectives->erase(objectives->begin() + index--);
@@ -755,12 +838,9 @@ void Editor::hostScenarioEditor(int32_t *execute)
     // TODO(Arc) Get rid of all the static variables.
     Interface::UserInterface* UI = &userInterface;
     
-    static const char* Editor_ObjectiveSettings = "Objective Editor";
     static const char* Editor_Toolbar = "Toolbar";
-    static const char* Editor_Objectives = "Objectives & Events";
-    static const char* Editor_MapGenerator = "Generator";
     static const char* Editor_Tiles = "Objects";
-    static const char* Editor_Events = "Events";
+    static const char* Editor_Objectives = "Objectives";
     static const char* Editor_Variables = "Text Editor";
     static const char* Editor_Scenario = "Scenario";
 
@@ -774,7 +854,6 @@ void Editor::hostScenarioEditor(int32_t *execute)
     {
         UI->Begin((sf::Vector2f)sf::Mouse::getPosition(*window));
 
-        // toolbar
         if (UI->BeginWindow(Editor_Toolbar, Vec4(0.0f, 0.0f, 2000.0f, 20.0f), NoTitlebar))
         {
             float w = 120.0f;
@@ -783,26 +862,17 @@ void Editor::hostScenarioEditor(int32_t *execute)
             {
                 UI->ToggleWindow(Editor_Scenario);
             }
-            if (UI->AutoButton(w, h, "Objectives [F3]"))
+            if (UI->AutoButton(w, h, "Objectives [F2]"))
             {
                 UI->ToggleWindow(Editor_Objectives);
             }
-            if (UI->AutoButton(w, h, "Generator [F4]"))
-            {
-
-            }
-            if (UI->AutoButton(w, h, "Tiles [F5]"))
+            if (UI->AutoButton(w, h, "Objects [F3]"))
             {
                 UI->ToggleWindow(Editor_Tiles);
             }
-            if (UI->AutoButton(w, h, "Text Editor [F6]"))
+            if (UI->AutoButton(w, h, "Text Editor [F4]"))
             {
                 UI->ToggleWindow(Editor_Variables);
-            }
-
-            if (UI->AutoButton(w, h, "Events [F7]"))
-            {
-                UI->ToggleWindow(Editor_Events);
             }
 
             if (UI->AutoButton(w, h, "Execute [F9]"))
@@ -813,17 +883,67 @@ void Editor::hostScenarioEditor(int32_t *execute)
             }
             UI->EndWindow();
         }
-        //
 
-#if 1
-        if (UI->BeginWindow(Editor_Objectives, Vec4(300.0f, 40.0f, 250.0f, 500.0f), Modal | MinimizeButton | Resizable, sf::Keyboard::F3))
+        if (UI->BeginWindow(Editor_Scenario, Vec4(300.0f, 300.0f, 200.0f, 400.0f), WindowStyle, sf::Keyboard::F1))
         {
-            Row row = {};
             Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
+
+            Section(UI, &cursor, "Initial Resources");
+
+            EditResourceName(UI, &SelectedResource, cursor.Y, cursor.RowWidth, cursor.RowHeight);
+            cursor.Y += cursor.RowHeight;
+            EditNumber(UI, &Scenario.InitialResourceAmounts[SelectedResource], cursor.Y, cursor.RowWidth, cursor.RowHeight);
+            cursor.Y += cursor.RowHeight;
+            cursor.Y += cursor.RowHeight;
+
+            Section(UI, &cursor, "Available Buildings");
+            for (int32_t index = ObjectName_CityHall + 1; index < Scenario.BuildingAvailability.size(); index++)
+            {
+                bool* availability = Scenario.BuildingAvailability.data() + index;
+                if (UI->Button(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, ScenarioObjectNames[index], 0, *availability == 1))
+                {
+                    *availability = !(*availability);
+                }
+                cursor.Y += cursor.RowHeight;
+            }
+            cursor.Y += cursor.RowHeight;
+            Section(UI, &cursor, "General Settings");
+            if (UI->Button(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Start With City Hall", 0, Scenario.StartWithCityHall == true))
+            {
+                Scenario.StartWithCityHall = !Scenario.StartWithCityHall;
+            }
             UI->EndWindow();
         }
-#endif
-        if (UI->BeginWindow(Editor_Tiles, Vec4(200.0f, 200.0f, 200.0f, 200.0f), WindowStyle, sf::Keyboard::F5))
+
+        if (UI->BeginWindow(Editor_Objectives, Vec4(300.0f, 250.0f, 200.0f, 400.0f), WindowStyle, sf::Keyboard::F2))
+        {
+            Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
+
+            TreeView view = BeginTreeView(UI, cursor.FullHeight, "TreeView", &cursor, &SelectedNode);
+            if (BeginTreeViewNode(&view, "Primary Objectives", &DummyTreeNodeState, &Scenario))
+            {
+                ObjectiveNodes(&Scenario.Objectives, &view);
+                EndTreeViewNode(&view);
+            }
+            if (IsNodeSelected(&view, &Scenario))
+            {
+                if (UI->BeginContextMenu(*view.SelectedNode))
+                {
+                    if (UI->ContextMenuItem("Add Objective"))
+                    {
+                        ScenarioObjective *objective = &Scenario.Objectives.emplace_back();
+                        objective->EditorViewNodeState = true;
+                    }
+
+                    UI->EndContextMenu();
+                }
+            }
+            EndTreeView(&view);
+
+            UI->EndWindow();
+        }
+
+        if (UI->BeginWindow(Editor_Tiles, Vec4(200.0f, 200.0f, 200.0f, 200.0f), WindowStyle, sf::Keyboard::F3))
         {
             sf::Vector2f window_size = UI->GetWindowSize();
             float scrollbar_width = 12.0f;
@@ -864,224 +984,10 @@ void Editor::hostScenarioEditor(int32_t *execute)
             UI->EndWindow();
         }
 
-        if (UI->BeginWindow(Editor_Variables, Vec4(200.0f, 200.0f, 200.0f, 300.0f), WindowStyle, sf::Keyboard::F6))
-        {         
-            sf::Vector2f window_size = UI->GetWindowSize();
-
-            float y = 0.0f;
-            float w = window_size.x;
-            float h = 15.0f;
-
-            // TODO(Arc) Row layouts
-            if (UI->Button(0.0f, y, w / 2.0f, h, "Add"))
-            {
-                ScenarioVariable reference = Scenario.VariableReferenceCounter++;
-                ScenarioVariableData* data = &Scenario.Variables[reference];
-                data->SelfReference = reference;
-                char buffer[32];
-sprintf(buffer, "New Variable (%i)", data->SelfReference);
-strcpy_s(data->Name, buffer);
-            }
-            if (UI->Button(w / 2.0f, y, w / 2.0f, h, "Remove"))
-            {
-                if (Scenario.Variables.find(EditedVariable) != Scenario.Variables.end())
-                {
-                    Scenario.Variables.erase(EditedVariable);
-                }
-            }
-            y += h;
-
-            float prev_y = y;
-            float view_height = 125.0f;
-            UI->BeginView(0.0f, y, w, view_height, 0.0f);
-            y = 0.0f;
-
-            float scrollbar_w = 12.0f;
-            w -= scrollbar_w;
-
-            for (std::map<ScenarioVariable, ScenarioVariableData>::iterator it = Scenario.Variables.begin();
-                it != Scenario.Variables.end();
-                it++)
-            {
-                ScenarioVariableData* data = &it->second;
-                if (UI->Button(0.0f, y, w, h, data->Name, 0, EditedVariable == data->SelfReference))
-                {
-                    EditedVariable = data->SelfReference;
-                }
-                y += h;
-            }
-
-            static float scroll_value = 0.0f;
-            scroll_value = UI->ScrollbarV(sf::FloatRect(w, prev_y, scrollbar_w, view_height), "Scrollbar", 400.0f, view_height, scroll_value);
-
-            w += scrollbar_w;
-            UI->EndView();
-            y = prev_y + view_height;
-
-            // TODO(Arc) Section
-            UI->Image(sf::FloatRect(0.0f, y, w, 0.5f), 0, sf::Color(64, 64, 64));
-#if 0
-            UI->Image(sf::FloatRect(0.0f, y, w, h), 0, sf::Color(64, 64, 64));
-            UI->Text(sf::FloatRect(5.0f, y, 0.0f, 0.0f), "Data");
-            y += h;
-#endif
-            ScenarioVariableData* variable = Scenario.GetVariable(EditedVariable);
-            if (variable)
-            {
-                UI->InputField(0.0f, y, w, h, "Name", 256, variable->Name);
-                y += h;
-                UI->InputField(0.0f, y, w, h, "Data", 256, variable->String);
-            }
-
-            UI->EndWindow();
-        }
-
-        if (UI->BeginWindow(Editor_Events, Vec4(300.0f, 250.0f, 200.0f, 400.0f), WindowStyle))
+        if (UI->BeginWindow(Editor_Variables, Vec4(200.0f, 200.0f, 200.0f, 300.0f), WindowStyle, sf::Keyboard::F4))
         {
-            Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);            
-
-            TreeView view = BeginTreeView(UI, cursor.FullHeight, "TreeView", &cursor, &SelectedNode);
-            if (BeginTreeViewNode(&view, "Scenario", &DummyTreeNodeState, &Scenario))
-            {
-                ObjectiveNodes(&Scenario.Objectives, &view);
-                EndTreeViewNode(&view);
-            }
-            if (IsNodeSelected(&view, &Scenario))
-            {
-                if (UI->BeginContextMenu(*view.SelectedNode))
-                {
-                    if (UI->ContextMenuItem("Add Objective"))
-                    {
-                        Scenario.Objectives.emplace_back();
-                    }
-
-                    UI->EndContextMenu();
-                }
-            }
-            EndTreeView(&view);
-#if 0
-            TreeView view = BeginTreeView(UI, cursor.FullHeight, "TreeView", &cursor, &SelectedNode);
-            ScenarioObjective* objectives = Scenario.Objectives.data();
-            for (int32_t objective_index = 0; objective_index < Scenario.Objectives.size(); objective_index++)
-            {
-                ScenarioObjective* objective = objectives + objective_index;
-
-                char node_name[ScenarioObjective::MaxNameSize + 32];
-                sprintf(node_name, "%s%s", objective->Name, objective->Active ? " -- Active" : "");
-             
-                Section(&view, "--- OBJECTIVE ---");
-                if (__BeginTreeViewNode(&view, node_name, &objective->EditorViewNodeState, objective, NodeType_Objective, 0))
-                {
-                    Section(&view, " --- EVENTS ---");
-                    ScenarioEvent* events = objective->Events.data();
-                    for (int32_t event_index = 0; event_index < objective->Events.size(); event_index++)
-                    {
-                        ScenarioEvent* event = events + event_index;
-                        char event_name[64] = {};
-                        FormatConditionName(&event->Condition, event_name, 64);
-
-                        if (__BeginTreeViewNode(&view, event_name, &event->EditorViewNodeState, event, NodeType_Event, objective))
-                        {
-                            Section(&view, " --- ACTIONS ---");
-                            ScenarioAction* actions = event->Action.data();
-                            for (int32_t action_index = 0; action_index < event->Action.size(); action_index++)
-                            {
-                                ScenarioAction* action = actions + action_index;
-                                if (__BeginTreeViewNode(&view, ScenarioActionNames[action->Type], 0, action, NodeType_Action, event))
-                                {
-                                    
-                                }
-                                __EndTreeViewNode(&view);
-                            }
-                        }
-
-                        __EndTreeViewNode(&view);
-                        //
-                        if (event->Action.size() > 0 && event->EditorViewNodeState)
-                        {
-                            Space(&view);
-                        }
-                        //
-                    }               
-                }
-
-                __EndTreeViewNode(&view);
-            }
-            EndTreeView(&view);
-#endif
-            //
-#if 0
-            cursor.X = tree_view_width;
-            cursor.Y = 0.0f;
-            cursor.RowWidth = UI->GetWindowSize().x - cursor.X;
-
-            if (view.UserData) // this should be fine, as long as no insertion or deletion took place in the tree view block
-            {
-                switch (view.UserDataType)
-                {
-                    case NodeType_Objective:
-                    {
-                        ScenarioObjective* objective = (ScenarioObjective*)view.UserData;
-                        Section(UI, &cursor, "Node -> Objective");        
-
-                        UI->InputField(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Name", ScenarioObjective::MaxNameSize, objective->Name);
-                        cursor.Y += cursor.RowHeight;                 
-                        UI->Checkbox(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Active", &objective->Active);
-                        cursor.Y += cursor.RowHeight;
-                    } break;
-
-                    case NodeType_Action:
-                    {
-                        Section(UI, &cursor, "Node -> Action");
-                        EditAction(UI, &Scenario, EditedVariable, (ScenarioAction*)view.UserData, cursor.Y, cursor.RowWidth, cursor.RowHeight, cursor.X);
-                    } break;
-
-                    case NodeType_Event:
-                    {
-                        ScenarioEvent* event = (ScenarioEvent*)view.UserData;
-                        Section(UI, &cursor, "Node -> Event");
-                        EditCondition(UI, &event->Condition, cursor.Y, cursor.RowWidth, cursor.RowHeight, cursor.X);
-                    } break;
-                }
-            }
-            else
-            {
-                Section(UI, &cursor, "Node -> Not Selected");
-            }
-#endif
             UI->EndWindow();
-        }
-
-        if (UI->BeginWindow(Editor_Scenario, Vec4(300.0f, 300.0f, 200.0f, 400.0f), WindowStyle))
-        {
-            Cursor cursor = MakeCursor(0.0f, 0.0f, UI->GetWindowSize(), RowHeight);
-
-            Section(UI, &cursor, "Initial Resources");
-
-            EditResourceName(UI, &SelectedResource, cursor.Y, cursor.RowWidth, cursor.RowHeight);
-            cursor.Y += cursor.RowHeight;
-            EditNumber(UI, &Scenario.InitialResourceAmounts[SelectedResource], cursor.Y, cursor.RowWidth, cursor.RowHeight);
-            cursor.Y += cursor.RowHeight;
-            cursor.Y += cursor.RowHeight;
-
-            Section(UI, &cursor, "Available Buildings");
-            for (int32_t index = ObjectName_CityHall + 1; index < Scenario.BuildingAvailability.size(); index++)
-            {
-                bool* availability = Scenario.BuildingAvailability.data() + index;
-                if (UI->Button(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, ScenarioObjectNames[index], 0, *availability == 1))
-                {
-                    *availability = !(*availability);
-                }
-                cursor.Y += cursor.RowHeight;
-            }
-            cursor.Y += cursor.RowHeight;
-            Section(UI, &cursor, "General Settings");
-            if (UI->Button(cursor.X, cursor.Y, cursor.RowWidth, cursor.RowHeight, "Start With City Hall", 0, Scenario.StartWithCityHall == true))
-            {
-                Scenario.StartWithCityHall = !Scenario.StartWithCityHall;
-            }
-            UI->EndWindow();
-        }
+        }            
 
         UI->End();
     }

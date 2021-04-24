@@ -689,35 +689,180 @@ float UserInterface::ScrollbarV(sf::FloatRect _position, const char* name, float
     }
 }
 
-// TODO multi-line support
-
-static sf::Vector2f FindCaretPosition(const sf::Font *font, unsigned char char_size, const char *buffer, int32_t length, int32_t caret)
+int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, std::string& buffer)
 {
-    assert(font);
-    sf::Vector2f result;
-    const char *at = buffer;
-    for(int32_t index = 0; index < caret && index < length && *at; index++)
-    {
-        char ch = *at++;
-        sf::Glyph glyph = font->getGlyph((sf::Uint32)ch, char_size, false);
-        result.x += glyph.advance;
-    }
-
+    assert(Wnd);
+    int32_t result = 0;
     return result;
 }
 
-static int32_t PickCaret(const sf::Font* font, unsigned char char_size, const char* buffer, int32_t length, sf::Vector2f position)
+void UserInterface::Checkbox(float x, float y, float width, float height, const char* name, int32_t *value)
+{
+    if (Button(x, y, width, height, name, 0, *value == true))
+    {
+        *value = !(*value);
+    }
+}
+
+void UserInterface::TextWrapped(float x, float y, float wrap_width, const char *text, sf::Color color)
+{
+    static char wrapped_text[0x1000]; // TODO move to the header
+    char* write_ptr = wrapped_text;
+
+    float line_width = 0.0f;
+    const char* at = text;
+    while (*at)
+    {
+        const sf::Glyph& glyph = Font->getGlyph((sf::Uint32)*at, CharacterSize, false);
+        line_width += glyph.advance; // TODO account for kerning
+        if (line_width >= wrap_width)
+        {
+            line_width = 0.0f;
+            *write_ptr++ = '\n';
+        }
+        else
+        {
+            *write_ptr++ = *at++;
+        }
+    }
+
+    *write_ptr = 0;
+
+    TextF(x, y, wrapped_text, color);
+}
+
+static sf::Vector2f AddX(sf::Vector2f vector, float amount)
+{
+    sf::Vector2f result = sf::Vector2f(vector.x + amount, vector.y);
+    return result;
+}
+
+int32_t UserInterface::IsHovered(sf::FloatRect bounds, Hash hash)
+{
+    int32_t result = CanBeHovered(hash) && bounds.contains(CursorPosition);
+    return result;
+}
+
+int32_t UserInterface::WasPressed(sf::FloatRect bounds, Hash hash, int32_t flags)
+{
+    int32_t result = IsHovered(bounds, hash) && MouseButtonPressed[0];
+    return result;
+}
+
+// TODO move to the utility header
+
+static int32_t Clamp(int32_t value, int32_t min, int32_t max)
+{
+    int32_t result = value;
+    if (value < min)
+    {
+        result = min;
+    }
+    if (value > max)
+    {
+        result = max;
+    }
+    return result;
+}
+
+// delete chars from a C string
+// the min and max parameters should be clamped to the size of the string
+static void DeleteChars(char* buffer, size_t buffer_size, int32_t min, int32_t max)
+{
+    size_t len = strlen(buffer + max);
+    memmove(buffer + min, buffer + max, len);
+
+    for (int32_t index = min + len; index < buffer_size; index++)
+    {
+        buffer[index] = '\0';
+    }
+}
+
+// insert char to a C string
+// the at parameter should be a valid position in the string
+static int32_t InsertChar(char* buffer, size_t buffer_size, char ch, int32_t at)
+{
+    int32_t result = 0;
+    if (at >= 0 && at < buffer_size - 1)
+    {
+        if (isalnum(ch) || ispunct(ch) || iswspace(ch)) // check if the entered character is valid
+        {
+            // move the proceeding characters forward
+            memmove(buffer + at + 1,
+                buffer + at, strlen(buffer + at));
+            //
+            buffer[at] = ch;
+            result = 1;
+        }
+    }
+    return result;
+}
+//
+// 
+// 
+
+// TODO multi-line support
+
+struct InputFieldState
+{
+    // font
+    const sf::Font* font;
+    int32_t char_size;
+
+    char* buffer;
+    size_t buffer_size;
+
+    // pointers to the persistent state
+
+    int32_t* caret_beg;
+    int32_t* caret_end;
+
+    // editing
+    sf::Vector2f position;
+    sf::Vector2f relative_cursor_pos; // cursor position relative to the left top corner of the text box bounds
+};
+
+// returns the position of a character given it's position in the array
+// the returned position is in the screen space
+// O(n)
+static sf::Vector2f FindCharLoc(const InputFieldState* state, int32_t caret)
+{
+    sf::Vector2f result;
+    const char* at = state->buffer;
+    for (int32_t index = 0; index < caret && index < state->buffer_size && *at; index++)
+    {
+        char ch = *at++;
+        sf::Glyph glyph = state->font->getGlyph((sf::Uint32)ch, state->char_size, false);
+        result.x += glyph.advance;
+    }
+
+    result += state->position;
+    return result;
+}
+
+static void SetCaretPos(InputFieldState* state, int32_t index)
+{
+    *state->caret_end = *state->caret_beg = index;
+}
+
+static void MoveCaret(InputFieldState* state, int32_t direction)
+{
+    SetCaretPos(state, (*state->caret_beg) + direction);
+}
+
+// computes an index in the string based on the current mouse cursor position
+static int32_t PickCaretIndex(const InputFieldState* state)
 {
     int32_t result = 0;
     float x = 0.0f;
-    const char *at = buffer;
+    const char* at = state->buffer;
     while (*at)
     {
         char ch = *at++;
-        sf::Glyph glyph = font->getGlyph((sf::Uint32)ch, char_size, false);
-        if(position.x<x+glyph.bounds.width)
+        sf::Glyph glyph = state->font->getGlyph((sf::Uint32)ch, state->char_size, false);
+        if (state->relative_cursor_pos.x < x + glyph.bounds.width)
         {
-            if(position.x - x > glyph.bounds.width / 2.0f)
+            if (state->relative_cursor_pos.x - x > glyph.bounds.width / 2.0f)
             {
                 result++;
             }
@@ -730,218 +875,178 @@ static int32_t PickCaret(const sf::Font* font, unsigned char char_size, const ch
     return result;
 }
 
-void UserInterface::ValidateCaretPosition()
+static void ClampCursor(InputFieldState* state)
 {
-    assert(0);
+    // TODO OPTIMIZATION the string length can be computed once
+    // (at the beginning of edition) and maintaned manually
+    // during insertion and deletion
+
+    size_t length = strlen(state->buffer); 
+    *state->caret_beg = Clamp(*state->caret_beg, 0, length);
+    *state->caret_end = Clamp(*state->caret_end, 0, length);
 }
 
-int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, std::string& buffer)
+// TODO move to the utility header
+static int32_t Min(int32_t a, int32_t b)
 {
-    assert(Wnd);
-    int32_t result = 0;
+    return std::min<int32_t>(a, b);
+}
+
+static int32_t Max(int32_t a, int32_t b)
+{
+    return std::max<int32_t>(a, b);
+}
+
+static int32_t HasSelection(InputFieldState* state)
+{
+    int32_t result = *state->caret_beg != *state->caret_end;
     return result;
 }
 
-void UserInterface::RemoveChars(char *buffer, int32_t length)
+// removes chars in the selection and set the cursor to it's beginning
+static void DeleteSelection(InputFieldState* state)
 {
-    int32_t min = std::min<int32_t>(Caret, CaretEnd);
-    int32_t max = std::max<int32_t>(Caret, CaretEnd);
+    ClampCursor(state);
 
-    size_t len = strlen(buffer + CaretEnd);
-    memmove(buffer + min, buffer + max, len);
-#if 0
-    strset(buffer + min + len, 0);
-#else
-    for (int32_t index = min + len; index < length; index++)
-    {
-        buffer[index] = '\0';
-    }
-#endif
-    CaretEnd = Caret = min;
+    int32_t min = Min(*state->caret_beg, *state->caret_end);
+    DeleteChars(state->buffer, state->buffer_size,
+        min, Max(*state->caret_beg, *state->caret_end));
+    SetCaretPos(state, min);
 }
 
-void UserInterface::Checkbox(float x, float y, float width, float height, const char* name, int32_t *value)
+static void HandleSpecialKeys(InputFieldState* state, sf::Keyboard::Key key)
 {
-    if (Button(x, y, width, height, name, 0, *value == true))
+    if (key == sf::Keyboard::Backspace)
     {
-        *value = !(*value);
+        if (HasSelection(state))
+        {
+            DeleteSelection(state);
+        }
+        else if(*state->caret_beg > 0)
+        {
+            ClampCursor(state);
+            DeleteChars(state->buffer, state->buffer_size,
+                *state->caret_beg - 1, *state->caret_beg);
+            MoveCaret(state, -1);
+        }
+    }
+
+    if (key == sf::Keyboard::Left)
+    {
+        MoveCaret(state, -1);
+    }
+
+    if (key == sf::Keyboard::Right)
+    {
+        MoveCaret(state, +1);
     }
 }
 
-int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
+int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t text_buffer_length, char* text_buffer, float *scroll)
 {
-    // TODO unicode
-    int32_t result = 0;
-
-    assert(Wnd);
-    sf::FloatRect position = Wnd->ClientToScreen(sf::FloatRect(x, y, width, height));
-    int32_t char_size = 13;
-    float text_x = position.left + 5.0f;
-
-    sf::Vector2f cursor_rel = CursorPosition;
-    cursor_rel -= sf::Vector2f(text_x, position.top);
-
-    sf::Color color = sf::Color(64, 64, 64);
+    sf::FloatRect bounds = GetItemPosition(x, y, width, height);
     Hash hash = GetHash(name);
+
+    CommandBuffer* cmds = &CmdBuffer; 
+    cmds->AddQuad(bounds, sf::Color(200, 200, 200), 0);
+    cmds->PushClipRect(bounds);
+
+    // initialize temporary input field state
+    InputFieldState state = {};
+    state.char_size = 13;
+    state.font = Font;
+    state.buffer = text_buffer;
+    state.buffer_size = text_buffer_length;
+
+    state.caret_beg = &Caret;
+    state.caret_end = &CaretEnd;
+
+    state.position = RectPos(bounds);
+    state.relative_cursor_pos = (CursorPosition - state.position);
+    
+    // activate if pressed
+    if (WasPressed(bounds, hash))
+    {
+        ActiveEditBox = hash;
+        SetCaretPos(&state, 0);
+    }
+
+    // focused
     if (ActiveEditBox == hash)
     {
-        color = sf::Color(100, 100, 100);
-        if (MouseButtonPressed[0])
+        cmds->AddQuad(bounds, sf::Color::White, 0);
+
+        // navigation keys
+        if (PressedKey != 0)
         {
-            if (position.contains(CursorPosition))
-            {
-                Caret = CaretEnd = PickCaret(Font, char_size, buffer, length, cursor_rel);
-            }
-            else
-            {
-                ActiveEditBox = 0;
-            }
+            HandleSpecialKeys(&state, PressedKey);
         }
 
-        if (MouseButtonDown[0])
-        {
-            CaretEnd = PickCaret(Font, char_size, buffer, length, cursor_rel);
-        }
-
-        // TODO Make sure caret doesn't overflow the buffer
-
-        // Insert
+        // text entered
         if (CharCount > 0)
         {
-            for (int32_t index = 0; index < CharCount; index++)
+            if (HasSelection(&state))
             {
-                uint32_t ch = CharBuffer[index];
-                if (Caret >= 0 && Caret < length)
-                {
-                    if (isalnum(ch) || ispunct(ch) || iswspace(ch))
-                    {
-                        if (Caret != CaretEnd)
-                        {
-                            RemoveChars(buffer, length);
-                        }
+                DeleteSelection(&state);
+            }
 
-                        // Insert character
-                        memmove(buffer + Caret + 1, buffer + Caret, strlen(buffer + Caret));
-                        buffer[Caret++] = ch;
-                        CaretEnd = Caret;
-                    }
-                }
+            ClampCursor(&state);
+            if (InsertChar(state.buffer, state.buffer_size, (char)CharBuffer[0], *state.caret_beg))
+            {
+                MoveCaret(&state, 1);
             }
         }
 
-        // Remove
-        if(PressedKey == sf::Keyboard::BackSpace && Caret > 0)
+        // pressed
+        if (WasPressed(bounds, hash))
         {
-#if 0
-            RemoveChars(buffer);
-#else
-            if(Caret == CaretEnd)
-            {
-                CaretEnd = --Caret;
-                memmove(buffer + Caret, buffer + Caret + 1, strlen(buffer + Caret + 1));
-                buffer[strlen(buffer)-1] = '\0';
-            }
-            else
-            {
-                RemoveChars(buffer, length);
-            }
-#endif
+            SetCaretPos(&state, PickCaretIndex(&state));
         }
 
-        // Navigation
-        if(PressedKey == sf::Keyboard::Left)
+        // dragged
+        if (MouseButtonDown[0] && IsHovered(bounds, hash))
         {
-            CaretEnd = --Caret;
-        }
-        if(PressedKey == sf::Keyboard::Right)
-        {
-            CaretEnd = ++Caret;
-        }
-        if (PressedKey == sf::Keyboard::End)
-        {
-            CaretEnd = Caret = strlen(buffer);
-        }
-        if (PressedKey == sf::Keyboard::Home)
-        {
-            CaretEnd = Caret = 0;
-        }
-        
-        // Copy/Paste
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::LControl))
-        {
-            if (PressedKey == sf::Keyboard::C)
-            {
-
-            }
+            *state.caret_end = PickCaretIndex(&state);
         }
 
-        // Clamp
-        size_t str_length = strlen(buffer);
-        Caret = Caret < 0 ? 0 : Caret > str_length ? str_length : Caret;
-
-        if (PressedKey == sf::Keyboard::Return)
+        if (HasSelection(&state))
         {
-            result = 1;
-            Caret = 1;
-#if 0
-            ActiveEditBox = 0;
-#endif
-        }
-    }
-    else
-    {
-        //TODO CanBeHovered()
-        if (HoveredWindowID == Wnd->ID && MouseButtonPressed[0] && position.contains(CursorPosition))
-        {
-            ActiveEditBox = hash;
-            Caret = CaretEnd = PickCaret(Font, char_size, buffer, length, cursor_rel);
-        }
-    }
-
-    CmdBuffer.AddQuad(position, color, 0);
-    CmdBuffer.PushClipRect(position);
-    
-    // Caret
-    if(ActiveEditBox == hash)
-    {
-        // TODO
-        
-        static float t = 0.0f;
-        t += 0.04f;
-        if(t>2)
-        {
-            t = 00.f;
-        }
-        int32_t draw_caret = t < 1.0f;
-
-        if(Caret == CaretEnd)
-        {
-            if(draw_caret)
-            {
-                sf::Vector2f caret_position = FindCaretPosition(Font, char_size, buffer, length, Caret);
-                float x = position.left + caret_position.x + 5.0f;
-                CmdBuffer.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top + 1.0f), sf::Vector2f(1.0f, height - 2.0f)), sf::Color::Black, 0);
-            }
+            // render the selection
+            sf::Vector2f min = FindCharLoc(&state, Min(Caret, CaretEnd));
+            sf::Vector2f max = FindCharLoc(&state, Max(Caret, CaretEnd));
+            float width = max.x - min.x;
+            cmds->AddQuad(sf::FloatRect(min, sf::Vector2f(max.x - min.x, height)), sf::Color::Blue, 0);
         }
         else
         {
-            int32_t min = std::min<int32_t>(Caret, CaretEnd);
-            int32_t max = std::max<int32_t>(Caret, CaretEnd);
-
-            sf::Vector2f pos = FindCaretPosition(Font, char_size, buffer, length, min);
-            float width = FindCaretPosition(Font, char_size, buffer, length, max).x - pos.x;
-            float x = position.left + pos.x + 5.0f;
-
-            CmdBuffer.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top), sf::Vector2f(width, height)), sf::Color(0, 122, 204), 0);
-            //sf::Vector2f size = pos - FindCaretPosition(Font, char_size, buffer, length, max);
-
+            // TODO provide delta time to the user interface state
+            constexpr float DeltaTime = 1.0f / 60.0f;
+            
+            // render the cursor
+            CaretBlinkT += DeltaTime;
+            if (fmodf(CaretBlinkT, 1.0f) < 0.5f)
+            {
+                cmds->AddQuad(sf::FloatRect(FindCharLoc(&state, *state.caret_beg),
+                    sf::Vector2f(1.0f, bounds.height)), sf::Color::Black, 0);
+            }
         }
+
+        // clear focus
+        if(MouseButtonPressed[0] && !IsHovered(bounds, hash))
+        {
+            ActiveEditBox = 0;
+        }
+
+        printf("%i  %i\n", *state.caret_beg, *state.caret_end);
     }
 
-    CmdBuffer.AddText(buffer, sf::Vector2f(text_x, position.top), sf::Color::White, char_size, Font);
-    CmdBuffer.PopClipRect();
+    // render text
+    cmds->AddText(text_buffer, RectPos(bounds),
+        sf::Color::Black, state.char_size, Font);
 
-    return result;
+    cmds->PopClipRect();
+
+    return 0;
 }
 
 static sf::FloatRect ShrinkRect(sf::FloatRect rect, float amount)

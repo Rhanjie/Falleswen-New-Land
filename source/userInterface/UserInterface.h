@@ -51,6 +51,7 @@ namespace Interface {
         int32_t Caret;
         int32_t CaretEnd;
         Hash ActiveEditBox;
+        float CaretBlinkT;
 
         // CONTEXT MENU
         int32_t InContextMenu = 0;
@@ -118,8 +119,6 @@ namespace Interface {
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
         void DeinitializeWindow();
-        
-        void ValidateCaretPosition();
         void RemoveChars(char *buffer, int32_t length);
     
         sf::Keyboard::Key PressedKey;
@@ -187,10 +186,7 @@ namespace Interface {
         Hash ActiveContextWindow = 0;
         uint64_t ContextWindowJustActivated = 0;
         sf::Vector2f ContextWindowContentSize;
-        sf::Vector2f ContextWindowPos;
-
-        
-        void UpdateContextWindows(void);
+        sf::Vector2f ContextWindowPos;    
     public:
 
         // Opens context window identified by the specified hash at the cursor position
@@ -229,6 +225,7 @@ namespace Interface {
         void Text(sf::FloatRect position, const char* text, sf::Color color);
         void Text(sf::FloatRect position, const char *text);
         void TextF(float x, float y, const char* text, sf::Color color);
+        void TextWrapped(float x, float y, float wrap_width, const char *text, sf::Color color);
 
         void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
@@ -237,6 +234,7 @@ namespace Interface {
         float ScrollbarV(sf::FloatRect position, const char* name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputField(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        int32_t InputField(float x, float y, float width, float height, const char* name, size_t length, char* buffer, float *scroll);
         void Checkbox(float x, float y, float width, float height, const char* name, int32_t *value);
         void Selectable(float x, float y, float width, float height, const char* nam, int32_t* state);
 
@@ -257,6 +255,8 @@ namespace Interface {
         int32_t IsHovered();
         int32_t IsPressed(void);
 
+        int32_t IsHovered(sf::FloatRect bounds, Hash hash);
+        int32_t WasPressed(sf::FloatRect bounds, Hash hash, int32_t flags = 0);
         // 6. LAYOUTING
 
         void Space(float space);

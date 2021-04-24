@@ -39,93 +39,6 @@ CustomScenario::CustomScenario()
 	}
 }
 
-#if 0
-void CustomScenario::MakeDefaultScenario()
-{
-	assert(Objectives.size() == 0);
-	PushObjective(Condition_EnemyDefeated);
-}
-
-void CustomScenario::MakeTutorialScenario1()
-{
-	assert(Objectives.size() == 0);
-	static const char* Introduction =
-		"Welcome to Falleswen: New Land\n"
-		"In this tutorial you will be introduced to all of the basic gameplay mechanics.\n"
-		"Your objective is displayed in the top-left corner.\n\n"
-		"Press the proceed button to continue with the rest of the tutorial.";
-	static const char *AboutCityHall =
-		"A city hall is ...\n"
-		"\n";
-	static const char* AboutWoodcamp =
-		"Try to gather at least 15 units of wood.\n";
-	static const char *AboutHouses = "";
-	static const char* AboutBarracks = "";
-
-	AddEmptyObjective(Introduction);
-	AddPlaceAnObjectObjective(AboutCityHall, ObjectName_CityHall);
-	AddObjectiveReward(ObjectName_WoodCamp);
-	AddGatherResourcesObjective(AboutWoodcamp, ResourceName_Wood, 15);
-	AddObjectiveReward(ObjectName_House);
-	AddPlaceAnObjectObjective(AboutHouses, ObjectName_House);
-	AddObjectiveReward(ObjectName_Barracks);
-	AddPlaceAnObjectObjective(AboutBarracks, ObjectName_Barracks);
-}
-
-void CustomScenario::MakeTutorialScenario2()
-{
-	assert(Objectives.size() == 0);
-	static const char* Introduction1 =
-		"Welcome to the advanced tutorial.\n"
-		"Press the proceed button to continue with the rest of the tutorial.";
-	static const char* Introduction2 = "...";
-	AddEmptyObjective(Introduction1);
-	AddEmptyObjective(Introduction2);
-}
-
-#if 0
-ScenarioObjective* CustomScenario::PushObjective(ScenarioConditionType condition)
-{
-	ScenarioObjective *objective = &Objectives.emplace_back();
-	objective->Condition.Type = condition;
-	return objective;
-}
-
-void CustomScenario::AddEmptyObjective(const char* details)
-{
-	ScenarioCondition *objective = (ScenarioCondition*)PushObjective(Condition_Null);
-	//objective->Details = details;
-}
-
-void CustomScenario::AddPlaceAnObjectObjective(const char* details, ScenarioObjectName object_name)
-{
-	ConditionPlaceAnObject* objective = (ConditionPlaceAnObject*)PushObjective(Condition_ObjectPlaced);
-	//objective->Details = details;
-	objective->ObjectName = object_name;
-}
-
-void CustomScenario::AddGatherResourcesObjective(const char *details, ScenarioResourceName resource_name, int32_t amount)
-{
-	ConditionGatherResources* objective = (ConditionGatherResources*)PushObjective(Condition_ResourceAcquired);
-	//objective->Details = details;
-	objective->Resource = resource_name;
-	objective->RequiredAmount = amount;
-}
-
-void CustomScenario::AddObjectiveReward(ScenarioObjectName building_name)
-{
-#if 0
-	if (Objectives.size() > 0)
-	{
-		ScenarioObjective *objective = &Objectives.back();
-		objective->Header.BuildingToUnlock = building_name;
-	}
-#endif
-}
-
-#endif
-#endif
-
 void CustomScenario::LoadFromFile(const char *path)
 {
 	Stack.Free();
@@ -139,23 +52,12 @@ void CustomScenario::Clear()
 	Stack.Free();
 }
 
-ScenarioVariableData* CustomScenario::GetVariable(ScenarioVariable variable)
+ScenarioObjective *CustomScenario::GetActiveObjectiveOrNull(void)
 {
-	ScenarioVariableData* result = 0;
-	if (Variables.find(variable) != Variables.end())
+	ScenarioObjective* result = 0;
+	if (ActiveObjectiveIndex >= 0 && ActiveObjectiveIndex < Objectives.size())
 	{
-		result = &Variables[variable];
-	}
-	return result;
-}
-
-const char* CustomScenario::GetCString(ScenarioVariable variable)
-{
-	const char* result = "NULL";
-	ScenarioVariableData* data = GetVariable(variable);
-	if (data)
-	{
-		result = data->String;
+		result = &Objectives[ActiveObjectiveIndex];
 	}
 	return result;
 }
