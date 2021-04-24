@@ -942,6 +942,12 @@ static void HandleSpecialKeys(InputFieldState* state, sf::Keyboard::Key key)
     }
 }
 
+static sf::Vector2f V2x(float x)
+{
+    sf::Vector2f result = sf::Vector2f(x, 0.0f);
+    return result;
+}
+
 int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, size_t text_buffer_length, char* text_buffer, float *scroll)
 {
     sf::FloatRect bounds = GetItemPosition(x, y, width, height);
@@ -962,8 +968,9 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
     state.caret_end = &CaretEnd;
 
     state.position = RectPos(bounds);
-    state.relative_cursor_pos = (CursorPosition - state.position);
-    
+    state.relative_cursor_pos = (CursorPosition -
+        (state.position - V2x(*scroll)));
+
     // activate if pressed
     if (WasPressed(bounds, hash))
     {
@@ -1014,20 +1021,31 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
             // render the selection
             sf::Vector2f min = FindCharLoc(&state, Min(Caret, CaretEnd));
             sf::Vector2f max = FindCharLoc(&state, Max(Caret, CaretEnd));
-            float width = max.x - min.x;
-            cmds->AddQuad(sf::FloatRect(min, sf::Vector2f(max.x - min.x, height)), sf::Color::Blue, 0);
+            cmds->AddQuad(sf::FloatRect(min - V2x(*scroll),
+                sf::Vector2f(max.x - min.x, height)), sf::Color::Blue, 0);
         }
         else
         {
             // TODO provide delta time to the user interface state
             constexpr float DeltaTime = 1.0f / 60.0f;
-            
+            float x = FindCharLoc(&state, *state.caret_beg).x;
+
             // render the cursor
             CaretBlinkT += DeltaTime;
             if (fmodf(CaretBlinkT, 1.0f) < 0.5f)
             {
-                cmds->AddQuad(sf::FloatRect(FindCharLoc(&state, *state.caret_beg),
-                    sf::Vector2f(1.0f, bounds.height)), sf::Color::Black, 0);
+                cmds->AddQuad(sf::FloatRect(x - *scroll,
+                    bounds.top, 1.0f, bounds.height), sf::Color::Black, 0);
+            }
+
+            x -= bounds.left; // relative to the text box position
+            if ( x < *scroll)
+            {
+                *scroll = x;
+            }
+            if (x > *scroll + width)
+            {
+                *scroll = x - width;
             }
         }
 
@@ -1036,12 +1054,10 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
         {
             ActiveEditBox = 0;
         }
-
-        printf("%i  %i\n", *state.caret_beg, *state.caret_end);
     }
 
     // render text
-    cmds->AddText(text_buffer, RectPos(bounds),
+    cmds->AddText(text_buffer, RectPos(bounds) - V2x(*scroll),
         sf::Color::Black, state.char_size, Font);
 
     cmds->PopClipRect();
