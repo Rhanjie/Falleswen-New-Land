@@ -362,7 +362,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         ElapsedTime += deltaTime;
         if (MsgLines.size() > 0)
         {
-            MessageLogLine* line = MsgLines.begin()._Ptr;
+            MessageLogLine* line = &MsgLines[0];
             if (ElapsedTime - line->timestamp >= MESSAGE_LIFETIME)
             {
                 MsgLines.erase(MsgLines.begin());
@@ -378,7 +378,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             GUI.BeginView(0.0f, 0.0f, 300.0f, 128.0f, 0.0f);
             float line_height = 18.0f; // GetFontHeight
             float y = view.height - line_height;
-            MessageLogLine* lines = MsgLines.begin()._Ptr;
+            MessageLogLine* lines = &MsgLines[0];
             for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
             {
                 MessageLogLine* line = lines + index;
