@@ -1,10 +1,12 @@
 cityHall = {
-    textureType = "single",
+    textureType = "multi",
     objectType = "building",
     iconTexture = "icon_cityhall",
-    positionDiffY = 5,
+    positionDiffY = 15,
     buildBlock = true,
     movingBlock = true,
+    rows = 1,
+    maxColumns = 4,
     tileWidth = 2,
     tileHeight = 2,
 
