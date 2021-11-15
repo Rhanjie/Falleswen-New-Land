@@ -52,56 +52,56 @@ static const char* ScenarioResourceNames[ResourceName_Max]
 	"stone",
 };
 
-enum ScenarioActionType;
-enum ScenarioConditionType;
+typedef int32_t ScenarioActionType_Int32;
+typedef int32_t ScenarioConditionType_Int32;
 
 struct ActionUnlockBuilding
 {
-	ScenarioActionType Type;
+	ScenarioActionType_Int32 Type;
 	ScenarioObjectName ObjectName;
 };
 
 struct ActionAddResources
 {
-	ScenarioActionType Type;
+	ScenarioActionType_Int32 Type;
 	ScenarioResourceName Resource;
 	int32_t Amount;
 };
 
 struct ActionOpenDialog
 {
-	ScenarioActionType Type;
+	ScenarioActionType_Int32 Type;
 	ScenarioVariable String;
 };
 
 struct ActionCompleteObjective
 {
-	ScenarioActionType Type;
+	ScenarioActionType_Int32 Type;
 };
 
 struct ConditionPlaceAnObject
 {
-	ScenarioConditionType Type;
+	ScenarioConditionType_Int32 Type;
 	ScenarioObjectName ObjectName;
 };
 
 struct ConditionGatherResources
 {
-	ScenarioConditionType Type;
+	ScenarioConditionType_Int32 Type;
 	int32_t RequiredAmount;
 	ScenarioResourceName Resource;
 };
 
 struct ConditionDefeatTheEnemy
 {
-	ScenarioConditionType Type;
+	ScenarioConditionType_Int32 Type;
 	int32_t PlayerIndex;
 	int32_t EnemyIndex;
 };
 
 struct ConditionTest
 {
-	ScenarioConditionType Type;
+	ScenarioConditionType_Int32 Type;
 	int32_t A;
 	int32_t B;
 	int32_t C;
@@ -112,7 +112,7 @@ struct ConditionTest
 
 struct ActionCreateObject
 {
-	ScenarioActionType type;
+	ScenarioActionType_Int32 type;
 	int32_t player_index;
 	ScenarioObjectName name;
 	MapPosition position;
