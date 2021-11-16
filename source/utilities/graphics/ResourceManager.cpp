@@ -283,7 +283,7 @@ const std::vector<MapObjectMetadata>& ResourceManager::getListOfBuildings() {
     return ResourceManager::getInstance().listOfBuildings;
 }
 
-const std::vector<MapObjectMetadata>& ResourceManager::getUnorderedObjectList(void) {
+const std::vector<MapObjectMetadata>& ResourceManager::getUnorderedObjectList() {
     return ResourceManager::getInstance().unorderedObjectList;
 }
 

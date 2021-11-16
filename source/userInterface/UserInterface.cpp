@@ -1091,8 +1091,11 @@ int32_t UserInterface::BeginContextMenu(Hash hash)
     {
         assert(InContextMenu == 0);
         InContextMenu = true;
+
+        sf::Vector2f contextMenuPosition = ContextWindowPos;
+        contextMenuPosition.x -= 10;
         
-        if (sf::FloatRect(ContextWindowPos,
+        if (sf::FloatRect(contextMenuPosition,
             ContextWindowContentSize).contains(CursorPosition))
         {
             HoveredContextWindow = hash;
@@ -1103,8 +1106,8 @@ int32_t UserInterface::BeginContextMenu(Hash hash)
             ActiveContextWindow = 0;
         }
 
-        FrontBuffer.AddQuadOutline(sf::FloatRect(ContextWindowPos, ContextWindowContentSize),
-            sf::Color(27, 27, 27), sf::Color(49, 49, 49));
+        FrontBuffer.AddQuadOutline(sf::FloatRect(contextMenuPosition, ContextWindowContentSize),
+            sf::Color(70, 70, 70), sf::Color(49, 49, 49));
         ContextWindowContentSize.y = 0.0f;
         ContextWindowJustActivated = false;
         result = true;
@@ -1113,7 +1116,7 @@ int32_t UserInterface::BeginContextMenu(Hash hash)
     return result;
 }
 
-void UserInterface::EndContextMenu(void)
+void UserInterface::EndContextMenu()
 {
     assert(InContextMenu == true);
     InContextMenu = 0;
@@ -1131,6 +1134,7 @@ int32_t UserInterface::ContextMenuItem(const char* text)
 
     sf::Vector2f position = ContextWindowPos;
     position.y += ContextWindowContentSize.y;
+    position.x -= 10;
     if (sf::FloatRect(position, ContextMenuItemSize).contains(CursorPosition))
     {
         FrontBuffer.AddQuad(sf::FloatRect(position, ContextMenuItemSize), sf::Color(63, 63, 70), 0); // highlight
@@ -1140,6 +1144,9 @@ int32_t UserInterface::ContextMenuItem(const char* text)
             result = true;
         }
     }
+
+    position.x += 5;
+    position.y -= 1;
 
     FrontBuffer.AddText(text, position,
         sf::Color::White, 13, Font);
@@ -1191,7 +1198,9 @@ static sf::Vector2f AddY(sf::Vector2f vector, float y)
 int32_t UserInterface::BeginComboBox(float x, float y, float width, float height, const char* name, const char *text)
 {
     Hash hash = GetHash(name);
+
     sf::FloatRect combo_box_bounds = GetItemPosition(x, y, width, height);
+    sf::FloatRect text_bounds = GetItemPosition(x + 5, y + 2, width, height);
     if (MouseButtonPressed[0] && CanBeHovered(hash))
     {
         if (combo_box_bounds.contains(CursorPosition))
@@ -1207,12 +1216,12 @@ int32_t UserInterface::BeginComboBox(float x, float y, float width, float height
             SetContextWindowPos(AddY(RectPos(combo_box_bounds), height));
         }
     }
-    CmdBuffer.AddQuad(combo_box_bounds, sf::Color::White, 0);
-    CmdBuffer.AddText(text, RectPos(combo_box_bounds), sf::Color::Black, 13, Font);
+    CmdBuffer.AddQuad(combo_box_bounds, sf::Color(80, 80, 80), 0);
+    CmdBuffer.AddText(text, RectPos(text_bounds), sf::Color::White, 13, Font);
     return BeginContextMenu(hash);
 }
 
-void UserInterface::EndComboBox(void)
+void UserInterface::EndComboBox()
 {
     EndContextMenu();
 }

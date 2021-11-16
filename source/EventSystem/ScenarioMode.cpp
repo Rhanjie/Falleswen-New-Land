@@ -52,7 +52,7 @@ void CustomScenario::Clear()
 	Stack.Free();
 }
 
-ScenarioObjective *CustomScenario::GetActiveObjectiveOrNull(void)
+ScenarioObjective *CustomScenario::GetActiveObjectiveOrNull()
 {
 	ScenarioObjective* result = 0;
 	if (ActiveObjectiveIndex >= 0 && ActiveObjectiveIndex < Objectives.size())

@@ -42,7 +42,7 @@ void Editor::exit()
     // of switching between the game and editor, we don't free anything.
 }
 
-void Editor::resetGameState(void)
+void Editor::resetGameState()
 {
 
 }

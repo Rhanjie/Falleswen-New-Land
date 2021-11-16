@@ -31,7 +31,7 @@ public:
     static const std::vector<MapObjectMetadata> &getListOfNormalObjects();
     static const std::vector<MapObjectMetadata> &getListOfPlants();
     static const std::vector<MapObjectMetadata> &getListOfBuildings();
-    static const std::vector<MapObjectMetadata>& getUnorderedObjectList(void);
+    static const std::vector<MapObjectMetadata>& getUnorderedObjectList();
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
     static ResourceManager &getInstance();

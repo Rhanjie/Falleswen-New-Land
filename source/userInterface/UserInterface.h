@@ -193,7 +193,7 @@ namespace Interface {
         void OpenContextWindow(Hash hash);
         void SetContextWindowPos(sf::Vector2f position);
         int32_t BeginContextMenu(Hash hash);
-        void EndContextMenu(void);
+        void EndContextMenu();
         int32_t ContextMenuItem(const char* text);
         //
         
@@ -212,7 +212,7 @@ namespace Interface {
         // NOTE It may support nesting.
         void BeginView(float x, float y, float width, float height, float scroll);
         void EndView();
-        sf::FloatRect GetViewRect(void);
+        sf::FloatRect GetViewRect();
 
         // 5. CONTROLS
 
@@ -243,7 +243,7 @@ namespace Interface {
         int32_t ComboBox(float x, float y, float width, float height, const char* name, const char** fields, int32_t count, int32_t index);
 
         int32_t BeginComboBox(float x, float y, float width, float height, const char* name, const char *text);
-        void EndComboBox(void);
+        void EndComboBox();
         int32_t ComboBoxItem(const char* format, ...);
 
         // Call after the corresponding widget to get a tooltip displayed above it.
@@ -253,7 +253,7 @@ namespace Interface {
         // NOTE As of now it will work only for interactive controls, eg. buttons and the likes.
         // Don't use it for things like static images or text fields.
         int32_t IsHovered();
-        int32_t IsPressed(void);
+        int32_t IsPressed();
 
         int32_t IsHovered(sf::FloatRect bounds, Hash hash);
         int32_t WasPressed(sf::FloatRect bounds, Hash hash, int32_t flags = 0);

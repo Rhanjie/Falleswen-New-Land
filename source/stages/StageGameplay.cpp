@@ -441,7 +441,7 @@ void StageGameplay::ExecuteAction(const ScenarioAction* action, ScenarioObjectiv
     }
 }
 
-void StageGameplay::InitializeScenario(void)
+void StageGameplay::InitializeScenario()
 {
     if (ScenarioMode.StartWithCityHall)
     {

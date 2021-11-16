@@ -43,7 +43,7 @@ private:
     void HostCustomScenario();
     int32_t ConditionMet(const ScenarioCondition* condition, const GameplayEvents* game_events);
     void ExecuteAction(const ScenarioAction* action, ScenarioObjective *objective);
-    void InitializeScenario(void);
+    void InitializeScenario();
     //
 
     std::vector<EnemyPlayer> enemies;

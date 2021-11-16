@@ -232,7 +232,7 @@ public:
 	void Clear();
 
 	int32_t ActiveObjectiveIndex = 0;
-	ScenarioObjective* GetActiveObjectiveOrNull(void);
+	ScenarioObjective* GetActiveObjectiveOrNull();
 private:
 	StackAllocator Stack = {};
 };
