@@ -301,150 +301,142 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     CommandBuffer *buffer = &CmdBuffer;
     sf::Color border_color = sf::Color(64, 64, 64);
 
+    bool isTransparent = false;
     if (style & WindowStyle::Transparent) {
         Wnd->ClientArea = rect;
-        goto end;
+        isTransparent = true;
     }
 
-    float transparency = 1.0f;
-    if (style & WindowStyle::Popup)
-    {
-        transparency = Wnd->tPopUp;
-        Wnd->tPopUp += 1.0f / 100.0f; // TODO delta time
-        Wnd->tPopUp = fminf(Wnd->tPopUp, 1.0f);
-    }
-    
-    buffer->SetTransparency(transparency);
+    if (!isTransparent) {
+        float transparency = 1.0f;
+        if (style & WindowStyle::Popup) {
+            transparency = Wnd->tPopUp;
+            Wnd->tPopUp += 1.0f / 100.0f; // TODO delta time
+            Wnd->tPopUp = fminf(Wnd->tPopUp, 1.0f);
+        }
 
-    // NOTE Titlebar and focus is handled here    
+        buffer->SetTransparency(transparency);
 
-    {
-        if(style & WindowStyle::Modal) {
-            if(just_activated) {
-                //Wnd->ClientArea = rect;
-                FocusWindow(Wnd);
-            }
+        // NOTE Titlebar and focus is handled here
 
-            // Drag
-            if (Focus == Wnd->Hash) {
-                border_color = sf::Color(25, 25, 25);
-                Wnd->SetPosition(CursorPosition - CursorOffset);
-            }
-
-            // Focus
-            if (MouseButtonPressed[0] /*&& IsHovered(Wnd->GetFullBounds())*/) {
-                int32_t can_be_hovered = (HoveredWindowID == 0 ||
-                    HoveredWindowID == Wnd->ID);
-
-                if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered) {
+        {
+            if (style & WindowStyle::Modal) {
+                if (just_activated) {
+                    //Wnd->ClientArea = rect;
                     FocusWindow(Wnd);
                 }
-            }
 
-            if (style & WindowStyle::Resizable) {
-                Rect r = Wnd->GetFullBounds();
-                r.SetPosition(r.Max());
-                r.SetSize(sf::Vector2f(15.0f, 15.0f));
-                r.SetPosition(r.GetPosition() - r.GetSize());
-
-                Hash hash = GetHash("__Resize");
-                ButtonBehaviour(hash, r.GetRectangle(), 0, 0, 0);
-                if (Focus == hash)
-                {
+                // Drag
+                if (Focus == Wnd->Hash) {
                     border_color = sf::Color(25, 25, 25);
-
-                    sf::Vector2f size = Rect(Wnd->GetFullBounds()).GetPosition();
-                    float x = fmaxf(50.0f, CursorPosition.x - size.x);
-                    float y = fmaxf(50.0f, CursorPosition.y - (size.y + Wnd->ScrollSize));
-
-                    Wnd->ClientArea.width = x;
-                    Wnd->ClientArea.height = y;
+                    Wnd->SetPosition(CursorPosition - CursorOffset);
                 }
+
+                // Focus
+                if (MouseButtonPressed[0] /*&& IsHovered(Wnd->GetFullBounds())*/) {
+                    int32_t can_be_hovered = (HoveredWindowID == 0 ||
+                                              HoveredWindowID == Wnd->ID);
+
+                    if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered) {
+                        FocusWindow(Wnd);
+                    }
+                }
+
+                if (style & WindowStyle::Resizable) {
+                    Rect r = Wnd->GetFullBounds();
+                    r.SetPosition(r.Max());
+                    r.SetSize(sf::Vector2f(15.0f, 15.0f));
+                    r.SetPosition(r.GetPosition() - r.GetSize());
+
+                    Hash hash = GetHash("__Resize");
+                    ButtonBehaviour(hash, r.GetRectangle(), 0, 0, 0);
+                    if (Focus == hash) {
+                        border_color = sf::Color(25, 25, 25);
+
+                        sf::Vector2f size = Rect(Wnd->GetFullBounds()).GetPosition();
+                        float x = fmaxf(50.0f, CursorPosition.x - size.x);
+                        float y = fmaxf(50.0f, CursorPosition.y - (size.y + Wnd->ScrollSize));
+
+                        Wnd->ClientArea.width = x;
+                        Wnd->ClientArea.height = y;
+                    }
+                }
+            } else {
+                Wnd->ClientArea = rect;
             }
-        }
-        else {
-            Wnd->ClientArea = rect;
-        }
 
-        if(!(style & WindowStyle::NoTitlebar)) {
-            buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
+            if (!(style & WindowStyle::NoTitlebar)) {
+                buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
 
-            {
-                float x = (Wnd->ClientArea.left + 4.0f);
-                float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
-
-                buffer->PushClipRect(Wnd->GetTitleBarRect());
-                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
-                buffer->PopClipRect();
-            }
-
-            if(style & WindowStyle::MinimizeButton)
-            {
-                // zero-out scroll offset and restore it after drawing the buttons
-                // so that they don't move along with the scrollbar
-
-                sf::Vector2f scroll_offset = Wnd->ScrollOffset;
-                Wnd->ScrollOffset = sf::Vector2f(0.0f, 0.0f);
-
-                // draw close and minimize buttons
-
-                float padding = 2.0f;
-                float size = Wnd->TitlebarHeight - padding * 2;
-                float x = Wnd->ClientArea.width - size;
-
-                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "x"))
                 {
-                    Wnd->Closed = !Wnd->Closed;
-                }
-                x -= size;
-                
-                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "-"))
-                {
-                    Wnd->Minimized = !Wnd->Minimized;
-                }
-                x -= size;
+                    float x = (Wnd->ClientArea.left + 4.0f);
+                    float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
 
-                Wnd->ScrollOffset = scroll_offset;
+                    buffer->PushClipRect(Wnd->GetTitleBarRect());
+                    buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
+                    buffer->PopClipRect();
+                }
+
+                if (style & WindowStyle::MinimizeButton) {
+                    // zero-out scroll offset and restore it after drawing the buttons
+                    // so that they don't move along with the scrollbar
+
+                    sf::Vector2f scroll_offset = Wnd->ScrollOffset;
+                    Wnd->ScrollOffset = sf::Vector2f(0.0f, 0.0f);
+
+                    // draw close and minimize buttons
+
+                    float padding = 2.0f;
+                    float size = Wnd->TitlebarHeight - padding * 2;
+                    float x = Wnd->ClientArea.width - size;
+
+                    if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "x")) {
+                        Wnd->Closed = !Wnd->Closed;
+                    }
+                    x -= size;
+
+                    if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "-")) {
+                        Wnd->Minimized = !Wnd->Minimized;
+                    }
+                    x -= size;
+
+                    Wnd->ScrollOffset = scroll_offset;
+                }
+
+                // NOTE The actual drag is handled BEFORE drawing the titlebar.
+                ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
             }
+        }
 
-            // NOTE The actual drag is handled BEFORE drawing the titlebar.  
-            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
+        if (Wnd->Minimized) {
+            DeinitializeWindow();
+            return 0;
+        }
+
+        // Client area
+        buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+        buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
+
+        if (style & WindowStyle::Scrollbar) {
+            Wnd->ScrollSize = 12.0f;
+
+            Rect r;
+            r.SetSize(Rect(Wnd->ClientArea).GetSize());
+            r.h = Wnd->ScrollSize;
+            r.y = Wnd->ClientArea.height - r.h;
+
+            Wnd->ScrollValue = ScrollbarH(r.GetRectangle(), "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);
+            Wnd->ScrollOffset.x = Wnd->ScrollValue * (Wnd->ContentSize.x - r.w);
+
+            Wnd->ContentSize = {};
+        } else {
+            Wnd->ScrollSize = 0.0f;
         }
     }
 
-    if (Wnd->Minimized)
-    {
-        DeinitializeWindow();
-        return 0;
-    }
-
-    // Client area
-    buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
-    buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
-
-    if (style & WindowStyle::Scrollbar) {
-        Wnd->ScrollSize = 12.0f;
-
-        Rect r;
-        r.SetSize(Rect(Wnd->ClientArea).GetSize());
-        r.h = Wnd->ScrollSize;
-        r.y = Wnd->ClientArea.height - r.h;
-
-        Wnd->ScrollValue = ScrollbarH(r.GetRectangle(), "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);        
-        Wnd->ScrollOffset.x = Wnd->ScrollValue * (Wnd->ContentSize.x - r.w);
-
-        Wnd->ContentSize = {};
-    }
-    else {
-        Wnd->ScrollSize = 0.0f;
-    }
-
-end:
-    {
-        Rect r = Wnd->ClientArea;
-        r.h -= Wnd->ScrollSize;
-        buffer->PushClipRect(r.GetRectangle());
-    }
+    Rect r = Wnd->ClientArea;
+    r.h -= Wnd->ScrollSize;
+    buffer->PushClipRect(r.GetRectangle());
 
     return true;
 }
