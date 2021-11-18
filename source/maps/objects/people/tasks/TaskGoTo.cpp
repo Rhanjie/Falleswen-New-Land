@@ -70,7 +70,8 @@ void TaskGoTo::setIndex(int index, bool ignoreOperatingRange) {
     this->index = index;
     this->ignoreOperatingRange = ignoreOperatingRange;
 
-    targetObject = nullptr;
+    //targetObject = nullptr;
+    TargetObjectStr.clear();
 }
 
 void TaskGoTo::setTarget(MapObject* target, bool ignoreOperatingRange) {
@@ -79,13 +80,15 @@ void TaskGoTo::setTarget(MapObject* target, bool ignoreOperatingRange) {
     this->setIndex(index, ignoreOperatingRange);
     this->setTargetId(targetId, ignoreOperatingRange);
 
-    targetObject = target;
+    //targetObject = target;
+    TargetObjectStr = target->getUniqueId();
 }
 
 void TaskGoTo::setPosition(sf::Vector2f position, bool ignoreOperatingRange) {
     this->position = position;
     this->ignoreOperatingRange = ignoreOperatingRange;
-    targetObject = nullptr;
+    //targetObject = nullptr;
+    TargetObjectStr.clear();
 
     if (targetId.empty() || index == 0) {
         auto mapHandle = executor->getMapHandle();
@@ -197,13 +200,17 @@ void TaskGoTo::executeTask() {
 
             updateDirection();
 
-            MapObject* objectOnTile = currentTile->getObjectOnTile();
-            if (objectOnTile != nullptr && objectOnTile != previousObject
-             && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
-                this->findNewPath(executor->getTileIndex(), index);
+            MapObject* targetObject = GetTargetObjectPointer();
+            if (targetObject)
+            {
+                MapObject* objectOnTile = currentTile->getObjectOnTile();
+                if (objectOnTile != nullptr && objectOnTile != previousObject
+                    && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
+                    this->findNewPath(executor->getTileIndex(), index);
 
-                std::thread findPathThread(&Pathfinder::execute, pathfinder);
-                findPathThread.detach();
+                    std::thread findPathThread(&Pathfinder::execute, pathfinder);
+                    findPathThread.detach();
+                }
             }
         }
     }
@@ -284,6 +291,12 @@ void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f newPosition) {
     }
 }
 
+MapObject* TaskGoTo::GetTargetObjectPointer(void)
+{
+    MapObject* result = executor->getMapHandle()->getObject(TargetObjectStr);
+    return result;
+}
+
 void TaskGoTo::findNewPath(int start, int target) {
     MapTile* tile = nullptr;
 
@@ -301,6 +314,7 @@ void TaskGoTo::findNewPath(int start, int target) {
     pathfinder->setTarget(*tile);
     pathfinder->setRange(10000);
 
+    MapObject* targetObject = GetTargetObjectPointer();
     if (targetObject == nullptr)
         targetObject = tile->getObjectOnTile();
 

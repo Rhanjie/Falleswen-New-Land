@@ -42,7 +42,8 @@ private:
     MapTile *currentTile = nullptr;
 
     MapObject *previousObject = nullptr;
-    MapObject *targetObject = nullptr;
+    std::string TargetObjectStr;
+    //MapObject *targetObject = nullptr;
 
     float probability = 0;
     bool found = false;
@@ -61,6 +62,8 @@ private:
     void updateDirection();
 
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
+
+    MapObject* GetTargetObjectPointer(void);
 };
 
 #endif //FALLESWEN_TASKGOTO_H
