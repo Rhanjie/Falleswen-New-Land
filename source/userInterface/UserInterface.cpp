@@ -1043,7 +1043,7 @@ void UserInterface::AutoImage(const sf::Texture* texture, sf::Color color, sf::I
     assert(Wnd);
 
     Rect r;
-    r.w = r.h = Wnd->ClientArea.height - Wnd->ScrollSize;;
+    r.w = r.h = Wnd->ClientArea.height - Wnd->ScrollSize;
 
     r.SetPosition(r.GetPosition() + Wnd->At);
     Wnd->At.x += r.w;
