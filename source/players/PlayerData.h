@@ -75,7 +75,9 @@ public:
 
 protected:
     //MessageLog messageLog;
-    std::vector<MapBuilding*>buildings;
+    //std::vector<MapBuilding*>buildings;
+    std::vector<std::string>Buildings;
+
     //std::map<std::string, Human*>humans;
     sf::Color color = sf::Color::White;
 

@@ -55,7 +55,9 @@ protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
-    MapObject* object = nullptr;
+    //MapObject* object = nullptr;
+    std::string ObjectStr;
+
     std::vector<Human*> humans;
 
     State state = State::NotCollision;

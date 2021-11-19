@@ -97,11 +97,20 @@ void MapTile::setHeight(float newHeight) {
 }
 
 MapObject *MapTile::getObjectOnTile() {
-    return object;
+    MapObject* result = mapHandle->getObject(ObjectStr);
+    return result;
 }
 
 void MapTile::setObjectOnTile(MapObject *object) {
-    this->object = object;
+    //this->object = object;
+    if (!object)
+    {
+        ObjectStr.clear();
+    }
+    else
+    {
+        ObjectStr = object->getUniqueId();
+    }
 }
 
 void MapTile::loadLuaValues(const ExTexture &texture) {

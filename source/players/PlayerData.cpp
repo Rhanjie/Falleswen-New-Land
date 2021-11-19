@@ -66,9 +66,12 @@ void PlayerData::interact() {
 }
 
 void PlayerData::update() {
-    for(auto const& building : buildings) {
-        if (building != nullptr)
+    for(auto const& buildingStr : Buildings) {
+        MapObject* building = mapHandle->getObject(buildingStr);
+        if (building)
+        {
             building->update(true);
+        }
 
         //TODO: Delete it when will be fixed
         else Logger::error("Building is null! Report it to RhAnjiE");
@@ -103,12 +106,12 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
     if (success) {
         building->init(HudHandle);
-        buildings.emplace_back(building);
+        Buildings.emplace_back(building->getUniqueId());
 
         std::string type = building->getType();
         if (buildingsData.find(type) != buildingsData.end()) {
-            buildings.back()->setLevel(buildingsData[type].level);
-            buildings.back()->setEfficiency(buildingsData[type].efficiency);
+            building->setLevel(buildingsData[type].level);
+            building->setEfficiency(buildingsData[type].efficiency);
         }
 
         //SoundManager::playRelativeSound("build_up", 0.0f);
@@ -116,9 +119,9 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 }
 
 void PlayerData::deleteBuilding(MapBuilding *building) {
-    for (int i = 0; i < buildings.size(); i++) {
-        if (buildings[i] == building) {
-            buildings.erase(buildings.begin() + i);
+    for (int i = 0; i < Buildings.size(); i++) {
+        if (Buildings[i] == building->getUniqueId()) {
+            Buildings.erase(Buildings.begin() + i);
 
             return;
         }
@@ -276,7 +279,7 @@ void PlayerData::reset() {
         delete warrior.second;
     }*/
 
-    buildings.clear();
+    Buildings.clear();
     humans.clear();
 
     chosenWarriors.clear();
@@ -392,9 +395,13 @@ void PlayerData::levelUpBuildings(const std::string &type) {
         buildingsData[type].level++;
     }
 
-    for (auto& building : buildings) {
-        if (type.empty() || building->getType() == type) {
-            building->levelUp();
+    for (auto& buildingStr : Buildings) {
+        MapObject* building = mapHandle->getObject(buildingStr);
+        if (building)
+        {
+            if (type.empty() || building->getType() == type) {
+                building->levelUp();
+            }
         }
     }
 }
@@ -404,9 +411,20 @@ void PlayerData::updateEfficiency(const std::string &type, int value) {
         buildingsData[type].efficiency -= ((float)value / 100);
     }
 
-    for (auto& building : buildings) {
-        if (type.empty() || type == building->getType()) {
-            building->modifyEfficiency(-((float)value / 100));
+    for (auto& buildingStr : Buildings) {
+        MapObject* object = mapHandle->getObject(buildingStr);
+        if (object)
+        {
+            // NOTE(Arc) IMPORTANT
+            // I think all map objects here are guaranteed to be
+            // map buildings as well, so this should be safe. Otherwise consider using
+            // reinterpret_cast (which may potentially be slower??), or adding a way
+            // to check if a map object is a building from the base class.
+
+            MapBuilding* building = (MapBuilding*)(object);
+            if (type.empty() || type == building->getType()) {
+                building->modifyEfficiency(-((float)value / 100));
+            }
         }
     }
 }
