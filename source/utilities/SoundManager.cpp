@@ -1,15 +1,13 @@
 #include "SoundManager.h"
 
-sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation) {
+ExSound* SoundManager::playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation) {
     SoundManager &instance = SoundManager::getInstance();
     auto playingSounds = &instance.playingSounds;
 
     instance.checkAmount();
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
-    auto* sound = new DelayedSound();
-
-    sound->init(secondsDelay);
+    auto* sound = new ExSound();
 
     sound->setBuffer(*buffer);
     sound->setPosition(position.x, 0, position.y);
@@ -18,35 +16,35 @@ sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf
     sound->setAttenuation(attenuation);
 
     //sound->setVolume(50);
+    sound->init(secondsDelay);
 
     //TODO: Implement delay
-    if (secondsDelay == 0.0f) {
-        sound->play();
-    }
+    /*if (secondsDelay == 0.0f) {
+        sound->init(secondsDelay);
+    }*/
 
     //TODO: Implement overridden play method
-    else sound->play();
+    //else sound->play();
 
     playingSounds->emplace_back(sound);
 
     return sound;
 }
 
-sf::Sound* SoundManager::playRelativeSound(const std::string &id, float secondsDelay) {
+ExSound* SoundManager::playRelativeSound(const std::string &id, float secondsDelay) {
     SoundManager &instance = SoundManager::getInstance();
     auto playingSounds = &instance.playingSounds;
 
     instance.checkAmount();
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
-    auto* sound = new sf::Sound();
+    auto* sound = new ExSound();
 
     sound->setBuffer(*buffer);
     sound->setRelativeToListener(true);
 
     sound->setVolume(80);
-
-    sound->play();
+    sound->init(secondsDelay);
 
     playingSounds->emplace_back(sound);
 
@@ -90,18 +88,19 @@ void SoundManager::update() {
     auto sound = playingSounds->begin();
 
     while (sound != playingSounds->end()) {
-        if ((*sound)->getStatus() == sf::Sound::Stopped) {
+        if ((*sound)->isFinished()) {
             (*sound)->stop();
 
             auto tempPointer = *sound;
             sound = playingSounds->erase(sound);
 
             delete tempPointer;
-            Logger::debug("A sound has been deallocated");
+
+            continue;
         }
 
-        else sound++;
-
+        (*sound)->update();
+        sound++;
     }
 
     if (songs.empty()) {

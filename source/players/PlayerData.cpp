@@ -348,7 +348,8 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
 
         warrior->changeTask("marchOrder");
 
-        SoundManager::playRelativeSound("warrior_go_1", 0.0f);
+        float delay = (float)(randInt(0, 4)) / 10.0f;
+        SoundManager::playRelativeSound("warrior_go_1", delay);
     }
 
     return true;
