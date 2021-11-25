@@ -148,7 +148,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
     MapTile* spawnTile = cityHall->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 100);
+    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
     if (building != nullptr) {
         //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
 
@@ -374,6 +374,8 @@ bool PlayerData::giveAttackOrder(MapBuilding* building) {
     for (auto const& [id, warrior] : chosenWarriors) {
         MapTile* tile = building->getLowestTile();
 
+        warrior->finishCurrentTask();
+
         auto task = warrior->getTask("marchOrder");
         auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
 
@@ -388,8 +390,20 @@ bool PlayerData::giveAttackOrder(MapBuilding* building) {
             executor->changeTask("attackOrder");
         });
 
-        SoundManager::playRelativeSound("warrior_2", 0.0f);
+        const int maxSounds = 5;
+        int currentSounds = 0;
+
+        warrior->changeTask("marchOrder");
+
+        if (currentSounds < maxSounds) {
+            float delay = (float) (randInt(0, 2)) / 10.0f;
+
+            SoundManager::playRelativeSound("warrior_2", delay);
+            currentSounds += 1;
+        }
     }
+
+    return true;
 }
 
 void PlayerData::levelUpBuildings(const std::string &type) {

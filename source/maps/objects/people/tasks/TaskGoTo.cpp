@@ -75,13 +75,17 @@ void TaskGoTo::setIndex(int index, bool ignoreOperatingRange) {
 }
 
 void TaskGoTo::setTarget(MapObject* target, bool ignoreOperatingRange) {
-    int index = (target != nullptr) ? target->getLowestTile()->getIndex() : 0;
+    if (target == nullptr) {
+        return;
+    }
 
+    auto index = target->getLowestTile()->getIndex();
+    auto cachedTargetId = target->getUniqueId();
+    //this->setTargetId(cachedTargetId, ignoreOperatingRange);
     this->setIndex(index, ignoreOperatingRange);
-    this->setTargetId(targetId, ignoreOperatingRange);
 
     //targetObject = target;
-    TargetObjectStr = target->getUniqueId();
+    TargetObjectStr = cachedTargetId;
 }
 
 void TaskGoTo::setPosition(sf::Vector2f position, bool ignoreOperatingRange) {
@@ -319,7 +323,7 @@ void TaskGoTo::findNewPath(int start, int target) {
         targetObject = tile->getObjectOnTile();
 
     targetPosition = (targetObject != nullptr)
-        ? targetObject->getPosition()
+        ? targetObject->getCenterPosition()
         : map->getTile(index)->getSurfaceCenter();
 
     executor->setAnimation("idle");

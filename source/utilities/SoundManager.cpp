@@ -18,14 +18,6 @@ ExSound* SoundManager::playSound(const std::string &id, sf::Vector2f position, f
     //sound->setVolume(50);
     sound->init(secondsDelay);
 
-    //TODO: Implement delay
-    /*if (secondsDelay == 0.0f) {
-        sound->init(secondsDelay);
-    }*/
-
-    //TODO: Implement overridden play method
-    //else sound->play();
-
     playingSounds->emplace_back(sound);
 
     return sound;
