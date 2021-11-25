@@ -306,6 +306,9 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         return false;
     }
 
+    const int maxSounds = 5;
+    int currentSounds = 0;
+
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
         auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
@@ -348,8 +351,12 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
 
         warrior->changeTask("marchOrder");
 
-        float delay = (float)(randInt(0, 4)) / 10.0f;
-        SoundManager::playRelativeSound("warrior_go_1", delay);
+        if (currentSounds < maxSounds) {
+            float delay = (float) (randInt(0, 2)) / 10.0f;
+
+            SoundManager::playRelativeSound("warrior_go_1", delay);
+            currentSounds += 1;
+        }
     }
 
     return true;

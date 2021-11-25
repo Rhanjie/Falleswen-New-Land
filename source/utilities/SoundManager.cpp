@@ -1,6 +1,6 @@
 #include "SoundManager.h"
 
-ExSound* SoundManager::playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation) {
+ExSound* SoundManager::playSound(const std::string &id, sf::Vector2f position, float attenuation, float secondsDelay) {
     SoundManager &instance = SoundManager::getInstance();
     auto playingSounds = &instance.playingSounds;
 

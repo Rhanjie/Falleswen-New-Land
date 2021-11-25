@@ -10,8 +10,8 @@ public:
     SoundManager(const SoundManager&) = delete;
     SoundManager& operator = (const SoundManager&) = delete;
 
-    static ExSound* playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation);
-    static ExSound* playRelativeSound(const std::string &id, float secondsDelay);
+    static ExSound* playSound(const std::string &id, sf::Vector2f position, float attenuation, float secondsDelay = 0.0f);
+    static ExSound* playRelativeSound(const std::string &id, float secondsDelay = 0.0f);
 
     static void loadNewMusic(std::vector<std::string> &titles);
     static void update();
