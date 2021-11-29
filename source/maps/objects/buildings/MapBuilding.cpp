@@ -231,3 +231,14 @@ std::string MapBuilding::getFurtherDesc() {
 PlayerData* MapBuilding::getOwner() {
     return owner;
 }
+
+void MapBuilding::Write(ByteStream* stream) const
+{
+    stream->WriteU8(1);
+}
+
+const std::string& MapBuilding::GetWorkerID(void) const
+{
+    const std::string& result = worker->getUniqueId();
+    return result;
+}

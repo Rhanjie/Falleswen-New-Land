@@ -34,7 +34,9 @@ void StageGameplay::start() {
     player.setObjectToBuild("cityHall");
 
     map.update(fixedMousePosition, camera.getView());
+#if 0
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
+#endif
     Logger::debug("Stage changed to gameplay!");
 }
 
@@ -60,6 +62,21 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
     while (window->pollEvent(event)) {
         hud.processEvent(event);
+
+        if (event.type == sf::Event::KeyPressed)
+        {
+            if (event.key.code == sf::Keyboard::F1)
+            {
+                Save("saves/0.save");
+                hud.PushMessage("Game State Saved -> 0.save!!");
+            }
+
+            if (event.key.code == sf::Keyboard::F2)
+            {
+                Load("saves/0.save");
+                hud.PushMessage("Game State Loaded!! -> 0.save");
+            }
+        }
 
         if (event.type == sf::Event::Closed) {
             SoundManager::clearAll();
@@ -285,4 +302,25 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     }
 
     return false;
+}
+
+void StageGameplay::Load(const char* path)
+{
+    ByteStream stream = {};
+    stream.LoadFromFile(path);
+
+    map.Read(&stream, player);
+
+    free(stream.Bytes);
+}
+
+void StageGameplay::Save(const char* path)
+{
+    ByteStream stream = {};
+    stream.Create(65536);
+
+    map.Write(&stream);
+
+    stream.SaveToFile(path);
+    free(stream.Bytes);
 }

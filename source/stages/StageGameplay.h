@@ -29,6 +29,8 @@ public:
 
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
+    void Load(const char* path);
+    void Save(const char* path);
 private:
 	Camera camera;
     Player player;

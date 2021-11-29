@@ -13,6 +13,8 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../utilities/ByteStream.h"
+
 class Hud;
 class Player;
 class Map {
@@ -30,7 +32,7 @@ public:
     void reset();
 
     void update(sf::Vector2f mousePosition, sf::View& view);
-    void render(sf::RenderWindow &window);
+    void render(sf::RenderTarget&window);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
@@ -50,6 +52,7 @@ public:
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
+    MapObject* PlaceObject(const std::string& type, std::string ID, sf::Vector2f position, Player &player);
 
     void removeObject(const std::string &id);
 
@@ -60,7 +63,16 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
+    uint8_t GetTileTypeIDFromString(const std::string& type);
+    
+    void PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier);
+    void Write(ByteStream* stream) const;
+    void Read(ByteStream* stream, Player &player);
+    void Clear(void);
 private:
+    uint8_t NextTileTypeID = 0;
+    std::map<std::string, uint8_t>TileTypeTable;
+
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 

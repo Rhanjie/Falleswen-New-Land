@@ -42,6 +42,9 @@ public:
 
     int getHp();
 
+    virtual void Write(ByteStream* stream) const;
+
+    const std::string &GetWorkerID(void) const;
 protected:
     PlayerData* owner = nullptr;
     sf::Vector2i tileSize = sf::Vector2i(1, 1);

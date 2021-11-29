@@ -69,7 +69,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
  * Displaying the map
  * @param sf::RenderWindow window
  */
-void Map::render(sf::RenderWindow &window) {
+void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
     for (int i = firstIndex; i <= lastIndex; i++) {

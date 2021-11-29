@@ -460,6 +460,84 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     return objects.find(uniqueId)->second;
 }
 
+MapObject* Map::PlaceObject(const std::string& type, std::string ID, sf::Vector2f position, Player &player)
+{
+    MapObject* result = 0;
+
+    MapTile* tile = getTile(position, WHOLE);
+    if (tile)
+    {
+        // Read positionDiff from Lua
+        {
+            sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+            std::string tile_type = tile->getType();
+            if (Lua[tile_type] != sol::nil)
+            {
+                sol::table table = Lua[tile_type];
+                position -= sf::Vector2f(table.get_or("positionDiffX", 0.0f),
+                    table.get_or("positionDiffY", 0.0f));
+            }
+        }
+
+        // Remove already existing object from the tile, if there's any
+        {
+            MapObject* object = tile->getObjectOnTile();
+            if (object)
+            {
+                objects.erase(object->getUniqueId()); // TODO Potential pointer leak?
+                tile->setObjectOnTile(0);
+            }
+        }
+
+        // Create the object
+        {
+            ExTexture& texture = ResourceManager::getTexture(type);
+            std::vector<MapTile*>tiles_under_the_object;
+            tiles_under_the_object.emplace_back(tile);
+
+            std::string class_type;
+
+            // Read objectType from Lua
+            {
+                sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+                if (Lua[type] != sol::nil)
+                {
+                    sol::table table = (Lua[type]);
+                    class_type = table.get<std::string>("objectType");
+                }
+            }
+            //
+
+            if (class_type == "building")
+            {
+                result = new MapBuilding(type, ID, texture,
+                    position, this, tiles_under_the_object, &player);
+            }
+            else
+            if (class_type == "plant")
+            {
+                result = new MapGrowablePlant(type, ID, texture,
+                    position, this, tiles_under_the_object);
+            }
+            else
+            {
+                result = new MapObject(type, ID, texture,
+                    position, this, tiles_under_the_object);
+            }
+
+            result = objects.emplace(ID, result).first->second;
+        }
+    }
+
+    if (!result)
+    {
+        printf("Couldn't place the object (%s) at %f, %f\n",
+            ID.c_str(), position.x, position.y);
+    }
+
+    return result;
+}
+
 /**
  * Remove the map object from the given id
  * @param const std::string &id
@@ -499,4 +577,265 @@ sf::Vector2i Map::getMapCoordsFromIndex(unsigned int index) {
 
 unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
     return (unsigned int) (position.x + this->getMapSize().x * position.y);
+}
+
+uint8_t Map::GetTileTypeIDFromString(const std::string& type)
+{
+    uint8_t result = 0;
+    auto it = TileTypeTable.find(type);
+    if (it == TileTypeTable.end())
+    {
+        result = TileTypeTable.emplace(type, NextTileTypeID++).first->second;
+    }
+    else
+    {
+        result = it->second;
+    }
+    return result;
+}
+
+struct PropertyCache
+{
+    sol::state* Lua;
+    std::vector<Animation>AnimationCache;
+    std::map<std::string, RenderObjectProperties>Properties;
+    
+    int32_t LoadPropertiesForType(const std::string& type_name);
+};
+
+static sf::Color ReadColorProperty(const sol::table& table, const char* name, sf::Color default_result = sf::Color::White)
+{
+    sf::Color result = default_result;
+
+    sol::table array = table.get_or<sol::table>(name, sol::nil);
+    if (array != sol::nil && array.size() >= 3)
+    {
+        result.r = array[1];
+        result.g = array[2];
+        result.b = array[3];
+
+        if (array.size() >= 4)
+        {
+            result.a = array[4];
+        }
+    }
+
+    return result;
+}
+
+int32_t PropertyCache::LoadPropertiesForType(const std::string &type_name)
+{
+    int32_t result = true;
+    const std::string& name = type_name;
+    RenderObjectProperties* properties = &Properties[name];
+    properties->TypeName = name;
+    properties->Texture = &ResourceManager::getTexture(name);
+
+    // Load MultiSprite
+    if (properties->Texture->getType() == "multi")
+    {
+        properties->MultiSprite = &ResourceManager::getMultiSprite(name);
+    }
+
+    if (((*Lua)[name] != sol::nil))
+    {
+        sol::table table = (*Lua)[name];
+
+        // Stuff from MapTile::LoadLuaValues()
+        properties->ColorMultiplier = table.get_or("colorHeightMultipler", 0.0f);
+        properties->ColorReversed = table.get_or("colorReversed", false);
+        properties->Block = table.get_or("buildBlock", false);
+
+        if (table.get_or<std::string>("textureType", "") ==
+            "animation")
+        {
+            properties->HasAnimation = true;
+            properties->HasExclusiveAnimation = table.get_or("synchronizedAnim", false);
+        }
+
+        properties->BaseColor = ReadColorProperty(table, "colorBase");
+        properties->ScatterColor = ReadColorProperty(table, "colorVariation");
+        properties->MaxColor = ReadColorProperty(table, "colorMin", sf::Color::Black);
+        properties->MinColor = ReadColorProperty(table, "colorMax");
+
+        // Stuff from MapRenderObject::LoadLuaValues()
+        if ((name != "shadow"))
+        {
+            properties->PositionDiff.x = table.get_or("positionDiffX", 0);
+            properties->PositionDiff.y = table.get_or("positionDiffX", 0);
+        }
+
+        // load animation (if there's any)
+        if (properties->HasAnimation)
+        {
+            if (properties->HasExclusiveAnimation)
+            {
+                Animation* animation = &AnimationCache.emplace_back(*properties->Texture);
+                animation->loadAnimationsFromLua(name);
+                properties->ExclusiveAnimation = animation;
+            }
+            else
+            {
+                properties->SharedAnimation = &ResourceManager::getSyncAnimation(name);
+            }
+        }
+    }
+    else
+    {
+        result = 0;
+        printf("Lua - Couldn't find requested tile/map object type: %s\n",
+            name.c_str());
+    }
+    return result;
+}
+
+void Map::PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier)
+{
+    MapTile* tile = &tiles.emplace_back(tiles.size(), type,
+        ResourceManager::getTexture(type), position,
+        this, (float)height, height_multiplier);
+    sf::Color color = tile->getBaseColor();
+    if (type == "water")
+    {      
+        int32_t value = (height * 220) + randInt(-2, 2);
+        color = sf::Color(
+            color.r - 150 - value,
+            color.g - 100 - value,
+            color.b - 100 - value, color.a);
+    }
+    tile->setColor(color);
+}
+
+void Map::Clear(void)
+{
+    for (auto tile : tiles)
+    {
+        tile.setObjectOnTile(nullptr);
+    }
+
+    tiles.clear();
+
+    for (auto object : objects)
+    {
+        delete object.second;
+    }
+    
+    objects.clear();
+}
+
+void Map::Read(ByteStream* stream, Player &player)
+{
+    Clear();
+
+    // Properties
+    sizeX = stream->ReadI32();
+    sizeY = stream->ReadI32();
+
+    // Tile ID Table
+    std::map<uint8_t, std::string>tile_types;
+    {
+        std::string value;
+        int32_t entry_count = stream->ReadI32();
+        for (int32_t index = 0; index < entry_count; index++)
+        {
+            stream->ReadString(value);
+            uint8_t key = stream->ReadU8();
+            tile_types[key] = value;
+        }
+    }
+
+    // Tile Data
+
+    {
+        {
+            int32_t tile_count = stream->ReadI32();
+            assert(sizeY * sizeX == tile_count);
+            tiles.reserve(tile_count);
+        }
+
+        for (int32_t y = 0; y < sizeY; y++)
+        {
+            for (int32_t x = 0; x < sizeX; x++)
+            {
+                uint8_t index = stream->ReadU8();
+                assert(index < tile_types.size());
+                const std::string& type = tile_types[index];
+                uint8_t height = stream->ReadI32();
+
+                PushTile(
+                    type,
+                    Camera::getIsoPosition(sf::Vector2i(x, y)),
+                    height,
+                    0.0f
+                );
+            }
+        }
+    }
+
+    firstIndex = 0;
+    lastIndex = tiles.size() - 1;
+
+    // Objects
+    {
+        int32_t object_count = stream->ReadI32();
+        for (int32_t index = 0; index < object_count; index++)
+        {
+            std::string ID;
+            stream->ReadString(ID);
+
+            std::string type;
+            stream->ReadString(type);
+
+            sf::Vector2f position;
+            position.x = stream->ReadFloat();
+            position.y = stream->ReadFloat();
+
+            // TODO PERFORMANCE Most of the loading time is spent
+            // in the getTile() function. Takes real long even on release build.
+
+            std::vector<MapTile*>tiles_under_the_object;
+            tiles_under_the_object.emplace_back(getTile(position, WHOLE));
+
+            PlaceObject(type, ID, position, player);
+        }
+    }
+
+    printf("Loaded!!!");
+    assert(stream->At == stream->Capacity);
+}
+
+void Map::Write(ByteStream* stream) const
+{
+    // Properties
+    stream->WriteI32(sizeX);
+    stream->WriteI32(sizeY);
+
+    // Tile ID Table
+    stream->WriteI32(TileTypeTable.size());
+    for (auto it : TileTypeTable)
+    {
+        stream->WriteString(it.first);
+        stream->WriteU8(it.second);
+    }
+
+    // Tiles
+    stream->WriteI32(tiles.size());
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        const MapTile* tile = tiles.data() + index;
+        tile->Write(stream);
+    }
+
+    // Map Objects
+    {
+        stream->WriteI32(objects.size());
+
+        for (auto it : objects)
+        {
+            MapObject* object = it.second;
+            stream->WriteString(it.first);
+            stream->WriteString(object->getType());
+            stream->WriteVector2f(object->getPosition());
+        }
+    }
 }

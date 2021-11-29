@@ -73,6 +73,7 @@ public:
     bool giveGoToOrder(MapTile* tile);
     bool giveAttackOrder(MapBuilding* building);
 
+    std::vector<std::string>& GetBuildings(void);
 protected:
     //MessageLog messageLog;
     //std::vector<MapBuilding*>buildings;

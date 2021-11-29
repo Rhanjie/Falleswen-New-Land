@@ -498,3 +498,7 @@ void PlayerData::addNewBuilding(const std::string &type) {
 
 }
 
+std::vector<std::string>& PlayerData::GetBuildings(void)
+{
+    return Buildings;
+}
