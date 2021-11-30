@@ -310,7 +310,9 @@ void StageGameplay::Load(const char* path)
     stream.LoadFromFile(path);
 
     map.Read(&stream, player);
+    player.Read(&stream);
 
+    assert(stream.At == stream.Capacity);
     free(stream.Bytes);
 }
 
@@ -320,6 +322,7 @@ void StageGameplay::Save(const char* path)
     stream.Create(65536);
 
     map.Write(&stream);
+    player.Write(&stream);
 
     stream.SaveToFile(path);
     free(stream.Bytes);

@@ -234,11 +234,22 @@ PlayerData* MapBuilding::getOwner() {
 
 void MapBuilding::Write(ByteStream* stream) const
 {
-    stream->WriteU8(1);
+    assert(0);
 }
 
 const std::string& MapBuilding::GetWorkerID(void) const
 {
     const std::string& result = worker->getUniqueId();
     return result;
+}
+
+const std::string& MapBuilding::GetWorkerType(void) const
+{
+    return workerType;
+}
+
+void MapBuilding::SetWorkerPointer(Human* worker)
+{
+    assert(!this->worker);
+    this->worker = worker;
 }

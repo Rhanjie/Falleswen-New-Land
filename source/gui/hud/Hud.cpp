@@ -378,7 +378,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
             GUI.BeginView(0.0f, 0.0f, 300.0f, 128.0f, 0.0f);
             float line_height = 18.0f; // GetFontHeight
             float y = view.height - line_height;
-            MessageLogLine* lines = &MsgLines[0];
+            MessageLogLine* lines = MsgLines.data();
             for (int32_t index = MsgLines.size() - 1; index >= 0; index--)
             {
                 MessageLogLine* line = lines + index;

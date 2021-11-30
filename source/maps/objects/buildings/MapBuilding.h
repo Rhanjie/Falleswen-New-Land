@@ -45,6 +45,8 @@ public:
     virtual void Write(ByteStream* stream) const;
 
     const std::string &GetWorkerID(void) const;
+    const std::string& GetWorkerType(void) const;
+    void SetWorkerPointer(Human* worker);
 protected:
     PlayerData* owner = nullptr;
     sf::Vector2i tileSize = sf::Vector2i(1, 1);

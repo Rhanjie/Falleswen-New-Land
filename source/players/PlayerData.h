@@ -51,6 +51,7 @@ public:
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);
 
+    void addWarriorID(const std::string& type, MapBuilding* building, const std::string &ID);
     void addWarrior(const std::string& type, MapBuilding* building);
     void registerBasicTasks(Human* executor, int index);
 
@@ -74,6 +75,10 @@ public:
     bool giveAttackOrder(MapBuilding* building);
 
     std::vector<std::string>& GetBuildings(void);
+
+    void Write(ByteStream* stream) const;
+    void Read(ByteStream* stream);
+    void Clear(void);
 protected:
     //MessageLog messageLog;
     //std::vector<MapBuilding*>buildings;

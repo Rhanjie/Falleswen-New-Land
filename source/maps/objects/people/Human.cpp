@@ -241,3 +241,15 @@ bool Human::isWaiting() const {
 std::map<std::string, std::shared_ptr<Task>>& Human::getTasks() {
     return definedTasks;
 }
+
+std::string Human::GetBuildingID(void) const
+{
+    std::string result;
+    
+    if (building)
+    {
+        result = building->getUniqueId();
+    }
+
+    return result;
+}

@@ -721,6 +721,10 @@ void Map::Clear(void)
     }
     
     objects.clear();
+
+
+    firstIndex = 0;
+    lastIndex = 0;
 }
 
 void Map::Read(ByteStream* stream, Player &player)
@@ -770,10 +774,9 @@ void Map::Read(ByteStream* stream, Player &player)
                 );
             }
         }
-    }
 
-    firstIndex = 0;
-    lastIndex = tiles.size() - 1;
+        lastIndex = tiles.size() - 1;
+    }
 
     // Objects
     {
@@ -800,8 +803,6 @@ void Map::Read(ByteStream* stream, Player &player)
         }
     }
 
-    printf("Loaded!!!");
-    assert(stream->At == stream->Capacity);
 }
 
 void Map::Write(ByteStream* stream) const
