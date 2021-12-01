@@ -460,13 +460,14 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     return objects.find(uniqueId)->second;
 }
 
-MapObject* Map::PlaceObject(const std::string& type, std::string ID, sf::Vector2f position, Player &player)
+MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player)
 {
     MapObject* result = 0;
 
-    MapTile* tile = getTile(position, WHOLE);
+    MapTile* tile = getTile(tile_index);
     if (tile)
     {
+        sf::Vector2f position = tile->getPosition();
         // Read positionDiff from Lua
         {
             sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
@@ -527,12 +528,12 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, sf::Vector2
 
             result = objects.emplace(ID, result).first->second;
         }
-    }
 
-    if (!result)
-    {
-        printf("Couldn't place the object (%s) at %f, %f\n",
-            ID.c_str(), position.x, position.y);
+        if (!result)
+        {
+            printf("Couldn't place the object (%s) at %f, %f\n",
+                ID.c_str(), position.x, position.y);
+        }
     }
 
     return result;
@@ -785,21 +786,11 @@ void Map::Read(ByteStream* stream, Player &player)
         {
             std::string ID;
             stream->ReadString(ID);
-
             std::string type;
             stream->ReadString(type);
+            int32_t tile_index = stream->ReadI32();
 
-            sf::Vector2f position;
-            position.x = stream->ReadFloat();
-            position.y = stream->ReadFloat();
-
-            // TODO PERFORMANCE Most of the loading time is spent
-            // in the getTile() function. Takes real long even on release build.
-
-            std::vector<MapTile*>tiles_under_the_object;
-            tiles_under_the_object.emplace_back(getTile(position, WHOLE));
-
-            PlaceObject(type, ID, position, player);
+            PlaceObject(type, ID, tile_index, player);
         }
     }
 
@@ -836,7 +827,7 @@ void Map::Write(ByteStream* stream) const
             MapObject* object = it.second;
             stream->WriteString(it.first);
             stream->WriteString(object->getType());
-            stream->WriteVector2f(object->getPosition());
+            stream->WriteI32(object->getTilesUnder().front()->getIndex());
         }
     }
 }

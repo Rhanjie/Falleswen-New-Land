@@ -52,7 +52,7 @@ public:
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
-    MapObject* PlaceObject(const std::string& type, std::string ID, sf::Vector2f position, Player &player);
+    MapObject* PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player);
 
     void removeObject(const std::string &id);
 
