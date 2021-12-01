@@ -42,6 +42,10 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     if (interaction.isSelectionMode()) {
         interaction.renderSelectionRect(target);
     }
+    else
+    {
+        interaction.RenderBrush(target);
+    }
 }
 
 void Player::addBasicBuildings() {

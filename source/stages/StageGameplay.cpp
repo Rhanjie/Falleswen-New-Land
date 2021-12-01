@@ -34,6 +34,7 @@ void StageGameplay::start() {
     player.setObjectToBuild("cityHall");
 
     map.update(fixedMousePosition, camera.getView());
+
 #if 0
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
 #endif
@@ -55,6 +56,126 @@ void StageGameplay::exit() {
 
 void StageGameplay::setMapSettings(GameplayOptions &gameplayOptions) {
     map.setOptions(gameplayOptions.mapSize, gameplayOptions.terrainType, gameplayOptions.resourcesNum);
+}
+
+static int32_t GetTileIndex(sf::Vector2f position, Map *map)
+{
+    int32_t result = -1;
+    {
+        MapTile* tile = map->getTile(map->getTileIndex(position));
+        if (tile)
+        {
+            result = (int32_t)tile->getIndex();
+        }
+    }
+
+    return result;
+}
+
+void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
+{
+    UserInteraction& interaction = player.getInteraction();
+    interaction.HandleMouseEvent(event, fixedMousePosition);
+    if (event.type == sf::Event::MouseButtonPressed)
+    {
+        // Setup that big rectangle that you select your units with.
+        if (event.mouseButton.button == sf::Mouse::Left &&
+            interaction.getChosenID().empty())
+        {
+            interaction.setStartMousePosition(fixedMousePosition);
+            interaction.setSecondMousePosition(fixedMousePosition);
+
+            //interaction.setSelectionMode(true);
+        }
+
+        // Clear the selection on right click.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            interaction.setSelectionMode(false);
+            interaction.setChosenObject("");
+            player.clearChosenWarriors();
+
+            map.clearObjectInfo();
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonReleased)
+    {
+        if (event.mouseButton.button == sf::Mouse::Left)
+        {
+            // Disable the selection rectangle.
+            if (interaction.isSelectionMode() && interaction.isMouseMoved())
+            {
+                sf::FloatRect rect = interaction.getRect();
+
+                player.chooseWarriorsUnderSelection(rect);
+                interaction.setSelectionMode(false);
+            }
+
+            // Give orders to warriors and what-have-you.
+            else if (!player.getChosenWarriors().empty())
+            {
+                if (player.getChosenObject() != nullptr)
+                {
+                    auto building = dynamic_cast<MapBuilding*>(player.getChosenObject());
+                    if (building != nullptr) {
+                        if (building->getOwner() != &player) {
+                            //player.giveGoToOrder(building->getLowestTile());
+                            player.giveAttackOrder(building);
+                        }
+                    }
+                }
+
+                //player.giveGoToOrder(player.getLowestTile());
+                MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
+
+                player.giveGoToOrder(clickedTile);
+            }
+
+            else player.interact();
+
+            interaction.setSelectionMode(false);
+        }
+
+        // Copy the right-clicked object into the selection. This should work only in debug mode.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            MapObject* object = player.getChosenObject();
+            if (object != nullptr && object->getType() != "cityHall") {
+                interaction.setChosenObject(object->getType());
+            }
+        }
+    }
+}
+
+void StageGameplay::HandleDrag(const sf::Event& event)
+{
+    DragEnded = 0;
+    if (event.mouseButton.button == sf::Mouse::Right)
+    {
+        if (event.type == sf::Event::MouseButtonPressed)
+        {
+            IsDragging = 0;
+            DragStart = GetTileIndex(fixedMousePosition, &map);
+            if (DragStart >= 0)
+            {
+                printf("Dragging Start!!");
+                IsDragging = true;
+                DragStartCursorPos = fixedMousePosition;
+            }
+        }
+
+        if (event.type == sf::Event::MouseButtonReleased
+            && IsDragging)
+        {
+            IsDragging = 0;
+            DragEnd = GetTileIndex(fixedMousePosition, &map);
+            if (DragEnd >= 0)
+            {
+                DragEnded = true;
+            }
+        }
+    }
 }
 
 void StageGameplay::pollEvent(GameManager &gameManager) {
@@ -105,72 +226,13 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         if (isActive) {
-            windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
+            //HandleDrag(event);
 
-            UserInteraction& interaction = player.getInteraction();
-
+            //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
             if (!hud.ShouldDiscardInput()) {
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                HandleMouseButtonEvent(event);
 
-                if (event.type == sf::Event::MouseButtonPressed) {
-                    if (event.mouseButton.button == sf::Mouse::Left) {
-                        if (!hud.interact(map, windowMousePosition)) {
-                            if (interaction.getChosenID().empty()) {
-                                interaction.setStartMousePosition(fixedMousePosition);
-                                interaction.setSecondMousePosition(fixedMousePosition);
-
-                                interaction.setSelectionMode(true);
-                            }
-                        }
-                    }
-
-                    if (event.mouseButton.button == sf::Mouse::Right) {
-                        interaction.setSelectionMode(false);
-                        interaction.setChosenObject("");
-                        player.clearChosenWarriors();
-
-                        map.clearObjectInfo();
-                    }
-                }
-
-                if (event.type == sf::Event::MouseButtonReleased) {
-                    if (event.mouseButton.button == sf::Mouse::Left) {
-                        if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
-                            sf::FloatRect rect = interaction.getRect();
-
-                            player.chooseWarriorsUnderSelection(rect);
-                            interaction.setSelectionMode(false);
-                        }
-
-                        else if (!player.getChosenWarriors().empty()) {
-                            if (player.getChosenObject() != nullptr) {
-                                auto building = dynamic_cast<MapBuilding*>(player.getChosenObject());
-                                if (building != nullptr) {
-                                    if (building->getOwner() != &player) {
-                                        //player.giveGoToOrder(building->getLowestTile());
-                                        player.giveAttackOrder(building);
-                                    }
-                                }
-                            }
-
-                            //player.giveGoToOrder(player.getLowestTile());
-                            MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
-
-                            player.giveGoToOrder(clickedTile);
-                        }
-
-                        else player.interact();
-
-                        interaction.setSelectionMode(false);
-                    }
-
-                    if (event.mouseButton.button == sf::Mouse::Right) {
-                        MapObject *object = player.getChosenObject();
-                        if (object != nullptr && object->getType() != "cityHall") {
-                            interaction.setChosenObject(object->getType());
-                        }
-                    }
-                }
+                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));             
             }
         }
     }

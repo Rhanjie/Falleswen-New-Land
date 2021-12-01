@@ -4,6 +4,14 @@
 #include <SFML/Graphics.hpp>
 #include <cmath>
 
+enum BrushType
+{
+    BrushType_Single,
+    BrushType_Line,
+    BrushType_Wall,
+    BrushType_Rectangular,
+};
+
 class Map;
 class MapObject;
 class PlayerData;

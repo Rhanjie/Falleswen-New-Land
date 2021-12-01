@@ -112,6 +112,7 @@ void Map::generate() {
                 }
 
 #if 1
+                newHeight = 0.0f;
                 tiles.emplace_back((int)tiles.size(), id,
                     ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100);
                 if (id == "water") {

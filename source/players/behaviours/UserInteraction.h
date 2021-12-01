@@ -22,9 +22,12 @@ public:
     void setStartMousePosition(sf::Vector2f position);
     void setSecondMousePosition(sf::Vector2f position);
 
+    void HandleMouseEvent(const sf::Event& event, const sf::Vector2f &cursor_position);
+
     sf::FloatRect getRect();
     void updateSelectionRect();
     void renderSelectionRect(sf::RenderTarget& target) const;
+    void RenderBrush(sf::RenderTarget& target) const;
 
     sf::Sprite getChosenSprite() const;
 
@@ -41,6 +44,11 @@ private:
 
     bool selectionMode = false;
     bool isClicked = false;
+
+    sf::Vector2f CursorPosition;
+    sf::Vector2f BrushCenterPosition;
+    int32_t Dragging = false;
+    BrushType Brush = BrushType_Single;
 
     void setObjectInfo();
 };
