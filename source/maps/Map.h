@@ -69,6 +69,8 @@ public:
     void Write(ByteStream* stream) const;
     void Read(ByteStream* stream, Player &player);
     void Clear(void);
+
+    void UpdateFogState(FogState state, const sf::Vector2f &position, int32_t range);
 private:
     uint8_t NextTileTypeID = 0;
     std::map<std::string, uint8_t>TileTypeTable;
@@ -80,6 +82,9 @@ private:
 
     int firstIndex = 0;
     int lastIndex = 0;
+
+    float Timer = 0.0f;
+    int32_t FrameCount = 0;
 
     Size size = SMALL;
     Type type = CONTINENTS;

@@ -728,6 +728,46 @@ void Map::Clear(void)
     lastIndex = 0;
 }
 
+float DotProduct(sf::Vector2f A, sf::Vector2f B)
+{
+    float result = A.x * B.x + A.y * B.y;
+    return result;
+}
+
+float Distance(sf::Vector2f A, sf::Vector2f B)
+{
+    sf::Vector2f C = B - A;
+    float result = sqrtf(DotProduct(C, C));
+    return result;
+}
+
+void Map::UpdateFogState(FogState state, const sf::Vector2f& position, int32_t range)
+{
+    sf::Vector2i mid = getMapCoordsFromIndex(getTileIndex(position));
+    range /= 2;
+
+    sf::Vector2i min(mid - sf::Vector2i(range, range));
+    sf::Vector2i max(mid + sf::Vector2i(range, range));
+
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        for (int32_t x = min.x; x <= max.x; x++)
+        {
+            MapTile* tile = getTile(getIndexFromMapCoords(sf::Vector2i(x, y)));
+            if(tile && Distance((sf::Vector2f)mid,
+                    sf::Vector2f((float)x, (float)y)) < (float)range)
+            {
+                if (tile->Fog != FogState_Visible)
+                {
+                    tile->Fog = state;
+                }
+
+                tile->LastTimeVisited = FrameCount;
+            }
+        }
+    }
+}
+
 void Map::Read(ByteStream* stream, Player &player)
 {
     Clear();

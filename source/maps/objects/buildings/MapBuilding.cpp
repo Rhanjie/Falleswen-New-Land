@@ -14,6 +14,8 @@ MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, c
     else maxLevel = 1;
 
     this->setLevel(1);
+
+    mapHandle->UpdateFogState(FogState_Visible, position, 20);
 }
 
 void MapBuilding::registerForLua() {

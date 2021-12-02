@@ -6,6 +6,13 @@
 #include "../../utilities/graphics/Animation.h"
 #include "../../utilities/ByteStream.h"
 
+enum FogState
+{
+    FogState_Hidden,
+    FogState_Visited,
+    FogState_Visible,
+};
+
 class MapObject;
 class Human;
 class MapTile : public MapRenderedObject {
@@ -59,6 +66,10 @@ public:
     std::vector<Human*>& getHumans();
 
     void Write(ByteStream* stream) const;
+
+    // FOW
+    FogState Fog = FogState_Hidden;
+    uint64_t LastTimeVisited = 0;
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

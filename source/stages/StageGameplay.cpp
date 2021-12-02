@@ -85,12 +85,14 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
             interaction.setStartMousePosition(fixedMousePosition);
             interaction.setSecondMousePosition(fixedMousePosition);
 
-            //interaction.setSelectionMode(true);
+            interaction.setSelectionMode(true);
         }
 
         // Clear the selection on right click.
         if (event.mouseButton.button == sf::Mouse::Right)
         {
+            //map.UpdateFogState(FogState_Visited, fixedMousePosition, 10);
+
             interaction.setSelectionMode(false);
             interaction.setChosenObject("");
             player.clearChosenWarriors();

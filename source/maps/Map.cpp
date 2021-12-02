@@ -63,18 +63,60 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
+
+    Timer += DeltaTime::getDt();
+    if (Timer >= 1.0f / 60.0f)
+    {
+        FrameCount++;
+        Timer = 0.0f;
+    }
 }
 
 /**
  * Displaying the map
  * @param sf::RenderWindow window
  */
+sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result(
+        lerp(A.r, B.r, t),
+        lerp(A.g, B.g, t),
+        lerp(A.b, B.b, t),
+        lerp(A.a, B.a, t));
+    return result;
+}
+
 void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
-            window.draw(tiles[i]);
+
+            MapTile* tile = &tiles[i];
+            if (tile->Fog == FogState_Visible)
+            {
+                window.draw(tiles[i]);
+            }
+            else
+            if (tile->Fog == FogState_Hidden)
+            {
+                sf::Sprite sprite = tile->getSprite();
+                sprite.setColor(sf::Color::Black);
+                window.draw(sprite);
+            }
+            else
+            if (tile->Fog == FogState_Visited)
+            {
+                sf::Sprite sprite = tile->getSprite();
+                if (FrameCount > tile->LastTimeVisited)
+                {
+                    float t = ((float)(FrameCount - tile->LastTimeVisited)) / 100.0f;
+                    sprite.setColor(LerpColor(sprite.getColor(),
+                        sf::Color(0, 0, 0, 255), lerp(0.0f, 0.5f, t)));
+                }
+                
+                window.draw(sprite);
+            }
 
             MapObject* object = tiles[i].getObjectOnTile();
             if (object != nullptr && object->getLowestTile() == &tiles[i]) {
@@ -95,7 +137,10 @@ void Map::render(sf::RenderTarget &window) {
                     }
                 }
 
-                window.draw(*object);
+                if (tile->Fog != FogState_Hidden)
+                {
+                    window.draw(*object);
+                }
 
                 for (auto &human : humansAboveBuilding) {
                     window.draw(*human);
