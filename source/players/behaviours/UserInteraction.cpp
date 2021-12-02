@@ -310,6 +310,11 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
         // TODO(Arc) Add a way to specify brush type in a Lua script format.
 
+        if (id == "delete")
+        {
+            Brush = BrushType_Rectangular;
+        }
+
         if (id == "wall") // TODO(Arc) Switch to wall brush when wall was selected. Hard-coded for now.
         {
             Brush = BrushType_Wall;
