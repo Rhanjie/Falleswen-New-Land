@@ -496,7 +496,7 @@ void PlayerData::addBasicBuildings() {
     this->addNewBuilding("woodCamp");
     this->addNewBuilding("barracks");
     this->addNewBuilding("wall");
-    //this->addNewBuilding("farm_field");
+    this->addNewBuilding("farm_field");
 }
 
 void PlayerData::addNewBuilding(const std::string &type) {
