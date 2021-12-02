@@ -327,7 +327,8 @@ void UserInteraction::setChosenObject(const std::string& id) {
         }
         else
         {
-            Logger::error("Undefined brush type \"" + brush_type + "\" in " + chosenId + ".lua");
+            Logger::error("Undefined brush type \"(" + brush_type + ")\" found in " + chosenId + ".lua");
+            Logger::error("List of possible brush types: \"single\", \"rectangular\", \"wall\"");
         }
 
         if (id == "delete")
