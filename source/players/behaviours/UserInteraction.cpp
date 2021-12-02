@@ -98,7 +98,40 @@ static void Wall(sf::RenderTarget* target, sf::Vector2f from, sf::Vector2f to,
 static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
     Map& map, Player& player, UserInteraction* interaction)
 {
+    sf::Vector2i min = Get2DTileIndex(map, A);
+    sf::Vector2i max = Get2DTileIndex(map, B);
 
+    for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
+    {
+        for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
+        {
+            MapTile* tile = map.getTile(map.getIndexFromMapCoords(sf::Vector2i(x, y)));
+            if (tile)
+            {
+                if (target)
+                {
+                    DrawBrush(target, tile->getPosition(), tile->getObjectOnTile() == 0);
+                }
+
+                if (interaction)
+                {
+                    std::string ID = interaction->getChosenID();
+                    if (ID != "delete")
+                    {
+                        map.setObjectOnPosition(ID, player, tile->getPosition());
+                    }
+                    else
+                    {
+                        MapObject* object = tile->getObjectOnTile();
+                        if (object)
+                        {
+                            map.removeObject(object->getUniqueId());
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 UserInteraction::UserInteraction(Player* player, Map* map, Hud* hud)
@@ -215,11 +248,18 @@ bool UserInteraction::interact() {
         }
     }
 
-    if (Brush == BrushType_Wall &&
-        !chosenId.empty())
+    if (!chosenId.empty())
     {
-        Wall(0, BrushCenterPosition, CursorPosition, *map, *player, this);
-        
+        if (Brush == BrushType_Wall)
+        {
+            Wall(0, BrushCenterPosition, CursorPosition, *map, *player, this);
+
+        }
+
+        if (Brush == BrushType_Rectangular)
+        {
+            Rectangle(0, BrushCenterPosition, CursorPosition, *map, *player, this);
+        }
     }
 }
 
@@ -268,9 +308,8 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
         else chosenSprite.setTexture(ResourceManager::getTexture(chosenId));
 
-        //
+        // TODO(Arc) Add a way to specify brush type in a Lua script format.
 
-        
         if (id == "wall") // TODO(Arc) Switch to wall brush when wall was selected. Hard-coded for now.
         {
             Brush = BrushType_Wall;
@@ -339,6 +378,8 @@ void UserInteraction::updateSelectionRect() {
 void UserInteraction::renderSelectionRect(sf::RenderTarget& target) const{
     target.draw(selectionShape);
 }
+
+#include <algorithm> // min, max
 
 void UserInteraction::RenderBrush(sf::RenderTarget& target) const
 {
