@@ -294,6 +294,7 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
     if (!chosenId.empty()) {
         std::string type = "single";
+        std::string brush_type = "single";
 
         sol::state &lua = *ResourceManager::getInstance().getLuaHandle();
         if (lua[chosenId] != sol::nil) {
@@ -301,6 +302,8 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
             if (data["textureType"] != sol::nil)
                 type = data["textureType"];
+            
+            brush_type = data.get_or<std::string>("brushType", "single");
         }
 
         if (type == "multi" || type == "animation")
@@ -308,16 +311,28 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
         else chosenSprite.setTexture(ResourceManager::getTexture(chosenId));
 
-        // TODO(Arc) Add a way to specify brush type in a Lua script format.
+        if (brush_type == "single")
+        {
+            Brush = BrushType_Single;
+        }
+        else
+        if (brush_type == "rectangular")
+        {
+            Brush = BrushType_Rectangular;
+        }
+        else
+        if (brush_type == "wall")
+        {
+            Brush = BrushType_Wall;
+        }
+        else
+        {
+            Logger::error("Undefined brush type \"" + brush_type + "\" in " + chosenId + ".lua");
+        }
 
         if (id == "delete")
         {
             Brush = BrushType_Rectangular;
-        }
-
-        if (id == "wall") // TODO(Arc) Switch to wall brush when wall was selected. Hard-coded for now.
-        {
-            Brush = BrushType_Wall;
         }
     }
 }
