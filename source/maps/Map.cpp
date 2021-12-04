@@ -78,7 +78,7 @@ void Map::UpdateTimestamp(void)
  * Displaying the map
  * @param sf::RenderWindow window
  */
-sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
 {
     sf::Color result(
         lerp(A.r, B.r, t),
@@ -88,10 +88,10 @@ sf::Color LerpColor(sf::Color A, sf::Color B, float t)
     return result;
 }
 
-static void RenderSpriteLerpColor(sf::RenderTarget& target, sf::Sprite &sprite, sf::Color color, float t)
+static void FadeOut(sf::RenderTarget& target, sf::Sprite &sprite, float t)
 {
     sf::Color prev_color = sprite.getColor();
-    sprite.setColor(LerpColor(prev_color, color, t));
+    sprite.setColor(LerpColor(prev_color, sf::Color::Black, t));
     target.draw(sprite);
     sprite.setColor(prev_color);
 }
@@ -102,45 +102,59 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
         : 1.0f; // was never visited
 
-    RenderSpriteLerpColor(target, tile->getSprite(), sf::Color::Black, T);
+    FadeOut(target, tile->getSprite(), T);
 
-    // Render MapObject
-    MapObject* object = tile->getObjectOnTile();
-    if (object != nullptr && object->getLowestTile() == tile)
     {
-        humans_above_the_building.clear();
-
-        for (auto& tile : object->getTilesUnder())
+        MapObject* object = tile->getObjectOnTile();
+        if (object != nullptr && object->getLowestTile() == tile &&
+            tile->LastTimeVisited < Timestamp /* isn't obscured by fog of war */)
         {
-            for (auto& human : tile->getHumans())
+            // Render MapObject
+
+            humans_above_the_building.clear();
+
+            for (auto& tile : object->getTilesUnder())
             {
-                sf::Image image = object->getSprite().getTexture()->copyToImage();
-
-                auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40)
+                for (auto& human : tile->getHumans())
                 {
-                    humans_above_the_building.emplace_back(human);
-                }
+                    sf::Image image = object->getSprite().getTexture()->copyToImage();
 
-                else target.draw(*human);
+                    auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                    auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40)
+                    {
+                        humans_above_the_building.emplace_back(human);
+                    }
+
+                    else target.draw(*human);
+                }
+            }
+
+            FadeOut(target, object->getSprite(), T);
+
+            for (auto& human : humans_above_the_building)
+            {
+                target.draw(*human);
             }
         }
 
-        RenderSpriteLerpColor(target, object->getSprite(), sf::Color::Black, T);
-
-        for (auto& human : humans_above_the_building)
+        else
         {
-            target.draw(*human);
-        }
-    }
+            // Render LastKnownObjectState
 
-    else if (object == nullptr)
-    {
-        for (auto& human : tile->getHumans())
-        {
-            target.draw(*human);
+            if(tile->LastKnownMapObjectState.Valid)
+            {
+                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
+            }
+
+            if (!object)
+            {
+                for (auto& human : tile->getHumans())
+                {
+                    target.draw(*human);
+                }
+            }
         }
     }
 }

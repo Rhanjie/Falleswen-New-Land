@@ -784,6 +784,19 @@ void Map::RevealFog(const sf::Vector2f& position, int32_t range)
             if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
             {
                 tile->LastTimeVisited = Timestamp;
+
+                // Save data into LastKnowObjectState
+                MapObjectFoWState state = {};
+
+                MapObject* object = tile->getObjectOnTile();
+                if (object)
+                {
+                    state.Sprite = object->getSprite();
+                    state.Valid = true;
+                    // state.Health = object->getHealth();
+                }
+
+                tile->LastKnownMapObjectState = state;
             }
         }
     }

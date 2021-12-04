@@ -76,7 +76,7 @@ public:
     void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
     void RevealFog(const sf::Vector2f &position, int32_t range);
 private:
-    uint8_t NextTileTypeID = 0;
+    uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;
 
     std::vector<MapTile> tiles;

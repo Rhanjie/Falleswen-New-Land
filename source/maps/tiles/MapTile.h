@@ -6,12 +6,14 @@
 #include "../../utilities/graphics/Animation.h"
 #include "../../utilities/ByteStream.h"
 
-enum FogState
+struct MapObjectFoWState
 {
-    FogState_Hidden,
-    FogState_Visited,
-    FogState_Visible,
-    FogState_VisibleTemporary,
+    uint16_t Health;
+    int8_t Valid;
+    sf::Sprite Sprite;
+    
+    //uint8_t Type;
+    //std::string Type; // TODO store as uint8_t
 };
 
 class MapObject;
@@ -70,6 +72,7 @@ public:
 
     // FOW
     uint32_t LastTimeVisited = 0;
+    MapObjectFoWState LastKnownMapObjectState = {};
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
