@@ -64,12 +64,14 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
-    Timer += DeltaTime::getDt();
-    if (Timer >= 1.0f / 60.0f)
-    {
-        FrameCount++;
-        Timer = 0.0f;
-    }
+    UpdateTimestamp();
+}
+
+void Map::UpdateTimestamp(void)
+{
+    constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
+    Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() /
+        TimestampUpdateFrequency);
 }
 
 /**
@@ -86,72 +88,71 @@ sf::Color LerpColor(sf::Color A, sf::Color B, float t)
     return result;
 }
 
+static void RenderSpriteLerpColor(sf::RenderTarget& target, sf::Sprite &sprite, sf::Color color, float t)
+{
+    sf::Color prev_color = sprite.getColor();
+    sprite.setColor(LerpColor(prev_color, color, t));
+    target.draw(sprite);
+    sprite.setColor(prev_color);
+}
+
+void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
+{
+    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 0.5f,
+        ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
+        : 1.0f; // was never visited
+
+    RenderSpriteLerpColor(target, tile->getSprite(), sf::Color::Black, T);
+
+    // Render MapObject
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr && object->getLowestTile() == tile)
+    {
+        humans_above_the_building.clear();
+
+        for (auto& tile : object->getTilesUnder())
+        {
+            for (auto& human : tile->getHumans())
+            {
+                sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40)
+                {
+                    humans_above_the_building.emplace_back(human);
+                }
+
+                else target.draw(*human);
+            }
+        }
+
+        RenderSpriteLerpColor(target, object->getSprite(), sf::Color::Black, T);
+
+        for (auto& human : humans_above_the_building)
+        {
+            target.draw(*human);
+        }
+    }
+
+    else if (object == nullptr)
+    {
+        for (auto& human : tile->getHumans())
+        {
+            target.draw(*human);
+        }
+    }
+}
+
 void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
-    for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition())) {
-
-            MapTile* tile = &tiles[i];
-            if (tile->Fog == FogState_Visible)
-            {
-                window.draw(tiles[i]);
-            }
-            else
-            if (tile->Fog == FogState_Hidden)
-            {
-                sf::Sprite sprite = tile->getSprite();
-                sprite.setColor(sf::Color::Black);
-                window.draw(sprite);
-            }
-            else
-            if (tile->Fog == FogState_Visited)
-            {
-                sf::Sprite sprite = tile->getSprite();
-                if (FrameCount > tile->LastTimeVisited)
-                {
-                    float t = ((float)(FrameCount - tile->LastTimeVisited)) / 100.0f;
-                    sprite.setColor(LerpColor(sprite.getColor(),
-                        sf::Color(0, 0, 0, 255), lerp(0.0f, 0.5f, t)));
-                }
-                
-                window.draw(sprite);
-            }
-
-            MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i]) {
-                humansAboveBuilding.clear();
-
-                for (auto& tile : object->getTilesUnder()) {
-                    for (auto &human : tile->getHumans()) {
-                        sf::Image image = object->getSprite().getTexture()->copyToImage();
-
-                        auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                        auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                        if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
-                            humansAboveBuilding.emplace_back(human);
-                        }
-
-                        else window.draw(*human);
-                    }
-                }
-
-                if (tile->Fog != FogState_Hidden)
-                {
-                    window.draw(*object);
-                }
-
-                for (auto &human : humansAboveBuilding) {
-                    window.draw(*human);
-                }
-            }
-
-            else if (object == nullptr) {
-                for (auto& human : tiles[i].getHumans()) {
-                    window.draw(*human);
-                }
-            }
+    for (int i = firstIndex; i <= lastIndex; i++)
+    {
+        if (this->isObjectVisible(tiles[i].getPosition()))
+        {
+            RenderTile(window, tiles.data() + i, humansAboveBuilding);
         }
     }
 }

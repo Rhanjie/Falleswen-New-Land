@@ -50,6 +50,9 @@ public:
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
 
+    sf::Vector2i GetMapIndex2i(sf::Vector2f position);
+    MapTile* GetTile2i(sf::Vector2i position);
+
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
     MapObject* PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player);
@@ -70,7 +73,8 @@ public:
     void Read(ByteStream* stream, Player &player);
     void Clear(void);
 
-    void UpdateFogState(FogState state, const sf::Vector2f &position, int32_t range);
+    void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
+    void RevealFog(const sf::Vector2f &position, int32_t range);
 private:
     uint8_t NextTileTypeID = 0;
     std::map<std::string, uint8_t>TileTypeTable;
@@ -83,8 +87,9 @@ private:
     int firstIndex = 0;
     int lastIndex = 0;
 
-    float Timer = 0.0f;
-    int32_t FrameCount = 0;
+    void UpdateTimestamp(void);
+    int32_t Timestamp = 0;
+    static constexpr int32_t TileFadeOutFrameDuration = 100;
 
     Size size = SMALL;
     Type type = CONTINENTS;

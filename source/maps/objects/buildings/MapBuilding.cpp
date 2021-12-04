@@ -14,8 +14,6 @@ MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, c
     else maxLevel = 1;
 
     this->setLevel(1);
-
-    mapHandle->UpdateFogState(FogState_Visible, position, 20);
 }
 
 void MapBuilding::registerForLua() {
@@ -69,6 +67,8 @@ void MapBuilding::update(bool exactUpdate) {
 
     if (exactUpdate && animation != nullptr)
         animation->play();
+
+    mapHandle->RevealFog(getPosition(), 10);
 }
 
 MapBuilding::~MapBuilding() {

@@ -76,6 +76,7 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
 {
     UserInteraction& interaction = player.getInteraction();
     interaction.HandleMouseEvent(event, fixedMousePosition);
+    
     if (event.type == sf::Event::MouseButtonPressed)
     {
         // Setup that big rectangle that you select your units with.
@@ -256,6 +257,11 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
     centerTilePosition = Camera::getMapPosition(cameraCenter);
+
+    if (player.getInteraction().getChosenID() == "cityHall")
+    {
+        //map.RevealFog(fixedMousePosition, 20);
+    }
 
     float zoom = camera.getZoom();
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);

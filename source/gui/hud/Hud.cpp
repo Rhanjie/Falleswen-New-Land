@@ -161,6 +161,16 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.TextFormat(rect, "%i   ", playerData->getResource("stone"));
         imageRect.left = rect.left + 50;
 
+        rect.left += 45;
+        const char *build_type = "";
+#ifdef _DEBUG
+        build_type = "DEBUG";
+#else
+        build_type = "RELEASE";
+#endif
+
+        GUI.TextFormat(rect, "%s BUILD, FPS %i", build_type, DeltaTime::getFps());
+
         GUI.EndWindow();
     }
 

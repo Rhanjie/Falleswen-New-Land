@@ -11,6 +11,7 @@ enum FogState
     FogState_Hidden,
     FogState_Visited,
     FogState_Visible,
+    FogState_VisibleTemporary,
 };
 
 class MapObject;
@@ -68,8 +69,7 @@ public:
     void Write(ByteStream* stream) const;
 
     // FOW
-    FogState Fog = FogState_Hidden;
-    uint64_t LastTimeVisited = 0;
+    uint32_t LastTimeVisited = 0;
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

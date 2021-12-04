@@ -734,35 +734,56 @@ float DotProduct(sf::Vector2f A, sf::Vector2f B)
     return result;
 }
 
-float Distance(sf::Vector2f A, sf::Vector2f B)
+sf::Vector2i Map::GetMapIndex2i(sf::Vector2f position)
+{
+    sf::Vector2i result = getMapCoordsFromIndex(getTileIndex(position));
+    return result;
+}
+
+MapTile* Map::GetTile2i(sf::Vector2i position)
+{
+    MapTile* result = getTile(getIndexFromMapCoords(position));
+    return result;
+}
+
+// TODO move to utilities
+
+static float Distance(sf::Vector2f A, sf::Vector2f B)
 {
     sf::Vector2f C = B - A;
     float result = sqrtf(DotProduct(C, C));
     return result;
 }
 
-void Map::UpdateFogState(FogState state, const sf::Vector2f& position, int32_t range)
+static int32_t IsPointInsideACircle2i(sf::Vector2i point, sf::Vector2i mid, int32_t radius)
 {
-    sf::Vector2i mid = getMapCoordsFromIndex(getTileIndex(position));
-    range /= 2;
+    int32_t result = Distance((sf::Vector2f)mid,
+        sf::Vector2f((float)point.x, (float)point.y)) < (float)radius;
+    return result;
+}
 
-    sf::Vector2i min(mid - sf::Vector2i(range, range));
-    sf::Vector2i max(mid + sf::Vector2i(range, range));
+static sf::Vector2i V2i_s(int32_t scalar)
+{
+    sf::Vector2i result(scalar, scalar);
+    return result;
+}
+//
+
+void Map::RevealFog(const sf::Vector2f& position, int32_t range)
+{
+    sf::Vector2i center = GetMapIndex2i(position);
+
+    sf::Vector2i min(center - V2i_s(range));
+    sf::Vector2i max(center + V2i_s(range));
 
     for (int32_t y = min.y; y <= max.y; y++)
     {
         for (int32_t x = min.x; x <= max.x; x++)
         {
-            MapTile* tile = getTile(getIndexFromMapCoords(sf::Vector2i(x, y)));
-            if(tile && Distance((sf::Vector2f)mid,
-                    sf::Vector2f((float)x, (float)y)) < (float)range)
+            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
             {
-                if (tile->Fog != FogState_Visible)
-                {
-                    tile->Fog = state;
-                }
-
-                tile->LastTimeVisited = FrameCount;
+                tile->LastTimeVisited = Timestamp;
             }
         }
     }
