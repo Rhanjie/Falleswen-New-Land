@@ -15,6 +15,8 @@ wall = {
     moneyCost = 0,
     woodCost = 5,
     stoneCost = 2,
+    
+    brushType = "wall",
 
     init = function(building, owner)
 
