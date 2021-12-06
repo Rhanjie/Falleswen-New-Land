@@ -125,6 +125,7 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
                         MapObject* object = tile->getObjectOnTile();
                         if (object)
                         {
+                            tile->LastKnownMapObjectState = {};
                             map.removeObject(object->getUniqueId());
                         }
                     }
