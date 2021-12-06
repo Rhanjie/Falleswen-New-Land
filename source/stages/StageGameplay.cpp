@@ -77,23 +77,31 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
     UserInteraction& interaction = player.getInteraction();
     interaction.HandleMouseEvent(event, fixedMousePosition);
     
+    if (event.type == sf::Event::MouseMoved && IsDragging)
+    {
+        sf::Vector2f distance = fixedMousePosition - DragStartCursorPos;
+        float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
+        
+        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) &&
+            delta >= 50.0f)
+        {
+            // Open selection rectangle.
+            if (interaction.getChosenID().empty() && !interaction.isSelectionMode())
+            {
+                interaction.setStartMousePosition(DragStartCursorPos);
+                interaction.setSecondMousePosition(DragStartCursorPos);
+
+                interaction.setSelectionMode(true);
+            }
+
+        }
+    }
+
     if (event.type == sf::Event::MouseButtonPressed)
     {
-        // Setup that big rectangle that you select your units with.
-        if (event.mouseButton.button == sf::Mouse::Left &&
-            interaction.getChosenID().empty())
-        {
-            interaction.setStartMousePosition(fixedMousePosition);
-            interaction.setSecondMousePosition(fixedMousePosition);
-
-            interaction.setSelectionMode(true);
-        }
-
         // Clear the selection on right click.
         if (event.mouseButton.button == sf::Mouse::Right)
         {
-            //map.UpdateFogState(FogState_Visited, fixedMousePosition, 10);
-
             interaction.setSelectionMode(false);
             interaction.setChosenObject("");
             player.clearChosenWarriors();
@@ -154,7 +162,6 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
 void StageGameplay::HandleDrag(const sf::Event& event)
 {
     DragEnded = 0;
-    if (event.mouseButton.button == sf::Mouse::Right)
     {
         if (event.type == sf::Event::MouseButtonPressed)
         {
@@ -229,7 +236,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         if (isActive) {
-            //HandleDrag(event);
+            HandleDrag(event);
 
             //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
             if (!hud.ShouldDiscardInput()) {
