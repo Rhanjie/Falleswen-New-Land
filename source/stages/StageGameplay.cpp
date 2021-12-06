@@ -260,7 +260,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        //map.RevealFog(fixedMousePosition, 20);
+        map.RevealFog(fixedMousePosition, 5);
     }
 
     float zoom = camera.getZoom();

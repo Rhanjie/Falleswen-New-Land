@@ -837,7 +837,7 @@ void Map::Read(ByteStream* stream, Player &player)
             for (int32_t x = 0; x < sizeX; x++)
             {
                 uint8_t index = stream->ReadU8();
-                assert(index < tile_types.size());
+                assert(tile_types.find(index) != tile_types.end());
                 const std::string& type = tile_types[index];
                 uint8_t height = stream->ReadI32();
 
