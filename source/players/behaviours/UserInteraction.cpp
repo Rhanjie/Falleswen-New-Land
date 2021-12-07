@@ -38,7 +38,8 @@ static void DrawBrush(sf::RenderTarget* target, sf::Vector2f position, int32_t c
 
 static sf::Vector2i Get2DTileIndex(Map& map, sf::Vector2f point)
 {
-    sf::Vector2i result = map.getMapCoordsFromIndex(map.getTileIndex(point));
+    sf::Vector2i result = map.getMapCoordsFromIndex(map.getTile(point, Map::WHOLE)->getIndex());
+
     return result;
 }
 
@@ -50,16 +51,16 @@ static sf::Vector2i Line(sf::RenderTarget* target, int32_t count, int32_t x, int
     while (count--)
     {
         MapTile* tile = map.getTile(map.getIndexFromMapCoords(at));
-        int32_t can_be_build_on = !tile->getObjectOnTile();
+        int32_t CanBuild = tile->getState() == MapTile::NotCollision;
 
         if (target)
         {
-            DrawBrush(target, tile->getPosition(), can_be_build_on);
+            DrawBrush(target, tile->getPosition(), CanBuild);
         }
 
-        if (interaction /* && can_be_build_on*/)
+        if (interaction && CanBuild)
         {
-            map.setObjectOnPosition(interaction->getChosenID(), player, tile->getPosition());
+            map.setObjectOnTiledPosition(interaction->getChosenID(), player, at);
         }
 
         at.x += x;
@@ -89,7 +90,6 @@ static void Wall(sf::RenderTarget* target, sf::Vector2f from, sf::Vector2f to,
     }
     else
     {
-        
         Line(target, count.y, 0, sign.y, map, player, interaction,
         Line(target, count.x, sign.x, 0, map, player, interaction, A));
     }
@@ -108,17 +108,20 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
             MapTile* tile = map.getTile(map.getIndexFromMapCoords(sf::Vector2i(x, y)));
             if (tile)
             {
+                int32_t CanBuild = tile->getState() == MapTile::NotCollision;
+
                 if (target)
                 {
-                    DrawBrush(target, tile->getPosition(), tile->getObjectOnTile() == 0);
+                    DrawBrush(target, tile->getPosition(), CanBuild);
                 }
 
-                if (interaction)
+                if (interaction && CanBuild)
                 {
                     std::string ID = interaction->getChosenID();
                     if (ID != "delete")
                     {
-                        map.setObjectOnPosition(ID, player, tile->getPosition());
+                        map.setObjectOnTiledPosition(interaction->getChosenID(), player, sf::Vector2i(x, y));
+                        //map.setObjectOnPosition(ID, player, tile->getSurfaceCenter());
                     }
                     else
                     {
