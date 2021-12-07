@@ -41,6 +41,8 @@ void Logger::warning(const std::string& message, bool newLine) {
  * @param bool newLine
  */
 void Logger::error(const std::string& message, bool newLine) {
+    return; // TODO way to disable errors from the debug menu
+
     Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
 }
 

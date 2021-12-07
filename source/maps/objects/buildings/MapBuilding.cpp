@@ -48,6 +48,8 @@ void MapBuilding::init(Hud *hud) {
     }
 
     else Logger::warning("Not found method body in lua script");
+
+    mapHandle->RevealFogPermanent(getCenterPosition(), 10);
 }
 
 void MapBuilding::update(bool exactUpdate) {
@@ -68,7 +70,7 @@ void MapBuilding::update(bool exactUpdate) {
     if (exactUpdate && animation != nullptr)
         animation->play();
 
-    mapHandle->RevealFog(getCenterPosition(), 10);
+    //mapHandle->RevealFog(getCenterPosition(), 10);
 }
 
 MapBuilding::~MapBuilding() {
@@ -82,6 +84,7 @@ MapBuilding::~MapBuilding() {
 
 void MapBuilding::onDestroy() {
     isDeleted = true;
+    mapHandle->UpdateVisibilityGrid();
 
     if (onDestroyFunction) {
         auto result = onDestroyFunction(*this, owner);
@@ -232,6 +235,12 @@ std::string MapBuilding::getFurtherDesc() {
 
 PlayerData* MapBuilding::getOwner() {
     return owner;
+}
+
+int32_t MapBuilding::IsRemoved(void)
+{
+    int32_t result = isDeleted;
+    return result;
 }
 
 void MapBuilding::Write(ByteStream* stream) const

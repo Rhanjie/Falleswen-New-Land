@@ -6,6 +6,8 @@
 #include "../../utilities/graphics/Animation.h"
 #include "../../utilities/ByteStream.h"
 
+#define FOG_PERMANENT_TIMESTAMP 0xffffffff
+
 struct MapObjectFoWState
 {
     uint16_t Health;
