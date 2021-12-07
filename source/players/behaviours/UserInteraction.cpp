@@ -50,14 +50,14 @@ static sf::Vector2i Line(sf::RenderTarget* target, int32_t count, int32_t x, int
     while (count--)
     {
         MapTile* tile = map.getTile(map.getIndexFromMapCoords(at));
-        int32_t can_be_build_on = !tile->getObjectOnTile();
+        int32_t CanBuild = tile->getState() == MapTile::NotCollision;
 
         if (target)
         {
-            DrawBrush(target, tile->getPosition(), can_be_build_on);
+            DrawBrush(target, tile->getPosition(), CanBuild);
         }
 
-        if (interaction /* && can_be_build_on*/)
+        if (interaction && CanBuild)
         {
             map.setObjectOnPosition(interaction->getChosenID(), player, tile->getPosition());
         }
