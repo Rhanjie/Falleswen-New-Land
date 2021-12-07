@@ -12,8 +12,8 @@ barracks = {
     name = "Barracks",
     description = "In this building you can get new recruit to your army.",
     moneyCost = 0,
-    woodCost = 10,
-    stoneCost = 5,
+    woodCost = 105,
+    stoneCost = 0,
 
     init = function(building, owner)
     end,

@@ -12,7 +12,7 @@ woodCamp = {
     name = "Wood Camp",
     description = "A woodcutter's camp.\n",
     moneyCost = 0,
-    woodCost = 3,
+    woodCost = 15,
     stoneCost = 0,
     workerType = "woodcutter",
 
@@ -66,7 +66,7 @@ woodCamp = {
         local stockpileIndex = owner.cityHall.entranceTile.index
         local bringPlanks = TaskGoTo.new("Taking wood planks to the stockpile", worker, stockpileIndex, true, "walkWithStuff")
         bringPlanks:setBehaviourIfSuccess(function()
-            local woodAmount = math.random(5, 10)
+            local woodAmount = math.random(25, 30)
             owner:addResource("wood", woodAmount)
 
             hud:PushMessage("... gathered ... wood")
@@ -123,10 +123,6 @@ woodCamp = {
         --if UIButton(window, size, layout, "Add 50 stone", nil, nil, true) == 2 then
         --    owner:addResource("stone", 50)
         --end
-
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Add 50 stone", nil) then
-            owner:addResource("stone", 50)
-        end
     end,
 
     onDestroy = function(object, owner)
