@@ -199,9 +199,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
 
     auto lowestTile = player->getLowestTile();
     if (!chosenId.empty() && lowestTile != nullptr) {
-        position = sf::Vector2f(lowestTile->getPosition());
-        position.x += Map::TILE_WIDTH / 2.0f;
-        position.y += Map::TILE_HEIGHT / 2.0f;
+        position = sf::Vector2f(lowestTile->getSurfaceCenter());
         position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
         position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 

@@ -369,9 +369,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         return nullptr;
     }
 
-    sf::Vector2f position = owner.getLowestTile()->getPosition();
-    position.x += Map::TILE_WIDTH / 2.0f;
-    position.y += Map::TILE_HEIGHT / 2.0f;
+    sf::Vector2f position = owner.getLowestTile()->getSurfaceCenter();
 
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     std::string lowestTileType = owner.getLowestTile()->getType();
