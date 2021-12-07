@@ -267,7 +267,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        //map.RevealFog(fixedMousePosition, 20);
+        map.RevealFog(fixedMousePosition, 5);
     }
 
     float zoom = camera.getZoom();
@@ -294,7 +294,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 }
 
 void StageGameplay::renderSection() {
-    window->clear(sf::Color(0, 150, 255));
+    window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);
     window->draw(player);

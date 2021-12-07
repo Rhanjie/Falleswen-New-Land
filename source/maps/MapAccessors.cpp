@@ -369,9 +369,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         return nullptr;
     }
 
-    sf::Vector2f position = owner.getLowestTile()->getPosition();
-    position.x += Map::TILE_WIDTH / 2.0f;
-    position.y += Map::TILE_HEIGHT / 2.0f;
+    sf::Vector2f position = owner.getLowestTile()->getSurfaceCenter();
 
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     std::string lowestTileType = owner.getLowestTile()->getType();
@@ -467,7 +465,7 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t til
     MapTile* tile = getTile(tile_index);
     if (tile)
     {
-        sf::Vector2f position = tile->getPosition();
+        sf::Vector2f position = tile->getSurfaceCenter();
         // Read positionDiff from Lua
         {
             sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
@@ -901,7 +899,7 @@ void Map::Write(ByteStream* stream) const
             MapObject* object = it.second;
             stream->WriteString(it.first);
             stream->WriteString(object->getType());
-            stream->WriteI32(object->getTilesUnder().front()->getIndex());
+            stream->WriteI32(object->getLowestTile()->getIndex());
         }
     }
 }
