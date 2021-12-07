@@ -465,7 +465,7 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t til
     MapTile* tile = getTile(tile_index);
     if (tile)
     {
-        sf::Vector2f position = tile->getPosition();
+        sf::Vector2f position = tile->getSurfaceCenter();
         // Read positionDiff from Lua
         {
             sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
@@ -899,7 +899,7 @@ void Map::Write(ByteStream* stream) const
             MapObject* object = it.second;
             stream->WriteString(it.first);
             stream->WriteString(object->getType());
-            stream->WriteI32(object->getTilesUnder().front()->getIndex());
+            stream->WriteI32(object->getLowestTile()->getIndex());
         }
     }
 }
