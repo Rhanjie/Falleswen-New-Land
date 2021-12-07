@@ -75,6 +75,10 @@ public:
 
     void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
     void RevealFog(const sf::Vector2f &position, int32_t range);
+
+    void ClearPermanentFog(int32_t color = 0);
+    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+    void UpdateVisibilityGrid(void);
 private:
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;
@@ -95,6 +99,8 @@ private:
     Type type = CONTINENTS;
     ResourcesNum resourcesNum = LITTLE;
     int sizeX = 35, sizeY = 35;
+
+    Player* Owner = 0;
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;

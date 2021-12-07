@@ -169,7 +169,6 @@ void StageGameplay::HandleDrag(const sf::Event& event)
             DragStart = GetTileIndex(fixedMousePosition, &map);
             if (DragStart >= 0)
             {
-                printf("Dragging Start!!");
                 IsDragging = true;
                 DragStartCursorPos = fixedMousePosition;
             }
@@ -267,7 +266,8 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        map.RevealFog(fixedMousePosition, 5);
+        map.ClearPermanentFog();
+        map.RevealFogPermanent(fixedMousePosition, 10);
     }
 
     float zoom = camera.getZoom();

@@ -4,6 +4,7 @@
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud) {
+    Owner = player;
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -102,12 +103,17 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
         : 1.0f; // was never visited
 
+    if (tile->LastTimeVisited == FOG_PERMANENT_TIMESTAMP)
+    {
+        T = 0.0f;
+    }
+
     FadeOut(target, tile->getSprite(), T);
 
     {
         MapObject* object = tile->getObjectOnTile();
         if (object != nullptr && object->getLowestTile() == tile &&
-            tile->LastTimeVisited < Timestamp /* isn't obscured by fog of war */)
+            T < 1.0f /* isn't obscured by fog of war */)
         {
             // Render MapObject
 
@@ -143,7 +149,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         {
             // Render LastKnownObjectState
 
-            if(tile->LastKnownMapObjectState.Valid)
+            //if(tile->LastKnownMapObjectState.Valid)
             {
                 FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
             }

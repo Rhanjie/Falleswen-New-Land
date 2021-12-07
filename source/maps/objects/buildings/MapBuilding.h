@@ -40,6 +40,8 @@ public:
     MapTile* getEntranceTile();
     PlayerData* getOwner();
 
+    int32_t IsRemoved(void);
+
     int getHp();
 
     virtual void Write(ByteStream* stream) const;

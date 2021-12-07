@@ -779,7 +779,8 @@ void Map::RevealFog(const sf::Vector2f& position, int32_t range)
         for (int32_t x = min.x; x <= max.x; x++)
         {
             MapTile* tile = GetTile2i(sf::Vector2i(x, y));
-            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
+                tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP) // don't overwirte permanent fog
             {
                 tile->LastTimeVisited = Timestamp;
 
@@ -902,4 +903,66 @@ void Map::Write(ByteStream* stream) const
             stream->WriteI32(object->getLowestTile()->getIndex());
         }
     }
+}
+
+
+void Map::ClearPermanentFog(int32_t color)
+{
+    MapTile* data = tiles.data();
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        MapTile* tile = data + index;
+        if (tile->LastTimeVisited == FOG_PERMANENT_TIMESTAMP)
+        {
+            tile->LastTimeVisited = color;
+        }
+    }
+}
+
+void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
+{
+    sf::Vector2i center = GetMapIndex2i(position);
+
+    sf::Vector2i min(center - V2i_s(range));
+    sf::Vector2i max(center + V2i_s(range));
+
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        for (int32_t x = min.x; x <= max.x; x++)
+        {
+            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
+            {
+                tile->LastTimeVisited = FOG_PERMANENT_TIMESTAMP;
+            }
+        }
+    }
+}
+
+void Map::UpdateVisibilityGrid(void)
+{
+    sf::Clock clock;
+
+    // TODO some room for optimizations here:
+    // clearing the entire map most likely isn't needed.
+    // Some area around the removed building based on
+    // it's visibility range and a clearly defined maximum possible
+    // range should suffice.
+
+    ClearPermanentFog(Timestamp);
+
+    std::vector<std::string>&buildings = Owner->GetBuildings();
+    std::string* data = buildings.data();
+    for (int32_t index = 0; index < buildings.size(); index++)
+    {
+        std::string* ID = data + index;
+        MapBuilding* building = (MapBuilding *)getObject(*ID);
+        if (building && !building->IsRemoved())
+        {
+            RevealFogPermanent(building->getCenterPosition(), 10);
+        }
+    }
+
+    Logger::getInstance().info("Map: visibility grid updated in " +
+        std::to_string(clock.getElapsedTime().asSeconds()) + "s");
 }
