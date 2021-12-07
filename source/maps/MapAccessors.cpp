@@ -458,6 +458,46 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     return objects.find(uniqueId)->second;
 }
 
+MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &owner, sf::Vector2i tiledPosition) {
+    MapTile* tile = this->getTile(this->getIndexFromMapCoords(tiledPosition));
+
+    sf::Vector2f position = tile->getSurfaceCenter();
+
+    if (tile == nullptr)
+        return nullptr;
+
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    std::string tileType = tile->getType();
+
+    if (lua[tileType] != sol::nil) {
+        sol::table data = lua[tileType];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        objects.erase(object->getUniqueId());
+
+        tile->setObjectOnTile(nullptr);
+    }
+
+    std::vector<MapTile*>tilesContainer;
+    tilesContainer.emplace_back(tile);
+
+    auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+
+    std::string uniqueId = newId + std::to_string(objectIndex++);
+    this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    return objects.find(uniqueId)->second;
+}
+
 MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player)
 {
     MapObject* result = 0;
