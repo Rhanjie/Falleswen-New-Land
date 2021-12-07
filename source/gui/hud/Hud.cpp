@@ -108,14 +108,11 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     // TODO A way to set the size of an automatic layout element.
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
     {
-        GUI.Text(sf::FloatRect(20.0f, 2.5f, 0, 0), "DEBUG MODE ENABLED, PRESS [~] TO OPEN DEBUG MENU");
-
         float buttonWidth = 150.0f;
         float buttonHeight = 16.0f;
         float adv = 2.0f;
 
-        int buttonAmount = 2;
-        float centerX = windowSize.x / 2 - (buttonAmount + 1) * (buttonWidth + adv) / 2;
+        float centerX = 25.0f;//windowSize.x / 2 - (buttonAmount + 1) * (buttonWidth + adv) / 2;
 
         std::string windowNames[] = {"RESEARCH", "TERMINAL"};
 
@@ -124,53 +121,20 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
 
         centerX += buttonWidth + adv;
-
-        WindowIterator it = GUI.GetWindowList();
-        for (int32_t index = 0; index < it.count; index++)
-        {
-            Window *window = it.windows + index;
-
-            for (int i = 0; i < buttonAmount; i++) {
-                if(window->Name == windowNames[i]) {
-                    if (GUI.Button(centerX, 2, buttonWidth, buttonHeight, window->Name)) {
-                        window->Closed = !window->Closed;
-                    }
-
-                    centerX += buttonWidth + adv;
-                }
-            }
+        if (GUI.Button(centerX, 2, buttonWidth, buttonHeight, "RESEARCH")) {
+            GUI.ToggleWindow("RESEARCH");
         }
 
+        centerX += buttonWidth + adv;
         centerX += 20;
 
-        sf::FloatRect rect = sf::FloatRect(centerX, 2.5f, 0, 0);
-        sf::FloatRect imageRect = sf::FloatRect(centerX, 5, 15, 10);
+        ResourceIcon(&centerX, "money", playerData->getMoney());
+        ResourceIcon(&centerX, "wood", playerData->getResource("wood"));
+        ResourceIcon(&centerX, "stone", playerData->getResource("stone"));
+        ResourceIcon(&centerX, "food", playerData->getResource("food"));
+        ResourceIcon(&centerX, "people", playerData->getTotalPopulation(), playerData->getMaxPeople());
 
-        GUI.Image(imageRect, &ResourceManager::getTexture("iconResourceMoney"));
-        rect.left = imageRect.left + 20;
-        GUI.TextFormat(rect, "%i   ", playerData->getMoney());
-        imageRect.left = rect.left + 50;
-
-        GUI.Image(imageRect, &ResourceManager::getTexture("iconResourceWood"));
-        rect.left = imageRect.left + 20;
-        GUI.TextFormat(rect, "%i   ", playerData->getResource("wood"));
-        imageRect.left = rect.left + 50;
-
-        GUI.Image(imageRect, &ResourceManager::getTexture("iconResourceStone"));
-        rect.left = imageRect.left + 20;
-        GUI.TextFormat(rect, "%i   ", playerData->getResource("stone"));
-        imageRect.left = rect.left + 50;
-
-        rect.left += 45;
-        const char *build_type = "";
-#ifdef _DEBUG
-        build_type = "DEBUG";
-#else
-        build_type = "RELEASE";
-#endif
-
-        GUI.TextFormat(rect, "%s BUILD, FPS %i", build_type, DeltaTime::getFps());
-
+        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "Available Villagers: %i", playerData->getPeople());
         GUI.EndWindow();
     }
 
@@ -189,24 +153,20 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if(target)
+    float selectionWidth = 400;
+    float leftPadding = 60.0f;
+    if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(5.0f, windowSize.y - 100.0f, selectionWidth, 95.0f), Interface::WindowStyle::NoTitlebar))
     {
-        float selectionWidth = 400;
-        float leftPadding = 60.0f;
+        GUI.Image(sf::FloatRect(10.0f, 22.5f, 45.0f, 45.0f), target->getSprite().getTexture());
 
-        if (GUI.BeginWindow("SELECTION", sf::FloatRect(5.0f, windowSize.y - 100.0f, selectionWidth, 95.0f), Interface::WindowStyle::NoTitlebar))
-        {
-            GUI.Image(sf::FloatRect(10.0f, 22.5f, 45.0f, 45.0f), target->getSprite().getTexture());
+        GUI.Text(sf::FloatRect(leftPadding + 10.0f, 5.0f, 15.0f, 0.0f), target->getName().c_str());
+        GUI.Text(sf::FloatRect(leftPadding + 10.0f, 24.0f, 0.0f, 0.0f), target->getDesc().c_str());
 
-            GUI.Text(sf::FloatRect(leftPadding + 10.0f, 5.0f, 15.0f, 0.0f), target->getName().c_str());
-            GUI.Text(sf::FloatRect(leftPadding + 10.0f, 24.0f, 0.0f, 0.0f), target->getDesc().c_str());
+        GUI.BeginView(leftPadding + 10.0f, 45.0f, 290.0f, 45.0f, 0.0f);
+        target->drawUI(&GUI);
+        GUI.EndView();
 
-            GUI.BeginView(leftPadding + 10.0f, 45.0f, 290.0f, 45.0f, 0.0f);
-            target->drawUI(&GUI);
-            GUI.EndView();
-
-            GUI.EndWindow();
-        }
+        GUI.EndWindow();
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
@@ -465,4 +425,18 @@ int32_t Hud::ShouldDiscardInput()
 
 Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
     return menuButtonStatus;
+}
+
+void Hud::ResourceIcon(float* x, const char* icon_name, int32_t count, int32_t max_count)
+{
+    sf::FloatRect position(*x, 2.0f, 15.0f, 15.0f);
+    GUI.Image(position, &ResourceManager::getTexture(icon_name));
+    
+    position.left += position.width + 5.0f;
+
+    GUI.TextFormat(position, max_count > 0 ? "%i/%i" : "%i", count, max_count);
+    
+    position.left += position.width + 20.0f;
+
+    *x = position.left;
 }

@@ -68,7 +68,7 @@ void MapBuilding::update(bool exactUpdate) {
     if (exactUpdate && animation != nullptr)
         animation->play();
 
-    mapHandle->RevealFog(getPosition(), 10);
+    mapHandle->RevealFog(getCenterPosition(), 10);
 }
 
 MapBuilding::~MapBuilding() {
