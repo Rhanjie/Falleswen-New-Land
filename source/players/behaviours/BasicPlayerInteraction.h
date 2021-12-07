@@ -37,6 +37,7 @@ protected:
     int moneyCost = 0;
     int woodCost = 0;
     int stoneCost = 0;
+    int32_t hasWorker = 0;
 
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();

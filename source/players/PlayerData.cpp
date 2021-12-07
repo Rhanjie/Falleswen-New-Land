@@ -37,6 +37,7 @@ void PlayerData::registerForLua() {
             "addMoney", &PlayerData::addMoney,
             "addPeople", &PlayerData::addPeople,
             "addMaxPeople", &PlayerData::addMaxPeople,
+            "recruitVillager", & PlayerData::RecruitVillager,
             "modifyFoodConsuming", &PlayerData::modifyFoodConsuming,
             "modifyFoodConsumingInWinter", &PlayerData::modifyFoodConsumingInWinter
             //TODO: Register all properties and methods
@@ -52,13 +53,15 @@ void PlayerData::setInitialResources() {
     money = 0;
 
     //Building resources
-    resources["wood"] = 1000;
-    resources["stone"] = 1000;
+    resources["wood"] = 100;
+    resources["stone"] = 0;
 
     //Other resources
     resources["wheat"] = 0;
     resources["flour"] = 0;
     resources["food"] = 60;
+
+    maxPeople = 0;
 }
 
 void PlayerData::interact() {
@@ -143,50 +146,53 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building)
 }
 
 void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, const std::string& uniqueId) {
-    std::vector<MapTile*> tilesUnderSpawn;
+    if (RecruitUnit(10))
+    {
+        std::vector<MapTile*> tilesUnderSpawn;
 
-    if (cityHall == nullptr)
-        return;
+        if (cityHall == nullptr)
+            return;
 
-    MapTile* spawnTile = cityHall->getTilesUnder().front();
-    tilesUnderSpawn.emplace_back(spawnTile);
+        MapTile* spawnTile = cityHall->getTilesUnder().front();
+        tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
-    if (building != nullptr) {
-        //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
+        auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
+        if (building != nullptr) {
+            //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
 
-        auto marchOrder = new TaskGoTo("marchOrder", executor, building->getLowestTile()->getIndex(), true, "walk");
+            auto marchOrder = new TaskGoTo("marchOrder", executor, building->getLowestTile()->getIndex(), true, "walk");
 
-        marchOrder->setBehaviourIfSuccess([executor]() {
-            executor->finishCurrentTask();
-        });
+            marchOrder->setBehaviourIfSuccess([executor]() {
+                executor->finishCurrentTask();
+                });
 
-        marchOrder->setBehaviourIfFail([executor]() {
-            executor->finishCurrentTask();
+            marchOrder->setBehaviourIfFail([executor]() {
+                executor->finishCurrentTask();
 
+                executor->changeTask("marchOrder");
+                });
+
+            executor->defineTaskGoTo("marchOrder", *marchOrder);
             executor->changeTask("marchOrder");
-        });
 
-        executor->defineTaskGoTo("marchOrder", *marchOrder);
-        executor->changeTask("marchOrder");
+            //TODO: Add attack task
+            auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
 
-        //TODO: Add attack task
-        auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+            marchOrder->setBehaviourIfSuccess([executor]() {
+                executor->finishCurrentTask();
+                });
 
-        marchOrder->setBehaviourIfSuccess([executor]() {
-            executor->finishCurrentTask();
-        });
+            marchOrder->setBehaviourIfFail([executor]() {
+                executor->finishCurrentTask();
 
-        marchOrder->setBehaviourIfFail([executor]() {
-            executor->finishCurrentTask();
+                executor->changeTask("marchOrder");
+                });
 
-            executor->changeTask("marchOrder");
-        });
+            executor->defineTaskGather("attackOrder", *attackOrder);
+        }
 
-        executor->defineTaskGather("attackOrder", *attackOrder);
+        warriors[uniqueId] = executor;
     }
-
-    warriors[uniqueId] = executor;
 }
 
 void PlayerData::registerBasicTasks(Human* executor, int index) {
@@ -233,6 +239,40 @@ void PlayerData::addMaxPeople(int people) {
     this->maxPeople += people;
 }
 
+int32_t PlayerData::RecruitUnit(int32_t required_food)
+{
+    int32_t result = 0;
+
+    int32_t count = 1;
+    if (getTotalPopulation() + count <= maxPeople)
+    {
+        if (getResource("food") - required_food > 0)
+        {
+            result = true;
+            addResource("food", -required_food);
+        }
+        else
+        {
+            HudHandle->PushMessage("Insufficient amount of food!");
+        }
+    }
+    else
+    {
+        HudHandle->PushMessage("Population limit reached!");
+    }
+    return result;
+}
+
+int32_t PlayerData::RecruitVillager(void)
+{
+    int32_t result = RecruitUnit(10);
+    if(result)
+    {
+        this->people += 1;
+    }
+    return result;
+}
+
 sf::Color PlayerData::getColor() {
     return color;
 }
@@ -245,13 +285,19 @@ int PlayerData::getPeople() const {
     return people;
 }
 
+int PlayerData::getTotalPopulation() const
+{
+    int32_t result = getPeople() + humans.size() + warriors.size();
+    return result;
+}
+
 int PlayerData::getMaxPeople() const {
     return maxPeople;
 }
 
 int PlayerData::getResource(const std::string& id) {
     if (resources.find(id) == resources.end()) {
-        Logger::error("Resource with given id not found!");
+        Logger::error("Resource with given id (" + id + ") not found!");
 
         return -1;
     }

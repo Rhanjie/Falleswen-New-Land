@@ -34,6 +34,9 @@ public:
     void addPeople(int people);
     void addMaxPeople(int people);
 
+    int32_t RecruitUnit(int32_t required_food);
+    int32_t RecruitVillager(void);
+
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
 
@@ -61,6 +64,7 @@ public:
     sf::Color getColor();
     int getMoney() const;
     int getPeople() const;
+    int getTotalPopulation() const;
     int getMaxPeople() const;
 
     MapBuilding* getCityHall();
