@@ -135,6 +135,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         ResourceIcon(&centerX, "people", playerData->getTotalPopulation(), playerData->getMaxPeople());
 
         GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "Available Villagers: %i", playerData->getPeople());
+        centerX = windowSize.x - 100.0f;
+        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "FPS %i", DeltaTime::getFps());
+
         GUI.EndWindow();
     }
 

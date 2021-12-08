@@ -84,7 +84,7 @@ void Human::update(bool exactUpdate) {
     if (exactUpdate)
         animation->play();
 
-    mapHandle->RevealFog(getPosition(), 4);
+    mapHandle->RevealFog(getCenterPosition(), 4);
 }
 
 void Human::setAnimation(const std::string &id) {

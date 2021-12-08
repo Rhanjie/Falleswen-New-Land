@@ -786,6 +786,9 @@ MapTile* Map::GetTile2i(sf::Vector2i position)
 
 // TODO move to utilities
 
+
+#include <intrin.h>
+
 static float Distance(sf::Vector2f A, sf::Vector2f B)
 {
     sf::Vector2f C = B - A;
@@ -807,36 +810,89 @@ static sf::Vector2i V2i_s(int32_t scalar)
 }
 //
 
-void Map::RevealFog(const sf::Vector2f& position, int32_t range)
+struct Vector128
+{
+    __m128 X;
+    __m128 Y;
+
+    inline void mm_load_ps1(float x, float y);
+};
+
+inline void Vector128::mm_load_ps1(float x, float y)
+{
+    X = _mm_load_ps1(&x);
+    Y = _mm_load_ps1(&y);
+}
+
+
+inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, int32_t y, int32_t offset)
+{
+    if (*(mask + offset))
+    {
+        int32_t index = ((y * sizeX) + x) + offset;
+        MapTile* tile = (tiles.data() + index);
+        if (tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP)
+        {
+            tile->LastTimeVisited = Timestamp;
+        }
+    }
+}
+
+#include <algorithm>
+
+void Map::RevealFog(const sf::Vector2f& position, float range)
 {
     sf::Vector2i center = GetMapIndex2i(position);
 
-    sf::Vector2i min(center - V2i_s(range));
-    sf::Vector2i max(center + V2i_s(range));
+    sf::Vector2i min(center - V2i_s((int32_t)range));
+    sf::Vector2i max(center + V2i_s((int32_t)range));
+    
+    // clamp to map's edges
+    min.x = std::max(min.x, 0);
+    min.y = std::max(min.y, 0);
+    max.x = std::min(max.x, sizeX);
+    max.y = std::min(max.y, sizeY);
 
+    MapTile* tile_data = tiles.data();
+    __m128 radius = _mm_load_ps1(&range);
+
+    Vector128 A, B, C; 
+    A.mm_load_ps1((float)center.x, (float)center.y);
+    
     for (int32_t y = min.y; y <= max.y; y++)
     {
-        for (int32_t x = min.x; x <= max.x; x++)
+        float y_float = (float)y;
+        B.Y = _mm_load_ps1(&y_float);
+
+        for (int32_t x = min.x; x <= max.x; x += 4)
         {
-            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
-            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
-                tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP) // don't overwirte permanent fog
-            {
-                tile->LastTimeVisited = Timestamp;
+            float values[4] = {
+                float(x + 0),
+                float(x + 1),
+                float(x + 2),
+                float(x + 3)};
 
-                // Save data into LastKnowObjectState
-                MapObjectFoWState state = {};
+            B.X = _mm_load_ps(values);
+            
+            // B - A
 
-                MapObject* object = tile->getObjectOnTile();
-                if (object)
-                {
-                    state.Sprite = object->getSprite();
-                    state.Valid = true;
-                    // state.Health = object->getHealth();
-                }
+            C.X = _mm_sub_ps(B.X, A.X);
+            C.Y = _mm_sub_ps(B.Y, A.Y);
 
-                tile->LastKnownMapObjectState = state;
-            }
+            // sqrtf(dot())
+            __m128 dot = _mm_sqrt_ps(_mm_add_ps(
+                _mm_mul_ps(C.X, C.X), _mm_mul_ps(C.Y, C.Y)));
+            
+            // cmp
+            dot = _mm_cmple_ps(dot, radius);
+
+            int32_t mask[4];
+            _mm_store_ps((float *)mask, dot);
+
+            UpdateTimestampForTile(mask, 0, x, y, 0);
+            UpdateTimestampForTile(mask, 0, x, y, 2);
+            UpdateTimestampForTile(mask, 0, x, y, 1);
+            UpdateTimestampForTile(mask, 0, x, y, 3);
         }
     }
 }

@@ -83,15 +83,16 @@ static void Wall(sf::RenderTarget* target, sf::Vector2f from, sf::Vector2f to,
     count.x = abs(count.x);
     count.y = abs(count.y);
 
-    if (count.x <= count.y)
-    {
-        Line(target, count.x, sign.x, 0, map, player, interaction,
-        Line(target, count.y, 0, sign.y, map, player, interaction, A));
-    }
-    else
+    
+    if (count.x > count.y)
     {
         Line(target, count.y, 0, sign.y, map, player, interaction,
         Line(target, count.x, sign.x, 0, map, player, interaction, A));
+    }
+    else
+    {
+        Line(target, count.x, sign.x, 0, map, player, interaction,
+        Line(target, count.y, 0, sign.y, map, player, interaction, A));
     }
 }
 
@@ -115,22 +116,20 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
                     DrawBrush(target, tile->getPosition(), CanBuild);
                 }
 
-                if (interaction && CanBuild)
+                if (interaction)
                 {
+                    MapObject* object = tile->getObjectOnTile();
                     std::string ID = interaction->getChosenID();
-                    if (ID != "delete")
+                    if (ID != "delete" && CanBuild && !object)
                     {
                         map.setObjectOnTiledPosition(interaction->getChosenID(), player, sf::Vector2i(x, y));
                         //map.setObjectOnPosition(ID, player, tile->getSurfaceCenter());
                     }
                     else
+                    if (object)
                     {
-                        MapObject* object = tile->getObjectOnTile();
-                        if (object)
-                        {
-                            tile->LastKnownMapObjectState = {};
-                            map.removeObject(object->getUniqueId());
-                        }
+                        tile->LastKnownMapObjectState = {};
+                        map.removeObject(object->getUniqueId());
                     }
                 }
             }
