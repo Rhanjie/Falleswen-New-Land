@@ -75,12 +75,14 @@ public:
     void Clear(void);
 
     void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
-    void RevealFog(const sf::Vector2f &position, int32_t range);
+    void RevealFog(const sf::Vector2f &position, float range);
 
     void ClearPermanentFog(int32_t color = 0);
     void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
     void UpdateVisibilityGrid(void);
 private:
+    inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
+
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;
 

@@ -53,7 +53,7 @@ void PlayerData::setInitialResources() {
     money = 0;
 
     //Building resources
-    resources["wood"] = 100;
+    resources["wood"] = 500;
     resources["stone"] = 0;
 
     //Other resources
@@ -146,7 +146,7 @@ void PlayerData::addWarrior(const std::string& type, MapBuilding* building)
 }
 
 void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, const std::string& uniqueId) {
-    if (RecruitUnit(10))
+    //if (RecruitUnit(10))
     {
         std::vector<MapTile*> tilesUnderSpawn;
 
