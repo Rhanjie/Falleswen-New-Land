@@ -94,7 +94,7 @@ private:
 
     void UpdateTimestamp(void);
     int32_t Timestamp = 0;
-    static constexpr int32_t TileFadeOutFrameDuration = 100;
+    static constexpr int32_t TileFadeOutFrameDuration = 50;
 
     Size size = SMALL;
     Type type = CONTINENTS;
