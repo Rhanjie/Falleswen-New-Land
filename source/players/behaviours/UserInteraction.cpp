@@ -96,12 +96,12 @@ static void Wall(sf::RenderTarget* target, sf::Vector2f from, sf::Vector2f to,
     
     if (count.x > count.y)
     {
-        Line(target, count.y, 0, sign.y, map, player, interaction,
+        Line(target, count.y + 1, 0, sign.y, map, player, interaction,
         Line(target, count.x, sign.x, 0, map, player, interaction, A));
     }
     else
     {
-        Line(target, count.x, sign.x, 0, map, player, interaction,
+        Line(target, count.x + 1, sign.x, 0, map, player, interaction,
         Line(target, count.y, 0, sign.y, map, player, interaction, A));
     }
 }
