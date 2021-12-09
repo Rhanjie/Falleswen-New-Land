@@ -51,16 +51,26 @@ static sf::Vector2i Line(sf::RenderTarget* target, int32_t count, int32_t x, int
     while (count--)
     {
         MapTile* tile = map.getTile(map.getIndexFromMapCoords(at));
-        int32_t CanBuild = tile->getState() == MapTile::NotCollision;
-
-        if (target)
+        if (tile)
         {
-            DrawBrush(target, tile->getPosition(), CanBuild);
-        }
+            MapObject* object = tile->getObjectOnTile();
+            int32_t canBuild = tile->getState() == MapTile::NotCollision && (object == nullptr || !object->getBuildBlock());
 
-        if (interaction && CanBuild)
-        {
-            map.setObjectOnTiledPosition(interaction->getChosenID(), player, at);
+            if (target)
+            {
+                DrawBrush(target, tile->getPosition(), canBuild);
+            }
+
+            if (interaction)
+            {
+                std::string chosenID = interaction->getChosenID();
+                int32_t isNotSameObject = object == nullptr || (object->getType() != chosenID);
+
+                if (canBuild)
+                {
+                    map.setObjectOnTiledPosition(chosenID, player, at);
+                }
+            }
         }
 
         at.x += x;
@@ -102,6 +112,10 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
     sf::Vector2i min = Get2DTileIndex(map, A);
     sf::Vector2i max = Get2DTileIndex(map, B);
 
+    int width = std::max(min.x, max.x) - std::min(min.x, max.x);
+    int height = std::max(min.y, max.y) - std::min(min.y, max.y);
+    bool isChosenSingleTile = (width == 1 && height == 1);
+
     for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
     {
         for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
@@ -109,24 +123,30 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
             MapTile* tile = map.getTile(map.getIndexFromMapCoords(sf::Vector2i(x, y)));
             if (tile)
             {
-                int32_t CanBuild = tile->getState() == MapTile::NotCollision;
+                MapObject* object = tile->getObjectOnTile();
+                int32_t canBuild = tile->getState() == MapTile::NotCollision && (object == nullptr || !object->getBuildBlock());
 
                 if (target)
                 {
-                    DrawBrush(target, tile->getPosition(), CanBuild);
+                    DrawBrush(target, tile->getPosition(), canBuild);
                 }
 
                 if (interaction)
                 {
-                    MapObject* object = tile->getObjectOnTile();
-                    std::string ID = interaction->getChosenID();
-                    if (ID != "delete" && CanBuild && !object)
+                    std::string chosenID = interaction->getChosenID();
+                    int32_t isNotSameObject = object == nullptr || (object->getType() != chosenID);
+
+                    MapBuilding* building = dynamic_cast<MapBuilding*>(object);
+
+                    bool canRemoveBuilding = isChosenSingleTile && building != nullptr && building->getOwner() == &player;
+
+                    if (chosenID != "delete" && isNotSameObject && canBuild)
                     {
-                        map.setObjectOnTiledPosition(interaction->getChosenID(), player, sf::Vector2i(x, y));
-                        //map.setObjectOnPosition(ID, player, tile->getSurfaceCenter());
+                        map.setObjectOnTiledPosition(chosenID, player, sf::Vector2i(x, y));
                     }
-                    else
-                    if (object)
+
+
+                    else if (object && isNotSameObject && (canBuild || canRemoveBuilding))
                     {
                         tile->LastKnownMapObjectState = {};
                         map.removeObject(object->getUniqueId());

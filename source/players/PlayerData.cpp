@@ -53,13 +53,13 @@ void PlayerData::setInitialResources() {
     money = 0;
 
     //Building resources
-    resources["wood"] = 500;
-    resources["stone"] = 0;
+    resources["wood"] = 10000;
+    resources["stone"] = 10000;
 
     //Other resources
-    resources["wheat"] = 0;
-    resources["flour"] = 0;
-    resources["food"] = 60;
+    resources["wheat"] = 10000;
+    resources["flour"] = 10000;
+    resources["food"] = 10000;
 
     maxPeople = 0;
 }
@@ -542,7 +542,7 @@ void PlayerData::addBasicBuildings() {
     this->addNewBuilding("woodCamp");
     this->addNewBuilding("barracks");
     this->addNewBuilding("wall");
-    this->addNewBuilding("farm_field");
+    this->addNewBuilding("farmland");
 }
 
 void PlayerData::addNewBuilding(const std::string &type) {
