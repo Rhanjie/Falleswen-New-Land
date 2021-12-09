@@ -10,10 +10,37 @@ static int32_t iSignf(float value)
     return result;
 }
 
+static double GetElapsedTime(void)
+{
+    double result = DeltaTime::GetElapsedTime();
+    return result;
+}
+
+static float GetElapsedTimeF(void)
+{
+    float result = (float)GetElapsedTime();
+    return result;
+}
+
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result(
+        lerp(A.r, B.r, t),
+        lerp(A.g, B.g, t),
+        lerp(A.b, B.b, t),
+        lerp(A.a, B.a, t));
+    return result;
+}
+
+static sf::Color Blink(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
+    return result;
+}
+
 static void DrawBrush(sf::RenderTarget* target, sf::Vector2f position, int32_t can_be_build_on)
 {
     static ExTexture* BrushTexture = 0;
-    static sf::Clock clock;
 
     if (!BrushTexture)
     {
@@ -26,11 +53,8 @@ static void DrawBrush(sf::RenderTarget* target, sf::Vector2f position, int32_t c
 
     if (can_be_build_on)
     {
-        //TODO: Simplify the abomination
-        uint8_t value = (uint8_t)floorf(fmodf(sin(fmodf(clock.getElapsedTime().asSeconds(), 1.0f) * M_PI), 1.0f) * 255); // blink
-
-
-        sprite.setColor(sf::Color(value, value, value, 150));
+        sprite.setColor(Blink(sf::Color::Green, sf::Color::Magenta,
+            fmodf(GetElapsedTimeF(), 1.0f))); //sf::Color(value, value, value, 150));
     }
     else
     {
