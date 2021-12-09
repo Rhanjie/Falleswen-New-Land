@@ -2,6 +2,7 @@
 #include "../../maps/Map.h"
 #include "../Player.h"
 #include "../../gui/hud/Hud.h"
+#define M_PI 3.14159265358979323846
 
 static int32_t iSignf(float value)
 {
@@ -25,8 +26,11 @@ static void DrawBrush(sf::RenderTarget* target, sf::Vector2f position, int32_t c
 
     if (can_be_build_on)
     {
-        uint8_t value = (uint8_t)floorf(fmodf(clock.getElapsedTime().asSeconds(), 1.0f) * 255.0f); // blink
-        sprite.setColor(sf::Color(value, 0, value, 150));
+        //TODO: Simplify the abomination
+        uint8_t value = (uint8_t)floorf(fmodf(sin(fmodf(clock.getElapsedTime().asSeconds(), 1.0f) * M_PI), 1.0f) * 255); // blink
+
+
+        sprite.setColor(sf::Color(value, value, value, 150));
     }
     else
     {
