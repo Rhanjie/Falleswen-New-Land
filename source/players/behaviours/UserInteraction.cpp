@@ -118,7 +118,7 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
 
     int width = std::max(min.x, max.x) - std::min(min.x, max.x);
     int height = std::max(min.y, max.y) - std::min(min.y, max.y);
-    bool isChosenSingleTile = (width == 1 && height == 1);
+    bool isChosenSingleTile = (width == 0 && height == 0);
 
     for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
     {
