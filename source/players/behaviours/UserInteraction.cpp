@@ -54,7 +54,7 @@ static sf::Vector2i Line(sf::RenderTarget* target, int32_t count, int32_t x, int
         if (tile)
         {
             MapObject* object = tile->getObjectOnTile();
-            int32_t canBuild = tile->getState() == MapTile::NotCollision && (object == nullptr || !object->getBuildBlock());
+            int32_t canBuild = tile->getState() == MapTile::NotCollision && tile->LastTimeVisited != 0 && (object == nullptr || !object->getBuildBlock());
 
             if (target)
             {
@@ -124,7 +124,7 @@ static void Rectangle(sf::RenderTarget* target, sf::Vector2f A, sf::Vector2f B,
             if (tile)
             {
                 MapObject* object = tile->getObjectOnTile();
-                int32_t canBuild = tile->getState() == MapTile::NotCollision && (object == nullptr || !object->getBuildBlock());
+                int32_t canBuild = tile->getState() == MapTile::NotCollision && tile->LastTimeVisited != 0 && (object == nullptr || !object->getBuildBlock());
 
                 if (target)
                 {
