@@ -304,3 +304,14 @@ void MapTile::Write(ByteStream* stream) const
     stream->WriteU8(TileType);
     stream->WriteI32(height);
 }
+
+int32_t MapTile::CanBuild(void)
+{
+    MapObject* object = getObjectOnTile();
+
+    int32_t result =
+        state == MapTile::NotCollision &&
+        LastTimeVisited != FOG_TIMESTAMP_OBSCURED &&
+        (!object || !object->getBuildBlock());
+    return result;
+}
