@@ -53,8 +53,11 @@ static void DrawBrush(sf::RenderTarget* target, sf::Vector2f position, int32_t c
 
     if (can_be_build_on)
     {
-        sprite.setColor(Blink(sf::Color::Green, sf::Color::Magenta,
-            fmodf(GetElapsedTimeF(), 1.0f))); //sf::Color(value, value, value, 150));
+        sprite.setColor(Blink(
+            sf::Color(150, 150, 150, 70),
+            sf::Color(200, 200, 200, 160),
+            fmodf(GetElapsedTimeF(), 3.0f))
+        );
     }
     else
     {
