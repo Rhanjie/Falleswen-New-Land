@@ -51,7 +51,7 @@ public:
     MapObject* getObject(const std::string& id);
 
     sf::Vector2i GetMapIndex2i(sf::Vector2f position);
-    MapTile* GetTile2i(sf::Vector2i position);
+    MapTile* GetTile(sf::Vector2i position);
 
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
@@ -75,11 +75,16 @@ public:
     void Clear(void);
 
     void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
-    void RevealFog(const sf::Vector2f &position, float range);
 
+    // FOW
+    void RevealFog(const sf::Vector2f& position, float range);
+    void ClearFog(int32_t color = 0);
     void ClearPermanentFog(int32_t color = 0);
     void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
     void UpdateVisibilityGrid(void);
+
+    float DimTileAlpha = 0.5f;
+
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
 

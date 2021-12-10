@@ -2,6 +2,8 @@
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
 
+#include "../utilities/utilities.h"
+
 /* ---------------- [MAP TILES] ---------------- */
 
 /**
@@ -778,7 +780,7 @@ sf::Vector2i Map::GetMapIndex2i(sf::Vector2f position)
     return result;
 }
 
-MapTile* Map::GetTile2i(sf::Vector2i position)
+MapTile* Map::GetTile(sf::Vector2i position)
 {
     MapTile* result = getTile(getIndexFromMapCoords(position));
     return result;
@@ -786,15 +788,6 @@ MapTile* Map::GetTile2i(sf::Vector2i position)
 
 // TODO move to utilities
 
-
-#include <intrin.h>
-
-static float Distance(sf::Vector2f A, sf::Vector2f B)
-{
-    sf::Vector2f C = B - A;
-    float result = sqrtf(DotProduct(C, C));
-    return result;
-}
 
 static int32_t IsPointInsideACircle2i(sf::Vector2i point, sf::Vector2i mid, int32_t radius)
 {
@@ -810,6 +803,24 @@ static sf::Vector2i V2i_s(int32_t scalar)
 }
 //
 
+
+inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, int32_t y, int32_t offset)
+{
+    if (*(mask + offset))
+    {
+        int32_t index = ((y * sizeX) + x) + offset;
+        MapTile* tile = (tiles.data() + index);
+        if (tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT)
+        {
+            tile->LastTimeVisited = Timestamp;
+        }
+    }
+}
+
+#include <algorithm>
+
+#ifdef _MSC_VER 
+#include <intrin.h>
 struct Vector128
 {
     __m128 X;
@@ -823,22 +834,7 @@ inline void Vector128::mm_load_ps1(float x, float y)
     X = _mm_load_ps1(&x);
     Y = _mm_load_ps1(&y);
 }
-
-
-inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, int32_t y, int32_t offset)
-{
-    if (*(mask + offset))
-    {
-        int32_t index = ((y * sizeX) + x) + offset;
-        MapTile* tile = (tiles.data() + index);
-        if (tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP)
-        {
-            tile->LastTimeVisited = Timestamp;
-        }
-    }
-}
-
-#include <algorithm>
+#endif
 
 void Map::RevealFog(const sf::Vector2f& position, float range)
 {
@@ -853,6 +849,7 @@ void Map::RevealFog(const sf::Vector2f& position, float range)
     max.x = std::min(max.x, sizeX);
     max.y = std::min(max.y, sizeY);
 
+#ifdef _MSC_VER
     MapTile* tile_data = tiles.data();
     __m128 radius = _mm_load_ps1(&range);
 
@@ -895,6 +892,33 @@ void Map::RevealFog(const sf::Vector2f& position, float range)
             UpdateTimestampForTile(mask, 0, x, y, 3);
         }
     }
+#else
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        for (int32_t x = min.x; x <= max.x; x++)
+        {
+            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
+                tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP) // don't overwirte permanent fog
+            {
+                tile->LastTimeVisited = Timestamp;
+
+                // Save data into LastKnowObjectState
+                MapObjectFoWState state = {};
+
+                MapObject* object = tile->getObjectOnTile();
+                if (object)
+                {
+                    state.Sprite = object->getSprite();
+                    state.Valid = true;
+                    // state.Health = object->getHealth();
+                }
+
+                tile->LastKnownMapObjectState = state;
+            }
+        }
+    }
+#endif
 }
 
 void Map::Read(ByteStream* stream, Player &player)
@@ -1002,13 +1026,23 @@ void Map::Write(ByteStream* stream) const
 }
 
 
+void Map::ClearFog(int32_t color)
+{
+    MapTile* data = tiles.data();
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        MapTile* tile = data + index;
+        tile->LastTimeVisited = color;
+    }
+}
+
 void Map::ClearPermanentFog(int32_t color)
 {
     MapTile* data = tiles.data();
     for (int32_t index = 0; index < tiles.size(); index++)
     {
         MapTile* tile = data + index;
-        if (tile->LastTimeVisited == FOG_PERMANENT_TIMESTAMP)
+        if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
         {
             tile->LastTimeVisited = color;
         }
@@ -1026,10 +1060,10 @@ void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
     {
         for (int32_t x = min.x; x <= max.x; x++)
         {
-            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
+            MapTile* tile = GetTile(sf::Vector2i(x, y));
             if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
             {
-                tile->LastTimeVisited = FOG_PERMANENT_TIMESTAMP;
+                tile->LastTimeVisited = FOG_TIMESTAMP_PERMANENT;
             }
         }
     }
