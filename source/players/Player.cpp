@@ -44,7 +44,7 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     }
     else
     {
-        interaction.RenderBrush(target);
+        ((UserInteraction *)&interaction)->RenderBrush(target);
     }
 }
 

@@ -99,11 +99,11 @@ static void FadeOut(sf::RenderTarget& target, sf::Sprite &sprite, float t)
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
 {
-    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 0.5f,
+    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
         ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
         : 1.0f; // was never visited
 
-    if (tile->LastTimeVisited == FOG_PERMANENT_TIMESTAMP)
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
     {
         T = 0.0f;
     }

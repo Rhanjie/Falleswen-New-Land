@@ -6,10 +6,20 @@
 
 enum BrushType
 {
-    BrushType_Single,
+    BrushType_Singular,
     BrushType_Line,
-    BrushType_Wall,
+    BrushType_Linear,
     BrushType_Rectangular,
+    BrushType_Circural,
+};
+
+enum BrushOperation
+{
+    BrushOp_None,
+    BrushOp_Render,
+    BrushOp_Place,
+    BrushOp_Remove,
+    BrushOp_Flatten,
 };
 
 class Map;

@@ -264,11 +264,15 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
     centerTilePosition = Camera::getMapPosition(cameraCenter);
 
+    // Fog
+    map.DimTileAlpha = player.getCityHall() ? 0.5f : 0.0f;
+
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        map.ClearPermanentFog();
-        map.RevealFogPermanent(fixedMousePosition, 10);
+        map.RevealFog(fixedMousePosition, 10);
     }
+
+    //
 
     float zoom = camera.getZoom();
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);

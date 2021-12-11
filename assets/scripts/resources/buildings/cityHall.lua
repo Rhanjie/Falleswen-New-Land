@@ -18,7 +18,8 @@ cityHall = {
     peopleClock = Clock.new(),
 
     init = function(building, owner)
-        owner:addMaxPeople(5)
+        owner:addPeople(250)
+        owner:addMaxPeople(500)
         owner:addBasicBuildings()
     end,
 

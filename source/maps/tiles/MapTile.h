@@ -6,7 +6,8 @@
 #include "../../utilities/graphics/Animation.h"
 #include "../../utilities/ByteStream.h"
 
-#define FOG_PERMANENT_TIMESTAMP 0xffffffff
+#define FOG_TIMESTAMP_PERMANENT 0xffffffff
+#define FOG_TIMESTAMP_OBSCURED 0
 
 struct MapObjectFoWState
 {
@@ -75,6 +76,8 @@ public:
     // FOW
     uint32_t LastTimeVisited = 0;
     MapObjectFoWState LastKnownMapObjectState = {};
+
+    int32_t CanBuild(void);
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
