@@ -128,7 +128,7 @@ void Animation::playSound() {
 
     if (!currentData.soundId.empty() && !sprites.empty()) {
         SoundManager::playSound(
-                currentData.soundId, currentData.secondsDelay, sprites[0]->getPosition(), 18
+                currentData.soundId, sprites[0]->getPosition(), 18, currentData.secondsDelay
         );
     }
 }

@@ -8,6 +8,7 @@ farm = {
     tileWidth = 1,
     tileHeight = 1,
 
+
     name = "Farm",
     description = "A wheat farm.",
 
@@ -18,10 +19,10 @@ farm = {
     buildTime = 0,
     workerType = "farmer",
 
-    init = function(building, owner)
+    init = function(building, owner, hud)
         local worker = building:createWorker()
 
-        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, "walk")
+        local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, true, "walk")
         backToWork:setBehaviourIfSuccess(function()
             worker:changeTask("findWheat")
         end )
@@ -31,7 +32,7 @@ farm = {
             worker:resetCurrentTask()
         end )
 
-        local findWheat = TaskGoTo.new("Finding the ripe wheat", worker, "farmland", 2, "walk")
+        local findWheat = TaskGoTo.new("Finding the ripe wheat", worker, "farmland", 2, false, "walk")
         findWheat:setBehaviourIfSuccess(function()
             worker:changeTask("gatherWheat")
         end )
@@ -57,7 +58,7 @@ farm = {
             worker:changeTask("backToWork")
         end )
 
-        local bringWheat = TaskGoTo.new("Carrying the wheat", worker, building.entranceTile.index, "walkWithStuff")
+        local bringWheat = TaskGoTo.new("Carrying the wheat", worker, building.entranceTile.index, true, "walkWithStuff")
         bringWheat:setBehaviourIfSuccess(function()
             building.occupiedSpace = building.occupiedSpace + 2
             worker:finishCurrentTask()
@@ -69,7 +70,7 @@ farm = {
         end )
 
         local stockpileIndex = owner.cityHall.entranceTile.index
-        local backToStockpile = TaskGoTo.new("Taking wheat to the stockpile", worker, stockpileIndex, "walkWithStuff")
+        local backToStockpile = TaskGoTo.new("Taking wheat to the stockpile", worker, stockpileIndex, true, "walkWithStuff")
         backToStockpile:setBehaviourIfSuccess(function()
             owner:addResource("food", building.occupiedSpace)
             worker:finishCurrentTask()
@@ -89,7 +90,7 @@ farm = {
         worker:changeTask("backToWork")
     end,
 
-    update = function(building, worker, owner)
+    update = function(building, worker, owner, hud)
         if building.worker ~= nil and building.worker.isIdle then
             if building.occupiedSpace >= building.capacity then
                 building.worker:changeTask("backToStockpile")

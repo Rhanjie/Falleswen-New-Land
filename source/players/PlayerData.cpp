@@ -37,6 +37,7 @@ void PlayerData::registerForLua() {
             "addMoney", &PlayerData::addMoney,
             "addPeople", &PlayerData::addPeople,
             "addMaxPeople", &PlayerData::addMaxPeople,
+            "recruitVillager", & PlayerData::RecruitVillager,
             "modifyFoodConsuming", &PlayerData::modifyFoodConsuming,
             "modifyFoodConsumingInWinter", &PlayerData::modifyFoodConsumingInWinter
             //TODO: Register all properties and methods
@@ -52,13 +53,15 @@ void PlayerData::setInitialResources() {
     money = 0;
 
     //Building resources
-    resources["wood"] = 1000;
-    resources["stone"] = 1000;
+    resources["wood"] = 10000;
+    resources["stone"] = 10000;
 
     //Other resources
-    resources["wheat"] = 0;
-    resources["flour"] = 0;
-    resources["food"] = 60;
+    resources["wheat"] = 10000;
+    resources["flour"] = 10000;
+    resources["food"] = 10000;
+
+    maxPeople = 0;
 }
 
 void PlayerData::interact() {
@@ -66,9 +69,12 @@ void PlayerData::interact() {
 }
 
 void PlayerData::update() {
-    for(auto const& building : buildings) {
-        if (building != nullptr)
+    for(auto const& buildingStr : Buildings) {
+        MapObject* building = mapHandle->getObject(buildingStr);
+        if (building)
+        {
             building->update(true);
+        }
 
         //TODO: Delete it when will be fixed
         else Logger::error("Building is null! Report it to RhAnjiE");
@@ -103,12 +109,12 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
     if (success) {
         building->init(HudHandle);
-        buildings.emplace_back(building);
+        Buildings.emplace_back(building->getUniqueId());
 
         std::string type = building->getType();
         if (buildingsData.find(type) != buildingsData.end()) {
-            buildings.back()->setLevel(buildingsData[type].level);
-            buildings.back()->setEfficiency(buildingsData[type].efficiency);
+            building->setLevel(buildingsData[type].level);
+            building->setEfficiency(buildingsData[type].efficiency);
         }
 
         //SoundManager::playRelativeSound("build_up", 0.0f);
@@ -116,9 +122,9 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 }
 
 void PlayerData::deleteBuilding(MapBuilding *building) {
-    for (int i = 0; i < buildings.size(); i++) {
-        if (buildings[i] == building) {
-            buildings.erase(buildings.begin() + i);
+    for (int i = 0; i < Buildings.size(); i++) {
+        if (Buildings[i] == building->getUniqueId()) {
+            Buildings.erase(Buildings.begin() + i);
 
             return;
         }
@@ -134,34 +140,91 @@ void PlayerData::removeHuman(const std::string& id) {
         humans.erase(id);
 }
 
-void PlayerData::addWarrior(const std::string& type, MapBuilding* building) {
-    std::string uniqueId = type + "_" + std::to_string(counter++);
+void PlayerData::addWarrior(const std::string& type, MapBuilding* building)
+{
+    addWarriorID(type, building, type + "_" + std::to_string(counter++));
+}
 
-    std::vector<MapTile*> tilesUnderSpawn;
+void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, const std::string& uniqueId) {
+    //if (RecruitUnit(10))
+    {
+        std::vector<MapTile*> tilesUnderSpawn;
 
-    if (cityHall == nullptr)
-        return;
+        if (cityHall == nullptr)
+            return;
 
-    MapTile* spawnTile = cityHall->getTilesUnder().front();
-    tilesUnderSpawn.emplace_back(spawnTile);
+        MapTile* spawnTile = cityHall->getTilesUnder().front();
+        tilesUnderSpawn.emplace_back(spawnTile);
 
-    auto unit = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this);
-    if (building != nullptr) {
-        auto marchOrder = new TaskGoTo("marchOrder", unit, building->getLowestTile()->getIndex(), "walk");
+        auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
+        if (building != nullptr) {
+            //this->registerBasicTasks(unit, building->getLowestTile()->getIndex());
 
-        marchOrder->setBehaviourIfSuccess([unit]() {
-            unit->finishCurrentTask();
-        });
+            auto marchOrder = new TaskGoTo("marchOrder", executor, building->getLowestTile()->getIndex(), true, "walk");
 
-        marchOrder->setBehaviourIfFail([unit]() {
-            unit->finishCurrentTask();
-        });
+            marchOrder->setBehaviourIfSuccess([executor]() {
+                executor->finishCurrentTask();
+                });
 
-        unit->defineTaskGoTo("marchOrder", *marchOrder);
-        unit->changeTask("marchOrder");
+            marchOrder->setBehaviourIfFail([executor]() {
+                executor->finishCurrentTask();
+
+                executor->changeTask("marchOrder");
+                });
+
+            executor->defineTaskGoTo("marchOrder", *marchOrder);
+            executor->changeTask("marchOrder");
+
+            //TODO: Add attack task
+            auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+
+            marchOrder->setBehaviourIfSuccess([executor]() {
+                executor->finishCurrentTask();
+                });
+
+            marchOrder->setBehaviourIfFail([executor]() {
+                executor->finishCurrentTask();
+
+                executor->changeTask("marchOrder");
+                });
+
+            executor->defineTaskGather("attackOrder", *attackOrder);
+        }
+
+        warriors[uniqueId] = executor;
     }
+}
 
-    warriors[uniqueId] = unit;
+void PlayerData::registerBasicTasks(Human* executor, int index) {
+    auto marchOrder = new TaskGoTo("marchOrder", executor, index, true, "walk");
+
+    marchOrder->setBehaviourIfSuccess([executor]() {
+        executor->finishCurrentTask();
+    });
+
+    marchOrder->setBehaviourIfFail([executor]() {
+        executor->finishCurrentTask();
+
+        executor->changeTask("marchOrder");
+    });
+
+    executor->defineTaskGoTo("marchOrder", *marchOrder);
+    executor->changeTask("marchOrder");
+
+    //TODO: Add attack task
+    auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+
+    marchOrder->setBehaviourIfSuccess([executor]() {
+        executor->finishCurrentTask();
+    });
+
+    marchOrder->setBehaviourIfFail([executor]() {
+        executor->finishCurrentTask();
+
+        executor->changeTask("marchOrder");
+    });
+
+    executor->defineTaskGather("attackOrder", *attackOrder);
 }
 
 void PlayerData::addMoney(int money) {
@@ -176,6 +239,40 @@ void PlayerData::addMaxPeople(int people) {
     this->maxPeople += people;
 }
 
+int32_t PlayerData::RecruitUnit(int32_t required_food)
+{
+    int32_t result = 0;
+
+    int32_t count = 1;
+    if (getTotalPopulation() + count <= maxPeople)
+    {
+        if (getResource("food") - required_food > 0)
+        {
+            result = true;
+            addResource("food", -required_food);
+        }
+        else
+        {
+            HudHandle->PushMessage("Insufficient amount of food!");
+        }
+    }
+    else
+    {
+        HudHandle->PushMessage("Population limit reached!");
+    }
+    return result;
+}
+
+int32_t PlayerData::RecruitVillager(void)
+{
+    int32_t result = RecruitUnit(10);
+    if(result)
+    {
+        this->people += 1;
+    }
+    return result;
+}
+
 sf::Color PlayerData::getColor() {
     return color;
 }
@@ -188,13 +285,19 @@ int PlayerData::getPeople() const {
     return people;
 }
 
+int PlayerData::getTotalPopulation() const
+{
+    int32_t result = getPeople() + humans.size() + warriors.size();
+    return result;
+}
+
 int PlayerData::getMaxPeople() const {
     return maxPeople;
 }
 
 int PlayerData::getResource(const std::string& id) {
     if (resources.find(id) == resources.end()) {
-        Logger::error("Resource with given id not found!");
+        Logger::error("Resource with given id (" + id + ") not found!");
 
         return -1;
     }
@@ -225,7 +328,7 @@ void PlayerData::reset() {
         delete warrior.second;
     }*/
 
-    buildings.clear();
+    Buildings.clear();
     humans.clear();
 
     chosenWarriors.clear();
@@ -252,6 +355,9 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         return false;
     }
 
+    const int maxSounds = 5;
+    int currentSounds = 0;
+
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
         auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
@@ -277,11 +383,73 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
         int index = newTile->getIndex();
-        marchTask->setIndex(index);
-        marchTask->setPosition(randomizePosition);
+
+        if (marchTask == nullptr) {
+            std::cout << "Match task is null!\n";
+
+            return false;
+        }
+
+        marchTask->setIndex(index, true);
+        marchTask->setPosition(randomizePosition, true);
+
+        auto executor = warrior;
+        marchTask->setBehaviourIfSuccess([executor]() {
+            executor->finishCurrentTask();
+        });
+
         warrior->changeTask("marchOrder");
 
-        SoundManager::playRelativeSound("warrior_go_1", 0.0f);
+        if (currentSounds < maxSounds) {
+            float delay = (float) (randInt(0, 2)) / 10.0f;
+
+            SoundManager::playRelativeSound("warrior_go_1", delay);
+            currentSounds += 1;
+        }
+    }
+
+    return true;
+}
+
+bool PlayerData::giveAttackOrder(MapBuilding* building) {
+    if (building == nullptr) {
+        return false;
+    }
+
+    if (chosenWarriors.empty()) {
+        return false;
+    }
+
+    for (auto const& [id, warrior] : chosenWarriors) {
+        MapTile* tile = building->getLowestTile();
+
+        warrior->finishCurrentTask();
+
+        auto task = warrior->getTask("marchOrder");
+        auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
+
+        marchTask->setTarget(building, false);
+
+        //Needed
+        auto executor = warrior;
+
+        marchTask->setBehaviourIfSuccess([executor]() {
+            executor->finishCurrentTask();
+
+            executor->changeTask("attackOrder");
+        });
+
+        const int maxSounds = 5;
+        int currentSounds = 0;
+
+        warrior->changeTask("marchOrder");
+
+        if (currentSounds < maxSounds) {
+            float delay = (float) (randInt(0, 2)) / 10.0f;
+
+            SoundManager::playRelativeSound("warrior_2", delay);
+            currentSounds += 1;
+        }
     }
 
     return true;
@@ -298,9 +466,13 @@ void PlayerData::levelUpBuildings(const std::string &type) {
         buildingsData[type].level++;
     }
 
-    for (auto& building : buildings) {
-        if (type.empty() || building->getType() == type) {
-            building->levelUp();
+    for (auto& buildingStr : Buildings) {
+        MapObject* building = mapHandle->getObject(buildingStr);
+        if (building)
+        {
+            if (type.empty() || building->getType() == type) {
+                building->levelUp();
+            }
         }
     }
 }
@@ -310,9 +482,20 @@ void PlayerData::updateEfficiency(const std::string &type, int value) {
         buildingsData[type].efficiency -= ((float)value / 100);
     }
 
-    for (auto& building : buildings) {
-        if (type.empty() || type == building->getType()) {
-            building->modifyEfficiency(-((float)value / 100));
+    for (auto& buildingStr : Buildings) {
+        MapObject* object = mapHandle->getObject(buildingStr);
+        if (object)
+        {
+            // NOTE(Arc) IMPORTANT
+            // I think all map objects here are guaranteed to be
+            // map buildings as well, so this should be safe. Otherwise consider using
+            // reinterpret_cast (which may potentially be slower??), or adding a way
+            // to check if a map object is a building from the base class.
+
+            MapBuilding* building = (MapBuilding*)(object);
+            if (type.empty() || type == building->getType()) {
+                building->modifyEfficiency(-((float)value / 100));
+            }
         }
     }
 }
@@ -358,9 +541,220 @@ void PlayerData::addBasicBuildings() {
     this->addNewBuilding("house");
     this->addNewBuilding("woodCamp");
     this->addNewBuilding("barracks");
+    this->addNewBuilding("wall");
+    this->addNewBuilding("farmland");
 }
 
 void PlayerData::addNewBuilding(const std::string &type) {
 
 }
 
+std::vector<std::string>& PlayerData::GetBuildings(void)
+{
+    return Buildings;
+}
+
+void PlayerData::Write(ByteStream* stream) const
+{
+    const int32_t version = 1;
+    stream->WriteI32(version);
+
+    stream->WriteI32(money);
+    stream->WriteI32(people);
+    stream->WriteI32(maxPeople);
+    
+    stream->WriteFloat(normalMultiplier);
+    stream->WriteFloat(winterMultiplier);
+
+    // stream->WriteColor
+    stream->WriteU8(color.r);
+    stream->WriteU8(color.g);
+    stream->WriteU8(color.b);
+    stream->WriteU8(color.a);
+
+    // Resources
+    stream->WriteI32(resources.size());
+    for (auto it : resources)
+    {
+        stream->WriteString(it.first);
+        stream->WriteI32(it.second);
+    }
+
+    // Buildings
+    {
+        stream->WriteI32(Buildings.size());
+        const std::string* buildings = Buildings.data();
+        for (int32_t index = 0; index < Buildings.size(); index++)
+        {
+            const std::string* building = buildings + index;
+            stream->WriteString(*building);
+        }
+    }
+
+    // Workers
+    stream->WriteI32(humans.size());
+    for (auto it : humans)
+    {
+        const Human* human = it.second;
+        stream->WriteString(it.first);
+        stream->WriteVector2f(human->getPosition());
+        stream->WriteString(human->GetBuildingID());
+    }
+
+#if 0
+    // Warriors
+    stream->WriteI32(warriors.size());
+    for (auto it : warriors)
+    {
+        const Human* human = it.second;
+        stream->WriteString(it.first);
+        stream->WriteVector2f(human->getPosition());
+        stream->WriteString(human->GetBuildingID());
+    }
+#endif
+
+    // Unlocked Buildings
+    stream->WriteI32(buildingsData.size());
+    for (auto it : buildingsData)
+    {
+        stream->WriteString(it.first);
+        const ModifiableData* data = &it.second;
+        stream->WriteI32(data->efficiency);
+        stream->WriteI32(data->level);
+    }
+
+}
+
+void PlayerData::Read(ByteStream* stream)
+{
+    {
+        int32_t version = 0;
+        version = stream->ReadI32();
+        assert(version == 1);
+    }
+
+    Clear();
+
+    money = stream->ReadI32();
+    people = stream->ReadI32();
+    maxPeople = stream->ReadI32();
+
+    normalMultiplier = stream->ReadFloat();
+    winterMultiplier = stream->ReadFloat();
+
+    // stream->ReadColor
+    color.r = stream->ReadU8();
+    color.g = stream->ReadU8();
+    color.b = stream->ReadU8();
+    color.a = stream->ReadU8();
+
+    // Resources
+    {
+        int32_t count = stream->ReadI32();
+        for(int32_t index = 0; index < count; index++)
+        {
+            std::string name;
+            stream->ReadString(name);
+            resources[name] = stream->ReadI32();
+        }
+    }
+
+    // Buildings
+    {
+        int32_t count = stream->ReadI32();
+        Buildings.resize(count);
+
+        std::string* buildings = Buildings.data();
+        for (int32_t index = 0; index < Buildings.size(); index++)
+        {
+            std::string* building = buildings + index;
+            stream->ReadString(*building);
+        }
+    }
+
+
+    // Workers
+    {
+        int32_t count = stream->ReadI32();
+        for (int32_t index = 0; index < count; index++)
+        {
+            std::string ID;
+            stream->ReadString(ID);
+            sf::Vector2f position; // stream->ReadVector2f()
+            position.x = stream->ReadFloat();
+            position.y = stream->ReadFloat();
+            std::string building_ID;
+            stream->ReadString(building_ID);
+
+            MapBuilding* building = dynamic_cast<MapBuilding*>(mapHandle->getObject(building_ID));
+            assert(building);
+
+            std::vector<MapTile*> tiles;
+            tiles.emplace_back(building->getTilesUnder().front());
+            std::string type = "woodcutter";
+            
+            Human* worker = new Human(
+                type,
+                ID,
+                mapHandle,
+                building,
+                tiles,
+                this,
+                40.0f);
+            worker->setPosition(position);
+            addHuman(ID, worker);
+
+            building->SetWorkerPointer(worker);
+        }
+    }
+
+#if 0
+    // Warriors
+    {
+        int32_t count = stream->ReadI32();
+        for (int32_t index = 0; index < count; index++)
+        {
+            std::string ID;
+            stream->ReadString(ID);
+            sf::Vector2f position; // stream->ReadVector2f()
+            position.x = stream->ReadFloat();
+            position.y = stream->ReadFloat();
+            std::string building_ID;
+            stream->ReadString(building_ID);
+
+            MapBuilding* building = dynamic_cast<MapBuilding*>(mapHandle->getObject(building_ID));
+            assert(building);
+
+            addWarriorID("warrior", building, ID);
+            warriors[ID]->setPosition(position);
+        }
+    }
+#endif
+
+    // Unlocked Buildings
+    {
+        HudHandle->resetBuildingsList();
+
+        int32_t count = stream->ReadI32();
+        for (int32_t index = 0; index < count; index++)
+        {
+            std::string name;
+            stream->ReadString(name);
+
+            ModifiableData *data = &buildingsData[name];
+            data->efficiency = stream->ReadI32();
+            data->level = stream->ReadI32();
+
+            HudHandle->pushBuildMenuItem(name, name);
+        }
+    }
+
+}
+
+void PlayerData::Clear(void)
+{
+    buildingsData.clear();
+    Buildings.clear();
+    humans.clear();
+    warriors.clear();
+}

@@ -4,6 +4,7 @@
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud) {
+    Owner = player;
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -63,50 +64,115 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
+
+    UpdateTimestamp();
+}
+
+void Map::UpdateTimestamp(void)
+{
+    constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
+    Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() /
+        TimestampUpdateFrequency);
 }
 
 /**
  * Displaying the map
  * @param sf::RenderWindow window
  */
-void Map::render(sf::RenderWindow &window) {
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result(
+        lerp(A.r, B.r, t),
+        lerp(A.g, B.g, t),
+        lerp(A.b, B.b, t),
+        lerp(A.a, B.a, t));
+    return result;
+}
+
+static void FadeOut(sf::RenderTarget& target, sf::Sprite &sprite, float t)
+{
+    sf::Color prev_color = sprite.getColor();
+    sprite.setColor(LerpColor(prev_color, sf::Color::Black, t));
+    target.draw(sprite);
+    sprite.setColor(prev_color);
+}
+
+void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
+{
+    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
+        ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
+        : 1.0f; // was never visited
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
+    {
+        T = 0.0f;
+    }
+
+    FadeOut(target, tile->getSprite(), T);
+
+    {
+        MapObject* object = tile->getObjectOnTile();
+        if (object != nullptr && object->getLowestTile() == tile &&
+            T < 1.0f /* isn't obscured by fog of war */)
+        {
+            // Render MapObject
+
+            humans_above_the_building.clear();
+
+            for (auto& tile : object->getTilesUnder())
+            {
+                for (auto& human : tile->getHumans())
+                {
+                    sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                    auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                    auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40)
+                    {
+                        humans_above_the_building.emplace_back(human);
+                    }
+
+                    else target.draw(*human);
+                }
+            }
+
+            FadeOut(target, object->getSprite(), T);
+
+            for (auto& human : humans_above_the_building)
+            {
+                target.draw(*human);
+            }
+        }
+
+        else
+        {
+            // Render LastKnownObjectState
+
+            //if(tile->LastKnownMapObjectState.Valid)
+            {
+                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
+            }
+
+            if (!object)
+            {
+                for (auto& human : tile->getHumans())
+                {
+                    target.draw(*human);
+                }
+            }
+        }
+    }
+}
+
+void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
-    for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition())) {
-            window.draw(tiles[i]);
-
-            MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i]) {
-                humansAboveBuilding.clear();
-
-                for (auto& tile : object->getTilesUnder()) {
-                    for (auto &human : tile->getHumans()) {
-                        sf::Image image = object->getSprite().getTexture()->copyToImage();
-
-                        auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                        auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                        if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
-                            humansAboveBuilding.emplace_back(human);
-                        }
-
-                        else window.draw(*human);
-                    }
-                }
-
-                window.draw(*object);
-
-                for (auto &human : humansAboveBuilding) {
-                    window.draw(*human);
-                }
-            }
-
-            else if (object == nullptr) {
-                for (auto& human : tiles[i].getHumans()) {
-                    window.draw(*human);
-                }
-            }
+    for (int i = firstIndex; i <= lastIndex; i++)
+    {
+        if (this->isObjectVisible(tiles[i].getPosition()))
+        {
+            RenderTile(window, tiles.data() + i, humansAboveBuilding);
         }
     }
 }

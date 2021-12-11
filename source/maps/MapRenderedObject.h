@@ -7,9 +7,34 @@
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
 
+struct RenderObjectProperties
+{
+    const ExTexture* Texture = 0;
+    std::string TypeName;
+    ManySprites* MultiSprite;
+
+    sf::Vector2f PositionDiff;
+    
+    float ColorMultiplier = 0.0f;
+    int32_t ColorReversed = 0;
+    bool Block = false;
+
+    Animation* ExclusiveAnimation = 0;
+    Animation* SharedAnimation = 0;
+    int32_t HasAnimation = 0;
+    int32_t HasExclusiveAnimation = 0;
+
+    sf::Color BaseColor;
+    sf::Color ScatterColor;
+    sf::Color MinColor;
+    sf::Color MaxColor;
+};
+
 class Map;
 class MapRenderedObject: public sf::Drawable {
 public:
+    MapRenderedObject(RenderObjectProperties* properties, sf::Vector2f position, Map* map);
+
     MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle);
     virtual ~MapRenderedObject();
 

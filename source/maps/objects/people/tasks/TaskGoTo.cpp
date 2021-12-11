@@ -2,25 +2,35 @@
 #include "../Human.h"
 #include "../../../../utilities/Camera.h"
 
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->setIndex(index);
+    this->setIndex(index, ignoreOperatingRange);
+    operatingRange = executor->getRange();
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& targetId, unsigned int range, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& targetId, unsigned int range, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->setTargetId(targetId);
+    this->setTargetId(targetId, ignoreOperatingRange);
     this->setRange(range);
+    operatingRange = executor->getRange();
+}
+
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, MapObject* target, bool ignoreOperatingRange, const std::string& animationId)
+    : Task(id, executor, animationId) {
+
+    this->setTarget(target, ignoreOperatingRange);
+    operatingRange = executor->getRange();
 }
 
 void TaskGoTo::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGoTo>(
             "TaskGoTo", sol::constructors<
-                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, const std::string&),
-                    TaskGoTo(const std::string&, Human*, int, const std::string&)>(),
+                    TaskGoTo(const std::string&, Human*, int, bool, const std::string&),
+                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, bool, const std::string&),
+                    TaskGoTo(const std::string&, Human*, MapObject*, bool, const std::string&)>(),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
     );
@@ -53,6 +63,58 @@ void TaskGoTo::start() {
 
         return;
     }
+}
+
+void TaskGoTo::setIndex(int index, bool ignoreOperatingRange) {
+    this->targetId = "";
+    this->index = index;
+    this->ignoreOperatingRange = ignoreOperatingRange;
+
+    //targetObject = nullptr;
+    TargetObjectStr.clear();
+}
+
+void TaskGoTo::setTarget(MapObject* target, bool ignoreOperatingRange) {
+    if (target == nullptr) {
+        return;
+    }
+
+    auto index = target->getLowestTile()->getIndex();
+    auto cachedTargetId = target->getUniqueId();
+    //this->setTargetId(cachedTargetId, ignoreOperatingRange);
+    this->setIndex(index, ignoreOperatingRange);
+
+    //targetObject = target;
+    TargetObjectStr = cachedTargetId;
+}
+
+void TaskGoTo::setPosition(sf::Vector2f position, bool ignoreOperatingRange) {
+    this->position = position;
+    this->ignoreOperatingRange = ignoreOperatingRange;
+    //targetObject = nullptr;
+    TargetObjectStr.clear();
+
+    if (targetId.empty() || index == 0) {
+        auto mapHandle = executor->getMapHandle();
+
+        auto tile = mapHandle->getTile(position, Map::CheckType::SURFACE);
+        if (tile == nullptr) {
+            this->position = sf::Vector2f();
+
+            return;
+        }
+
+        index = tile->getIndex();
+    }
+}
+
+void TaskGoTo::setTargetId(const std::string& targetId, bool ignoreOperatingRange) {
+    this->targetId = targetId;
+    this->ignoreOperatingRange = ignoreOperatingRange;
+}
+
+void TaskGoTo::setRange(unsigned int range) {
+    this->range = range;
 }
 
 void TaskGoTo::executeTask() {
@@ -88,6 +150,27 @@ void TaskGoTo::executeTask() {
 
         this->moveToPosition(tilePoint);
 
+        if (!ignoreOperatingRange) {
+            Map* map = executor->getMapHandle();
+
+            sf::Vector2 difference = executor->getPosition() - targetPosition;
+            float distance = sqrt(pow(difference.x, 2.0f) + pow(difference.y, 2.0f));
+
+            //TODO: For debug purposes
+            if (executor->getType() == "warrior") {
+                std::cout << "Difference: " << difference.x << " , " << difference.y << std::endl;
+                std::cout << "Distance: " << distance << std::endl;
+            }
+
+            if (distance <= operatingRange) {
+                status = FINISHED;
+                path.clear();
+
+                return;
+            }
+        }
+        
+
         MapTile* tileUnderFeet = executor->getLowestTile();
         if (tileUnderFeet != currentTile && !path.empty()) {
 
@@ -121,13 +204,17 @@ void TaskGoTo::executeTask() {
 
             updateDirection();
 
-            MapObject* objectOnTile = currentTile->getObjectOnTile();
-            if (objectOnTile != nullptr && objectOnTile != previousObject
-             && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
-                this->findNewPath(executor->getTileIndex(), index);
+            MapObject* targetObject = GetTargetObjectPointer();
+            if (targetObject)
+            {
+                MapObject* objectOnTile = currentTile->getObjectOnTile();
+                if (objectOnTile != nullptr && objectOnTile != previousObject
+                    && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
+                    this->findNewPath(executor->getTileIndex(), index);
 
-                std::thread findPathThread(&Pathfinder::execute, pathfinder);
-                findPathThread.detach();
+                    std::thread findPathThread(&Pathfinder::execute, pathfinder);
+                    findPathThread.detach();
+                }
             }
         }
     }
@@ -208,6 +295,12 @@ void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f newPosition) {
     }
 }
 
+MapObject* TaskGoTo::GetTargetObjectPointer(void)
+{
+    MapObject* result = executor->getMapHandle()->getObject(TargetObjectStr);
+    return result;
+}
+
 void TaskGoTo::findNewPath(int start, int target) {
     MapTile* tile = nullptr;
 
@@ -224,7 +317,14 @@ void TaskGoTo::findNewPath(int start, int target) {
     tile = map->getTile(target);
     pathfinder->setTarget(*tile);
     pathfinder->setRange(10000);
-    targetObject = tile->getObjectOnTile();
+
+    MapObject* targetObject = GetTargetObjectPointer();
+    if (targetObject == nullptr)
+        targetObject = tile->getObjectOnTile();
+
+    targetPosition = (targetObject != nullptr)
+        ? targetObject->getCenterPosition()
+        : map->getTile(index)->getSurfaceCenter();
 
     executor->setAnimation("idle");
     found = false;
@@ -309,36 +409,6 @@ void TaskGoTo::forceFinish() {
     found = false;
 
     Task::forceFinish();
-}
-
-void TaskGoTo::setIndex(int index) {
-    this->targetId = "";
-    this->index = index;
-}
-
-void TaskGoTo::setPosition(sf::Vector2f position) {
-    this->position = position;
-
-    if (targetId.empty() || index == 0) {
-        auto mapHandle = executor->getMapHandle();
-
-        auto tile = mapHandle->getTile(position, Map::CheckType::SURFACE);
-        if (tile == nullptr) {
-            this->position = sf::Vector2f();
-
-            return;
-        }
-
-        index = tile->getIndex();
-    }
-}
-
-void TaskGoTo::setTargetId(const std::string &targetId) {
-    this->targetId = targetId;
-}
-
-void TaskGoTo::setRange(unsigned int range) {
-    this->range = range;
 }
 
 void TaskGoTo::updateDirection() {

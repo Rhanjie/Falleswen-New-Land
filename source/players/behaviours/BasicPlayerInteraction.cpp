@@ -194,6 +194,8 @@ void BasicPlayerInteraction::updateRequiredResourcesToBuild() {
 
     if (data["stoneCost"] != sol::nil)
         stoneCost = (int)data["stoneCost"];
+
+    hasWorker = data["workerType"] != sol::nil;
 }
 
 bool BasicPlayerInteraction::checkRequiredResources() {
@@ -207,6 +209,9 @@ bool BasicPlayerInteraction::checkRequiredResources() {
         owner->getResource("stone") < stoneCost)
         return false;
 
+    if (hasWorker && owner->getPeople() <= 0)
+        return false;
+
     return true;
 }
 
@@ -214,4 +219,9 @@ void BasicPlayerInteraction::takeRequiredResources() {
     owner->addMoney(-moneyCost);
     owner->addResource("wood", -woodCost);
     owner->addResource("stone", -stoneCost);
+
+    if (hasWorker)
+    {
+        owner->addPeople(-1);
+    }
 }

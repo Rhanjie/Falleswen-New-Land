@@ -35,7 +35,9 @@ public:
     std::vector<MapTile*> getTilesUnder();
     MapTile* getLowestTile();
 
+    virtual void Write(ByteStream* stream) const;
 protected:
+
     //TODO: Look at this
     sf::Vector2i textureSize = sf::Vector2i(0, 0);
     sf::Vector2i tiledSize = sf::Vector2i(1, 1);

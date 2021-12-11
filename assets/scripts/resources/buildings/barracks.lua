@@ -6,14 +6,14 @@ barracks = {
     positionDiffY = 12,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 2,
-    tileHeight = 2,
+    tileWidth = 3,
+    tileHeight = 3,
 
     name = "Barracks",
     description = "In this building you can get new recruit to your army.",
     moneyCost = 0,
-    woodCost = 10,
-    stoneCost = 5,
+    woodCost = 105,
+    stoneCost = 0,
 
     init = function(building, owner)
     end,
@@ -26,7 +26,7 @@ barracks = {
 
         if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Recruit a warrior", nil) then
             print("Recruited a warrior!")
-
+        
             owner:addWarrior("warrior", building)
         end
     end,

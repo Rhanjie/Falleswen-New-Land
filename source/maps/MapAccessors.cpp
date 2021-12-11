@@ -2,6 +2,8 @@
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
 
+#include "../utilities/utilities.h"
+
 /* ---------------- [MAP TILES] ---------------- */
 
 /**
@@ -369,9 +371,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         return nullptr;
     }
 
-    sf::Vector2f position = owner.getLowestTile()->getPosition();
-    position.x += Map::TILE_WIDTH / 2.0f;
-    position.y += Map::TILE_HEIGHT / 2.0f;
+    sf::Vector2f position = owner.getLowestTile()->getSurfaceCenter();
 
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     std::string lowestTileType = owner.getLowestTile()->getType();
@@ -460,6 +460,125 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     return objects.find(uniqueId)->second;
 }
 
+MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &owner, sf::Vector2i tiledPosition) {
+    MapTile* tile = this->getTile(this->getIndexFromMapCoords(tiledPosition));
+
+    sf::Vector2f position = tile->getSurfaceCenter();
+
+    if (tile == nullptr)
+        return nullptr;
+
+    sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
+    std::string tileType = tile->getType();
+
+    if (lua[tileType] != sol::nil) {
+        sol::table data = lua[tileType];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.y -= (int)data["positionDiffY"];
+
+        if (data["positionDiffY"] != sol::nil)
+            position.x -= (int)data["positionDiffX"];
+    }
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        objects.erase(object->getUniqueId());
+
+        tile->setObjectOnTile(nullptr);
+    }
+
+    std::vector<MapTile*>tilesContainer;
+    tilesContainer.emplace_back(tile);
+
+    auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
+
+    std::string uniqueId = newId + std::to_string(objectIndex++);
+    this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    return objects.find(uniqueId)->second;
+}
+
+MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player)
+{
+    MapObject* result = 0;
+
+    MapTile* tile = getTile(tile_index);
+    if (tile)
+    {
+        sf::Vector2f position = tile->getSurfaceCenter();
+        // Read positionDiff from Lua
+        {
+            sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+            std::string tile_type = tile->getType();
+            if (Lua[tile_type] != sol::nil)
+            {
+                sol::table table = Lua[tile_type];
+                position -= sf::Vector2f(table.get_or("positionDiffX", 0.0f),
+                    table.get_or("positionDiffY", 0.0f));
+            }
+        }
+
+        // Remove already existing object from the tile, if there's any
+        {
+            MapObject* object = tile->getObjectOnTile();
+            if (object)
+            {
+                objects.erase(object->getUniqueId()); // TODO Potential pointer leak?
+                tile->setObjectOnTile(0);
+            }
+        }
+
+        // Create the object
+        {
+            ExTexture& texture = ResourceManager::getTexture(type);
+            std::vector<MapTile*>tiles_under_the_object;
+            tiles_under_the_object.emplace_back(tile);
+
+            std::string class_type;
+
+            // Read objectType from Lua
+            {
+                sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+                if (Lua[type] != sol::nil)
+                {
+                    sol::table table = (Lua[type]);
+                    class_type = table.get<std::string>("objectType");
+                }
+            }
+            //
+
+            if (class_type == "building")
+            {
+                result = new MapBuilding(type, ID, texture,
+                    position, this, tiles_under_the_object, &player);
+            }
+            else
+            if (class_type == "plant")
+            {
+                result = new MapGrowablePlant(type, ID, texture,
+                    position, this, tiles_under_the_object);
+            }
+            else
+            {
+                result = new MapObject(type, ID, texture,
+                    position, this, tiles_under_the_object);
+            }
+
+            result = objects.emplace(ID, result).first->second;
+        }
+
+        if (!result)
+        {
+            printf("Couldn't place the object (%s) at %f, %f\n",
+                ID.c_str(), position.x, position.y);
+        }
+    }
+
+    return result;
+}
+
 /**
  * Remove the map object from the given id
  * @param const std::string &id
@@ -499,4 +618,481 @@ sf::Vector2i Map::getMapCoordsFromIndex(unsigned int index) {
 
 unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
     return (unsigned int) (position.x + this->getMapSize().x * position.y);
+}
+
+uint8_t Map::GetTileTypeIDFromString(const std::string& type)
+{
+    uint8_t result = 0;
+    auto it = TileTypeTable.find(type);
+    if (it == TileTypeTable.end())
+    {
+        result = TileTypeTable.emplace(type, NextTileTypeID++).first->second;
+    }
+    else
+    {
+        result = it->second;
+    }
+    return result;
+}
+
+struct PropertyCache
+{
+    sol::state* Lua;
+    std::vector<Animation>AnimationCache;
+    std::map<std::string, RenderObjectProperties>Properties;
+    
+    int32_t LoadPropertiesForType(const std::string& type_name);
+};
+
+static sf::Color ReadColorProperty(const sol::table& table, const char* name, sf::Color default_result = sf::Color::White)
+{
+    sf::Color result = default_result;
+
+    sol::table array = table.get_or<sol::table>(name, sol::nil);
+    if (array != sol::nil && array.size() >= 3)
+    {
+        result.r = array[1];
+        result.g = array[2];
+        result.b = array[3];
+
+        if (array.size() >= 4)
+        {
+            result.a = array[4];
+        }
+    }
+
+    return result;
+}
+
+int32_t PropertyCache::LoadPropertiesForType(const std::string &type_name)
+{
+    int32_t result = true;
+    const std::string& name = type_name;
+    RenderObjectProperties* properties = &Properties[name];
+    properties->TypeName = name;
+    properties->Texture = &ResourceManager::getTexture(name);
+
+    // Load MultiSprite
+    if (properties->Texture->getType() == "multi")
+    {
+        properties->MultiSprite = &ResourceManager::getMultiSprite(name);
+    }
+
+    if (((*Lua)[name] != sol::nil))
+    {
+        sol::table table = (*Lua)[name];
+
+        // Stuff from MapTile::LoadLuaValues()
+        properties->ColorMultiplier = table.get_or("colorHeightMultipler", 0.0f);
+        properties->ColorReversed = table.get_or("colorReversed", false);
+        properties->Block = table.get_or("buildBlock", false);
+
+        if (table.get_or<std::string>("textureType", "") ==
+            "animation")
+        {
+            properties->HasAnimation = true;
+            properties->HasExclusiveAnimation = table.get_or("synchronizedAnim", false);
+        }
+
+        properties->BaseColor = ReadColorProperty(table, "colorBase");
+        properties->ScatterColor = ReadColorProperty(table, "colorVariation");
+        properties->MaxColor = ReadColorProperty(table, "colorMin", sf::Color::Black);
+        properties->MinColor = ReadColorProperty(table, "colorMax");
+
+        // Stuff from MapRenderObject::LoadLuaValues()
+        if ((name != "shadow"))
+        {
+            properties->PositionDiff.x = table.get_or("positionDiffX", 0);
+            properties->PositionDiff.y = table.get_or("positionDiffX", 0);
+        }
+
+        // load animation (if there's any)
+        if (properties->HasAnimation)
+        {
+            if (properties->HasExclusiveAnimation)
+            {
+                Animation* animation = &AnimationCache.emplace_back(*properties->Texture);
+                animation->loadAnimationsFromLua(name);
+                properties->ExclusiveAnimation = animation;
+            }
+            else
+            {
+                properties->SharedAnimation = &ResourceManager::getSyncAnimation(name);
+            }
+        }
+    }
+    else
+    {
+        result = 0;
+        printf("Lua - Couldn't find requested tile/map object type: %s\n",
+            name.c_str());
+    }
+    return result;
+}
+
+void Map::PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier)
+{
+    MapTile* tile = &tiles.emplace_back(tiles.size(), type,
+        ResourceManager::getTexture(type), position,
+        this, (float)height, height_multiplier);
+    sf::Color color = tile->getBaseColor();
+    if (type == "water")
+    {      
+        int32_t value = (height * 220) + randInt(-2, 2);
+        color = sf::Color(
+            color.r - 150 - value,
+            color.g - 100 - value,
+            color.b - 100 - value, color.a);
+    }
+    tile->setColor(color);
+}
+
+void Map::Clear(void)
+{
+    for (auto tile : tiles)
+    {
+        tile.setObjectOnTile(nullptr);
+    }
+
+    tiles.clear();
+
+    for (auto object : objects)
+    {
+        delete object.second;
+    }
+    
+    objects.clear();
+
+
+    firstIndex = 0;
+    lastIndex = 0;
+}
+
+float DotProduct(sf::Vector2f A, sf::Vector2f B)
+{
+    float result = A.x * B.x + A.y * B.y;
+    return result;
+}
+
+sf::Vector2i Map::GetMapIndex2i(sf::Vector2f position)
+{
+    sf::Vector2i result = getMapCoordsFromIndex(getTileIndex(position));
+    return result;
+}
+
+MapTile* Map::GetTile(sf::Vector2i position)
+{
+    MapTile* result = getTile(getIndexFromMapCoords(position));
+    return result;
+}
+
+// TODO move to utilities
+
+
+static int32_t IsPointInsideACircle2i(sf::Vector2i point, sf::Vector2i mid, int32_t radius)
+{
+    int32_t result = Distance((sf::Vector2f)mid,
+        sf::Vector2f((float)point.x, (float)point.y)) < (float)radius;
+    return result;
+}
+
+static sf::Vector2i V2i_s(int32_t scalar)
+{
+    sf::Vector2i result(scalar, scalar);
+    return result;
+}
+//
+
+
+inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, int32_t y, int32_t offset)
+{
+    if (*(mask + offset))
+    {
+        int32_t index = ((y * sizeX) + x) + offset;
+        MapTile* tile = (tiles.data() + index);
+        if (tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT)
+        {
+            tile->LastTimeVisited = Timestamp;
+        }
+    }
+}
+
+#include <algorithm>
+
+#ifdef _MSC_VER 
+#include <intrin.h>
+struct Vector128
+{
+    __m128 X;
+    __m128 Y;
+
+    inline void mm_load_ps1(float x, float y);
+};
+
+inline void Vector128::mm_load_ps1(float x, float y)
+{
+    X = _mm_load_ps1(&x);
+    Y = _mm_load_ps1(&y);
+}
+#endif
+
+void Map::RevealFog(const sf::Vector2f& position, float range)
+{
+    sf::Vector2i center = GetMapIndex2i(position);
+
+    sf::Vector2i min(center - V2i_s((int32_t)range));
+    sf::Vector2i max(center + V2i_s((int32_t)range));
+    
+    // clamp to map's edges
+    min.x = std::max(min.x, 0);
+    min.y = std::max(min.y, 0);
+    max.x = std::min(max.x, sizeX);
+    max.y = std::min(max.y, sizeY);
+
+#ifdef _MSC_VER
+    MapTile* tile_data = tiles.data();
+    __m128 radius = _mm_load_ps1(&range);
+
+    Vector128 A, B, C; 
+    A.mm_load_ps1((float)center.x, (float)center.y);
+    
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        float y_float = (float)y;
+        B.Y = _mm_load_ps1(&y_float);
+
+        for (int32_t x = min.x; x <= max.x; x += 4)
+        {
+            float values[4] = {
+                float(x + 0),
+                float(x + 1),
+                float(x + 2),
+                float(x + 3)};
+
+            B.X = _mm_load_ps(values);
+            
+            // B - A
+
+            C.X = _mm_sub_ps(B.X, A.X);
+            C.Y = _mm_sub_ps(B.Y, A.Y);
+
+            // sqrtf(dot())
+            __m128 dot = _mm_sqrt_ps(_mm_add_ps(
+                _mm_mul_ps(C.X, C.X), _mm_mul_ps(C.Y, C.Y)));
+            
+            // cmp
+            dot = _mm_cmple_ps(dot, radius);
+
+            int32_t mask[4];
+            _mm_store_ps((float *)mask, dot);
+
+            UpdateTimestampForTile(mask, 0, x, y, 0);
+            UpdateTimestampForTile(mask, 0, x, y, 2);
+            UpdateTimestampForTile(mask, 0, x, y, 1);
+            UpdateTimestampForTile(mask, 0, x, y, 3);
+        }
+    }
+#else
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        for (int32_t x = min.x; x <= max.x; x++)
+        {
+            MapTile* tile = GetTile(sf::Vector2i(x, y));
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
+                tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT) // don't overwirte permanent fog
+            {
+                tile->LastTimeVisited = Timestamp;
+
+                // Save data into LastKnowObjectState
+                MapObjectFoWState state = {};
+
+                MapObject* object = tile->getObjectOnTile();
+                if (object)
+                {
+                    state.Sprite = object->getSprite();
+                    state.Valid = true;
+                    // state.Health = object->getHealth();
+                }
+
+                tile->LastKnownMapObjectState = state;
+            }
+        }
+    }
+#endif
+}
+
+void Map::Read(ByteStream* stream, Player &player)
+{
+    Clear();
+
+    // Properties
+    sizeX = stream->ReadI32();
+    sizeY = stream->ReadI32();
+
+    // Tile ID Table
+    std::map<uint8_t, std::string>tile_types;
+    {
+        std::string value;
+        int32_t entry_count = stream->ReadI32();
+        for (int32_t index = 0; index < entry_count; index++)
+        {
+            stream->ReadString(value);
+            uint8_t key = stream->ReadU8();
+            tile_types[key] = value;
+        }
+    }
+
+    // Tile Data
+
+    {
+        {
+            int32_t tile_count = stream->ReadI32();
+            assert(sizeY * sizeX == tile_count);
+            tiles.reserve(tile_count);
+        }
+
+        for (int32_t y = 0; y < sizeY; y++)
+        {
+            for (int32_t x = 0; x < sizeX; x++)
+            {
+                uint8_t index = stream->ReadU8();
+                assert(tile_types.find(index) != tile_types.end());
+                const std::string& type = tile_types[index];
+                uint8_t height = stream->ReadI32();
+
+                PushTile(
+                    type,
+                    Camera::getIsoPosition(sf::Vector2i(x, y)),
+                    height,
+                    0.0f
+                );
+            }
+        }
+
+        lastIndex = tiles.size() - 1;
+    }
+
+    // Objects
+    {
+        int32_t object_count = stream->ReadI32();
+        for (int32_t index = 0; index < object_count; index++)
+        {
+            std::string ID;
+            stream->ReadString(ID);
+            std::string type;
+            stream->ReadString(type);
+            int32_t tile_index = stream->ReadI32();
+
+            PlaceObject(type, ID, tile_index, player);
+        }
+    }
+
+}
+
+void Map::Write(ByteStream* stream) const
+{
+    // Properties
+    stream->WriteI32(sizeX);
+    stream->WriteI32(sizeY);
+
+    // Tile ID Table
+    stream->WriteI32(TileTypeTable.size());
+    for (auto it : TileTypeTable)
+    {
+        stream->WriteString(it.first);
+        stream->WriteU8(it.second);
+    }
+
+    // Tiles
+    stream->WriteI32(tiles.size());
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        const MapTile* tile = tiles.data() + index;
+        tile->Write(stream);
+    }
+
+    // Map Objects
+    {
+        stream->WriteI32(objects.size());
+
+        for (auto it : objects)
+        {
+            MapObject* object = it.second;
+            stream->WriteString(it.first);
+            stream->WriteString(object->getType());
+            stream->WriteI32(object->getLowestTile()->getIndex());
+        }
+    }
+}
+
+
+void Map::ClearFog(int32_t color)
+{
+    MapTile* data = tiles.data();
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        MapTile* tile = data + index;
+        tile->LastTimeVisited = color;
+    }
+}
+
+void Map::ClearPermanentFog(int32_t color)
+{
+    MapTile* data = tiles.data();
+    for (int32_t index = 0; index < tiles.size(); index++)
+    {
+        MapTile* tile = data + index;
+        if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
+        {
+            tile->LastTimeVisited = color;
+        }
+    }
+}
+
+void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
+{
+    sf::Vector2i center = GetMapIndex2i(position);
+
+    sf::Vector2i min(center - V2i_s(range));
+    sf::Vector2i max(center + V2i_s(range));
+
+    for (int32_t y = min.y; y <= max.y; y++)
+    {
+        for (int32_t x = min.x; x <= max.x; x++)
+        {
+            MapTile* tile = GetTile(sf::Vector2i(x, y));
+            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
+            {
+                tile->LastTimeVisited = FOG_TIMESTAMP_PERMANENT;
+            }
+        }
+    }
+}
+
+void Map::UpdateVisibilityGrid(void)
+{
+    sf::Clock clock;
+
+    // TODO some room for optimizations here:
+    // clearing the entire map most likely isn't needed.
+    // Some area around the removed building based on
+    // it's visibility range and a clearly defined maximum possible
+    // range should suffice.
+
+    ClearPermanentFog(Timestamp);
+
+    std::vector<std::string>&buildings = Owner->GetBuildings();
+    std::string* data = buildings.data();
+    for (int32_t index = 0; index < buildings.size(); index++)
+    {
+        std::string* ID = data + index;
+        MapBuilding* building = (MapBuilding *)getObject(*ID);
+        if (building && !building->IsRemoved())
+        {
+            RevealFogPermanent(building->getCenterPosition(), 10);
+        }
+    }
+
+    Logger::getInstance().info("Map: visibility grid updated in " +
+        std::to_string(clock.getElapsedTime().asSeconds()) + "s");
 }
