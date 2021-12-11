@@ -897,9 +897,9 @@ void Map::RevealFog(const sf::Vector2f& position, float range)
     {
         for (int32_t x = min.x; x <= max.x; x++)
         {
-            MapTile* tile = GetTile2i(sf::Vector2i(x, y));
+            MapTile* tile = GetTile(sf::Vector2i(x, y));
             if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
-                tile->LastTimeVisited != FOG_PERMANENT_TIMESTAMP) // don't overwirte permanent fog
+                tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT) // don't overwirte permanent fog
             {
                 tile->LastTimeVisited = Timestamp;
 
