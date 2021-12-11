@@ -3,6 +3,14 @@
 
 #include "BasicPlayerInteraction.h"
 
+struct BrushPosition
+{
+    sf::Vector2f At;
+    sf::Vector2i TileIndex;
+    int32_t Valid;
+};
+
+class MapTile;
 class Map;
 class MapObject;
 class Player;
@@ -22,9 +30,12 @@ public:
     void setStartMousePosition(sf::Vector2f position);
     void setSecondMousePosition(sf::Vector2f position);
 
+    void HandleMouseEvent(const sf::Event& event, const sf::Vector2f &cursor_position);
+
     sf::FloatRect getRect();
     void updateSelectionRect();
     void renderSelectionRect(sf::RenderTarget& target) const;
+    void RenderBrush(sf::RenderTarget& target);
 
     sf::Sprite getChosenSprite() const;
 
@@ -41,6 +52,30 @@ private:
 
     bool selectionMode = false;
     bool isClicked = false;
+
+#if 0
+    sf::Vector2f CursorPosition;
+    sf::Vector2f BrushCenterPosition;
+#endif
+    int32_t Dragging = false;
+    BrushPosition Position = {};
+    BrushPosition CursorPosition = {};
+    BrushType Brush = BrushType_Singular;
+
+    BrushPosition GetBrushPosition(sf::Vector2f at);
+
+    sf::RenderTarget* RenderTarget;
+    sf::Texture* BrushTexture;
+
+    // Brushes
+
+    void Singular(BrushOperation op);
+    void Circural(BrushOperation op);
+    void Rectangular(BrushOperation op);
+    void Linear(BrushOperation op);
+    sf::Vector2i Linear(BrushOperation op, int32_t count, int32_t x, int32_t y, sf::Vector2i position);
+
+    void DoBrushOp(BrushOperation op, int32_t x, int32_t y);
 
     void setObjectInfo();
 };

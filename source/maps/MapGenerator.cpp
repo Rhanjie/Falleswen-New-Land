@@ -3,6 +3,8 @@
 #include "../utilities/external/Noise.h"
 #include "../players/Player.h"
 
+
+
 //TODO: Refactor this method
 void Map::generate() {
     for (auto tile : tiles) {
@@ -52,17 +54,20 @@ void Map::generate() {
 
     step *= ((float)(size + 2) * 0.5f);
 
-    for (int y = 0; y < sizeY; y++) {
-        for (int x = 0; x < sizeX; x++) {
-            height = noise.getValue(x / step, y / step);
+    {
+        sf::Clock elapsed_time;
 
-            //TODO: Move to lua scripts
+        for (int y = 0; y < sizeY; y++) {
+            for (int x = 0; x < sizeX; x++) {
+                height = noise.getValue(x / step, y / step);
 
-            switch(type) {
+                //TODO: Move to lua scripts
+
+                switch (type) {
                 case Map::CONTINENTS:
                     minHeight = 0.45f;
 
-                    if      (height <= minHeight)   id = "water";
+                    if (height <= minHeight)   id = "water";
                     else if (height <= 0.55f)       id = "beach";
                     else                            id = "grass";
 
@@ -71,7 +76,7 @@ void Map::generate() {
                 case Map::LAKES:
                     minHeight = 0.35f;
 
-                    if      (height <= minHeight)   id = "water";
+                    if (height <= minHeight)   id = "water";
                     else if (height <= 0.44f)       id = "dirt";
                     else                            id = "grass";
 
@@ -80,7 +85,7 @@ void Map::generate() {
                 case Map::ISLANDS:
                     minHeight = 0.55f;
 
-                    if      (height <= minHeight)   id = "water";
+                    if (height <= minHeight)   id = "water";
                     else if (height <= 0.65f)       id = "beach";
                     else                            id = "grass";
 
@@ -89,36 +94,42 @@ void Map::generate() {
                 case Map::DESERT:
                     minHeight = 0.25f;
 
-                    if      (height <= minHeight)   id = "water";
+                    if (height <= minHeight)   id = "water";
                     else if (height <= 0.32f)       id = "grass";
                     else if (height <= 0.37f)       id = "dried_grass";
                     else                            id = "sand";
 
                     break;
-            }
+                }
 
-            position = Camera::getIsoPosition(sf::Vector2i(x,y));
+                position = Camera::getIsoPosition(sf::Vector2i(x, y));
 
-            float newHeight = 0.f;
-            float heightMultipler = 350 * ((float)(size + 2) * 0.6f);
+                float newHeight = 0.f;
+                float heightMultipler = 350 * ((float)(size + 2) * 0.6f);
 
-            if (id != "water" && height >= minHeight) {
-                newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
-            }
+                if (id != "water" && height >= minHeight) {
+                    newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
+                }
 
-            tiles.emplace_back(MapTile((int)tiles.size(), id,
-                    ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100));
+#if 1
+                //newHeight = 0.0f;
+                tiles.emplace_back((int)tiles.size(), id,
+                    ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100);
+                if (id == "water") {
+                    auto color = ExColor(tiles.back().getBaseColor());
+                    color.r -= 150 - (height * 220) + randInt(-2, 2);
+                    color.g -= 100 - (height * 220) + randInt(-2, 2);
+                    color.b -= 100 - (height * 220) + randInt(-2, 2);
 
-            if (id == "water") {
-                auto color = ExColor(tiles.back().getBaseColor());
-                color.r -= 150 - (height * 220) + randInt(-2, 2);
-                color.g -= 100 - (height * 220) + randInt(-2, 2);
-                color.b -= 100 - (height * 220) + randInt(-2, 2);
-
-                tiles.back().setColor(color.getColor());
+                    tiles.back().setColor(color.getColor());
+                }
+#else
+                PushTile(id, position, newHeight, heightMultipler / 100.0f);
+#endif          
             }
         }
     }
+
 
     this->generatePlants();
 }

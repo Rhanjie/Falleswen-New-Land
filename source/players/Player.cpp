@@ -42,6 +42,10 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     if (interaction.isSelectionMode()) {
         interaction.renderSelectionRect(target);
     }
+    else
+    {
+        ((UserInteraction *)&interaction)->RenderBrush(target);
+    }
 }
 
 void Player::addBasicBuildings() {
@@ -83,7 +87,7 @@ void Player::chooseWarriorsUnderSelection(sf::FloatRect rect) {
 
             chosenWarriors[id] = warrior;
 
-            SoundManager::playRelativeSound("warrior_select_1", 0.0f);
+            //SoundManager::playRelativeSound("warrior_select_1", 0.0f);
         }
     }
 }

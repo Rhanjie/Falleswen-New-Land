@@ -1,6 +1,27 @@
 #include "MapRenderedObject.h"
 #include "Map.h"
 
+MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties,
+    sf::Vector2f position, Map* map)
+{
+    type = properties->TypeName;
+    if (properties->MultiSprite)
+    {
+        sprite = *properties->MultiSprite->getRandomSprite();
+    }
+    else
+    {
+        sprite.setTexture(*properties->Texture);
+    }
+
+    sprite.setPosition(position);
+
+    positionDiff = properties->PositionDiff;
+    sprite.move(positionDiff);
+
+    this->mapHandle = map;
+}
+
 MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle)
     : type(type) {
     if (texture.getType() == "multi")

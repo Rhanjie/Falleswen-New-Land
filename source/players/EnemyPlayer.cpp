@@ -33,7 +33,7 @@ void EnemyPlayer::createBasicBuildings() {
     sf::Vector2i tiledPosition = mapHandle->getMapCoordsFromIndex(index);
 
     attemptsNumber = 0;
-    while (buildings.size() < 5 && attemptsNumber < 10) {
+    while (Buildings.size() < 5 && attemptsNumber < 10) {
         sf::Vector2i position = sf::Vector2i(
             tiledPosition.x + randInt(5, 12) * (randInt(100) < 50 ? 1 : -1),
             tiledPosition.y + randInt(5, 12) * (randInt(100) < 50 ? 1 : -1)
@@ -45,7 +45,7 @@ void EnemyPlayer::createBasicBuildings() {
     }
 
     attemptsNumber = 0;
-    while (buildings.size() < 10 && attemptsNumber < 10) {
+    while (Buildings.size() < 10 && attemptsNumber < 10) {
         sf::Vector2i position = sf::Vector2i(
             tiledPosition.x + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1),
             tiledPosition.y + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1)
@@ -57,7 +57,7 @@ void EnemyPlayer::createBasicBuildings() {
     }
 
     attemptsNumber = 0;
-    while (buildings.size() < 11 && attemptsNumber < 10) {
+    while (Buildings.size() < 11 && attemptsNumber < 10) {
         sf::Vector2i position = sf::Vector2i(
             tiledPosition.x + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1),
             tiledPosition.y + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1)
@@ -78,6 +78,10 @@ bool EnemyPlayer::createBuilding(const std::string &name, sf::Vector2i position)
     bool isSelected = interaction.selectTileAndObject(position);
 
     if (!isSelected)
+        return false;
+
+    //TODO: Crashes sometimes
+    if (chosenTiles.empty())
         return false;
 
     //TODO: Add list of excluded tiles in lua scripts

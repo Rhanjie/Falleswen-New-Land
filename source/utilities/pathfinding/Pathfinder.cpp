@@ -122,6 +122,13 @@ void Pathfinder::exploreNeighbors(int index) {
                                 neighbor->addNewPathfind(id);
                                 openList.back()->setNodeState(id, Node::OpenList);
 
+                                // NOTE(Arc) IMPORTANT The game sometimes crashes here while trying to access the node
+                                // returned by openList.back()->getNode(id). Not sure how much of it is an expected behaviour that
+                                // can be dealt with an if check, or if it's caused by a bug in an other part of the codebase.
+
+                                Node* node = openList.back()->getNode(id);
+                                assert(node != nullptr);
+
                                 openList.back()->getNode(id)->setMovementCost(currentCost);
                                 openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
                                 openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
