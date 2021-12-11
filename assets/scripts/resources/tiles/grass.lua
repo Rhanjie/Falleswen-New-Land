@@ -1,5 +1,5 @@
 grass = {
-    customTextureName = "terrain",
+    customTextureName = "grass",
     colorBase = {55, 125, 35},
     colorMin = {60, 130, 40},
     colorMax = {130, 204, 55},

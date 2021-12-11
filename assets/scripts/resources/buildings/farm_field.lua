@@ -1,7 +1,7 @@
 farm_field = {
     textureType = "single",
     rows = 1,
-    maxColumns = 2,
+    maxColumns = 6,
     objectType = "building",
     iconTexture = "farm_field",
     positionDiffY = 14,
