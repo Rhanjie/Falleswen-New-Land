@@ -48,6 +48,7 @@ public:
     int32_t ShouldDiscardInput();
 
     void PushMessage(const char* message);
+    void ResourceIcon(float* x, const char* resource_name, int32_t count, int32_t max_count = 0);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

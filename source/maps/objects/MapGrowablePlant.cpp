@@ -39,7 +39,7 @@ sf::Vector2f MapGrowablePlant::getPosition() const {
 void MapGrowablePlant::loadLuaValues(const ExTexture &texture) {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapGrowablePlant's data from lua not found!");
+        Logger::warning("MapGrowablePlant's data from lua not found! " + type);
 
         return;
     }

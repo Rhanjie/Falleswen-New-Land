@@ -48,6 +48,8 @@ void MapBuilding::init(Hud *hud) {
     }
 
     else Logger::warning("Not found method body in lua script");
+
+    mapHandle->RevealFogPermanent(getCenterPosition(), 10);
 }
 
 void MapBuilding::update(bool exactUpdate) {
@@ -67,6 +69,8 @@ void MapBuilding::update(bool exactUpdate) {
 
     if (exactUpdate && animation != nullptr)
         animation->play();
+
+    //mapHandle->RevealFog(getCenterPosition(), 10);
 }
 
 MapBuilding::~MapBuilding() {
@@ -80,6 +84,7 @@ MapBuilding::~MapBuilding() {
 
 void MapBuilding::onDestroy() {
     isDeleted = true;
+    mapHandle->UpdateVisibilityGrid();
 
     if (onDestroyFunction) {
         auto result = onDestroyFunction(*this, owner);
@@ -214,7 +219,7 @@ Human* MapBuilding::createWorker() {
     MapTile* spawnTile = owner->getCityHall()->getTilesUnder().front();
     tilesUnderSpawn.emplace_back(spawnTile);
 
-    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner);
+    worker = new Human(workerType, uniqueId + "_" + workerType, mapHandle, this, tilesUnderSpawn, owner, 10);
     owner->addHuman(worker->getUniqueId(), worker);
 
     return worker;
@@ -230,4 +235,32 @@ std::string MapBuilding::getFurtherDesc() {
 
 PlayerData* MapBuilding::getOwner() {
     return owner;
+}
+
+int32_t MapBuilding::IsRemoved(void)
+{
+    int32_t result = isDeleted;
+    return result;
+}
+
+void MapBuilding::Write(ByteStream* stream) const
+{
+    assert(0);
+}
+
+const std::string& MapBuilding::GetWorkerID(void) const
+{
+    const std::string& result = worker->getUniqueId();
+    return result;
+}
+
+const std::string& MapBuilding::GetWorkerType(void) const
+{
+    return workerType;
+}
+
+void MapBuilding::SetWorkerPointer(Human* worker)
+{
+    assert(!this->worker);
+    this->worker = worker;
 }

@@ -34,6 +34,9 @@ public:
     void addPeople(int people);
     void addMaxPeople(int people);
 
+    int32_t RecruitUnit(int32_t required_food);
+    int32_t RecruitVillager(void);
+
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
 
@@ -51,7 +54,9 @@ public:
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);
 
+    void addWarriorID(const std::string& type, MapBuilding* building, const std::string &ID);
     void addWarrior(const std::string& type, MapBuilding* building);
+    void registerBasicTasks(Human* executor, int index);
 
     void levelUpBuildings(const std::string& type = "");
     void updateEfficiency(const std::string& type, int value);
@@ -59,6 +64,7 @@ public:
     sf::Color getColor();
     int getMoney() const;
     int getPeople() const;
+    int getTotalPopulation() const;
     int getMaxPeople() const;
 
     MapBuilding* getCityHall();
@@ -70,10 +76,18 @@ public:
     void setChosenObject(MapObject* object);
 
     bool giveGoToOrder(MapTile* tile);
+    bool giveAttackOrder(MapBuilding* building);
 
+    std::vector<std::string>& GetBuildings(void);
+
+    void Write(ByteStream* stream) const;
+    void Read(ByteStream* stream);
+    void Clear(void);
 protected:
     //MessageLog messageLog;
-    std::vector<MapBuilding*>buildings;
+    //std::vector<MapBuilding*>buildings;
+    std::vector<std::string>Buildings;
+
     //std::map<std::string, Human*>humans;
     sf::Color color = sf::Color::White;
 

@@ -4,6 +4,24 @@
 #include <SFML/Graphics.hpp>
 #include <cmath>
 
+enum BrushType
+{
+    BrushType_Singular,
+    BrushType_Line,
+    BrushType_Linear,
+    BrushType_Rectangular,
+    BrushType_Circural,
+};
+
+enum BrushOperation
+{
+    BrushOp_None,
+    BrushOp_Render,
+    BrushOp_Place,
+    BrushOp_Remove,
+    BrushOp_Flatten,
+};
+
 class Map;
 class MapObject;
 class PlayerData;
@@ -29,6 +47,7 @@ protected:
     int moneyCost = 0;
     int woodCost = 0;
     int stoneCost = 0;
+    int32_t hasWorker = 0;
 
     void setNeighboringTiles(sf::Vector2f position);
     void updateRequiredResourcesToBuild();

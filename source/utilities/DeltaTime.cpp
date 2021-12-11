@@ -19,10 +19,18 @@ void DeltaTime::update() {
     }
 
     frame++;
+
+    ElapsedTime += Clock.getElapsedTime().asSeconds();
 }
 
 DeltaTime &DeltaTime::get() {
     static DeltaTime instance;
 
     return instance;
+}
+
+
+double DeltaTime::GetElapsedTime(void)
+{
+    return DeltaTime::get().Clock.getElapsedTime().asSeconds();
 }

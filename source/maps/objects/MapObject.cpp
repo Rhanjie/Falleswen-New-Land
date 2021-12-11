@@ -252,3 +252,8 @@ int MapObject::getMaxLevel() {
 bool MapObject::isMaxLevel() {
     return currentLevel >= maxLevel;
 }
+
+void MapObject::Write(ByteStream* stream) const
+{
+    stream->WriteU8(0); // Type
+}

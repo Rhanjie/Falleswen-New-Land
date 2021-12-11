@@ -2,6 +2,160 @@
 #include "../../maps/Map.h"
 #include "../Player.h"
 #include "../../gui/hud/Hud.h"
+#define M_PI 3.14159265358979323846
+
+#include "../../utilities/utilities.h"
+
+static int32_t iSignf(float value)
+{
+    int32_t result = value >= 0.0f ? 1 : -1;
+    return result;
+}
+
+static double GetElapsedTime(void)
+{
+    double result = DeltaTime::GetElapsedTime();
+    return result;
+}
+
+static float GetElapsedTimeF(void)
+{
+    float result = (float)GetElapsedTime();
+    return result;
+}
+
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result(
+        lerp(A.r, B.r, t),
+        lerp(A.g, B.g, t),
+        lerp(A.b, B.b, t),
+        lerp(A.a, B.a, t));
+    return result;
+}
+
+static sf::Color Blink(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
+    return result;
+}
+
+void UserInteraction::Linear(BrushOperation op)
+{
+    sf::Vector2i A = Position.TileIndex;
+    sf::Vector2i B = CursorPosition.TileIndex;
+
+    sf::Vector2i dir = B - A;
+    sf::Vector2i sign(iSignf(dir.x), iSignf(dir.y));
+
+    sf::Vector2i count(abs(dir.x), abs(dir.y));
+
+    if (count.x > count.y)
+    {
+        Linear(op, count.y + 1, 0, sign.y, Linear(op, count.x, sign.x, 0, A));
+    }
+    else
+    {
+        Linear(op, count.x + 1, sign.x, 0, Linear(op, count.y, 0, sign.y, A));
+    }
+}
+
+sf::Vector2i UserInteraction::Linear(BrushOperation op, int32_t count, int32_t x, int32_t y, sf::Vector2i position)
+{
+    sf::Vector2i at = position;
+
+    while (count--)
+    {
+        DoBrushOp(op, at.x, at.y);
+
+        at.x += x;
+        at.y += y;
+    }
+
+    return at;
+}
+
+void UserInteraction::Rectangular(BrushOperation op)
+{
+    sf::Vector2i min = Position.TileIndex;
+    sf::Vector2i max = CursorPosition.TileIndex;
+
+    for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
+    {
+        for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
+        {
+            DoBrushOp(op, x, y);
+        }
+    }
+}
+
+void UserInteraction::Singular(BrushOperation op)
+{
+    DoBrushOp(op, Position.TileIndex.x, Position.TileIndex.y);
+}
+
+void UserInteraction::Circural(BrushOperation op)
+{
+    int32_t range = RoundToI32(Distance((sf::Vector2f)Position.TileIndex, (sf::Vector2f)Position.TileIndex));
+    sf::Vector2i mid = Position.TileIndex;
+    sf::Vector2i min = mid - sf::Vector2i(range, range);
+    sf::Vector2i max = mid + sf::Vector2i(range, range);
+
+    for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
+    {
+        for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
+        {
+            DoBrushOp(op, x, y);
+        }
+    }
+}
+
+void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
+{
+    MapTile* tile = map->GetTile(sf::Vector2i(x, y));
+    if (tile)
+    {
+        MapObject* object = tile->getObjectOnTile();
+        switch (op)
+        {
+        case BrushOp_Render:
+        {
+            sf::Color color = sf::Color(255, 0, 0, 185);
+            if (tile->CanBuild())
+            {
+                color = Blink(sf::Color(150, 150, 150, 70),
+                    sf::Color(200, 200, 200, 160), fmodf(GetElapsedTimeF(), 3.0f));
+            }
+
+            RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
+        } break;
+        case BrushOp_Place:
+        {
+            if ((object == nullptr || (object->getType() != chosenId)) &&
+                tile->CanBuild())
+            {
+                if (checkRequiredResources())
+                {
+                    takeRequiredResources();
+                    map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
+                }
+            }
+        } break;
+        case BrushOp_Remove:
+        {
+            MapBuilding* building = dynamic_cast<MapBuilding*>(object);
+            bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex) &&
+                (building && building->getOwner() == player);
+
+            if (object && (tile->CanBuild() || canRemoveBuilding))
+            {
+                tile->LastKnownMapObjectState = {};
+                map->removeObject(object->getUniqueId());
+            }
+        } break;
+        }
+    }
+}
 
 UserInteraction::UserInteraction(Player* player, Map* map, Hud* hud)
     : BasicPlayerInteraction(player, map)
@@ -68,9 +222,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
 
     auto lowestTile = player->getLowestTile();
     if (!chosenId.empty() && lowestTile != nullptr) {
-        position = sf::Vector2f(lowestTile->getPosition());
-        position.x += Map::TILE_WIDTH / 2.0f;
-        position.y += Map::TILE_HEIGHT / 2.0f;
+        position = sf::Vector2f(lowestTile->getSurfaceCenter());
         position.x -= ResourceManager::getTexture(chosenId).getWFrame() / 2.0f;
         position.y -= ResourceManager::getTexture(chosenId).getHFrame();
 
@@ -90,29 +242,61 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
 }
 
 bool UserInteraction::interact() {
-    hud->setTargetInfo("", "");
+#if 1
+    if (Brush == BrushType_Singular)
+    {
+        hud->setTargetInfo("", "");
 
-    if (chosenId.empty()) {
-        this->setObjectInfo();
+        if (chosenId.empty()) {
+            this->setObjectInfo();
 
-        return true;
+            return true;
+        }
+
+        else if (chosenId == "delete") {
+            bool isDone = this->removeSelectedObject();
+            //if  (isDone)
+                //SoundManager::playRelativeSound("build_up", 0.0f);
+
+            return isDone;
+        }
+
+        else {
+            bool isDone = this->buildObject();
+            if (isDone)
+                SoundManager::playRelativeSound("build_up", 0.0f);
+
+            return isDone;
+        }
     }
+#endif
 
-    else if (chosenId == "delete") {
-        bool isDone = this->removeSelectedObject();
-        //if  (isDone)
-            //SoundManager::playRelativeSound("build_up", 0.0f);
+    int32_t result = true;
+    if (!chosenId.empty())
+    {
+        BrushOperation op = chosenId == "delete" ? BrushOp_Remove :
+            chosenId == "flatten" ? BrushOp_Flatten :
+            BrushOp_Place;
 
-        return isDone;
+        switch (Brush)
+        {
+        case BrushType_Linear:
+        {
+            Linear(op);
+        } break;
+
+        case BrushType_Rectangular:
+        {
+            Rectangular(op);
+        } break;
+
+        case BrushType_Circural:
+        {
+            Circural(op);
+        } break;
+        }
     }
-
-    else {
-        bool isDone = this->buildObject();
-        if  (isDone)
-            SoundManager::playRelativeSound("build_up", 0.0f);
-
-        return isDone;
-    }
+    return result;
 }
 
 void UserInteraction::setObjectInfo() {
@@ -142,9 +326,11 @@ void UserInteraction::setChosenObject(const std::string& id) {
     chosenSprite = sf::Sprite();
 
     this->updateRequiredResourcesToBuild();
+    Brush = BrushType_Singular;
 
     if (!chosenId.empty()) {
         std::string type = "single";
+        std::string brush_type = "single";
 
         sol::state &lua = *ResourceManager::getInstance().getLuaHandle();
         if (lua[chosenId] != sol::nil) {
@@ -152,12 +338,44 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
             if (data["textureType"] != sol::nil)
                 type = data["textureType"];
+            
+            brush_type = data.get_or<std::string>("brushType", "single");
         }
 
         if (type == "multi" || type == "animation")
             chosenSprite = *ResourceManager::getMultiSprite(chosenId).getSprite(0, 0);
 
         else chosenSprite.setTexture(ResourceManager::getTexture(chosenId));
+
+        if (brush_type == "single")
+        {
+            Brush = BrushType_Singular;
+        }
+        else
+        if (brush_type == "rectangular")
+        {
+            Brush = BrushType_Rectangular;
+        }
+        else
+        if (brush_type == "wall")
+        {
+            Brush = BrushType_Linear;
+        }
+        else
+        {
+            Logger::error("Undefined brush type \"(" + brush_type + ")\" found in " + chosenId + ".lua");
+            Logger::error("List of possible brush types: \"single\", \"rectangular\", \"wall\"");
+        }
+
+        if (id == "delete")
+        {
+            Brush = BrushType_Rectangular;
+        }
+
+        if (id == "flatten")
+        {
+            Brush = BrushType_Circural;
+        }
     }
 }
 
@@ -179,6 +397,22 @@ void UserInteraction::setStartMousePosition(sf::Vector2f position) {
 
 void UserInteraction::setSecondMousePosition(sf::Vector2f position) {
     secondMousePos = position;
+}
+
+void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& cursor_position)
+{
+    CursorPosition = GetBrushPosition(cursor_position);
+
+    if (event.type == sf::Event::MouseButtonPressed)
+    {
+        Position = GetBrushPosition(cursor_position);
+        Dragging = true;
+    }
+
+    if (event.type == sf::Event::MouseButtonReleased)
+    {
+        Dragging = false;
+    }
 }
 
 sf::FloatRect UserInteraction::getRect() {
@@ -208,7 +442,57 @@ void UserInteraction::renderSelectionRect(sf::RenderTarget& target) const{
     target.draw(selectionShape);
 }
 
+#include <algorithm> // min, max
+
+void UserInteraction::RenderBrush(sf::RenderTarget& target)
+{
+    RenderTarget = &target;
+    if (!BrushTexture)
+    {
+        BrushTexture = &ResourceManager::getTexture("brush");
+    }
+
+    if (Dragging)
+    {    
+        switch (Brush)
+        {
+        case BrushType_Line:
+        {
+            Singular(BrushOp_Render);
+        } break;
+
+        case BrushType_Linear:
+        {
+            Linear(BrushOp_Render);
+        } break;
+
+        case BrushType_Rectangular:
+        {
+            Rectangular(BrushOp_Render);
+        } break;
+
+        case BrushType_Circural:
+        {
+            Circural(BrushOp_Render);
+        } break;
+        }
+    }
+}
+
 sf::Sprite UserInteraction::getChosenSprite() const {
     return chosenSprite;
 }
 
+BrushPosition UserInteraction::GetBrushPosition(sf::Vector2f at)
+{
+    BrushPosition result = {};
+    result.At = at;
+
+    MapTile* tile = map->getTile(result.At, Map::WHOLE);
+    if (tile)
+    {
+        result.Valid = true;
+        result.TileIndex = map->getMapCoordsFromIndex(tile->getIndex());
+    }
+    return result;
+}

@@ -13,6 +13,8 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../utilities/ByteStream.h"
+
 class Hud;
 class Player;
 class Map {
@@ -30,7 +32,7 @@ public:
     void reset();
 
     void update(sf::Vector2f mousePosition, sf::View& view);
-    void render(sf::RenderWindow &window);
+    void render(sf::RenderTarget&window);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
@@ -48,8 +50,13 @@ public:
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
 
+    sf::Vector2i GetMapIndex2i(sf::Vector2f position);
+    MapTile* GetTile(sf::Vector2i position);
+
     MapObject* setObject(const std::string &newId, PlayerData& owner);
     MapObject* setObjectOnPosition(const std::string &newId, PlayerData& owner, sf::Vector2f position);
+    MapObject* setObjectOnTiledPosition(const std::string &newId, PlayerData& owner, sf::Vector2i tiledPosition);
+    MapObject* PlaceObject(const std::string& type, std::string ID, int32_t tile_index, Player &player);
 
     void removeObject(const std::string &id);
 
@@ -60,7 +67,30 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
+    uint8_t GetTileTypeIDFromString(const std::string& type);
+    
+    void PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier);
+    void Write(ByteStream* stream) const;
+    void Read(ByteStream* stream, Player &player);
+    void Clear(void);
+
+    void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
+
+    // FOW
+    void RevealFog(const sf::Vector2f& position, float range);
+    void ClearFog(int32_t color = 0);
+    void ClearPermanentFog(int32_t color = 0);
+    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+    void UpdateVisibilityGrid(void);
+
+    float DimTileAlpha = 0.5f;
+
 private:
+    inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
+
+    uint8_t NextTileTypeID = 1;
+    std::map<std::string, uint8_t>TileTypeTable;
+
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
@@ -69,10 +99,16 @@ private:
     int firstIndex = 0;
     int lastIndex = 0;
 
+    void UpdateTimestamp(void);
+    int32_t Timestamp = 0;
+    static constexpr int32_t TileFadeOutFrameDuration = 50;
+
     Size size = SMALL;
     Type type = CONTINENTS;
     ResourcesNum resourcesNum = LITTLE;
     int sizeX = 35, sizeY = 35;
+
+    Player* Owner = 0;
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;

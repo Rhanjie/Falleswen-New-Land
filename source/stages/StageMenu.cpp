@@ -117,6 +117,7 @@ void StageMenu::serve(GameManager &gameManager) {
 
     this->drawBackground();
     this->drawMenu(gameManager);
+    DrawLoadMenu();
 
     window->display();
 
@@ -249,6 +250,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
 
             if (GUI.Button(centerX, y, buttonWidth, height, "LOAD")) {
                 //TODO:
+                GUI.ToggleWindow("LOAD");
             }
 
             y += adv;
@@ -336,6 +338,15 @@ void StageMenu::drawMenu(GameManager &gameManager) {
     }
 
     GUI.End();
+}
+
+void StageMenu::DrawLoadMenu()
+{
+    if (GUI.BeginWindow("LOAD", sf::FloatRect(35.0f, 35.0f, 300.0f, 500.0f), Interface::WindowStyle::Modal))
+    {
+        
+        GUI.EndWindow();
+    }
 }
 
 void StageMenu::drawBackground() {

@@ -1,15 +1,13 @@
 #include "SoundManager.h"
 
-sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf::Vector2f position, float attenuation) {
+ExSound* SoundManager::playSound(const std::string &id, sf::Vector2f position, float attenuation, float secondsDelay) {
     SoundManager &instance = SoundManager::getInstance();
-    auto playingSounds = instance.playingSounds;
+    auto playingSounds = &instance.playingSounds;
 
     instance.checkAmount();
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
-    DelayedSound* sound = new DelayedSound();
-
-    sound->init(secondsDelay);
+    auto* sound = new ExSound();
 
     sound->setBuffer(*buffer);
     sound->setPosition(position.x, 0, position.y);
@@ -18,36 +16,29 @@ sf::Sound* SoundManager::playSound(const std::string &id, float secondsDelay, sf
     sound->setAttenuation(attenuation);
 
     //sound->setVolume(50);
+    sound->init(secondsDelay);
 
-    if (secondsDelay == 0.0f) {
-        sound->play();
-    }
-
-    //TODO: Implement overrided play method
-    else sound->play();
-
-    playingSounds.emplace_back(sound);
+    playingSounds->emplace_back(sound);
 
     return sound;
 }
 
-sf::Sound* SoundManager::playRelativeSound(const std::string &id, float secondsDelay) {
+ExSound* SoundManager::playRelativeSound(const std::string &id, float secondsDelay) {
     SoundManager &instance = SoundManager::getInstance();
-    auto playingSounds = instance.playingSounds;
+    auto playingSounds = &instance.playingSounds;
 
     instance.checkAmount();
 
     sf::SoundBuffer* buffer = &ResourceManager::getSound(id);
-    sf::Sound* sound = new sf::Sound();
+    auto* sound = new ExSound();
 
     sound->setBuffer(*buffer);
     sound->setRelativeToListener(true);
 
     sound->setVolume(80);
+    sound->init(secondsDelay);
 
-    sound->play();
-
-    playingSounds.emplace_back(sound);
+    playingSounds->emplace_back(sound);
 
     return sound;
 }
@@ -82,19 +73,26 @@ void SoundManager::loadNewMusic(std::vector<std::string> &titles) {
 
 void SoundManager::update() {
     SoundManager &instance = SoundManager::getInstance();
-    auto playingSounds = instance.playingSounds;
+    auto playingSounds = &instance.playingSounds;
 
     auto &songs = instance.songs;
 
-    auto sound = playingSounds.begin();
-    while (sound != playingSounds.end()) {
-        (*sound)->stop();
+    auto sound = playingSounds->begin();
 
-        auto tempPointer = *sound;
-        sound = playingSounds.erase(sound);
+    while (sound != playingSounds->end()) {
+        if ((*sound)->isFinished()) {
+            (*sound)->stop();
 
-        delete tempPointer;
-        Logger::debug("A sound deleted");
+            auto tempPointer = *sound;
+            sound = playingSounds->erase(sound);
+
+            delete tempPointer;
+
+            continue;
+        }
+
+        (*sound)->update();
+        sound++;
     }
 
     if (songs.empty()) {
@@ -115,15 +113,15 @@ void SoundManager::update() {
 
 void SoundManager::clearAll() {
     SoundManager &instance = SoundManager::getInstance();
-    auto playingSounds = instance.playingSounds;
+    auto playingSounds = &instance.playingSounds;
 
-    for (auto playingSound : playingSounds) {
+    for (auto playingSound : *playingSounds) {
         playingSound->stop();
 
         delete playingSound;
     }
 
-    playingSounds.clear();
+    playingSounds->clear();
 
     auto &songs = instance.songs;
     if (!songs.empty()) {
@@ -131,6 +129,8 @@ void SoundManager::clearAll() {
 
         songs.clear();
     }
+
+    Logger::debug("All sound have been deallocated successfully");
 }
 
 void SoundManager::registerForLua() {

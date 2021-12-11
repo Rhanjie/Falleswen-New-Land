@@ -4,6 +4,20 @@
 #include "../MapRenderedObject.h"
 #include "../../utilities/pathfinding/Node.h"
 #include "../../utilities/graphics/Animation.h"
+#include "../../utilities/ByteStream.h"
+
+#define FOG_TIMESTAMP_PERMANENT 0xffffffff
+#define FOG_TIMESTAMP_OBSCURED 0
+
+struct MapObjectFoWState
+{
+    uint16_t Health;
+    int8_t Valid;
+    sf::Sprite Sprite;
+    
+    //uint8_t Type;
+    //std::string Type; // TODO store as uint8_t
+};
 
 class MapObject;
 class Human;
@@ -11,9 +25,15 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
+    MapTile(uint32_t index, RenderObjectProperties* properties,
+        sf::Vector2f position, float height, float height_multiplier, Map *map);
+
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
             sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
+
+#if 0
     MapTile(const MapTile &mapTile);
+#endif
     ~MapTile() override;
 
     static void registerForLua();
@@ -51,11 +71,21 @@ public:
 
     std::vector<Human*>& getHumans();
 
+    void Write(ByteStream* stream) const;
+
+    // FOW
+    uint32_t LastTimeVisited = 0;
+    MapObjectFoWState LastKnownMapObjectState = {};
+
+    int32_t CanBuild(void);
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;
 
-    MapObject* object = nullptr;
+    //MapObject* object = nullptr;
+    std::string ObjectStr;
+    uint8_t TileType = 0;
+
     std::vector<Human*> humans;
 
     State state = State::NotCollision;

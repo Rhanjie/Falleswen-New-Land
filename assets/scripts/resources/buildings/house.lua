@@ -13,8 +13,8 @@ house = {
     name = "House",
     description = "House for your people. Can accommodate five men.",
     moneyCost = 0,
-    woodCost = 5,
-    stoneCost = 2,
+    woodCost = 105,
+    stoneCost = 0,
 
     init = function(building, owner)
         owner:addMaxPeople(5)
