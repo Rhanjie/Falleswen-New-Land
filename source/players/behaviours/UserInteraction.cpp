@@ -127,7 +127,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
                     sf::Color(200, 200, 200, 160), fmodf(GetElapsedTimeF(), 3.0f));
             }
 
-            RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
+            //RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
+            RenderSpriteOnTile(tile, *BrushTexture, color);
         } break;
         case BrushOp_Place:
         {
@@ -446,6 +447,8 @@ void UserInteraction::renderSelectionRect(sf::RenderTarget& target) const{
 
 void UserInteraction::RenderBrush(sf::RenderTarget& target)
 {
+    TileSprites.clear();
+
     RenderTarget = &target;
     if (!BrushTexture)
     {
@@ -493,6 +496,25 @@ BrushPosition UserInteraction::GetBrushPosition(sf::Vector2f at)
     {
         result.Valid = true;
         result.TileIndex = map->getMapCoordsFromIndex(tile->getIndex());
+    }
+    return result;
+}
+
+void UserInteraction::RenderSpriteOnTile(MapTile* tile, const sf::Texture& texture, sf::Color color)
+{
+    sf::Sprite* sprite = &TileSprites[tile->getIndex()];
+    sprite->setTexture(texture);
+    sprite->setColor(color);
+    sprite->setPosition(tile->getPosition());
+}
+
+sf::Sprite* UserInteraction::GetTileSprite(MapTile* tile)
+{
+    sf::Sprite* result = 0;
+    auto it = TileSprites.find(tile->getIndex());
+    if (it != TileSprites.end())
+    {
+        result = &it->second;
     }
     return result;
 }
