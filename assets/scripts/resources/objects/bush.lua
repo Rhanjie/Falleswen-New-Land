@@ -10,5 +10,4 @@ bush = {
     rotationSpeed = 4,
     rotationPower = 2,
     rotationRandomize = true,
-    positionDiffY = 18,
 }

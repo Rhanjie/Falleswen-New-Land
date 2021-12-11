@@ -9,8 +9,6 @@ fruitBush = {
     rotationSpeed = 4,
     rotationPower = 2,
     rotationRandomize = true,
-    positionDiffX = 8,
-    positionDiffY = 18,
 
     config = {
         food = 3

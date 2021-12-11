@@ -2,7 +2,7 @@ farmland = {
     textureType = "multi",
     iconTexture = "icon_farmland",
     rows = 1,
-    maxColumns = 4,
+    maxColumns = 6,
     positionDiffY = 14,
     colorVariation = {35, 35, 35},
 

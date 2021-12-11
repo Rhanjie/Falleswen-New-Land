@@ -6,7 +6,7 @@ woodCamp = {
     positionDiffY = 0,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 2,
+    tileWidth = 1,
     tileHeight = 1,
 
     name = "Wood Camp",
