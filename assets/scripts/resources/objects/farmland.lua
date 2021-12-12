@@ -13,7 +13,7 @@ farmland = {
     rotationPower = 1.5,
     rotationRandomize = false,
     
-    brushType = "rectangular",
+    brushType = "circural",
 
     buildBlock = false,
     useShadow = false,
