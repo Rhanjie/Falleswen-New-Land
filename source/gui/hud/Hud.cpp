@@ -35,23 +35,6 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     this->windowSize = windowSize;
     Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
 
-    //TODO: Need to create windows before close them
-    this->UpdateAndDraw(0.0f, sf::Vector2f(0, 0));
-
-    Interface::WindowIterator it = GUI.GetWindowList();
-    for (int32_t index = 0; index < it.count; index++) {
-        Interface::Window *window = it.windows + index;
-
-        int buttonAmount = 2;
-        std::string windowNames[] = {"RESEARCH", "TERMINAL"};
-
-        for (int i = 0; i < buttonAmount; i++) {
-            if (window->Name == windowNames[i]) {
-                window->Closed = true;
-            }
-        }
-    }
-
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "PushMessage", &Hud::PushMessage);
 }
@@ -106,7 +89,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     // TODO A way to set the size of an automatic layout element.
-    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f), Interface::WindowStyle::NoTitlebar))
+    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
+        Interface::WindowStyle::NoTitlebar))
     {
         float buttonWidth = 150.0f;
         float buttonHeight = 16.0f;
@@ -141,7 +125,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f), Interface::WindowStyle::Scrollbar | NoTitlebar, sf::Keyboard::B))
+    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f),
+        Scrollbar | NoTitlebar, sf::Keyboard::B))
     {
         for (auto item : unlocked_items)
         {
@@ -158,7 +143,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
     float selectionWidth = 400;
     float leftPadding = 60.0f;
-    if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(5.0f, windowSize.y - 100.0f, selectionWidth, 95.0f), Interface::WindowStyle::NoTitlebar))
+    if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(5.0f, windowSize.y - 100.0f, selectionWidth, 95.0f),
+        NoTitlebar))
     {
         GUI.Image(sf::FloatRect(10.0f, 22.5f, 45.0f, 45.0f), target->getSprite().getTexture());
 
@@ -172,7 +158,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f), Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
+    if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
+        Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
     {
         std::map<std::string, ResearchElement>& elements = researchTree.getElements();
         for (auto it = elements.begin(); it != elements.end(); it++)
@@ -191,7 +178,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f), Modal | MinimizeButton, sf::Keyboard::Tilde))
+    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f),
+        Modal | MinimizeButton | Resizable, sf::Keyboard::Tilde))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -208,66 +196,10 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.Tooltip("You can press shift + WASD to move it around!");
         y += adv;
 
-        if (GUI.Button(x, y, w, h, "push message")) {
-            static int32_t index = 0;
-            char message[64] = "";
-            sprintf(message, "message %i", index++);
-            PushMessage(message);
-        }
-        y += adv;
-
         GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
         y += adv;
-
-        static char buffer[64] = ">";
-        if (GUI.InputFieldC(x, y, w, h, "Input", 64, buffer)) {
-            printf("%s", buffer);
-            memset(buffer, 0, 64);
-            strcpy(buffer, ">");
-        }
-        y += adv;
         
-        y+= adv;
-        GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f), "Map Settings");
         y += adv;
-
-        {
-            const char *fields[] =
-            {
-                "CONTINENTS",
-                "LAKES",
-                "ISLANDS",
-                "DESERT"
-            };
-            static int32_t index = 0;
-            index = GUI.ComboBox(x, y, w, h, "Type", fields, sizeof(fields) / sizeof(const char *), index);
-            y += adv;
-        }
-
-        {
-            const char *fields[] =
-            {
-                "SMALL",
-                "MEDIUM",
-                "BIG",
-                "HUGE"
-            };
-            static int32_t index = 0;
-            index = GUI.ComboBox(x, y, w, h, "Size", fields, sizeof(fields) / sizeof(const char *), index);
-            y += adv;
-        }
-
-        {
-            const char *fields[] =
-            {
-                "LITTLE",
-                "NORMAL",
-                "RICH",
-            };
-            static int32_t index = 0;
-            index = GUI.ComboBox(x, y, w, h, "Resources", fields, sizeof(fields) / sizeof(const char *), index);
-            y += adv;
-        }
 
         GUI.EndWindow();
     }
@@ -394,6 +326,11 @@ void Hud::SetupDefaultTheme() {
 
 void Hud::pushBuildMenuItem(const std::string &name, const std::string &texture_name) {
     unlocked_items.push_back({ name, ResourceManager::getTexture(texture_name) });
+}
+
+MapBuilding *Hud::GetTarget(void)
+{
+    return target;
 }
 
 void Hud::setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building) {

@@ -38,6 +38,7 @@ public:
     void pushBuildMenuItem(const std::string &name, const std::string &texture_name);
     void resetBuildingsList();
 
+    MapBuilding *GetTarget(void);
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
     MenuButtonStatus getMenuButtonStatus();
