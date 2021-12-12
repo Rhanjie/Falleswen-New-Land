@@ -111,6 +111,15 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
     FadeOut(target, tile->getSprite(), T);
 
     {
+        // Sprite
+        {
+            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
+            if (sprite)
+            {
+                FadeOut(target, *sprite, T);
+            }
+        }
+
         MapObject* object = tile->getObjectOnTile();
         if (object != nullptr && object->getLowestTile() == tile &&
             T < 1.0f /* isn't obscured by fog of war */)

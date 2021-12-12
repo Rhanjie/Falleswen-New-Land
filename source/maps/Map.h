@@ -37,6 +37,10 @@ public:
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
+
+    sf::Vector2i getTileIndex2D(sf::Vector2f position);
+    sf::IntRect getBounds(void);
+
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
@@ -85,6 +89,7 @@ public:
 
     float DimTileAlpha = 0.5f;
 
+    //
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
 

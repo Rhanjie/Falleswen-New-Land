@@ -5,6 +5,7 @@
 #define M_PI 3.14159265358979323846
 
 #include "../../utilities/utilities.h"
+#include "../../utilities/TileIterator.h"
 
 static int32_t iSignf(float value)
 {
@@ -77,15 +78,11 @@ sf::Vector2i UserInteraction::Linear(BrushOperation op, int32_t count, int32_t x
 
 void UserInteraction::Rectangular(BrushOperation op)
 {
-    sf::Vector2i min = Position.TileIndex;
-    sf::Vector2i max = CursorPosition.TileIndex;
-
-    for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
+    for (TileIterator it(Position.TileIndex, CursorPosition.TileIndex);
+        it.Valid;
+        it.Advance())
     {
-        for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
-        {
-            DoBrushOp(op, x, y);
-        }
+        DoBrushOp(op, it.At.x, it.At.y);
     }
 }
 
@@ -96,17 +93,12 @@ void UserInteraction::Singular(BrushOperation op)
 
 void UserInteraction::Circural(BrushOperation op)
 {
-    int32_t range = RoundToI32(Distance((sf::Vector2f)Position.TileIndex, (sf::Vector2f)Position.TileIndex));
-    sf::Vector2i mid = Position.TileIndex;
-    sf::Vector2i min = mid - sf::Vector2i(range, range);
-    sf::Vector2i max = mid + sf::Vector2i(range, range);
-
-    for (int32_t y = std::min(min.y, max.y); y <= std::max(min.y, max.y); y++)
+    sf::Vector2i diff = CursorPosition.TileIndex - Position.TileIndex;
+    for (TileIterator it(Position.TileIndex, std::max(std::abs(diff.x), std::abs(diff.y)), map->getBounds());
+        it.Valid;
+        it.Advance())
     {
-        for (int32_t x = std::min(min.x, max.x); x <= std::max(min.x, max.x); x++)
-        {
-            DoBrushOp(op, x, y);
-        }
+        DoBrushOp(op, it.At.x, it.At.y);
     }
 }
 
