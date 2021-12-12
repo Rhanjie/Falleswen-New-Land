@@ -6,8 +6,8 @@ barracks = {
     positionDiffY = 12,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 2,
-    tileHeight = 2,
+    tileWidth = 3,
+    tileHeight = 3,
 
     name = "Barracks",
     description = "In this building you can get new recruit to your army.",

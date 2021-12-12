@@ -1,14 +1,14 @@
 house = {
     textureType = "multi",
     rows = 1,
-    maxColumns = 2,
+    maxColumns = 1,
     objectType = "building",
     iconTexture = "icon_house",
     positionDiffY = 14,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 1,
-    tileHeight = 1,
+    tileWidth = 2,
+    tileHeight = 2,
 
     name = "House",
     description = "House for your people. Can accommodate five men.",
