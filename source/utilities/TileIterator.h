@@ -21,7 +21,7 @@ struct TileIterator
 
     void Advance(void);
     int32_t InsideRadius(void);
-
+    int32_t OnCircumference(void);
 private:
     void ClampToBounds(sf::IntRect bounds);
 };

@@ -518,7 +518,7 @@ void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf
     buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture, tex_rect);
 }
 
-bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture) {
+bool UserInterface::Button(float x, float y, float width, float height, const char* label, const sf::Texture *texture, sf::Color color) {
     sf::FloatRect position = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
 
     int32_t result = 0;
@@ -526,7 +526,7 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
     int32_t hovered = 0, pressed = 0;
     ButtonBehaviour(GetHash(label), position, &hovered, &pressed, &result);
     
-    sf::Color color = texture ? sf::Color::White : sf::Color(45, 45, 45);
+    color = texture ? sf::Color::White : color;
     if (hovered) { color = sf::Color(80, 80, 80); }
     if (pressed) { color = sf::Color(91, 37, 151); };
 

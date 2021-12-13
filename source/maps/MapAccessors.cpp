@@ -1112,3 +1112,47 @@ void Map::UpdateVisibilityGrid(void)
     Logger::getInstance().info("Map: visibility grid updated in " +
         std::to_string(clock.getElapsedTime().asSeconds()) + "s");
 }
+
+void Map::FlattenTerrain(sf::Vector2i at, int32_t range)
+{
+    const float step_height = 20.0f;
+
+    //
+    for (TileIterator it(at, range, getBounds());
+        it.Valid;
+        it.Advance())
+    {
+        if (it.InsideRadius())
+        {
+            MapTile* tile = GetTile(it.At);
+            if (tile)
+            {
+                tile->setHeight(0.0f);
+            }
+        }
+    }
+
+    //
+
+    for (int32_t step = 1; step <= 16; step++)
+    {
+        for (TileIterator it(at, range + step, getBounds());
+            it.Valid;
+            it.Advance())
+        {
+            if (it.OnCircumference())
+            {
+                MapTile* tile = GetTile(it.At);
+                if (tile)
+                {
+                    float new_height = step_height * (float)step;
+                    if (tile->getHeight() > new_height)
+                    {
+                        tile->setHeight(new_height);
+                    }
+                }
+            }
+        }
+    }
+    //
+}

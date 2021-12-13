@@ -108,6 +108,11 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         T = 0.0f;
     }
 
+    if (DEBUG_DisableFogOfWar)
+    {
+        T = 0.0f;
+    }
+
     FadeOut(target, tile->getSprite(), T);
 
     {

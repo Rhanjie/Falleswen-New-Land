@@ -90,6 +90,9 @@ public:
     float DimTileAlpha = 0.5f;
 
     //
+
+    void FlattenTerrain(sf::Vector2i at, int32_t range);
+    int32_t DEBUG_DisableFogOfWar = false;
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
 

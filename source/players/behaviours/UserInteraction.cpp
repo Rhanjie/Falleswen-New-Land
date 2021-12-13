@@ -91,19 +91,39 @@ void UserInteraction::Singular(BrushOperation op)
     DoBrushOp(op, Position.TileIndex.x, Position.TileIndex.y);
 }
 
+static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
+{
+    float result = Distance((sf::Vector2f)A, (sf::Vector2f)B);
+    return result;
+}
+
 void UserInteraction::Circural(BrushOperation op)
 {
-    sf::Vector2i diff = CursorPosition.TileIndex - Position.TileIndex;
-    for (TileIterator it(Position.TileIndex, std::max(std::abs(diff.x), std::abs(diff.y)), map->getBounds());
-        it.Valid;
-        it.Advance())
+    int32_t range = abs((int32_t)DistanceI32(Position.TileIndex, CursorPosition.TileIndex));
+
+    switch(op)
     {
-        DoBrushOp(op, it.At.x, it.At.y);
+    case BrushOp_Flatten:
+    {
+        map->FlattenTerrain(Position.TileIndex, range);
+    } break;
+
+    default:
+        for (TileIterator it(Position.TileIndex, range, map->getBounds());
+            it.Valid;
+            it.Advance())
+        {
+            if (it.InsideRadius())
+            {
+                DoBrushOp(op, it.At.x, it.At.y);
+            }
+        }
     }
 }
 
 void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
 {
+    assert(op != BrushOp_Flatten);
     MapTile* tile = map->GetTile(sf::Vector2i(x, y));
     if (tile)
     {
@@ -263,30 +283,34 @@ bool UserInteraction::interact() {
         }
     }
 #endif
-
+    
     int32_t result = true;
-    if (!chosenId.empty())
+
+    if (Mode == BrushRepeatMode_Single)
     {
-        BrushOperation op = chosenId == "delete" ? BrushOp_Remove :
-            chosenId == "flatten" ? BrushOp_Flatten :
-            BrushOp_Place;
+        if (!chosenId.empty())
+        {
+            BrushOperation op = chosenId == "delete" ? BrushOp_Remove :
+                chosenId == "flatten" ? BrushOp_Flatten :
+                BrushOp_Place;
 
-        switch (Brush)
-        {
-        case BrushType_Linear:
-        {
-            Linear(op);
-        } break;
+            switch (Brush)
+            {
+            case BrushType_Linear:
+            {
+                Linear(op);
+            } break;
 
-        case BrushType_Rectangular:
-        {
-            Rectangular(op);
-        } break;
+            case BrushType_Rectangular:
+            {
+                Rectangular(op);
+            } break;
 
-        case BrushType_Circural:
-        {
-            Circural(op);
-        } break;
+            case BrushType_Circural:
+            {
+                Circural(op);
+            } break;
+            }
         }
     }
     return result;
@@ -320,6 +344,7 @@ void UserInteraction::setChosenObject(const std::string& id) {
 
     this->updateRequiredResourcesToBuild();
     Brush = BrushType_Singular;
+    Mode = BrushRepeatMode_Single;
 
     if (!chosenId.empty()) {
         std::string type = "single";

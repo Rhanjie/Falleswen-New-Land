@@ -60,3 +60,11 @@ int32_t TileIterator::InsideRadius(void)
     int32_t result = Dist <= (float)Range;
     return result;
 }
+
+int32_t TileIterator::OnCircumference(void)
+{
+    Dist = Distance((sf::Vector2f)Center, (sf::Vector2f)At);
+
+    int32_t result = (Dist <= (float)Range) && (Dist > Range - 1 || Dist == Range);
+    return result;
+}

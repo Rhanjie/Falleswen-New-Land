@@ -58,6 +58,7 @@ private:
     BrushPosition Position = {};
     BrushPosition CursorPosition = {};
     BrushType Brush = BrushType_Singular;
+    BrushRepeatMode Mode = BrushRepeatMode_Single;
 
     BrushPosition GetBrushPosition(sf::Vector2f at);
 
