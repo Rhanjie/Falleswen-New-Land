@@ -1125,9 +1125,12 @@ void Map::FlattenTerrain(sf::Vector2i at, int32_t range)
         if (it.InsideRadius())
         {
             MapTile* tile = GetTile(it.At);
-            if (tile)
+            if (tile != nullptr)
             {
+                float oldHeight = tile->getHeight();
                 tile->setHeight(0.0f);
+
+                UpdateObjectPositions(tile, oldHeight);
             }
         }
     }
@@ -1148,11 +1151,38 @@ void Map::FlattenTerrain(sf::Vector2i at, int32_t range)
                     float new_height = step_height * (float)step;
                     if (tile->getHeight() > new_height)
                     {
+                        float heightDifference = tile->getHeight() - new_height;
+
                         tile->setHeight(new_height);
+
+                        UpdateObjectPositions(tile, heightDifference);
                     }
                 }
             }
         }
     }
     //
+}
+
+void Map::UpdateObjectPositions(MapTile* tile, float oldHeight) {
+    //TODO: Add height paramether for objects
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        if (object->getTilesUnder().size() > 1) {
+            for (MapTile* tile : object->getTilesUnder()) {
+                tile->setHeight(0.0f);
+            }
+
+            sf::Vector2f newPosition = object->getPosition();
+            newPosition.y += oldHeight;
+
+            object->setPosition(newPosition);
+
+            return;
+        }
+
+        sf::Vector2f newPosition = object->getLowestTile()->getSurfaceCenter();
+        object->setPosition(newPosition);
+    }
 }
