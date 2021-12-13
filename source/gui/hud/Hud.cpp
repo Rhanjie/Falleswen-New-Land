@@ -189,14 +189,41 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         float spacing = 1.0f;
         float adv = h + spacing;
 
-        if(GUI.Button(x, y, w, h, "Toggle Camera")) {
-            enableDebugCamera = !enableDebugCamera;
+        GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
+        y += adv;
+
+        {
+            y += h * 0.2f;
+            bool* value = &enableDebugCamera;
+            GUI.PushID("cam");
+            if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
+            {
+                *value = !*value;
+            }
+
+            GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "enable debug camera");
+            GUI.PopID();
         }
 
         GUI.Tooltip("You can press shift + WASD to move it around!");
         y += adv;
 
-        GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
+        
+        {
+            y += h * 0.2f;
+            GUI.PushID("fog");
+            int32_t* value = &player->getMapHandle()->DEBUG_DisableFogOfWar;
+                if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
+                {
+                    *value = !*value;
+                }
+
+                GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "disable fog of war");
+                GUI.PopID();
+        }
+
+        
+
         y += adv;
         
         y += adv;
@@ -348,6 +375,8 @@ Minimap &Hud::getMinimap() {
 void Hud::resetBuildingsList() {
     unlocked_items.clear();
     pushBuildMenuItem("delete", "icon_delete");
+    pushBuildMenuItem("flatten", "icon_flatten");
+    pushBuildMenuItem("walkway", "icon_walkway");
 }
 
 void Hud::setStatement(const std::string &message) {
