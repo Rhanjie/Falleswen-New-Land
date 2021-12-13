@@ -22,6 +22,12 @@ enum BrushOperation
     BrushOp_Flatten,
 };
 
+enum BrushRepeatMode
+{
+    BrushRepeatMode_Single,
+    BrushRepeatMode_Continuous,
+};
+
 class Map;
 class MapObject;
 class PlayerData;

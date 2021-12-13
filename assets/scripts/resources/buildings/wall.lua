@@ -15,7 +15,7 @@ wall = {
     moneyCost = 0,
     woodCost = 5,
     stoneCost = 2,
-    
+    iconTexture="icon_wall",
     brushType = "wall",
 
     init = function(building, owner)

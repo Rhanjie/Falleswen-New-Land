@@ -2,6 +2,7 @@
 #define FALLESWEN_USERINTERACTION_H
 
 #include "BasicPlayerInteraction.h"
+#include <unordered_map>
 
 struct BrushPosition
 {
@@ -38,7 +39,7 @@ public:
     void RenderBrush(sf::RenderTarget& target);
 
     sf::Sprite getChosenSprite() const;
-
+    sf::Sprite* GetTileSprite(MapTile *tile);
 private:
     sf::Sprite chosenSprite = sf::Sprite();
 
@@ -53,20 +54,19 @@ private:
     bool selectionMode = false;
     bool isClicked = false;
 
-#if 0
-    sf::Vector2f CursorPosition;
-    sf::Vector2f BrushCenterPosition;
-#endif
     int32_t Dragging = false;
     BrushPosition Position = {};
     BrushPosition CursorPosition = {};
     BrushType Brush = BrushType_Singular;
+    BrushRepeatMode Mode = BrushRepeatMode_Single;
 
     BrushPosition GetBrushPosition(sf::Vector2f at);
 
     sf::RenderTarget* RenderTarget;
     sf::Texture* BrushTexture;
 
+    std::unordered_map<int32_t, sf::Sprite>TileSprites;
+    void RenderSpriteOnTile(MapTile* tile, const sf::Texture& texture, sf::Color color);
     // Brushes
 
     void Singular(BrushOperation op);
