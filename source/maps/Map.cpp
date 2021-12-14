@@ -108,9 +108,23 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         T = 0.0f;
     }
 
+    if (DEBUG_DisableFogOfWar)
+    {
+        T = 0.0f;
+    }
+
     FadeOut(target, tile->getSprite(), T);
 
     {
+        // Sprite
+        {
+            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
+            if (sprite)
+            {
+                FadeOut(target, *sprite, T);
+            }
+        }
+
         MapObject* object = tile->getObjectOnTile();
         if (object != nullptr && object->getLowestTile() == tile &&
             T < 1.0f /* isn't obscured by fog of war */)

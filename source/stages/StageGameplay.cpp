@@ -1,5 +1,9 @@
 #include "StageGameplay.h"
 #include "../GameManager.h"
+
+#include "../utilities/utilities.h"
+#include "../utilities/TileIterator.h"
+
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Blue, 100, &map, &hud)
@@ -15,7 +19,7 @@ void StageGameplay::start() {
     sf::Listener::setGlobalVolume(50);
 
     std::vector<std::string> titles = {"shades_of_orange", "dawn"};
-    SoundManager::loadNewMusic(titles);
+    //SoundManager::loadNewMusic(titles);
 
     unsigned int newWidth = window->getSize().x;
     unsigned int newHeight = window->getSize().y;
@@ -297,10 +301,37 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     SoundManager::update();
 }
 
-void StageGameplay::renderSection() {
+void StageGameplay::renderSection() {  
+    
     window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);
+
+    {
+
+        MapBuilding* target = hud.GetTarget();
+        if (target)
+        {
+            Human* worker = target->getWorker();
+            if (worker)
+            {
+                TileIterator it(map.getTileIndex2D(target->getCenterPosition()),
+                    worker->getRange(), map.getBounds());
+
+                for (; it.Valid; it.Advance())
+                {
+                    if (it.InsideRadius())
+                    {
+                        MapTile* tile = map.GetTile(it.At);
+                        RenderSprite(*window, ResourceManager::getTexture("brush"),
+                            tile->getPosition(), sf::Color(255, 255, 255, 50));
+                    }
+                }
+            }
+        }        
+    }
+    //
+
     window->draw(player);
 
     this->drawCameraRegion();

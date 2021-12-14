@@ -37,6 +37,10 @@ public:
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
+
+    sf::Vector2i getTileIndex2D(sf::Vector2f position);
+    sf::IntRect getBounds(void);
+
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
@@ -85,8 +89,13 @@ public:
 
     float DimTileAlpha = 0.5f;
 
+    //
+
+    void FlattenTerrain(sf::Vector2i at, int32_t range);
+    int32_t DEBUG_DisableFogOfWar = false;
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
+    void UpdateObjectPositions(MapTile* tile, float oldHeight);
 
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;
