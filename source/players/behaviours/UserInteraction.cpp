@@ -100,6 +100,7 @@ static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
 void UserInteraction::Circural(BrushOperation op)
 {
     int32_t range = abs((int32_t)DistanceI32(Position.TileIndex, CursorPosition.TileIndex));
+    range = std::min(range, 6);
 
     switch(op)
     {
