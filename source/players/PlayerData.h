@@ -83,6 +83,8 @@ public:
     void Write(ByteStream* stream) const;
     void Read(ByteStream* stream);
     void Clear(void);
+
+    void RecruitUnit(const std::string& type, MapBuilding *building);
 protected:
     //MessageLog messageLog;
     //std::vector<MapBuilding*>buildings;

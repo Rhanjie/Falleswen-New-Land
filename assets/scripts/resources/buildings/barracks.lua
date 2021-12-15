@@ -13,7 +13,7 @@ barracks = {
     description = "In this building you can get new recruit to your army.",
     moneyCost = 0,
     woodCost = 105,
-    stoneCost = 0,
+    stoneCost = 35,
 
     init = function(building, owner)
     end,
@@ -21,14 +21,10 @@ barracks = {
     update = function(building, worker, owner)
     end,
 
-    drawUi = function(building, worker, owner, userInterface)
+    drawUi = function(building, worker, owner, userInterface, hud)
         --local size = Vector2f.new(200.0, 25.0)
 
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Recruit a warrior", nil) then
-            print("Recruited a warrior!")
-        
-            owner:addWarrior("warrior", building)
-        end
+        hud:RecruitButton("warrior", building)
     end,
 
     onDestroy = function(object, owner)

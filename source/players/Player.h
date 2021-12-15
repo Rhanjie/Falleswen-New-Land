@@ -27,7 +27,6 @@ public:
     UserInteraction &getInteraction();
 
     static void registerForLua();
-
 private:
     Hud* hudHandle = nullptr;
     UserInteraction interaction;

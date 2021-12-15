@@ -1105,7 +1105,7 @@ void Map::UpdateVisibilityGrid(void)
         MapBuilding* building = (MapBuilding *)getObject(*ID);
         if (building && !building->IsRemoved())
         {
-            RevealFogPermanent(building->getCenterPosition(), 10);
+            RevealFogPermanent(building->getCenterPosition(), 20);
         }
     }
 
