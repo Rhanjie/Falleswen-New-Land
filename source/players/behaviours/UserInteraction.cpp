@@ -148,9 +148,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             if ((object == nullptr || (object->getType() != chosenId)) &&
                 tile->CanBuild())
             {
-                if (checkRequiredResources())
+                if (1)
                 {
-                    takeRequiredResources();
                     map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
                 }
             }

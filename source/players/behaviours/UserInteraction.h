@@ -40,6 +40,9 @@ public:
 
     sf::Sprite getChosenSprite() const;
     sf::Sprite* GetTileSprite(MapTile *tile);
+
+    int32_t CheckForRequiredResources = 0;
+
 private:
     sf::Sprite chosenSprite = sf::Sprite();
 

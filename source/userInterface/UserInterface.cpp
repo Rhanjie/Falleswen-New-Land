@@ -704,6 +704,20 @@ void UserInterface::ProgressBar(float x, float y, float width, float height, flo
     Image(sf::FloatRect(x, y, width * t, height), 0, sf::Color::Green);
 }
 
+void UserInterface::Checkbox(const char* text, float x, float y, float width, int32_t* value)
+{
+    {
+        PushID(text);
+        if (Button(x, y, width * 0.8f, width * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
+        {
+            *value = !*value;
+        }
+
+        Text(sf::FloatRect(x + width + 5, y, 0, 0), text);
+        PopID();
+    }
+}
+
 int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
 {
     // TODO unicode

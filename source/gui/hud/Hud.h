@@ -52,7 +52,7 @@ public:
     void Icon(const std::string& type, float x, float y, float width);
     void ResourceIcon(float* x, const char* resource_name, int32_t count, int32_t max_count = 0);
     void RequiredResources(float x, float *y, const char*resource_name, int32_t required, int32_t total);
-
+    
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -68,7 +68,7 @@ private:
     ResearchTree researchTree;
 
     bool debugMode = 0;
-    bool enableDebugCamera = false;
+    int32_t enableDebugCamera = false;
 
     sf::Font font;
 

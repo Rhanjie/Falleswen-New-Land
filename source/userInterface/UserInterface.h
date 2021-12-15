@@ -189,6 +189,7 @@ namespace Interface {
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputFieldC(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
         void ProgressBar(float x, float y, float width, float height, float t);
+        void Checkbox(const char *text, float x, float y, float width, int32_t* value);
         // NOTE "Fields" should be an array of NULL-terminated C strings
         int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
 

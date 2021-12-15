@@ -76,7 +76,7 @@ void MapBuilding::update(bool exactUpdate) {
     {
         if (GetRecruitmentCompletionPercentage() >= 1.0f)
         {
-            owner->RecruitUnit(RecruitmentQueue.front());
+            owner->RecruitUnit(RecruitmentQueue.front(), this);
             RecruitmentQueue.erase(RecruitmentQueue.begin());
             RecruitmentStartTime = DeltaTime::GetElapsedTime();
         }
