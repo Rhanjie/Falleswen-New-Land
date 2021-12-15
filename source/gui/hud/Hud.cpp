@@ -255,37 +255,6 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
         y += adv;
 
-#if 0
-        {
-            y += h * 0.2f;
-            bool* value = &enableDebugCamera;
-            GUI.PushID("cam");
-            if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
-            {
-                *value = !*value;
-            }
-
-            GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "enable debug camera");
-            GUI.PopID();
-        }
-
-        GUI.Tooltip("You can press shift + WASD to move it around!");
-        y += adv;
-
-        
-        {
-            y += h * 0.2f;
-            GUI.PushID("fog");
-            int32_t* value = &player->getMapHandle()->DEBUG_DisableFogOfWar;
-            if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
-            {
-                *value = !*value;
-            }
-            
-            GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "disable fog of war");
-            GUI.PopID();
-        }
-#endif
         GUI.Checkbox("enable debug camera", x, y, h, &enableDebugCamera);
         y += adv;
         GUI.Checkbox("disable fog of war", x, y, h, &player->getMapHandle()->DEBUG_DisableFogOfWar);
