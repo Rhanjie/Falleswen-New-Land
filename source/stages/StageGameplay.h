@@ -55,12 +55,6 @@ private:
     bool updatePauseMenu(GameManager &gameManager);
 
     void HandleMouseButtonEvent(const sf::Event &event);
-    void HandleDrag(const sf::Event &event);
-    int32_t IsDragging = 0;
-    int32_t DragStart = 0;
-    int32_t DragEnd = 0;
-    int32_t DragEnded = 0;
-    sf::Vector2f DragStartCursorPos;
 
 	struct {
         Camera camera;

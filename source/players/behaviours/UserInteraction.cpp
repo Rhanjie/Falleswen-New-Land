@@ -417,20 +417,119 @@ void UserInteraction::setSecondMousePosition(sf::Vector2f position) {
     secondMousePos = position;
 }
 
-void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& cursor_position)
+void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& mousePosition)
 {
-    CursorPosition = GetBrushPosition(cursor_position);
+    CursorPosition = GetBrushPosition(mousePosition);
 
     if (event.mouseButton.button == sf::Mouse::Left) {
-        if (event.type == sf::Event::MouseButtonPressed)
-        {
-            Position = GetBrushPosition(cursor_position);
+        if (event.type == sf::Event::MouseButtonPressed) {
+            Position = GetBrushPosition(mousePosition);
             Dragging = true;
         }
 
-        if (event.type == sf::Event::MouseButtonReleased)
-        {
+        if (event.type == sf::Event::MouseButtonReleased) {
             Dragging = false;
+        }
+    }
+
+    if (event.type == sf::Event::MouseMoved && IsDragging) {
+        sf::Vector2f distance = mousePosition - DragStartCursorPos;
+        float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
+
+        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && delta >= 50.0f) {
+            // Open selection rectangle.
+            if (getChosenID().empty() && !isSelectionMode()) {
+                setStartMousePosition(DragStartCursorPos);
+                setSecondMousePosition(DragStartCursorPos);
+
+                setSelectionMode(true);
+            }
+
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonPressed)
+    {
+        // Clear the selection on right click.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            setSelectionMode(false);
+            setChosenObject("");
+            player->clearChosenWarriors();
+
+            player->getMapHandle()->clearObjectInfo();
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonReleased)
+    {
+        if (event.mouseButton.button == sf::Mouse::Left)
+        {
+            // Disable the selection rectangle.
+            if (isSelectionMode() && isMouseMoved())
+            {
+                sf::FloatRect rect = getRect();
+
+                player->chooseWarriorsUnderSelection(rect);
+
+                setSelectionMode(false);
+            }
+
+            // Give orders to warriors and what-have-you.
+            else if (!player->getChosenWarriors().empty())
+            {
+                if (player->getChosenObject() != nullptr)
+                {
+                    auto building = dynamic_cast<MapBuilding*>(player->getChosenObject());
+                    if (building != nullptr) {
+                        if (building->getOwner() != player) {
+                            //player.giveGoToOrder(building->getLowestTile());
+                            player->giveAttackOrder(building);
+                        }
+                    }
+                }
+
+                //player.giveGoToOrder(player.getLowestTile());
+                MapTile* clickedTile = map->getTile(mousePosition, Map::CheckType::WHOLE);
+
+                player->giveGoToOrder(clickedTile);
+            }
+
+            else player->interact();
+
+            setSelectionMode(false);
+        }
+
+        // Copy the right-clicked object into the selection. This should work only in debug mode.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            MapObject* object = player->getChosenObject();
+            if (object != nullptr && object->getType() != "cityHall") {
+                setChosenObject(object->getType());
+            }
+        }
+    }
+}
+
+void UserInteraction::HandleDrag(const sf::Event& event, const sf::Vector2f& mousePosition) {
+    DragEnded = false;
+
+    if (event.type == sf::Event::MouseButtonPressed) {
+        IsDragging = 0;
+        DragStart = map->getTileIndex(mousePosition);
+
+        if (DragStart >= 0) {
+            IsDragging = true;
+            DragStartCursorPos = mousePosition;
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonReleased && IsDragging) {
+        IsDragging = 0;
+        DragEnd = map->getTileIndex(mousePosition);
+
+        if (DragEnd >= 0) {
+            DragEnded = true;
         }
     }
 }
