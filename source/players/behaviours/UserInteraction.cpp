@@ -100,6 +100,7 @@ static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
 void UserInteraction::Circural(BrushOperation op)
 {
     int32_t range = abs((int32_t)DistanceI32(Position.TileIndex, CursorPosition.TileIndex));
+    range = std::min(range, 6);
 
     switch(op)
     {
@@ -147,9 +148,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             if ((object == nullptr || (object->getType() != chosenId)) &&
                 tile->CanBuild())
             {
-                if (checkRequiredResources())
+                if (1)
                 {
-                    takeRequiredResources();
                     map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
                 }
             }

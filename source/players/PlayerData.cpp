@@ -758,3 +758,16 @@ void PlayerData::Clear(void)
     humans.clear();
     warriors.clear();
 }
+
+void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
+{
+    if (type == "warrior")
+    {
+        addWarrior(type, building);
+    }
+
+    if (type == "villager")
+    {
+        addPeople(1);
+    }
+}

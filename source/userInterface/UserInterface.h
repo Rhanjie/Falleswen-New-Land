@@ -12,12 +12,6 @@ namespace Interface {
         Window *Wnd;
     };
 
-    struct View {
-        sf::FloatRect Position;
-        float Scroll;
-        int32_t Clip;
-    };
-
     struct WindowIterator
     {
         int32_t count;
@@ -80,9 +74,9 @@ namespace Interface {
         int32_t HashStackIndex;
         Hash HashStack[HashStackSize];
 
-        static constexpr int32_t ViewStackSize = 1;
-        int32_t ViewStackIndex;
-        View ViewStack[ViewStackSize];
+        static constexpr int32_t WindowStackSize = 8;
+        int32_t WindowStackIndex = 0;
+        Window* WindowStack[WindowStackSize];
 
         //Window *HoveredWindow;
         int32_t HoveredWindowID;
@@ -157,6 +151,9 @@ namespace Interface {
         int32_t BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key = sf::Keyboard::Key::Unknown);
         void EndWindow();
 
+        int32_t BeginTooltip(void);
+        void EndTooltip();
+
         void ToggleWindow(const char *name);
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
@@ -184,12 +181,15 @@ namespace Interface {
 
         void TextColor(sf::FloatRect position, const char* text, sf::Color color);
         void Text(sf::FloatRect position, const char *text);
+        void TextFontSize(float x, float y, const char* text, int32_t pixel_height, sf::Color color = sf::Color::White);
         void TextFormat(sf::FloatRect position, const char *format, ...);  
         void Image(sf::FloatRect position, const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0, sf::Color color = sf::Color(45, 45, 45));
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
         int32_t InputFieldC(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        void ProgressBar(float x, float y, float width, float height, float t);
+        void Checkbox(const char *text, float x, float y, float width, int32_t* value);
         // NOTE "Fields" should be an array of NULL-terminated C strings
         int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
 

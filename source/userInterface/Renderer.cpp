@@ -145,7 +145,7 @@ void CommandBuffer::AddClipRect(sf::FloatRect bounds) {
 
 void CommandBuffer::PushClipRect(sf::FloatRect bounds) {
     if (ClipRectStackIndex > 0) {
-        bounds = IntersectRects(ClipRectStack[ClipRectStackIndex - 1], bounds);
+        //bounds = IntersectRects(ClipRectStack[ClipRectStackIndex - 1], bounds);
     }
 
     AddClipRect(bounds);
