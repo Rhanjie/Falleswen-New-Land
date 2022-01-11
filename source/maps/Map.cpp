@@ -151,12 +151,12 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 }
             }
 
-            FadeOut(target, object->getSprite(), T);
-
             for (auto& human : humans_above_the_building)
             {
                 target.draw(*human);
             }
+
+            FadeOut(target, object->getSprite(), T);
         }
 
         else
@@ -168,7 +168,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
             }
 
-            if (!object)
+            if (!object && T == 0.0f)
             {
                 for (auto& human : tile->getHumans())
                 {

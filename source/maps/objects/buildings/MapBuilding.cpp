@@ -49,7 +49,9 @@ void MapBuilding::init(Hud *hud) {
 
     else Logger::warning("Not found method body in lua script");
 
-    mapHandle->RevealFogPermanent(getCenterPosition(), 20);
+    if (owner->getType() == PlayerData::PLAYER) {
+        mapHandle->RevealFogPermanent(getCenterPosition(), 20);
+    }
 }
 
 void MapBuilding::update(bool exactUpdate) {

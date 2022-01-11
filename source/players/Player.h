@@ -7,7 +7,7 @@
 class Hud;
 class Player final: public PlayerData {
 public:
-    Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle);
+    Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle, Type type);
 
     void interact() override;
     void update() override;

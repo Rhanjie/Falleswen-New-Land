@@ -16,9 +16,13 @@ struct ModifiableData {
 
 class PlayerData: public sf::Drawable {
 public:
-    Hud* HudHandle;
+    enum Type {
+        PLAYER, ENEMY
+    };
 
-    PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle);
+    Hud* hudHandle;
+
+    PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type);
 
     virtual void interact();
 
@@ -66,6 +70,7 @@ public:
     int getPeople() const;
     int getTotalPopulation() const;
     int getMaxPeople() const;
+    Type getType() const;
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
@@ -86,6 +91,8 @@ public:
 
     void RecruitUnit(const std::string& type, MapBuilding *building);
 protected:
+    Type type;
+
     //MessageLog messageLog;
     //std::vector<MapBuilding*>buildings;
     std::vector<std::string>Buildings;
