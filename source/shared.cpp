@@ -18,8 +18,7 @@ float randomFloatNormalized() {
     return (float)rand() / (float)RAND_MAX;
 }
 
-float lerp(float a, float b, float t)
-{
+float lerp(float a, float b, float t) {
     float result = t <= 0.0f ? a :
         t >= 1.0f ? b :
         (a * (1.0f - t) + b * t);

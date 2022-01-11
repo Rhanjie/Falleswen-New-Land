@@ -421,15 +421,17 @@ void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2
 {
     CursorPosition = GetBrushPosition(cursor_position);
 
-    if (event.type == sf::Event::MouseButtonPressed)
-    {
-        Position = GetBrushPosition(cursor_position);
-        Dragging = true;
-    }
+    if (event.mouseButton.button == sf::Mouse::Left) {
+        if (event.type == sf::Event::MouseButtonPressed)
+        {
+            Position = GetBrushPosition(cursor_position);
+            Dragging = true;
+        }
 
-    if (event.type == sf::Event::MouseButtonReleased)
-    {
-        Dragging = false;
+        if (event.type == sf::Event::MouseButtonReleased)
+        {
+            Dragging = false;
+        }
     }
 }
 

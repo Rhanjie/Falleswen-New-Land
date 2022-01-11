@@ -39,9 +39,8 @@ void StageGameplay::start() {
 
     map.update(fixedMousePosition, camera.getView());
 
-#if 0
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
-#endif
+
     Logger::debug("Stage changed to gameplay!");
 }
 
