@@ -1,14 +1,24 @@
 #pragma once
 #include <inttypes.h>
 #include <SFML/Graphics.hpp>
+#include <math.h>
 
 static int32_t RoundToI32(float value);
 static float Dot(sf::Vector2f A, sf::Vector2f B);
 static float Distance(sf::Vector2f A, sf::Vector2f B);
 static float Lerp(float A, float B, float t);
 static void RenderSprite(sf::RenderTarget& target, const sf::Texture &texture, sf::Vector2f at, sf::Color color);
+template <typename T>
+static T toRange(T number, T min, T max) {
+    if (number > max)
+        return max;
 
-#include <math.h>
+    if (number < min)
+        return min;
+
+    return number;
+}
+
 static int32_t RoundToI32(float value)
 {
     int32_t result = (int32_t)floorf(value);

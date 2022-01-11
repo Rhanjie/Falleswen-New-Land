@@ -184,30 +184,22 @@ void StageGameplay::renderSection() {
 
     map.render(*window);
 
-    {
+    MapBuilding* target = hud.GetTarget();
+    if (target) {
+        Human* worker = target->getWorker();
+        if (worker) {
+            TileIterator it(map.getTileIndex2D(target->getCenterPosition()),
+                worker->getRange(), map.getBounds());
 
-        MapBuilding* target = hud.GetTarget();
-        if (target)
-        {
-            Human* worker = target->getWorker();
-            if (worker)
-            {
-                TileIterator it(map.getTileIndex2D(target->getCenterPosition()),
-                    worker->getRange(), map.getBounds());
-
-                for (; it.Valid; it.Advance())
-                {
-                    if (it.InsideRadius())
-                    {
-                        MapTile* tile = map.GetTile(it.At);
-                        RenderSprite(*window, ResourceManager::getTexture("brush"),
-                            tile->getPosition(), sf::Color(255, 255, 255, 50));
-                    }
+            for (; it.Valid; it.Advance()) {
+                if (it.InsideRadius()) {
+                    MapTile* tile = map.GetTile(it.At);
+                    RenderSprite(*window, ResourceManager::getTexture("brush"),
+                        tile->getPosition(), sf::Color(255, 255, 255, 50));
                 }
             }
-        }        
-    }
-    //
+        }
+    }        
 
     window->draw(player);
 

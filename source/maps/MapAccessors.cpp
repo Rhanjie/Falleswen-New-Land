@@ -18,11 +18,11 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
 
     int index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
 
-    if (index < 0)
-        index = 0;
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    if (&tiles[index] == nullptr) {
+        return -1;
+    }
 
     float height = tiles[index].getHeight();
     position.x += height / 2;
@@ -32,12 +32,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
     tiledPosition.x -= 1;
 
     index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
-
-    if (index < 0)
-        index = 0;
-
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
     return (unsigned int)index;
 }
