@@ -236,7 +236,7 @@ void MapObject::updateLevel() {
     auto scale = sprite.getScale();
 
     if (maxLevel > 1) {
-        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
+        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, textureVariant);
         sprite.setOrigin(origin);
         sprite.setScale(scale);
         sprite.setPosition(position + sprite.getOrigin());

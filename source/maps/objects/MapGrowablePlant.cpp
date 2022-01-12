@@ -27,8 +27,9 @@ void MapGrowablePlant::update(bool exactUpdate) {
 
     if (exactUpdate) {
         rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
-        if (currentLevel > 1 || currentLevel == maxLevel)
-            sprite.setRotation((float) sin(rotation) * rotationPower);
+        if (currentLevel > 1 || currentLevel == maxLevel) {
+            sprite.setRotation((float)sin(rotation) * rotationPower);
+        }
     }
 }
 
