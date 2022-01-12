@@ -12,7 +12,7 @@ public:
 
     std::vector<std::vector<sf::Sprite>> sprites;
 
-    sf::Sprite *getRandomSprite();
+    std::pair<int, sf::Sprite*> getRandomSprite(int column = 0);
     sf::Sprite *getSprite(unsigned int x, unsigned int y);
 
     unsigned int getRows();

@@ -1,8 +1,8 @@
 tree = {
     colorVariation = {50, 50, 50},
     textureType = "multi",
-    rows = 4,
-    maxColumns = 1,
+    rows = 3,
+    maxColumns = 4,
     positionDiffY = 4,
 
     objectType = "plant",

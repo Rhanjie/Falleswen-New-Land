@@ -17,11 +17,10 @@ ManySprites::ManySprites(const ExTexture &texture) {
     }
 }
 
-sf::Sprite *ManySprites::getRandomSprite() {
+std::pair<int, sf::Sprite*> ManySprites::getRandomSprite(int column) {
     int y = rand() % sprites.size();
-    int x = rand() % sprites[0].size();
 
-    return &sprites[y][x];
+    return std::make_pair(y, &sprites[y][column]);
 }
 
 sf::Sprite *ManySprites::getSprite(unsigned int x, unsigned int y) {

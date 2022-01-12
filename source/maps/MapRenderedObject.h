@@ -69,6 +69,7 @@ protected:
     std::string type = "";
     Map* mapHandle = nullptr;
 
+    int textureVariant;
     sf::Sprite sprite;
     sf::Color normalColor = sf::Color::White;
     sf::Vector2f positionDiff = sf::Vector2f(0, 0);
