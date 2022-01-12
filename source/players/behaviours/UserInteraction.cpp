@@ -25,16 +25,6 @@ static float GetElapsedTimeF(void)
     return result;
 }
 
-static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
-{
-    sf::Color result(
-        lerp(A.r, B.r, t),
-        lerp(A.g, B.g, t),
-        lerp(A.b, B.b, t),
-        lerp(A.a, B.a, t));
-    return result;
-}
-
 static sf::Color Blink(sf::Color A, sf::Color B, float t)
 {
     sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));

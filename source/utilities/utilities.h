@@ -35,15 +35,37 @@ static float Distance(sf::Vector2f A, sf::Vector2f B)
 {
     sf::Vector2f C = B - A;
     float result = sqrtf(Dot(C, C));
+
     return result;
 }
 
-static float Lerp(float A, float B, float t)
+static float lerp(float a, float b, float t) {
+    float result = t <= 0.0f ? a :
+        t >= 1.0f ? b :
+        (a * (1.0f - t) + b * t);
+
+    return result;
+}
+
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
 {
-    float result = (A * (1.0f - t)) + B * t;
+    sf::Color result(
+        lerp(A.r, B.r, t),
+        lerp(A.g, B.g, t),
+        lerp(A.b, B.b, t),
+        lerp(A.a, B.a, t));
     return result;
 }
 
+static void FadeOut(sf::RenderTarget& target, sf::Sprite& sprite, float t)
+{
+    sf::Color prev_color = sprite.getColor();
+    sprite.setColor(LerpColor(prev_color, sf::Color::Black, t));
+    target.draw(sprite);
+    sprite.setColor(prev_color);
+}
+
+//TODO: It's so heavy function. Did you really need it?
 static void RenderSprite(sf::RenderTarget& target, const sf::Texture& texture, sf::Vector2f at, sf::Color color)
 {
     sf::Sprite sprite;

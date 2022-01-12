@@ -1,6 +1,7 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
+#include "../utilities/utilities.h"
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud) {
@@ -16,8 +17,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     else if (this->size == MEDIUM)  sizeX = sizeY = 140;
     else if (this->size == BIG)     sizeX = sizeY = 200;
     else if (this->size == VAST)    sizeX = sizeY = 300;
-
-    /** [RESET ZONE] **/
 
     this->generate();
 }
@@ -79,23 +78,6 @@ void Map::UpdateTimestamp(void)
  * Displaying the map
  * @param sf::RenderWindow window
  */
-static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
-{
-    sf::Color result(
-        lerp(A.r, B.r, t),
-        lerp(A.g, B.g, t),
-        lerp(A.b, B.b, t),
-        lerp(A.a, B.a, t));
-    return result;
-}
-
-static void FadeOut(sf::RenderTarget& target, sf::Sprite &sprite, float t)
-{
-    sf::Color prev_color = sprite.getColor();
-    sprite.setColor(LerpColor(prev_color, sf::Color::Black, t));
-    target.draw(sprite);
-    sprite.setColor(prev_color);
-}
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
 {

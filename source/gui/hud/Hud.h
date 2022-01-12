@@ -8,8 +8,8 @@
 #include "Icon.h"
 
 #include "../../maps/objects/buildings/MapBuilding.h"
-#include "../../shared.h"
 #include "../../userInterface/UserInterface.h"
+#include "../../utilities/utilities.h"
 
 struct MessageLogLine
 {
