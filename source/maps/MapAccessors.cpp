@@ -597,7 +597,7 @@ void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for (MapTile* tile : objects[id]->getTilesUnder()) {
             tile->setObjectOnTile(nullptr);
-            tile->resetColor();
+            tile->setDefaultColor();
 
             auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
             minimap.clearPixel(tilePosition.x, tilePosition.y, tile);
