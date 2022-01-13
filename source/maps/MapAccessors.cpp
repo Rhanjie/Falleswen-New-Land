@@ -417,15 +417,20 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     averageHeight /= owner.getChosenTiles()->size();
     for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
-
-        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-        hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
     }
 
     position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, *owner.getChosenTiles(), &owner);
+
+    for (auto& tile : *owner.getChosenTiles()) {
+        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+
+        if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+            hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+        }
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -460,10 +465,13 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -500,10 +508,13 @@ MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &o
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -533,7 +544,7 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t til
             MapObject* object = tile->getObjectOnTile();
             if (object)
             {
-                objects.erase(object->getUniqueId()); // TODO Potential pointer leak?
+                objects.erase(object->getUniqueId()); //TODO: Potential pointer leak?
                 tile->setObjectOnTile(0);
             }
         }
@@ -1062,19 +1073,17 @@ void Map::ClearPermanentFog(int32_t color)
     }
 }
 
-void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
-{
-    for (TileIterator it =
-        TileIterator(GetMapIndex2i(position), range, getBounds());
-        it.Valid;
-        it.Advance())
-    {
-        if (it.InsideRadius())
-        {
+void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range) {
+    auto minimap = hud->getMinimap();
+
+    for (TileIterator it = TileIterator(GetMapIndex2i(position), range, getBounds()); it.Valid; it.Advance()) {
+        if (it.InsideRadius()) {
             MapTile* tile = GetTile(it.At);
-            if (tile)
-            {
+            if (tile) {
                 tile->LastTimeVisited = FOG_TIMESTAMP_PERMANENT;
+
+                auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+                hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
             }
         }
     }
