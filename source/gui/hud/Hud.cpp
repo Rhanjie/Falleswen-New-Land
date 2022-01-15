@@ -124,6 +124,15 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
         GUI.TextFormat(sf::FloatRect(centerX + 20, 1.0f, 15.0f, 15.0f), "Available Villagers: %i", playerData->getPeople());
 
+        //TODO: Only debug
+        static int i = 0;
+        i += 1;
+        if (i > 100)
+            i = 0;
+
+        GUI.TextFormat(sf::FloatRect(centerX + 200, 1.0f, 15.0f, 15.0f), "Next season ", playerData->getPeople());
+        GUI.ProgressBar(centerX + 290, 2.0f, 100.0f, 16.0f, (float)(i / 100.0f), sf::Color(210, 210, 210));
+
         //...
 
         centerX = windowSize.x - 100.0f;
