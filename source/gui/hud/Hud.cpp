@@ -122,9 +122,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         ResourceIcon(&centerX, "food", playerData->getResource("food"));
         ResourceIcon(&centerX, "people", playerData->getTotalPopulation(), playerData->getMaxPeople());
 
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "Available Villagers: %i", playerData->getPeople());
+        GUI.TextFormat(sf::FloatRect(centerX + 20, 1.0f, 15.0f, 15.0f), "Available Villagers: %i", playerData->getPeople());
+
+        //...
+
         centerX = windowSize.x - 100.0f;
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "FPS %i", DeltaTime::getFps());
+        GUI.TextFormat(sf::FloatRect(centerX, 1.0f, 15.0f, 15.0f), "FPS %i", DeltaTime::getFps());
 
         GUI.EndWindow();
     }
@@ -435,14 +438,16 @@ Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
 
 void Hud::ResourceIcon(float* x, const char* icon_name, int32_t count, int32_t max_count)
 {
-    sf::FloatRect position(*x, 2.0f, 15.0f, 15.0f);
+    sf::FloatRect position(*x, 3.0f, 15.0f, 15.0f);
     GUI.Image(position, &ResourceManager::getTexture(icon_name));
     
     position.left += position.width + 5.0f;
 
+    position.top = 1.0f;
+
     GUI.TextFormat(position, max_count > 0 ? "%i/%i" : "%i", count, max_count);
     
-    position.left += position.width + 20.0f;
+    position.left += position.width + 30.0f;
 
     *x = position.left;
 }
