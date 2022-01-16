@@ -90,7 +90,6 @@ protected:
 
     State state = State::NotCollision;
     Animation* animation = nullptr;
-    sf::Color defaultColor;
 
     bool synchronized = false;
     bool buildBlock = false;

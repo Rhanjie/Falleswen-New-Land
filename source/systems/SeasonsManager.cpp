@@ -1,6 +1,6 @@
 #include "SeasonsManager.h"
 
-SeasonsManager::SeasonsManager(Map* mapHandle, Season startSeason, sf::Time timeToChange) {
+SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
 	this->mapHandle = mapHandle;
 	this->currentSeason = startSeason;
 	this->timeToChange = timeToChange;
@@ -9,7 +9,7 @@ SeasonsManager::SeasonsManager(Map* mapHandle, Season startSeason, sf::Time time
 }
 
 void SeasonsManager::update() {
-	if (clock.getElapsedTime() >= timeToChange) {
+	if (clock.getElapsedTime().asSeconds() >= timeToChange.asSeconds()) {
 		changeSeason();
 
 		clock.restart();
@@ -19,14 +19,29 @@ void SeasonsManager::update() {
 void SeasonsManager::changeSeason() {
 	currentSeason = getNextSeason();
 
-	//TODO: Change textures for all visible tiles and objects;
+	for (int i = mapHandle->getFirstVisibleTileIndex(); i <= mapHandle->getLastVisibleTileIndex(); i++)
+	{
+		MapTile* tile = mapHandle->getTile(i);
+
+		if (tile == nullptr || !mapHandle->isObjectVisible(tile->getPosition()))
+			continue;
+
+		tile->changeSeason(currentSeason);
+
+		MapObject* object = tile->getObjectOnTile();
+
+		if (object == nullptr)
+			continue;
+
+		object->changeSeason(currentSeason);
+	}
 }
 
-SeasonsManager::Season SeasonsManager::getCurrentSeason() {
+SeasonType SeasonsManager::getCurrentSeason() {
 	return currentSeason;
 }
 
-SeasonsManager::Season SeasonsManager::getNextSeason() {
+SeasonType SeasonsManager::getNextSeason() {
 	switch (currentSeason) {
 		case SPRING:
 			return SUMMER;

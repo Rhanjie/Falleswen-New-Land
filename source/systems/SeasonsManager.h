@@ -4,25 +4,22 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../utilities/Logger.h"
 #include "../maps/Map.h"
+#include "SeasonType.h"
 
 class SeasonsManager
 {
 public:
-	enum Season {
-		SPRING, SUMMER, AUTUMN, WINTER
-	};
-
-	SeasonsManager(Map* mapHandle, Season startSeason, sf::Time timeToChange);
+	SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange);
 
 	void update();
-	Season getCurrentSeason();
-	Season getNextSeason();
+	SeasonType getCurrentSeason();
+	SeasonType getNextSeason();
 
 protected:
 
 private:
 	Map* mapHandle;
-	Season currentSeason;
+	SeasonType currentSeason;
 
 	sf::Time timeToChange;
 	sf::Clock clock;

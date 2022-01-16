@@ -54,7 +54,6 @@ protected:
     Shadow* shadow = nullptr;
     Animation* animation = nullptr;
 
-    sf::Color defaultColor;
     sf::Color colorBase = sf::Color::White;
 
     bool isDeleted = false;

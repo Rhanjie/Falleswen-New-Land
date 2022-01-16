@@ -26,7 +26,10 @@ MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties, sf::Vec
 
 MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle)
     : type(type) {
-    if (texture.getType() == "multi") {
+
+    textureName = type;
+    textureType = texture.getType();
+    if (textureType == "multi") {
         auto pair = ResourceManager::getMultiSprite(type).getRandomSprite();
 
         textureVariant = pair.first;
@@ -90,6 +93,32 @@ void MapRenderedObject::resetColor() {
     sprite.setColor(normalColor);
 }
 
+void MapRenderedObject::changeSeason(SeasonType newSeason) {
+    if (currentSeason == newSeason) {
+        return;
+    }
+
+    currentSeason = newSeason;
+
+    SeasonState seasonState = seasonStates[currentSeason];
+    sf::Color color = seasonState.color;
+    std::string newTextureName = (seasonState.customTextureName.empty())
+        ? seasonState.customTextureName : type;
+
+    /*if (textureName != newTextureName) {
+        if (textureType == "multi") {
+            sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
+            //TODO: Change sprite state
+
+            //sprite.setTexture()
+        }
+
+        else sprite.setTexture(ResourceManager::getTexture(textureName));
+    }*/
+
+    this->setColor(sf::Color(0, 200, 200));
+}
+
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
@@ -126,6 +155,7 @@ void MapRenderedObject::setColorLua(int r, int g, int b, int a) {
 
 void MapRenderedObject::setColor(sf::Color color) {
     sprite.setColor(color);
+    defaultColor = color;
 
     this->saveCurrentColor();
 }
