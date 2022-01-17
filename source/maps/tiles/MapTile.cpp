@@ -198,7 +198,7 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
 }
 
 SeasonState* MapTile::loadSeasonState(sol::table& data, const std::string& type) {
-    SeasonState state = SeasonState();
+    SeasonState* state = new SeasonState();
 
     sol::table anySeasonTable = data.get_or<sol::table>(type, sol::nil);
 
@@ -206,23 +206,23 @@ SeasonState* MapTile::loadSeasonState(sol::table& data, const std::string& type)
         return nullptr;
     }
 
-    state.customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
+    state->customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
 
-    state.colorBase = getColorFromLua(anySeasonTable, "colorBase");
+    state->colorBase = getColorFromLua(anySeasonTable, "colorBase");
     sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation");
     sf::Color colorMinLimit = getColorFromLua(anySeasonTable, "colorMin", sf::Color::Black);
     sf::Color colorMaxLimit = getColorFromLua(anySeasonTable, "colorMax");
 
     int colorReversedInt = colorReversed ? -1 : 1;
 
-    ExColor* color = new ExColor(state.colorBase, colorMinLimit, colorMaxLimit);
+    ExColor* color = new ExColor(state->colorBase, colorMinLimit, colorMaxLimit);
     color->r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
     color->g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
     color->b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
 
-    state.color = color;
+    state->color = color;
 
-    return &state;
+    return state;
 }
 
 Animation *MapTile::getAnimation() {
