@@ -3,8 +3,10 @@
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
 
+
 Map::Map(Player* player, Hud* hud)
-    : hud(hud) {
+    : hud(hud),
+    seasonsManager(this, SUMMER, sf::seconds(7)) {
     Owner = player;
 }
 
@@ -64,6 +66,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
+    seasonsManager.update();
     UpdateTimestamp();
 }
 

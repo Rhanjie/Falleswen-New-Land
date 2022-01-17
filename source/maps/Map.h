@@ -13,6 +13,7 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
 class Hud;
@@ -75,6 +76,8 @@ public:
     int getLastVisibleTileIndex();
 
     uint8_t GetTileTypeIDFromString(const std::string& type);
+
+    SeasonsManager* getSeasonsManager();
     
     void PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier);
     void Write(ByteStream* stream) const;
@@ -106,6 +109,7 @@ private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
+    SeasonsManager seasonsManager;
     Hud* hud;
 
     int firstIndex = 0;

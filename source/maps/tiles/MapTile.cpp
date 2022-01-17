@@ -194,20 +194,35 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
         synchronized = data.get_or("synchronizedAnim", false);
     }
 
-              colorBase     = getColorFromLua(data, "colorBase");
-    sf::Color colorScatter  = getColorFromLua(data, "colorVariation");
-    sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::Black);
-    sf::Color colorMaxLimit = getColorFromLua(data, "colorMax");
+    updateSeasonsState(data);
+}
+
+SeasonState* MapTile::loadSeasonState(sol::table& data, const std::string& type) {
+    SeasonState state = SeasonState();
+
+    sol::table anySeasonTable = data.get_or<sol::table>(type, sol::nil);
+
+    if (anySeasonTable == sol::nil) {
+        return nullptr;
+    }
+
+    state.customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
+
+    state.colorBase = getColorFromLua(anySeasonTable, "colorBase");
+    sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation");
+    sf::Color colorMinLimit = getColorFromLua(anySeasonTable, "colorMin", sf::Color::Black);
+    sf::Color colorMaxLimit = getColorFromLua(anySeasonTable, "colorMax");
 
     int colorReversedInt = colorReversed ? -1 : 1;
 
-    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
-    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    ExColor* color = new ExColor(state.colorBase, colorMinLimit, colorMaxLimit);
+    color->r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color->g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color->b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
 
-    this->setColor(color.getColor());
-    defaultColor = color.getColor();
+    state.color = color;
+
+    return &state;
 }
 
 Animation *MapTile::getAnimation() {

@@ -3,11 +3,10 @@
 
 #include <SFML/Graphics/RenderWindow.hpp>
 #include "../utilities/Logger.h"
-#include "../maps/Map.h"
 #include "SeasonType.h"
 
-class SeasonsManager
-{
+class Map;
+class SeasonsManager {
 public:
 	SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange);
 

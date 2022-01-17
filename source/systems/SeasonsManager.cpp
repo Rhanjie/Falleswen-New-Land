@@ -1,4 +1,5 @@
 #include "SeasonsManager.h"
+#include "../maps/Map.h"
 
 SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
 	this->mapHandle = mapHandle;
@@ -14,10 +15,6 @@ void SeasonsManager::update() {
 
 		clock.restart();
 	}
-}
-
-void SeasonsManager::changeSeason() {
-	currentSeason = getNextSeason();
 
 	for (int i = mapHandle->getFirstVisibleTileIndex(); i <= mapHandle->getLastVisibleTileIndex(); i++)
 	{
@@ -35,6 +32,10 @@ void SeasonsManager::changeSeason() {
 
 		object->changeSeason(currentSeason);
 	}
+}
+
+void SeasonsManager::changeSeason() {
+	currentSeason = getNextSeason();
 }
 
 SeasonType SeasonsManager::getCurrentSeason() {

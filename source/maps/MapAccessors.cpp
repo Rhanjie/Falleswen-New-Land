@@ -4,6 +4,7 @@
 
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
+#include "../systems/SeasonsManager.h"
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -659,6 +660,10 @@ uint8_t Map::GetTileTypeIDFromString(const std::string& type)
         result = it->second;
     }
     return result;
+}
+
+SeasonsManager* Map::getSeasonsManager() {
+    return &seasonsManager;
 }
 
 struct PropertyCache

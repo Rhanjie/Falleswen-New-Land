@@ -1,5 +1,6 @@
 #include "MapRenderedObject.h"
 #include "Map.h"
+#include "../systems/SeasonsManager.h"
 
 MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties, sf::Vector2f position, Map* map)
 {
@@ -39,9 +40,12 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     else sprite.setTexture(texture);
 
     sprite.setPosition(position);
+
     this->loadLuaValues(texture);
 
     this->mapHandle = mapHandle;
+
+    this->changeSeason(mapHandle->getSeasonsManager()->getCurrentSeason());
 }
 
 MapRenderedObject::~MapRenderedObject() = default;
@@ -101,9 +105,9 @@ void MapRenderedObject::changeSeason(SeasonType newSeason) {
     currentSeason = newSeason;
 
     SeasonState seasonState = seasonStates[currentSeason];
-    sf::Color color = seasonState.color;
+    ExColor* color = seasonState.color;
     std::string newTextureName = (seasonState.customTextureName.empty())
-        ? seasonState.customTextureName : type;
+        ? type : seasonState.customTextureName;
 
     /*if (textureName != newTextureName) {
         if (textureType == "multi") {
@@ -116,7 +120,56 @@ void MapRenderedObject::changeSeason(SeasonType newSeason) {
         else sprite.setTexture(ResourceManager::getTexture(textureName));
     }*/
 
-    this->setColor(sf::Color(0, 200, 200));
+    this->setColor(color->getColor());
+    defaultColor = color->getColor();
+}
+
+void MapRenderedObject::updateSeasonsState(sol::table& data) {
+    seasonStates[SPRING] = SeasonState();
+    seasonStates[SUMMER] = SeasonState();
+    seasonStates[AUTUMN] = SeasonState();
+    seasonStates[WINTER] = SeasonState();
+
+    sol::table seasonVariants = data.get_or<sol::table>("seasonVariants", sol::nil);
+
+    if (seasonVariants != sol::nil) {
+        SeasonState* state = loadSeasonState(seasonVariants, "ANY");
+
+        if (state != nullptr) {
+            seasonStates[SPRING] = *state;
+            seasonStates[SUMMER] = *state;
+            seasonStates[AUTUMN] = *state;
+            seasonStates[WINTER] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "SPRING");
+        if (state != nullptr) {
+            seasonStates[SPRING] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "SUMMER");
+        if (state != nullptr) {
+            seasonStates[SUMMER] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "AUTUMN");
+        if (state != nullptr) {
+            seasonStates[AUTUMN] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "WINTER");
+        if (state != nullptr) {
+            seasonStates[WINTER] = *state;
+        }
+
+        if (textureName == "tree") {
+            std::cout << seasonStates[SPRING].color->r << " , " << seasonStates[SPRING].color->g << " , " << seasonStates[SPRING].color->b << std::endl;
+        }
+    }
+}
+
+SeasonState* MapRenderedObject::loadSeasonState(sol::table& data, const std::string& type) {
+    return new SeasonState();
 }
 
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {

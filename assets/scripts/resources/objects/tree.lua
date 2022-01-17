@@ -20,13 +20,14 @@ tree = {
     shadowScale = 1.2,
 
     seasonVariants = {
-        WINTER = {
+        AUTUMN = {
             customTextureName = "tree_winter";
-            colorBase = {5, 5, 5},
+            colorBase = {5, 200, 5},
             colorVariation = {0, 0, 0},
         },
 
         ANY = {
+            colorBase = {200, 5, 5},
             colorVariation = {50, 50, 50},
         },
     },

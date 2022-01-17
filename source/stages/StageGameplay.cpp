@@ -8,8 +8,7 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Blue, 100, &map, &hud, PlayerData::PLAYER)
     , map(&player, &hud)
-    , hud(*window, *window)
-    , seasonsManager(&map, SUMMER, sf::seconds(7)) {
+    , hud(*window, *window) {
 
     normalView = window->getDefaultView();
 }
@@ -155,8 +154,6 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     }
 
     //
-
-    seasonsManager.update();
 
     float zoom = camera.getZoom();
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);

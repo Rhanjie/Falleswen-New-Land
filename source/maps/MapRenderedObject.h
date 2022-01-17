@@ -6,6 +6,7 @@
 #include "../utilities/graphics/ExTexture.h"
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/graphics/ExColor.h"
 #include "../systems/SeasonType.h"
 
 struct RenderObjectProperties
@@ -33,8 +34,9 @@ struct RenderObjectProperties
 
 struct SeasonState {
 public:
-    std::string customTextureName;
-    sf::Color color;
+    std::string customTextureName = "";
+    sf::Color colorBase = sf::Color::White;
+    ExColor* color = new ExColor(sf::Color::White);
 };
 
 class Map;
@@ -91,6 +93,10 @@ protected:
     sf::Color normalColor = sf::Color::White;
     sf::Vector2f positionDiff = sf::Vector2f(0, 0);
 
+    bool colorReversed = false;
+
+    void updateSeasonsState(sol::table& data);
+    virtual SeasonState* loadSeasonState(sol::table& data, const std::string& type);
     virtual void loadLuaValues(const ExTexture &texture);
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };

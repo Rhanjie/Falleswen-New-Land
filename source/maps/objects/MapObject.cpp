@@ -170,6 +170,8 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
 
     this->setColor(color.getColor());
     defaultColor = color.getColor();
+
+    updateSeasonsState(data);
 }
 
 void MapObject::setShadowAlpha(sf::Uint8 alpha) {

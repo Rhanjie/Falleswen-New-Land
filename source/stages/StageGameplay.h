@@ -39,7 +39,6 @@ private:
     Hud hud;
 
     std::vector<EnemyPlayer> enemies;
-    SeasonsManager seasonsManager;
 
     sf::View normalView;
 
