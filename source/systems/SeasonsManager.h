@@ -14,6 +14,8 @@ public:
 	SeasonType getCurrentSeason();
 	SeasonType getNextSeason();
 
+	float getCurrentTime();
+
 protected:
 
 private:

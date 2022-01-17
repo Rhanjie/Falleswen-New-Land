@@ -54,3 +54,7 @@ SeasonType SeasonsManager::getNextSeason() {
 			return SPRING;
 	}
 }
+
+float SeasonsManager::getCurrentTime() {
+	return (float)clock.getElapsedTime().asMilliseconds() / (float)timeToChange.asMilliseconds();
+}
