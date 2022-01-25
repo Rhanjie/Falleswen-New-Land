@@ -121,8 +121,6 @@ void ResourceManager::findAndLoadLuaFiles() {
 
             std::vector<std::string> textureNames;
 
-
-
             std::string mainTextureName = table.get_or<std::string>("customTextureName", "");
 
             if (mainTextureName.empty())
@@ -141,7 +139,6 @@ void ResourceManager::findAndLoadLuaFiles() {
                 std::string seasonTypes[] = { "ANY", "SPRING", "SUMMER", "AUTUMN", "WINTER" };
 
                 for (int i = 0; i < std::size(seasonTypes); i++) {
-                    //TODO: Get all custom textures
                     sol::table anySeasonTable = seasonVariants.get_or<sol::table>(seasonTypes[i], sol::nil);
 
                     if (anySeasonTable == sol::nil) {

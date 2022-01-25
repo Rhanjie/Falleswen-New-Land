@@ -55,6 +55,19 @@ SeasonType SeasonsManager::getNextSeason() {
 	}
 }
 
+std::string SeasonsManager::getCurrentSeasonName() {
+	switch (currentSeason) {
+		case SPRING:
+			return "Spring";
+		case SUMMER:
+			return "Summer";
+		case AUTUMN:
+			return "Autumn";
+		case WINTER:
+			return "Winter";
+	}
+}
+
 float SeasonsManager::getCurrentTime() {
 	return (float)clock.getElapsedTime().asMilliseconds() / (float)timeToChange.asMilliseconds();
 }

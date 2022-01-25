@@ -13,6 +13,7 @@ public:
 	void update();
 	SeasonType getCurrentSeason();
 	SeasonType getNextSeason();
+	std::string getCurrentSeasonName();
 
 	float getCurrentTime();
 

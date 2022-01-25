@@ -8,10 +8,10 @@ grass = {
     maxColumns = 3,
 
     seasonVariants = {
-        AUTUMN = {
+        WINTER = {
             customTextureName = "grass_winter";
-            colorBase = {5, 200, 5},
-            colorVariation = {0, 0, 0},
+            colorBase = {255, 255, 255},
+            colorVariation = {255, 255, 255},
         },
 
         ANY = {

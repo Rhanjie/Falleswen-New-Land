@@ -124,10 +124,12 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
         GUI.TextFormat(sf::FloatRect(centerX + 20, 1.0f, 15.0f, 15.0f), "Available Villagers: %i", playerData->getPeople());
 
-        float time = playerData->getMapHandle()->getSeasonsManager()->getCurrentTime();
+        SeasonsManager* seasonsManager = playerData->getMapHandle()->getSeasonsManager();
 
         GUI.TextFormat(sf::FloatRect(centerX + 200, 1.0f, 15.0f, 15.0f), "Next season ", playerData->getPeople());
-        GUI.ProgressBar(centerX + 290, 2.0f, 100.0f, 16.0f, time, sf::Color(210, 210, 210));
+        GUI.ProgressBar(centerX + 290, 2.0f, 100.0f, 16.0f, seasonsManager->getCurrentTime(), sf::Color(210, 210, 210));
+
+        GUI.TextFormat(sf::FloatRect(centerX + 400, 1.0f, 15.0f, 15.0f), seasonsManager->getCurrentSeasonName().c_str());
 
         //...
 

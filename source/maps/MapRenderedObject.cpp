@@ -109,25 +109,19 @@ void MapRenderedObject::changeSeason(SeasonType newSeason) {
     std::string newTextureName = (seasonState.customTextureName.empty())
         ? type : seasonState.customTextureName;
 
-    //TODO: Implement the system
     if (textureName != newTextureName) {
-        if (textureType == "multi") {
+        textureName = newTextureName;
 
+        if (textureType == "multi") {
             auto position = getPosition();
             auto origin = sprite.getOrigin();
             auto scale = sprite.getScale();
-            auto color = sprite.getColor();
 
             sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
+
             sprite.setOrigin(origin);
             sprite.setScale(scale);
             sprite.setPosition(position + sprite.getOrigin());
-
-            textureName = newTextureName;
-            
-            //TODO: Change sprite state
-
-            //sprite.setTexture()
         }
 
         else sprite.setTexture(ResourceManager::getTexture(textureName));
