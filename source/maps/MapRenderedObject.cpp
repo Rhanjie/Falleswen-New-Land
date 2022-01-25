@@ -174,10 +174,6 @@ void MapRenderedObject::updateSeasonsState(sol::table& data) {
         if (state != nullptr) {
             seasonStates[WINTER] = *state;
         }
-
-        if (textureName == "tree") {
-            std::cout << seasonStates[SPRING].color->r << " , " << seasonStates[SPRING].color->g << " , " << seasonStates[SPRING].color->b << std::endl;
-        }
     }
 }
 
