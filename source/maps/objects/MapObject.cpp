@@ -165,7 +165,7 @@ void MapObject::updateSprite() {
         auto origin = sprite.getOrigin();
         auto scale = sprite.getScale();
 
-        sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, currentLevel - 1);
+        sprite = *ResourceManager::getMultiSprite(textureName).getSprite(currentLevel - 1, textureVariant);
 
         sprite.setOrigin(origin);
         sprite.setScale(scale);
@@ -262,18 +262,11 @@ int MapObject::getCurrentLevel() {
 }
 
 void MapObject::updateLevel() {
-    auto position = getPosition();
-    auto origin = sprite.getOrigin();
-    auto scale = sprite.getScale();
-
     if (maxLevel > 1) {
-        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, textureVariant);
-        sprite.setOrigin(origin);
-        sprite.setScale(scale);
-        sprite.setPosition(position + sprite.getOrigin());
+        updateSprite();
     }
 
-    else sprite.setTexture(ResourceManager::getTexture(type));
+    else sprite.setTexture(ResourceManager::getTexture(textureName));
 }
 
 int MapObject::getMaxLevel() {

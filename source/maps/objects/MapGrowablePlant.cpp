@@ -15,7 +15,7 @@ MapGrowablePlant::~MapGrowablePlant() = default;
 void MapGrowablePlant::update(bool exactUpdate) {
     MapObject::update(exactUpdate);
 
-    if (currentLevel < maxLevel) {
+    if (currentLevel < maxLevel && currentSeason != WINTER) {
         timer += 1 * DeltaTime::getDt();
 
         if (timer >= timeToGrow) {
