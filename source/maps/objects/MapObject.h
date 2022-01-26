@@ -70,6 +70,9 @@ protected:
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
+
+    void updateSprite() override;
+    SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
 };
 

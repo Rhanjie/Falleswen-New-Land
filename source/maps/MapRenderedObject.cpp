@@ -112,23 +112,27 @@ void MapRenderedObject::changeSeason(SeasonType newSeason) {
     if (textureName != newTextureName) {
         textureName = newTextureName;
 
-        if (textureType == "multi") {
-            auto position = getPosition();
-            auto origin = sprite.getOrigin();
-            auto scale = sprite.getScale();
-
-            sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
-
-            sprite.setOrigin(origin);
-            sprite.setScale(scale);
-            sprite.setPosition(position + sprite.getOrigin());
-        }
-
-        else sprite.setTexture(ResourceManager::getTexture(textureName));
+        this->updateSprite();
     }
 
     this->setColor(color->getColor());
     defaultColor = color->getColor();
+}
+
+void MapRenderedObject::updateSprite() {
+    if (textureType == "multi") {
+        auto position = getPosition();
+        auto origin = sprite.getOrigin();
+        auto scale = sprite.getScale();
+
+        sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
+
+        sprite.setOrigin(origin);
+        sprite.setScale(scale);
+        sprite.setPosition(position + sprite.getOrigin());
+    }
+
+    else sprite.setTexture(ResourceManager::getTexture(textureName));
 }
 
 void MapRenderedObject::updateSeasonsState(sol::table& data) {

@@ -22,12 +22,11 @@ tree = {
     seasonVariants = {
         WINTER = {
             customTextureName = "tree_winter";
-            colorBase = {5, 200, 5},
+            colorBase = {255, 255, 255},
             colorVariation = {0, 0, 0},
         },
 
         ANY = {
-            colorBase = {200, 5, 5},
             colorVariation = {50, 50, 50},
         },
     },

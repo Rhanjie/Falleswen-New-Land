@@ -95,6 +95,8 @@ protected:
 
     bool colorReversed = false;
 
+    virtual void updateSprite();
+
     void updateSeasonsState(sol::table& data);
     virtual SeasonState* loadSeasonState(sol::table& data, const std::string& type);
     virtual void loadLuaValues(const ExTexture &texture);
