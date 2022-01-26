@@ -14,11 +14,6 @@ tree = {
     buildBlock = true,
     movingBlock = true,
 
-    useShadow = true,
-    shadowX = -8,
-    shadowY = -10,
-    shadowScale = 1.2,
-
     seasonVariants = {
         WINTER = {
             customTextureName = "tree_winter";

@@ -239,7 +239,7 @@ void Map::generatePlants() {
                 id = "tree";
 
             else if (random < probability[0] + probability[1])
-                id = (randInt(100) <= 50) ? "bush" : "fruitBush";
+                id = "bush";
 
             else if (random <= probability[0] + probability[1] + probability[2])
                 id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
