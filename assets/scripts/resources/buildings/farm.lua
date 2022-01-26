@@ -19,6 +19,12 @@ farm = {
     buildTime = 0,
     workerType = "farmer",
 
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "farm_winter";
+        }
+    },
+
     init = function(building, owner, hud)
         local worker = building:createWorker()
 

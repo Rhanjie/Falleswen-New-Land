@@ -15,6 +15,12 @@ barracks = {
     woodCost = 105,
     stoneCost = 35,
 
+    seasonVariants = {
+        WINTER = {
+            --customTextureName = "barracks_winter";
+        }
+    },
+
     init = function(building, owner)
     end,
 

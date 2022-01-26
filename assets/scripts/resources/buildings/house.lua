@@ -16,6 +16,12 @@ house = {
     woodCost = 105,
     stoneCost = 0,
 
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "house_winter";
+        }
+    },
+
     init = function(building, owner)
         owner:addMaxPeople(5)
     end,

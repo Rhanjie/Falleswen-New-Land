@@ -18,6 +18,12 @@ cityHall = {
     foodClock = Clock.new(),
     peopleClock = Clock.new(),
 
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "cityHall_winter";
+        }
+    },
+
     init = function(building, owner)
         owner:addPeople(250)
         owner:addMaxPeople(500)

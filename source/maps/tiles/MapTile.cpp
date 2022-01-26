@@ -209,7 +209,7 @@ SeasonState* MapTile::loadSeasonState(sol::table& data, const std::string& type)
     state->customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
 
     state->colorBase = getColorFromLua(anySeasonTable, "colorBase");
-    sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation");
+    sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation", sf::Color::Black);
     sf::Color colorMinLimit = getColorFromLua(anySeasonTable, "colorMin", sf::Color::Black);
     sf::Color colorMaxLimit = getColorFromLua(anySeasonTable, "colorMax");
 
