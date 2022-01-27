@@ -17,7 +17,7 @@ barracks = {
 
     seasonVariants = {
         WINTER = {
-            --customTextureName = "barracks_winter";
+            customTextureName = "barracks_winter";
         }
     },
 
