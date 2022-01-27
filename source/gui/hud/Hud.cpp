@@ -37,6 +37,10 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
 
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "PushMessage", &Hud::PushMessage);
+    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
+        "BuildingMenuButton", &Hud::BuildingMenuButton);
+    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
+        "RecruitButton", &Hud::RecruitButton);
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -118,9 +122,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         ResourceIcon(&centerX, "food", playerData->getResource("food"));
         ResourceIcon(&centerX, "people", playerData->getTotalPopulation(), playerData->getMaxPeople());
 
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "Available Villagers: %i", playerData->getPeople());
+        GUI.TextFormat(sf::FloatRect(centerX + 20, 1.0f, 15.0f, 15.0f), "Available Villagers: %i", playerData->getPeople());
+
+        SeasonsManager* seasonsManager = playerData->getMapHandle()->getSeasonsManager();
+
+        GUI.TextFormat(sf::FloatRect(centerX + 200, 1.0f, 15.0f, 15.0f), "Next season ", playerData->getPeople());
+        GUI.ProgressBar(centerX + 290, 2.0f, 100.0f, 16.0f, seasonsManager->getCurrentTime(), sf::Color(210, 210, 210));
+
+        GUI.TextFormat(sf::FloatRect(centerX + 400, 1.0f, 15.0f, 15.0f), seasonsManager->getCurrentSeasonName().c_str());
+
+        //...
+
         centerX = windowSize.x - 100.0f;
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "FPS %i", DeltaTime::getFps());
+        GUI.TextFormat(sf::FloatRect(centerX, 1.0f, 15.0f, 15.0f), "FPS %i", DeltaTime::getFps());
 
         GUI.EndWindow();
     }
@@ -135,27 +149,86 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                 player->setObjectToBuild(item.name);
             }
 
-            GUI.Tooltip(item.name.c_str());
+#if 1
+            
+            if (item.name != "flatten" && item.name != "delete")
+            {
+                Tooltip(item.name);
+            }
+            else
+            {
+                GUI.Tooltip(item.name.c_str());
+            }
+#else
+            
+#endif
         }
 
         GUI.EndWindow();
     }
 
-    float selectionWidth = 400;
-    float leftPadding = 60.0f;
-    if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(5.0f, windowSize.y - 100.0f, selectionWidth, 95.0f),
-        NoTitlebar))
+    // building menu
+
     {
-        GUI.Image(sf::FloatRect(10.0f, 22.5f, 45.0f, 45.0f), target->getSprite().getTexture());
+        float height = 120.0f;
+        if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(408.0f, windowSize.y - (height + 5.0f), 400.0f, height), NoTitlebar))
+        {
+            GUI.TextFontSize(5.0f, 5.0f, target->getName().c_str(), 16);
 
-        GUI.Text(sf::FloatRect(leftPadding + 10.0f, 5.0f, 15.0f, 0.0f), target->getName().c_str());
-        GUI.Text(sf::FloatRect(leftPadding + 10.0f, 24.0f, 0.0f, 0.0f), target->getDesc().c_str());
+            float x = 5.0f;
+            float y = 30.0f;
 
-        GUI.BeginView(leftPadding + 10.0f, 45.0f, 290.0f, 45.0f, 0.0f);
-        target->drawUI(&GUI);
-        GUI.EndView();
+            {
+                // training queue
 
-        GUI.EndWindow();
+                if (target->RecruitmentQueue.size() > 0)
+                {
+                    GUI.ProgressBar(x, y, 100.0f, 5.0f, target->GetRecruitmentCompletionPercentage());
+                    y += 5.0f;
+
+                    for (int32_t index = 0; index < target->RecruitmentQueue.size(); index++)
+                    {
+                        float w = 25.0f;
+                        Icon(target->RecruitmentQueue[index], x + w * index, y, w);
+                    }
+                }
+
+                // buttons
+
+                {
+                    float view_width = BuildingMenuGridSize.x * BuildingMenuItemWidth;
+                    GUI.BeginView(GUI.GetWindowSize().x - view_width, 0.0f, view_width, GUI.GetWindowSize().y, 0.0f);
+
+                    for (int32_t y = 0; y < 3; y++)
+                    {
+                        for (int32_t x = 0; x < 5; x++)
+                        {
+                            float width = 40.0f;
+                            GUI.Image(sf::FloatRect(x * width, y * width, width, width), &ResourceManager::getTexture("icon_empty"));
+                        }
+                    }
+
+                    BuildingMenuCurrentIndex = 0;
+                    target->drawUI(&GUI, this);
+
+                    //
+
+                    BuildingMenuCurrentIndex = (BuildingMenuGridSize.x * BuildingMenuGridSize.y) - 1;
+                    if (target->getType() != "cityHall")
+                    {
+                        if (BuildingMenuButton("icon_delete", "Delete"))
+                        {
+                            player->getMapHandle()->removeObject(target->getUniqueId());
+                        }
+                    }
+
+                    GUI.EndView();
+                }
+                //
+
+                GUI.EndWindow();
+            }
+        }
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
@@ -192,37 +265,11 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.TextFormat(sf::FloatRect(x, y, 0.0f, 0.0f), "FPS: %i", DeltaTime::getFps());
         y += adv;
 
-        {
-            y += h * 0.2f;
-            bool* value = &enableDebugCamera;
-            GUI.PushID("cam");
-            if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
-            {
-                *value = !*value;
-            }
-
-            GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "enable debug camera");
-            GUI.PopID();
-        }
-
-        GUI.Tooltip("You can press shift + WASD to move it around!");
+        GUI.Checkbox("enable debug camera", x, y, h, &enableDebugCamera);
         y += adv;
-
-        
-        {
-            y += h * 0.2f;
-            GUI.PushID("fog");
-            int32_t* value = &player->getMapHandle()->DEBUG_DisableFogOfWar;
-                if (GUI.Button(x, y, h * 0.8f, h * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
-                {
-                    *value = !*value;
-                }
-
-                GUI.Text(sf::FloatRect(x + h + 5, y, 0, 0), "disable fog of war");
-                GUI.PopID();
-        }
-
-        
+        GUI.Checkbox("disable fog of war", x, y, h, &player->getMapHandle()->DEBUG_DisableFogOfWar);
+        y += adv;
+        GUI.Checkbox("check for required resources", x, y, h, &player->getInteraction().CheckForRequiredResources);
 
         y += adv;
         
@@ -398,14 +445,151 @@ Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
 
 void Hud::ResourceIcon(float* x, const char* icon_name, int32_t count, int32_t max_count)
 {
-    sf::FloatRect position(*x, 2.0f, 15.0f, 15.0f);
+    sf::FloatRect position(*x, 3.0f, 15.0f, 15.0f);
     GUI.Image(position, &ResourceManager::getTexture(icon_name));
     
     position.left += position.width + 5.0f;
 
+    position.top = 1.0f;
+
     GUI.TextFormat(position, max_count > 0 ? "%i/%i" : "%i", count, max_count);
     
-    position.left += position.width + 20.0f;
+    position.left += position.width + 30.0f;
 
     *x = position.left;
+}
+
+void Hud::RequiredResources(float x, float* y, const char* texture_name, int32_t required, int32_t total)
+{
+    float height = 16.0f;
+    float advance = height + 5.0f;
+
+    GUI.Image(sf::FloatRect(x, *y, height, height), &ResourceManager::getTexture(texture_name));
+
+    GUI.TextFontSize(
+        x + height + 5.0f,
+        *y,
+        (std::to_string(required) + "/" + std::to_string(total)).c_str(),
+        14,
+        total - required >= 0 ? sf::Color::White : sf::Color::Red);
+
+    *y += advance;
+}
+
+bool Hud::BuildingMenuButton(const char* icon_name, const char *tooltip)
+{
+    int32_t x = BuildingMenuCurrentIndex % BuildingMenuGridSize.x;
+    int32_t y = BuildingMenuCurrentIndex / BuildingMenuGridSize.x;
+    GUI.PushID(icon_name);
+    int32_t result = GUI.Button(
+        BuildingMenuItemWidth * x,
+        BuildingMenuItemWidth * y,
+        BuildingMenuItemWidth, BuildingMenuItemWidth,
+        "", &ResourceManager::getTexture(icon_name));
+    GUI.PopID();
+
+    if (tooltip)
+    {
+        GUI.Tooltip(tooltip);
+    }
+
+    BuildingMenuCurrentIndex++;
+    return result;
+}
+
+bool Hud::RecruitButton(const char* unit_type, MapBuilding *building)
+{
+    int32_t result = 0;
+
+    sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+    sol::table table = Lua[unit_type];
+    if (table != sol::nil)
+    {
+        int32_t food_cost = table.get_or("foodCost", 0);
+        int32_t villager_cost = table.get_or("villagerCost", 0);
+        std::string icon_name = table["iconName"];
+        std::string name = table.get_or("name", "[Name Undefined] (" + std::string(unit_type) + ".lua)");
+
+        result = BuildingMenuButton(icon_name.c_str(), 0);
+        if (result)
+        {
+            building->QueueUnit(unit_type);
+        }
+
+        if(GUI.BeginTooltip())
+        {
+            GUI.TextFontSize(5.0f, 5.0f, name.c_str(), 16);
+            float y = 29.0f;
+
+            float x = 5.0f;
+            RequiredResources(x, &y, "food", food_cost, player->getResource("food"));
+            if (villager_cost)
+            {
+                RequiredResources(x, &y, "people", villager_cost, player->getPeople());
+            }
+            GUI.EndTooltip();
+        }
+    }
+    
+    return result;
+}
+
+void Hud::Tooltip(const std::string& type)
+{
+    sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+    sol::table table = Lua[type];
+    if (table != sol::nil)
+    {
+#if 1
+        int32_t money = table.get_or("moneyCost", 0);
+        int32_t wood = table.get_or("woodCost", 0);
+        int32_t stone = table.get_or("stoneCost", 0);
+        int32_t people = table["workerType"] != sol::nil ? 1 : 0;
+        std::string name = table.get_or("name", "[Name Undefined] (" + type + ".lua)");
+        std::string description = table["description"];
+
+        // TODO(Arc) nested windows shouldn't intersect
+        // their viewports with the parent window
+
+        // TODO(Arc) investigate what's causing the tooltip's window flashing when the
+        // cursor is directly above it
+
+        if (GUI.BeginTooltip())
+        {
+            GUI.TextFontSize(5.0f, 5.0f, name.c_str(), 16);
+            float y = 29.0f;
+            GUI.TextFontSize(110.0f, y, description.c_str(), 14);
+
+            // required resourcecs
+
+            {
+                float x = 5.0f;
+                RequiredResources(x, &y, "wood", wood, player->getResource("wood"));
+                RequiredResources(x, &y, "stone", stone, player->getResource("stone"));
+                RequiredResources(x, &y, "money", money, player->getMoney());
+                RequiredResources(x, &y, "people", people, player->getPeople());
+            }
+
+            GUI.EndTooltip();
+        }
+
+#endif
+    }
+}
+
+void Hud::Icon(const std::string& type, float x, float y, float width)
+{
+    std::string icon_name;
+
+    {
+        sol::state& Lua = *ResourceManager::getInstance().getLuaHandle();
+        sol::table table = Lua[type];
+        if (table != sol::nil)
+        {
+            icon_name = table["iconName"];
+        }
+    }
+
+    GUI.Image(sf::FloatRect(x, y, width, width),
+        &ResourceManager::getTexture(icon_name));
 }

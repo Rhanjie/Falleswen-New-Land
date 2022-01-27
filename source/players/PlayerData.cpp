@@ -2,10 +2,12 @@
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
 
-PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle) {
+PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type) {
     this->color = color;
     this->mapHandle = mapHandle;
-    HudHandle = hudHandle;
+    this->type = type;
+    this->hudHandle = hudHandle;
+
     this->setInitialResources();
 
     chosenTiles.clear();
@@ -15,7 +17,7 @@ PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandl
 void PlayerData::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<PlayerData>(
-            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*, Hud *)>(),
+            "PlayerData", sol::constructors<PlayerData(sf::Color, int, Map*, Hud*, Type type)>(),
             "money", sol::readonly_property(&PlayerData::getMoney),
             "people", sol::readonly_property(&PlayerData::getPeople),
             "maxPeople", sol::readonly_property(&PlayerData::getMaxPeople),
@@ -108,7 +110,7 @@ void PlayerData::registerBuilding(MapBuilding* building) {
 
 
     if (success) {
-        building->init(HudHandle);
+        building->init(hudHandle);
         Buildings.emplace_back(building->getUniqueId());
 
         std::string type = building->getType();
@@ -253,12 +255,12 @@ int32_t PlayerData::RecruitUnit(int32_t required_food)
         }
         else
         {
-            HudHandle->PushMessage("Insufficient amount of food!");
+            hudHandle->PushMessage("Insufficient amount of food!");
         }
     }
     else
     {
-        HudHandle->PushMessage("Population limit reached!");
+        hudHandle->PushMessage("Population limit reached!");
     }
     return result;
 }
@@ -293,6 +295,10 @@ int PlayerData::getTotalPopulation() const
 
 int PlayerData::getMaxPeople() const {
     return maxPeople;
+}
+
+PlayerData::Type PlayerData::getType() const {
+    return type;
 }
 
 int PlayerData::getResource(const std::string& id) {
@@ -733,7 +739,7 @@ void PlayerData::Read(ByteStream* stream)
 
     // Unlocked Buildings
     {
-        HudHandle->resetBuildingsList();
+        hudHandle->resetBuildingsList();
 
         int32_t count = stream->ReadI32();
         for (int32_t index = 0; index < count; index++)
@@ -745,7 +751,7 @@ void PlayerData::Read(ByteStream* stream)
             data->efficiency = stream->ReadI32();
             data->level = stream->ReadI32();
 
-            HudHandle->pushBuildMenuItem(name, name);
+            hudHandle->pushBuildMenuItem(name, name);
         }
     }
 
@@ -757,4 +763,17 @@ void PlayerData::Clear(void)
     Buildings.clear();
     humans.clear();
     warriors.clear();
+}
+
+void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
+{
+    if (type == "warrior")
+    {
+        addWarrior(type, building);
+    }
+
+    if (type == "villager")
+    {
+        addPeople(1);
+    }
 }

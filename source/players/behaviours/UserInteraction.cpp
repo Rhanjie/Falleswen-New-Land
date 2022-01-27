@@ -25,16 +25,6 @@ static float GetElapsedTimeF(void)
     return result;
 }
 
-static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
-{
-    sf::Color result(
-        lerp(A.r, B.r, t),
-        lerp(A.g, B.g, t),
-        lerp(A.b, B.b, t),
-        lerp(A.a, B.a, t));
-    return result;
-}
-
 static sf::Color Blink(sf::Color A, sf::Color B, float t)
 {
     sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
@@ -100,6 +90,7 @@ static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
 void UserInteraction::Circural(BrushOperation op)
 {
     int32_t range = abs((int32_t)DistanceI32(Position.TileIndex, CursorPosition.TileIndex));
+    range = std::min(range, 6);
 
     switch(op)
     {
@@ -147,9 +138,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             if ((object == nullptr || (object->getType() != chosenId)) &&
                 tile->CanBuild())
             {
-                if (checkRequiredResources())
+                if (1)
                 {
-                    takeRequiredResources();
                     map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
                 }
             }
@@ -158,7 +148,7 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
         {
             MapBuilding* building = dynamic_cast<MapBuilding*>(object);
             bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex) &&
-                (building && building->getOwner() == player);
+                (building && building->getType() != "cityHall" && building->getOwner() == player);
 
             if (object && (tile->CanBuild() || canRemoveBuilding))
             {
@@ -417,19 +407,120 @@ void UserInteraction::setSecondMousePosition(sf::Vector2f position) {
     secondMousePos = position;
 }
 
-void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& cursor_position)
+void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& mousePosition)
 {
-    CursorPosition = GetBrushPosition(cursor_position);
+    CursorPosition = GetBrushPosition(mousePosition);
+
+    if (event.mouseButton.button == sf::Mouse::Left) {
+        if (event.type == sf::Event::MouseButtonPressed) {
+            Position = GetBrushPosition(mousePosition);
+            Dragging = true;
+        }
+
+        if (event.type == sf::Event::MouseButtonReleased) {
+            Dragging = false;
+        }
+    }
+
+    if (event.type == sf::Event::MouseMoved && IsDragging) {
+        sf::Vector2f distance = mousePosition - DragStartCursorPos;
+        float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
+
+        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && delta >= 50.0f) {
+            // Open selection rectangle.
+            if (getChosenID().empty() && !isSelectionMode()) {
+                setStartMousePosition(DragStartCursorPos);
+                setSecondMousePosition(DragStartCursorPos);
+
+                setSelectionMode(true);
+            }
+
+        }
+    }
 
     if (event.type == sf::Event::MouseButtonPressed)
     {
-        Position = GetBrushPosition(cursor_position);
-        Dragging = true;
+        // Clear the selection on right click.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            setSelectionMode(false);
+            setChosenObject("");
+            player->clearChosenWarriors();
+
+            player->getMapHandle()->clearObjectInfo();
+        }
     }
 
     if (event.type == sf::Event::MouseButtonReleased)
     {
-        Dragging = false;
+        if (event.mouseButton.button == sf::Mouse::Left)
+        {
+            // Disable the selection rectangle.
+            if (isSelectionMode() && isMouseMoved())
+            {
+                sf::FloatRect rect = getRect();
+
+                player->chooseWarriorsUnderSelection(rect);
+
+                setSelectionMode(false);
+            }
+
+            // Give orders to warriors and what-have-you.
+            else if (!player->getChosenWarriors().empty())
+            {
+                if (player->getChosenObject() != nullptr)
+                {
+                    auto building = dynamic_cast<MapBuilding*>(player->getChosenObject());
+                    if (building != nullptr) {
+                        if (building->getOwner() != player) {
+                            //player.giveGoToOrder(building->getLowestTile());
+                            player->giveAttackOrder(building);
+                        }
+                    }
+                }
+
+                //player.giveGoToOrder(player.getLowestTile());
+                MapTile* clickedTile = map->getTile(mousePosition, Map::CheckType::WHOLE);
+
+                player->giveGoToOrder(clickedTile);
+            }
+
+            else player->interact();
+
+            setSelectionMode(false);
+        }
+
+        // Copy the right-clicked object into the selection. This should work only in debug mode.
+        if (event.mouseButton.button == sf::Mouse::Right)
+        {
+            MapObject* object = player->getChosenObject();
+            if (object != nullptr && object->getType() != "cityHall") {
+                setChosenObject(object->getType());
+            }
+        }
+    }
+}
+
+void UserInteraction::HandleDrag(const sf::Event& event, const sf::Vector2f& mousePosition) {
+    DragEnded = false;
+
+    if (event.type == sf::Event::MouseButtonPressed) {
+        IsDragging = 0;
+        DragStart = map->getTileIndex(mousePosition);
+
+        if (DragStart >= 0) {
+            IsDragging = true;
+            DragStartCursorPos = mousePosition;
+        }
+    }
+
+    if (event.type == sf::Event::MouseButtonReleased && IsDragging) {
+        IsDragging = 0;
+        DragEnd = map->getTileIndex(mousePosition);
+
+        if (DragEnd >= 0) {
+            DragEnded = true;
+        }
     }
 }
 

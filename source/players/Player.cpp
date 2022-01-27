@@ -1,8 +1,8 @@
 #include "Player.h"
 #include "../gui/hud/Hud.h"
 
-Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle)
-    : PlayerData(color, money, mapHandle, hudHandle)
+Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle, Type type)
+    : PlayerData(color, money, mapHandle, hudHandle, type)
     , interaction(this, mapHandle, hudHandle)
     , hudHandle(hudHandle) {
 
@@ -103,7 +103,7 @@ void Player::clearChosenWarriors() {
 void Player::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<Player>(
-            "Player", sol::constructors<Player(sf::Color, int, Map*, Hud*)>()
+            "Player", sol::constructors<Player(sf::Color, int, Map*, Hud*, Type type)>()
             //"money", sol::readonly_property(&PlayerData::getMoney),
 
             //TODO: Register all properties and methods

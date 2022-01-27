@@ -4,6 +4,7 @@
 
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
+#include "../systems/SeasonsManager.h"
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -18,11 +19,11 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
 
     int index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
 
-    if (index < 0)
-        index = 0;
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    if (&tiles[index] == nullptr) {
+        return -1;
+    }
 
     float height = tiles[index].getHeight();
     position.x += height / 2;
@@ -32,12 +33,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
     tiledPosition.x -= 1;
 
     index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
-
-    if (index < 0)
-        index = 0;
-
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
     return (unsigned int)index;
 }
@@ -422,15 +418,20 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     averageHeight /= owner.getChosenTiles()->size();
     for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
-
-        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-        hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
     }
 
     position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, *owner.getChosenTiles(), &owner);
+
+    for (auto& tile : *owner.getChosenTiles()) {
+        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+
+        if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+            hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+        }
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -465,10 +466,13 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -505,10 +509,13 @@ MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &o
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -538,7 +545,7 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t til
             MapObject* object = tile->getObjectOnTile();
             if (object)
             {
-                objects.erase(object->getUniqueId()); // TODO Potential pointer leak?
+                objects.erase(object->getUniqueId()); //TODO: Potential pointer leak?
                 tile->setObjectOnTile(0);
             }
         }
@@ -602,7 +609,7 @@ void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for (MapTile* tile : objects[id]->getTilesUnder()) {
             tile->setObjectOnTile(nullptr);
-            tile->resetColor();
+            tile->setDefaultColor();
 
             auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
             minimap.clearPixel(tilePosition.x, tilePosition.y, tile);
@@ -633,6 +640,13 @@ unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
     return (unsigned int) (position.x + this->getMapSize().x * position.y);
 }
 
+int Map::getFirstVisibleTileIndex() {
+    return firstIndex;
+}
+int Map::getLastVisibleTileIndex() {
+    return lastIndex;
+}
+
 uint8_t Map::GetTileTypeIDFromString(const std::string& type)
 {
     uint8_t result = 0;
@@ -646,6 +660,10 @@ uint8_t Map::GetTileTypeIDFromString(const std::string& type)
         result = it->second;
     }
     return result;
+}
+
+SeasonsManager* Map::getSeasonsManager() {
+    return &seasonsManager;
 }
 
 struct PropertyCache
@@ -1067,19 +1085,17 @@ void Map::ClearPermanentFog(int32_t color)
     }
 }
 
-void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
-{
-    for (TileIterator it =
-        TileIterator(GetMapIndex2i(position), range, getBounds());
-        it.Valid;
-        it.Advance())
-    {
-        if (it.InsideRadius())
-        {
+void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range) {
+    auto minimap = hud->getMinimap();
+
+    for (TileIterator it = TileIterator(GetMapIndex2i(position), range, getBounds()); it.Valid; it.Advance()) {
+        if (it.InsideRadius()) {
             MapTile* tile = GetTile(it.At);
-            if (tile)
-            {
+            if (tile) {
                 tile->LastTimeVisited = FOG_TIMESTAMP_PERMANENT;
+
+                auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+                hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
             }
         }
     }
@@ -1105,7 +1121,7 @@ void Map::UpdateVisibilityGrid(void)
         MapBuilding* building = (MapBuilding *)getObject(*ID);
         if (building && !building->IsRemoved())
         {
-            RevealFogPermanent(building->getCenterPosition(), 10);
+            RevealFogPermanent(building->getCenterPosition(), 20);
         }
     }
 

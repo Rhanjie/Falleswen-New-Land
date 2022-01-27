@@ -49,7 +49,9 @@ void MapBuilding::init(Hud *hud) {
 
     else Logger::warning("Not found method body in lua script");
 
-    mapHandle->RevealFogPermanent(getCenterPosition(), 10);
+    if (owner->getType() == PlayerData::PLAYER) {
+        mapHandle->RevealFogPermanent(getCenterPosition(), 20);
+    }
 }
 
 void MapBuilding::update(bool exactUpdate) {
@@ -69,6 +71,18 @@ void MapBuilding::update(bool exactUpdate) {
 
     if (exactUpdate && animation != nullptr)
         animation->play();
+
+    //
+
+    if (RecruitmentQueue.size() > 0)
+    {
+        if (GetRecruitmentCompletionPercentage() >= 1.0f)
+        {
+            owner->RecruitUnit(RecruitmentQueue.front(), this);
+            RecruitmentQueue.erase(RecruitmentQueue.begin());
+            RecruitmentStartTime = DeltaTime::GetElapsedTime();
+        }
+    }
 
     //mapHandle->RevealFog(getCenterPosition(), 10);
 }
@@ -171,9 +185,9 @@ float MapBuilding::getEfficiency() {
     return efficiency;
 }
 
-void MapBuilding::drawUI(Interface::UserInterface *userInterface) {
+void MapBuilding::drawUI(Interface::UserInterface *userInterface, Hud *hud) {
     if (drawUiFunction) {
-        auto result = drawUiFunction(*this, worker, owner, userInterface);
+        auto result = drawUiFunction(*this, worker, owner, userInterface, hud);
 
         if (!result.valid()) {
             sol::error err = result;
@@ -263,4 +277,27 @@ void MapBuilding::SetWorkerPointer(Human* worker)
 {
     assert(!this->worker);
     this->worker = worker;
+}
+
+void MapBuilding::QueueUnit(const char* type)
+{
+    if (RecruitmentQueue.size() == 0)
+    {
+        RecruitmentStartTime = DeltaTime::GetElapsedTime();
+    }
+
+    if (RecruitmentQueue.size() < 5)
+    {
+        RecruitmentQueue.push_back(type);
+    }
+}
+
+float MapBuilding::GetRecruitmentCompletionPercentage(void)
+{
+    const float training_time = 10.0f;
+
+    float result = (DeltaTime::GetElapsedTime() - RecruitmentStartTime) /
+        training_time;
+    result = std::clamp(result, 0.0f, 1.0f);
+    return result;
 }

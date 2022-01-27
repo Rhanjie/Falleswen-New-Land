@@ -245,8 +245,8 @@ void UserInterface::DeinitializeWindow(void)
 }
 
 int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key) {
-    assert(!Wnd);
-
+    //assert(!Wnd);
+    assert(WindowStackSize > 0);
     // NOTE Early out and initialization stuff.
     Wnd = FindWindow(name);
     if (!Wnd) {
@@ -385,7 +385,11 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     }
 
     // Client area
-    buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+    if (!(style & WindowStyle::NoTitlebar))
+    {
+        buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+    }
+
     buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
 
     if (style & WindowStyle::Scrollbar) {
@@ -422,6 +426,40 @@ void UserInterface::EndWindow() {
     DeinitializeWindow();
 }
 
+int32_t UserInterface::BeginTooltip(void)
+{
+    int32_t result = 0;
+    
+    if (IsHovered())
+    {
+        Window* prev_window = Wnd;
+
+        sf::Vector2f size = sf::Vector2f(450.0f, 120.0f);
+        sf::Vector2f position = CursorPosition;
+        position.y -= size.y;
+
+        result = BeginWindow("##Tooltip", sf::FloatRect(position, size),
+            WindowStyle::NoTitlebar);
+        if (result)
+        {
+            FocusWindow(Wnd);
+
+            assert(WindowStackIndex < WindowStackSize);
+            WindowStack[WindowStackIndex++] = prev_window;
+
+            Image(sf::FloatRect(sf::Vector2f(0.0f, 0.0f), size), 0, sf::Color(5, 5, 5));
+        }
+    }
+    return result;
+}
+
+void UserInterface::EndTooltip()
+{
+    EndWindow();
+    assert(WindowStackIndex > 0);
+    Wnd = WindowStack[--WindowStackIndex];
+}
+
 void UserInterface::ToggleWindow(const char *name)
 {
     Interface::Window *window = FindWindow(name);
@@ -433,8 +471,8 @@ void UserInterface::ToggleWindow(const char *name)
 
 void UserInterface::BeginView(float x, float y, float width, float height, float scroll) {
     assert(Wnd);
-    assert(ViewStackIndex < ViewStackSize);
-    View *view = ViewStack + ViewStackIndex;
+    assert(Wnd->ViewStackIndex < Wnd->ViewStackSize);
+    View *view = Wnd->ViewStack + Wnd->ViewStackIndex;
     view->Position = sf::FloatRect(x, y, width, height);
     view->Scroll = scroll;
     if (width > 0.0f && height > 0.0f) {
@@ -445,13 +483,13 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
         Image(view->Position, 0, sf::Color(32, 32, 32, 128));
     }
 
-    ViewStackIndex++;
+    Wnd->ViewStackIndex++;
 }
 
 void UserInterface::EndView(void) {
     assert(Wnd);
-    assert(ViewStackIndex > 0);
-    View *view = ViewStack + --ViewStackIndex;
+    assert(Wnd->ViewStackIndex > 0);
+    View *view = Wnd->ViewStack + --Wnd->ViewStackIndex;
     if(view->Clip) {
         CmdBuffer.PopClipRect();
     }
@@ -495,6 +533,15 @@ void UserInterface::TextColor(sf::FloatRect position, const char* text, sf::Colo
 void UserInterface::Text(sf::FloatRect position, const char* text) {
     TextColor(position, text, sf::Color::White);
 }
+
+void UserInterface::TextFontSize(float x, float y, const char* text, int32_t pixel_height, sf::Color color)
+{
+    int32_t prev_char_size = CharacterSize;
+    CharacterSize = pixel_height;
+    TextColor(sf::FloatRect(x, y, 0.0f, 0.0f), text, color);
+    CharacterSize = prev_char_size;
+}
+
 
 void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) {
     constexpr int32_t max_length = 256;
@@ -649,6 +696,26 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     }
 #endif
     CaretEnd = Caret = min;
+}
+
+void UserInterface::ProgressBar(float x, float y, float width, float height, float t, sf::Color color)
+{
+    Image(sf::FloatRect(x, y, width, height), 0, sf::Color::Black);
+    Image(sf::FloatRect(x, y, width * t, height), 0, color);
+}
+
+void UserInterface::Checkbox(const char* text, float x, float y, float width, int32_t* value)
+{
+    {
+        PushID(text);
+        if (Button(x, y, width * 0.8f, width * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
+        {
+            *value = !*value;
+        }
+
+        Text(sf::FloatRect(x + width + 5, y, 0, 0), text);
+        PopID();
+    }
 }
 
 int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
@@ -969,9 +1036,9 @@ Rect UserInterface::GetItemPosition(Rect r) {
     r.SetPosition(r.GetPosition() + Rect(Wnd->ClientArea).GetPosition());
     r.SetPosition(r.GetPosition() - Wnd->ScrollOffset);
 
-    if(ViewStackIndex > 0)
+    if(Wnd->ViewStackIndex > 0)
     {
-        View *view = &ViewStack[ViewStackIndex - 1];
+        View *view = &Wnd->ViewStack[Wnd->ViewStackIndex - 1];
         r.x += view->Position.left;
         r.y += view->Position.top;
     }

@@ -1,0 +1,8 @@
+#ifndef FALLESWEN_SEASONTYPE_H
+#define FALLESWEN_SEASONTYPE_H
+
+enum SeasonType {
+	SPRING, SUMMER, AUTUMN, WINTER
+};
+
+#endif

@@ -90,11 +90,9 @@ protected:
 
     State state = State::NotCollision;
     Animation* animation = nullptr;
-    sf::Color defaultColor;
 
     bool synchronized = false;
     bool buildBlock = false;
-    bool colorReversed = false;
 
     sf::Color colorBase = sf::Color::White;
     float colorMultipler = 1.0f;
@@ -102,6 +100,7 @@ protected:
     float heightMultipler = 1;
     unsigned int index = 0;
 
+    SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
 };
 

@@ -119,58 +119,93 @@ void ResourceManager::findAndLoadLuaFiles() {
                 sol::object rawValue = rawPair.second;
             }
 
-            std::string customTextureName = luaHandle[file]["customTextureName"];
-            if (textures.find(file) == textures.end() && textures.find(customTextureName) == textures.end()) {
-                Logger::warning("Found resource script but without texture! ID: '" + file + "'");
+            std::vector<std::string> textureNames;
+
+            std::string mainTextureName = table.get_or<std::string>("customTextureName", "");
+
+            if (mainTextureName.empty())
+                mainTextureName = file;
+
+            if (textures.find(mainTextureName) == textures.end() && textures.find(file) == textures.end()) {
+                Logger::warning("Found resource script but without main texture! ID: '" + file + "'");
 
                 continue;
             }
 
-            if (textures.find(customTextureName) != textures.end()) {
-                if (customTextureName.empty())
+            textureNames.emplace_back(mainTextureName);
+
+            sol::table seasonVariants = table.get_or<sol::table>("seasonVariants", sol::nil);
+            if (seasonVariants != sol::nil) {
+                std::string seasonTypes[] = { "ANY", "SPRING", "SUMMER", "AUTUMN", "WINTER" };
+
+                for (int i = 0; i < std::size(seasonTypes); i++) {
+                    sol::table anySeasonTable = seasonVariants.get_or<sol::table>(seasonTypes[i], sol::nil);
+
+                    if (anySeasonTable == sol::nil) {
+                        continue;
+                    }
+
+                    std::string customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
+                    if (customTextureName.empty()) {
+                        continue;
+                    }
+
+                    textureNames.emplace_back(customTextureName);
+
+                    Logger::debug("Add custom texture variant! ID: '" + customTextureName + "'");
+                }
+            }
+
+            for (auto textureName : textureNames) {
+                std::string id = textureName;
+                if (mainTextureName == textureName) {
+                    id = file;
+                }
+
+                else if (textures.find(textureName) == textures.end()) {
+                    Logger::warning("Not found additional texture! ID: '" + textureName + "'");
+
                     continue;
+                }
 
-                auxiliaryTexture = textures[customTextureName];
-                textures[file] = auxiliaryTexture;
-            }
+                auxiliaryTexture = textures[textureName];
 
-            else auxiliaryTexture = textures[file];
+                std::string type = "single";
+                if (luaHandle[file]["textureType"] != sol::nil)
+                    type = luaHandle[file]["textureType"];
 
-            std::string type = "single";
-            if (luaHandle[file]["textureType"] != sol::nil)
-                type = luaHandle[file]["textureType"];
+                if (type == "multi" || type == "animation") {
+                    unsigned int rows = 1;
+                    unsigned int cols = 1;
 
-            if (type == "multi" || type == "animation") {
-                unsigned int rows = 1;
-                unsigned int cols = 1;
+                    if (luaHandle[file]["rows"] != sol::nil)
+                        rows = luaHandle[file]["rows"];
 
-                if (luaHandle[file]["rows"] != sol::nil)
-                    rows = luaHandle[file]["rows"];
+                    if (luaHandle[file]["maxColumns"] != sol::nil)
+                        cols = luaHandle[file]["maxColumns"];
 
-                if (luaHandle[file]["maxColumns"] != sol::nil)
-                    cols = luaHandle[file]["maxColumns"];
+                    unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
+                    unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
 
-                unsigned int wFrame = auxiliaryTexture->getSize().x / cols;
-                unsigned int hFrame = auxiliaryTexture->getSize().y / rows;
+                    auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
 
-                auxiliaryTexture->createMultiTexture(type, rows, cols, wFrame, hFrame);
+                    multiSprite[id] = new ManySprites(*auxiliaryTexture);
+                    Logger::debug("Multi texture [" + id + "] loaded!");
+                }
 
-                multiSprite[file] = new ManySprites(*auxiliaryTexture);
-                Logger::debug("Multi texture [" + file + "] loaded!");
-            }
+                if (textures.find(id) == textures.end())
+                    Logger::debug("Texture [" + id + "] loaded!");
 
-            if (textures.find(file) == textures.end())
-                Logger::debug("Texture [" + file + "] loaded!");
+                textures[id] = auxiliaryTexture;
 
-            textures[file] = auxiliaryTexture;
+                if (type == "animation") {
+                    bool temp = luaHandle[file]["synchronizedAnim"];
+                    if (temp && luaHandle[file]["animations"] != sol::nil) {
+                        syncAnimations[id] = new Animation(*textures[id]);
+                        Logger::debug("SyncAnimation [" + id + "] loaded!");
 
-            if (type == "animation") {
-                bool temp = luaHandle[file]["synchronizedAnim"];
-                if (temp && luaHandle[file]["animations"] != sol::nil) {
-                    syncAnimations[file] = new Animation(*textures[file]);
-                    Logger::debug("SyncAnimation [" + file + "] loaded!");
-
-                    syncAnimations[file]->loadAnimationsFromLua(file);
+                        syncAnimations[id]->loadAnimationsFromLua(id);
+                    }
                 }
             }
         }

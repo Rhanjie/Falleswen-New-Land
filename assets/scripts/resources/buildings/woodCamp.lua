@@ -16,6 +16,12 @@ woodCamp = {
     stoneCost = 0,
     workerType = "woodcutter",
 
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "woodCamp_winter";
+        }
+    },
+
     init = function(building, owner, hud)
         local worker = building:createWorker()
 

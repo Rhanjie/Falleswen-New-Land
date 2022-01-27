@@ -1,5 +1,6 @@
 #include "MapRenderedObject.h"
 #include "Map.h"
+#include "../systems/SeasonsManager.h"
 
 MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties, sf::Vector2f position, Map* map)
 {
@@ -26,7 +27,10 @@ MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties, sf::Vec
 
 MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle)
     : type(type) {
-    if (texture.getType() == "multi") {
+
+    textureName = type;
+    textureType = texture.getType();
+    if (textureType == "multi") {
         auto pair = ResourceManager::getMultiSprite(type).getRandomSprite();
 
         textureVariant = pair.first;
@@ -36,9 +40,12 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     else sprite.setTexture(texture);
 
     sprite.setPosition(position);
+
     this->loadLuaValues(texture);
 
     this->mapHandle = mapHandle;
+
+    this->changeSeason(mapHandle->getSeasonsManager()->getCurrentSeason());
 }
 
 MapRenderedObject::~MapRenderedObject() = default;
@@ -90,6 +97,88 @@ void MapRenderedObject::resetColor() {
     sprite.setColor(normalColor);
 }
 
+void MapRenderedObject::changeSeason(SeasonType newSeason) {
+    if (currentSeason == newSeason) {
+        return;
+    }
+
+    currentSeason = newSeason;
+
+    SeasonState seasonState = seasonStates[currentSeason];
+    ExColor* color = seasonState.color;
+    std::string newTextureName = (seasonState.customTextureName.empty())
+        ? type : seasonState.customTextureName;
+
+    if (textureName != newTextureName) {
+        textureName = newTextureName;
+
+        this->updateSprite();
+    }
+
+    this->setColor(color->getColor());
+    defaultColor = color->getColor();
+}
+
+void MapRenderedObject::updateSprite() {
+    if (textureType == "multi") {
+        auto position = getPosition();
+        auto origin = sprite.getOrigin();
+        auto scale = sprite.getScale();
+
+        sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
+
+        sprite.setOrigin(origin);
+        sprite.setScale(scale);
+        sprite.setPosition(position + sprite.getOrigin());
+    }
+
+    else sprite.setTexture(ResourceManager::getTexture(textureName));
+}
+
+void MapRenderedObject::updateSeasonsState(sol::table& data) {
+    seasonStates[SPRING] = SeasonState();
+    seasonStates[SUMMER] = SeasonState();
+    seasonStates[AUTUMN] = SeasonState();
+    seasonStates[WINTER] = SeasonState();
+
+    sol::table seasonVariants = data.get_or<sol::table>("seasonVariants", sol::nil);
+
+    if (seasonVariants != sol::nil) {
+        SeasonState* state = loadSeasonState(seasonVariants, "ANY");
+
+        if (state != nullptr) {
+            seasonStates[SPRING] = *state;
+            seasonStates[SUMMER] = *state;
+            seasonStates[AUTUMN] = *state;
+            seasonStates[WINTER] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "SPRING");
+        if (state != nullptr) {
+            seasonStates[SPRING] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "SUMMER");
+        if (state != nullptr) {
+            seasonStates[SUMMER] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "AUTUMN");
+        if (state != nullptr) {
+            seasonStates[AUTUMN] = *state;
+        }
+
+        state = loadSeasonState(seasonVariants, "WINTER");
+        if (state != nullptr) {
+            seasonStates[WINTER] = *state;
+        }
+    }
+}
+
+SeasonState* MapRenderedObject::loadSeasonState(sol::table& data, const std::string& type) {
+    return new SeasonState();
+}
+
 void MapRenderedObject::loadLuaValues(const ExTexture &texture) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
@@ -126,6 +215,7 @@ void MapRenderedObject::setColorLua(int r, int g, int b, int a) {
 
 void MapRenderedObject::setColor(sf::Color color) {
     sprite.setColor(color);
+    defaultColor = color;
 
     this->saveCurrentColor();
 }

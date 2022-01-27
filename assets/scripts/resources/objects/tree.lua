@@ -1,5 +1,4 @@
 tree = {
-    colorVariation = {50, 50, 50},
     textureType = "multi",
     rows = 3,
     maxColumns = 4,
@@ -15,8 +14,15 @@ tree = {
     buildBlock = true,
     movingBlock = true,
 
-    useShadow = true,
-    shadowX = -8,
-    shadowY = -10,
-    shadowScale = 1.2,
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "tree_winter";
+            colorBase = {255, 255, 255},
+            colorVariation = {0, 0, 0},
+        },
+
+        ANY = {
+            colorVariation = {50, 50, 50},
+        },
+    },
 }
