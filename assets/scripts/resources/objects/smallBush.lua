@@ -1,3 +1,0 @@
-smallBush = {
-    centerPosition = true
-}
