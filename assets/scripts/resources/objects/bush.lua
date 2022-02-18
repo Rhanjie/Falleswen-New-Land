@@ -8,17 +8,7 @@ bush = {
     rotationPower = 2,
     rotationRandomize = true,
 	
-	seasonVariants = {
-		SPRING = {
-            customTextureName = "bush_spring";
-            colorVariation = {20, 20, 20},
-        },
-		
-		SUMMER = {
-            customTextureName = "bush_summer";
-            colorVariation = {20, 20, 20},
-        },
-		
+	seasonVariants = {		
 		AUTUMN = {
             customTextureName = "bush_autumn";
             colorVariation = {20, 20, 20},
@@ -27,6 +17,10 @@ bush = {
         WINTER = {
             customTextureName = "bush_winter";
             colorVariation = {10, 10, 10},
+        },
+		
+		ANY = {
+            colorVariation = {20, 20, 20},
         },
     },
 }

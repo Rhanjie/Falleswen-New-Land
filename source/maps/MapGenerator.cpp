@@ -239,13 +239,13 @@ void Map::generatePlants() {
                 id = "tree";
 
             else if (random < probability[0] + probability[1])
-                id = "bush";
+                id = (randInt(100) <= 50) ? "bush" : "bushFruit";
 
             else if (random <= probability[0] + probability[1] + probability[2])
-                id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
+                id = "filling";
 
             else if (random <= probability[0] + probability[1] + probability[2] + probability[3])
-                id = "flowers" + std::to_string(randInt(1,6));
+                id = "farmland";
 
             if (this->type == Map::DESERT) {
                 if (type == "sand" && randInt(100) < 5) {

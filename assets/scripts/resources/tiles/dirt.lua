@@ -7,13 +7,13 @@ dirt = {
 
     seasonVariants = {
         WINTER = {
-            --customTextureName = "terrain_winter";
-            colorBase = {255, 255, 255},
-            colorVariation = {255, 255, 255},
+            customTextureName = "terrain_winter";
+            colorBase = {96, 60, 20},
+            colorVariation = {20, 20, 20},
         },
 
         ANY = {
-            colorBase = {134, 134, 93},
+            colorBase = {96, 60, 20},
             colorVariation = {20, 20, 20},
         },
     },

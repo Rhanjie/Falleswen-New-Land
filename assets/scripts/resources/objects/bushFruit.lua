@@ -1,5 +1,4 @@
 bushFruit = {
-    colorVariation = {35, 35, 35},
     textureType = "multi",
     rows = 2,
 
@@ -10,7 +9,6 @@ bushFruit = {
 	
 	seasonVariants = {
 		SPRING = {
-            customTextureName = "bushFruit_spring";
             colorVariation = {20, 20, 20},
         },
 		
