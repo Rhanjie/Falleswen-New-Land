@@ -173,7 +173,7 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 5;
                         probability[1] = 2;
-                        probability[2] = 2;
+                        probability[2] = 10;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
@@ -194,7 +194,7 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 20;
                         probability[1] = 5;
-                        probability[2] = 5;
+                        probability[2] = 15;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
@@ -215,7 +215,7 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 40;
                         probability[1] = 10;
-                        probability[2] = 10;
+                        probability[2] = 30;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
@@ -235,8 +235,20 @@ void Map::generatePlants() {
 
             //TODO: Move to lua scripts
             random = (unsigned short) randInt(100);
-            if (random < probability[0])
-                id = "tree";
+            if (random < probability[0]) {
+                int random = randInt(100);
+
+                if (random < 30)
+                    id = "treeConiferous";
+                else if (random < 60)
+                    id = "treeFruit";
+                else if (random < 85)
+                    id = "tree";
+
+                else id = "tree";
+                //else id = "treeBig";
+
+            }
 
             else if (random < probability[0] + probability[1])
                 id = (randInt(100) <= 50) ? "bush" : "bushFruit";

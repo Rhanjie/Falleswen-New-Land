@@ -16,7 +16,6 @@ treeFruit = {
 
     seasonVariants = {
 		SPRING = {
-            customTextureName = "treeFruit_spring";
             colorVariation = {20, 20, 20},
         },
 		SUMMER = {
@@ -25,8 +24,10 @@ treeFruit = {
         },
 		AUTUMN = {
             customTextureName = "treeFruit_autumn";
-			colorBase = {170, 70, 10},
-            colorVariation = {50, 20, 2},
+			colorBase = {200, 50, 30},
+			colorMin = {212, 91, 18},
+			colorMax = {156, 39, 6},
+            colorVariation = {50, 40, 10},
         },
         WINTER = {
             customTextureName = "treeFruit_winter";

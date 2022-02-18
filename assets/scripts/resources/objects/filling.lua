@@ -4,10 +4,7 @@ filling = {
     maxColumns = 1,
     positionDiffY = 14,
 
-    objectType = "plant",
-    rotationRandomize = false,
-    
-    brushType = "rectangular",
+    objectType = "object",
 
     buildBlock = false,
     useShadow = false,
