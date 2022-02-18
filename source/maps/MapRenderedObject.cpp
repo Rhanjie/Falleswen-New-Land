@@ -44,8 +44,6 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     this->loadLuaValues(texture);
 
     this->mapHandle = mapHandle;
-
-    this->changeSeason(mapHandle->getSeasonsManager()->getCurrentSeason());
 }
 
 MapRenderedObject::~MapRenderedObject() = default;
