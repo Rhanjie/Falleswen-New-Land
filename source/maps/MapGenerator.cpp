@@ -77,7 +77,7 @@ void Map::generate() {
                     minHeight = 0.35f;
 
                     if (height <= minHeight)   id = "water";
-                    else if (height <= 0.44f)       id = "dirt";
+                    else if (height <= 0.44f)       id = "sand";
                     else                            id = "grass";
 
                     break;
@@ -178,7 +178,7 @@ void Map::generatePlants() {
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 5;
-                        probability[2] = 5;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
@@ -199,7 +199,7 @@ void Map::generatePlants() {
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 10;
-                        probability[2] = 2;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
@@ -220,7 +220,7 @@ void Map::generatePlants() {
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 20;
-                        probability[2] = 5;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;

@@ -1,6 +1,4 @@
 grass = {
-    customTextureName = "grass",
-    
     colorReversed = true,
     colorHeightMultipler = 2.2,
     textureType = "multi",
@@ -8,6 +6,13 @@ grass = {
     maxColumns = 3,
 
     seasonVariants = {
+		AUTUMN = {
+            colorBase = {152, 150, 77},
+            colorMin = {50, 130, 30},
+            colorMax = {160, 224, 65},
+            colorVariation = {60, 30, 10},
+        },
+		
         WINTER = {
             customTextureName = "grass_winter";
             colorBase = {255, 255, 255},
