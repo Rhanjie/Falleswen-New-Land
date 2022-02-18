@@ -68,7 +68,7 @@ public:
     void saveCurrentColor();
     void resetColor();
 
-    void changeSeason(SeasonType newSeason);
+    virtual void changeSeason(SeasonType newSeason);
 
     int getRedColor();
     int getGreenColor();

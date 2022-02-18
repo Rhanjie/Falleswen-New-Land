@@ -35,6 +35,8 @@ public:
     std::vector<MapTile*> getTilesUnder();
     MapTile* getLowestTile();
 
+    void changeSeason(SeasonType newSeason) override;
+
     virtual void Write(ByteStream* stream) const;
 protected:
 
@@ -61,6 +63,7 @@ protected:
     bool colorReversed = false;
 
     sol::protected_function initFunction;
+    sol::protected_function onSeasonChangeFunction;
     sol::protected_function updateFunction;
     sol::protected_function drawUiFunction;
     sol::protected_function onDestroyFunction;
