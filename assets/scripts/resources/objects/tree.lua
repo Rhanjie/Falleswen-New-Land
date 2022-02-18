@@ -1,6 +1,6 @@
 tree = {
     textureType = "multi",
-    rows = 3,
+    rows = 1,
     maxColumns = 4,
     positionDiffY = 4,
 
@@ -15,10 +15,12 @@ tree = {
     movingBlock = true,
 
     seasonVariants = {
+		AUTUMN = {
+            customTextureName = "tree_autumn";
+            colorVariation = {20, 20, 20},
+        },
         WINTER = {
             customTextureName = "tree_winter";
-            colorBase = {255, 255, 255},
-            colorVariation = {0, 0, 0},
         },
 
         ANY = {

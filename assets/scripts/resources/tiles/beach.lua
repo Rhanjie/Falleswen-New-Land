@@ -1,5 +1,5 @@
 beach = {
-    customTextureName = "terrain",
+    customTextureName = "sand",
     colorHeightMultipler = 2.0,
     textureType = "multi",
     rows = 1,
@@ -7,14 +7,12 @@ beach = {
 
     seasonVariants = {
         WINTER = {
-            --customTextureName = "terrain_winter";
-            colorBase = {255, 255, 255},
-            colorVariation = {255, 255, 255},
+            customTextureName = "sand_winter";
+			colorVariation = {5, 5, 5},
         },
 
         ANY = {
-            colorBase = {205, 207, 89},
-            colorVariation = {20, 10, 20},
+            colorVariation = {20, 20, 20},
         },
     },
 }

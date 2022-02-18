@@ -77,7 +77,7 @@ void Map::generate() {
                     minHeight = 0.35f;
 
                     if (height <= minHeight)   id = "water";
-                    else if (height <= 0.44f)       id = "dirt";
+                    else if (height <= 0.44f)       id = "sand";
                     else                            id = "grass";
 
                     break;
@@ -173,12 +173,12 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 5;
                         probability[1] = 2;
-                        probability[2] = 2;
+                        probability[2] = 10;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 5;
-                        probability[2] = 5;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
@@ -194,12 +194,12 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 20;
                         probability[1] = 5;
-                        probability[2] = 5;
+                        probability[2] = 15;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 10;
-                        probability[2] = 2;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
@@ -215,12 +215,12 @@ void Map::generatePlants() {
                     if (type == "grass") {
                         probability[0] = 40;
                         probability[1] = 10;
-                        probability[2] = 10;
+                        probability[2] = 30;
                         probability[3] = 5;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 20;
-                        probability[2] = 5;
+                        probability[2] = 0;
                         probability[3] = 0;
                     } else if (type == "sand" || type == "beach") {
                         probability[0] = 0;
@@ -235,17 +235,29 @@ void Map::generatePlants() {
 
             //TODO: Move to lua scripts
             random = (unsigned short) randInt(100);
-            if (random < probability[0])
-                id = "tree";
+            if (random < probability[0]) {
+                int random = randInt(100);
+
+                if (random < 30)
+                    id = "treeConiferous";
+                else if (random < 60)
+                    id = "treeFruit";
+                else if (random < 85)
+                    id = "tree";
+
+                else id = "tree";
+                //else id = "treeBig";
+
+            }
 
             else if (random < probability[0] + probability[1])
-                id = "bush";
+                id = (randInt(100) <= 50) ? "bush" : "bushFruit";
 
             else if (random <= probability[0] + probability[1] + probability[2])
-                id = (randInt(100) <= 50) ? "smallBush" : "fruitSmallBush";
+                id = "filling";
 
             else if (random <= probability[0] + probability[1] + probability[2] + probability[3])
-                id = "flowers" + std::to_string(randInt(1,6));
+                id = "farmland";
 
             if (this->type == Map::DESERT) {
                 if (type == "sand" && randInt(100) < 5) {
