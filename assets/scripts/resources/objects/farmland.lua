@@ -31,16 +31,20 @@ farmland = {
         end
     end,
 
-    onSeasonChange = function(object)
+    onSeasonChange = function(object, newSeason)
         local tile = object.lowestTile
 
-        if tile ~= nil then
-            local r = 114 + math.random(-5, 5)
-            local g = 61  + math.random(-3, 7)
-            local b = 30  + math.random(-10, 7)
-            local a = 255;
+        if (newSeason ~= 3) then
+            if tile ~= nil then
+                local r = 114 + math.random(-5, 5)
+                local g = 61  + math.random(-3, 7)
+                local b = 30  + math.random(-10, 7)
+                local a = 255;
 
-            tile:setColor(r, g, b, a)
+                tile:setColor(r, g, b, a)
+            end
+        else
+            object.currentLevel = 1;
         end
     end,
 

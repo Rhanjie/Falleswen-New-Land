@@ -17,6 +17,8 @@ public:
 
 	float getCurrentTime();
 
+	static void registerForLua();
+
 protected:
 
 private:

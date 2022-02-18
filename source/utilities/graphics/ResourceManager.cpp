@@ -308,6 +308,10 @@ void ResourceManager::registerForLua() {
             "restart", &sf::Clock::restart
     );
 
+    lua.new_usertype<SeasonType>(
+        "SeasonType", sol::constructors<>()
+    );
+
     lua.set_function("getTexture", getTexture);
     lua.set_function("getSound", getSound);
     lua.set_function("getSong", getSong);
@@ -328,6 +332,7 @@ void ResourceManager::registerAllParametersForLua() {
     MapBuilding::registerForLua();
     PlayerData::registerForLua();
     Human::registerForLua();
+    SeasonsManager::registerForLua();
 
     Task::registerForLua();
     TaskGoTo::registerForLua();
