@@ -140,10 +140,11 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
     tiledSize.x     = data.get_or("tileHeight", 1);
     centerPosition  = data.get_or("centerPos", false);
 
-    initFunction        = data["init"];
-    updateFunction      = data["update"];
-    drawUiFunction      = data["drawUi"];
-    onDestroyFunction   = data["onDestroy"];
+    initFunction            = data["init"];
+    onSeasonChangeFunction  = data["onSeasonChange"];
+    updateFunction          = data["update"];
+    drawUiFunction          = data["drawUi"];
+    onDestroyFunction       = data["onDestroy"];
 
     useShadow = data.get_or("useShadow", false);
 
@@ -173,6 +174,23 @@ void MapObject::updateSprite() {
     }
 
     else sprite.setTexture(ResourceManager::getTexture(textureName));
+}
+
+void MapObject::changeSeason(SeasonType newSeason) {
+    if (currentSeason == newSeason) {
+        return;
+    }
+
+    if (onSeasonChangeFunction) {
+        auto result = onSeasonChangeFunction(*this, static_cast<int>(newSeason));
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
+
+    MapRenderedObject::changeSeason(newSeason);
 }
 
 SeasonState* MapObject::loadSeasonState(sol::table& data, const std::string& type) {

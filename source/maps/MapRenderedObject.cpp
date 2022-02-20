@@ -44,8 +44,6 @@ MapRenderedObject::MapRenderedObject(const std::string &type, const ExTexture &t
     this->loadLuaValues(texture);
 
     this->mapHandle = mapHandle;
-
-    this->changeSeason(mapHandle->getSeasonsManager()->getCurrentSeason());
 }
 
 MapRenderedObject::~MapRenderedObject() = default;
@@ -124,12 +122,14 @@ void MapRenderedObject::updateSprite() {
         auto position = getPosition();
         auto origin = sprite.getOrigin();
         auto scale = sprite.getScale();
+        auto rotation = sprite.getRotation();
 
         sprite = *ResourceManager::getMultiSprite(textureName).getSprite(textureVariant, 0);
 
         sprite.setOrigin(origin);
         sprite.setScale(scale);
         sprite.setPosition(position + sprite.getOrigin());
+        sprite.setRotation(rotation);
     }
 
     else sprite.setTexture(ResourceManager::getTexture(textureName));
