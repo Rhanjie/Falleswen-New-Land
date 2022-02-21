@@ -280,11 +280,17 @@ int MapObject::getCurrentLevel() {
 }
 
 void MapObject::updateLevel() {
+    SeasonState seasonState = seasonStates[currentSeason];
+    ExColor* color = seasonState.color;
+
     if (maxLevel > 1) {
         updateSprite();
     }
 
     else sprite.setTexture(ResourceManager::getTexture(textureName));
+
+    this->setColor(color->getColor());
+    defaultColor = color->getColor();
 }
 
 int MapObject::getMaxLevel() {

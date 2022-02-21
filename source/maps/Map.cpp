@@ -23,10 +23,25 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->generate();
 }
 
-/**
- * Updating the map
- * @param view
- */
+
+void Map::updateSeasons(SeasonType currentSeason) {
+    for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
+        MapTile* tile = getTile(i);
+
+        if (tile == nullptr || !isObjectVisible(tile->getPosition()))
+            continue;
+
+        tile->changeSeason(currentSeason);
+
+        MapObject* object = tile->getObjectOnTile();
+
+        if (object == nullptr)
+            continue;
+
+        object->changeSeason(currentSeason);
+    }
+}
+
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
 
@@ -228,7 +243,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, true)));
 
             objects[uniqueId]->init(hud);
             return;
