@@ -16,22 +16,7 @@ void SeasonsManager::update() {
 		clock.restart();
 	}
 
-	for (int i = mapHandle->getFirstVisibleTileIndex(); i <= mapHandle->getLastVisibleTileIndex(); i++)
-	{
-		MapTile* tile = mapHandle->getTile(i);
-
-		if (tile == nullptr || !mapHandle->isObjectVisible(tile->getPosition()))
-			continue;
-
-		tile->changeSeason(currentSeason);
-
-		MapObject* object = tile->getObjectOnTile();
-
-		if (object == nullptr)
-			continue;
-
-		object->changeSeason(currentSeason);
-	}
+	mapHandle->updateSeasons(currentSeason);
 }
 
 void SeasonsManager::changeSeason() {

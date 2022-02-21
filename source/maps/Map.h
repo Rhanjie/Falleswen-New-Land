@@ -32,13 +32,13 @@ public:
     void generatePlants();
     void reset();
 
+    void updateSeasons(SeasonType seasonType);
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderTarget&window);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
-
     sf::Vector2i getTileIndex2D(sf::Vector2f position);
     sf::IntRect getBounds(void);
 
