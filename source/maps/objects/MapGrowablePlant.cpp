@@ -2,12 +2,18 @@
 #include "../../utilities/Extensions.h"
 
 MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-                  sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder)
+                  sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder, bool randomizeLevel)
         : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
     this->loadLuaValues(texture);
 
     sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height);
     sprite.move(sprite.getOrigin());
+
+    if (randomizeLevel) {
+        int level = randInt(1, maxLevel);
+
+        setLevel(level);
+    }
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;
