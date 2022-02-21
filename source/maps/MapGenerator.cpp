@@ -270,7 +270,7 @@ void Map::generatePlants() {
 
                 tileVector.clear();
                 tileVector.emplace_back(tile);
-                this->choiceGoodObjectType(id, uniqueId, position, tileVector, nullptr);
+                this->choiceGoodObjectType(id, uniqueId, position, tileVector, nullptr, true);
             }
         }
     }

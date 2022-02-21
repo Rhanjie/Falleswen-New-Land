@@ -182,7 +182,7 @@ void MapObject::changeSeason(SeasonType newSeason) {
     }
 
     if (onSeasonChangeFunction) {
-        auto result = onSeasonChangeFunction(*this, static_cast<int>(newSeason));
+        auto result = onSeasonChangeFunction(*this, newSeason);
 
         if (!result.valid()) {
             sol::error err = result;

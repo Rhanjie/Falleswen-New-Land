@@ -224,7 +224,7 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
  * @param std::vector<MapTile*> &tilesUnder
  * @param PlayerData* owner
  */
-void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
+void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
     bool isSynchronized = false;
@@ -243,7 +243,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder, true)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, randomLevel)));
 
             objects[uniqueId]->init(hud);
             return;
