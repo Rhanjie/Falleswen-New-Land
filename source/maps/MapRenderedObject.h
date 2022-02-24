@@ -74,6 +74,8 @@ public:
     int getGreenColor();
     int getBlueColor();
 
+    sf::Color getMinimapColor();
+
     Map* getMapHandle();
 
 protected:

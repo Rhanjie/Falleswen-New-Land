@@ -231,3 +231,9 @@ int MapRenderedObject::getGreenColor() {
 int MapRenderedObject::getBlueColor() {
     return normalColor.b;
 }
+
+sf::Color MapRenderedObject::getMinimapColor() {
+    //Summer is default season
+    return seasonStates[SUMMER].color->getColor();
+}
+
