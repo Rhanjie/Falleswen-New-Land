@@ -27,6 +27,7 @@ farm = {
 
     init = function(building, owner, hud)
         local worker = building:createWorker()
+        local resources = {"farmland"}
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, true, "walk")
         backToWork:setBehaviourIfSuccess(function()
@@ -38,7 +39,7 @@ farm = {
             worker:resetCurrentTask()
         end )
 
-        local findWheat = TaskGoTo.new("Finding the ripe wheat", worker, "farmland", 2, false, "walk")
+        local findWheat = TaskGoTo.new("Finding the ripe wheat", worker,  {"farmland"}, 2, false, "walk")
         findWheat:setBehaviourIfSuccess(function()
             worker:changeTask("gatherWheat")
         end )
@@ -48,7 +49,7 @@ farm = {
             worker:resetCurrentTask()
         end )
 
-        local gatherWheat = TaskGather.new("Gathering", worker, "farmland", 2, false, "gather")
+        local gatherWheat = TaskGather.new("Gathering", worker,  {"farmland"}, 2, false, "gather")
         gatherWheat:setBehaviourIfSuccess(function()
             local target = gatherWheat.target;
 

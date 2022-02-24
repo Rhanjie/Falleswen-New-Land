@@ -3,10 +3,10 @@
 #include "../../../../players/PlayerData.h"
 #include "../../../Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, const std::string& targetType, float seconds, bool remove, const std::string& animationId)
+TaskGather::TaskGather(const std::string& id, Human* executor, const std::vector<std::string>& targetTypes, float seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->targetType = targetType;
+    this->targetTypes = targetTypes;
     this->howLong = seconds;
     this->remove = remove;
 }
@@ -14,7 +14,7 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::string
 void TaskGather::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGather>(
-            "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, const std::string&, float, bool, const std::string&)>(),
+            "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, const std::vector<std::string>&, float, bool, const std::string&)>(),
             "target", sol::readonly_property(&TaskGather::getTarget),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
@@ -29,8 +29,18 @@ void TaskGather::start() {
     unsigned int index = executor->getTileIndex();
     target = map->getTile(index)->getObjectOnTile();
 
-    if (target == nullptr || target->getType() != targetType)
+    bool isFound = false;
+    for (auto targetType : targetTypes) {
+        if (target == nullptr || target->getType() == targetType) {
+            isFound = true;
+
+            return;
+        }
+    }
+
+    if (!isFound) {
         status = BROKEN;
+    }
 
     //else executor->setAnimation(animationId);
 }
