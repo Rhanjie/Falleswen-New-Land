@@ -130,7 +130,7 @@ private:
     sf::Vector2f viewableArea, viewableAreaSize;
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
-            sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+            sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel = false);
 };
 
 #endif //FALLESWEN_MAP_H

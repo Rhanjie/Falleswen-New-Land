@@ -108,7 +108,8 @@ void Map::generate() {
                 float heightMultipler = 350 * ((float)(size + 2) * 0.6f);
 
                 if (id != "water" && height >= minHeight) {
-                    newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
+                    //newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
+                    newHeight = 0;
                 }
 
 #if 1
@@ -269,8 +270,8 @@ void Map::generatePlants() {
                 std::string uniqueId = id + std::to_string(objectIndex++);
 
                 tileVector.clear();
-                tileVector.emplace_back(tile);
-                this->choiceGoodObjectType(id, uniqueId, position, tileVector, nullptr);
+                //tileVector.emplace_back(tile);
+                //this->choiceGoodObjectType(id, uniqueId, position, tileVector, nullptr, true);
             }
         }
     }
