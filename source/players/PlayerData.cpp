@@ -548,12 +548,14 @@ void PlayerData::addBasicBuildings() {
     this->addNewBuilding("house");
     this->addNewBuilding("woodCamp");
     this->addNewBuilding("barracks");
+    this->addNewBuilding("fruitpickerCamp");
+    this->addNewBuilding("farm");
+    this->addNewBuilding("farmland");
+
     this->addNewBuilding("wall");
     this->addNewBuilding("wallR");
     this->addNewBuilding("wallCornerDown");
     this->addNewBuilding("wallCornerUp");
-    this->addNewBuilding("farmland");
-    this->addNewBuilding("farm");
 }
 
 void PlayerData::addNewBuilding(const std::string &type) {
