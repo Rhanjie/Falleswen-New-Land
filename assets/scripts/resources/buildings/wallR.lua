@@ -10,7 +10,7 @@ wallR = {
     tileWidth = 1,
     tileHeight = 1,
 
-    name = "Wall",
+    name = "Wall Rotated",
     description = "A wall.",
     moneyCost = 0,
     woodCost = 5,

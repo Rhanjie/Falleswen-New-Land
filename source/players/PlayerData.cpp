@@ -550,6 +550,7 @@ void PlayerData::addBasicBuildings() {
     this->addNewBuilding("barracks");
     this->addNewBuilding("wall");
     this->addNewBuilding("wallR");
+    this->addNewBuilding("wallCornerDown");
     this->addNewBuilding("farmland");
     this->addNewBuilding("farm");
 }
