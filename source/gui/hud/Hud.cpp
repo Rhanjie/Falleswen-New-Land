@@ -218,7 +218,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                     {
                         if (BuildingMenuButton("icon_delete", "Delete"))
                         {
-                            player->getMapHandle()->removeObject(target->getUniqueId());
+                            //TODO: Do crashes, repair it
+                            //player->getInteraction().removeSelectedObject();
+                            //player->getMapHandle()->removeObject(target->getUniqueId());
                         }
                     }
 

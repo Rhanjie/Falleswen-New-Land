@@ -194,8 +194,11 @@ void StageGameplay::renderSection() {
             for (; it.Valid; it.Advance()) {
                 if (it.InsideRadius()) {
                     MapTile* tile = map.GetTile(it.At);
-                    RenderSprite(*window, ResourceManager::getTexture("brush"),
-                        tile->getPosition(), sf::Color(255, 255, 255, 50));
+
+                    //TODO: Improve that and uncomment when will be ready
+                    //tile->setColor(sf::Color(100, 100, 100);
+                    //RenderSprite(*window, ResourceManager::getTexture("brush"),
+                    //    tile->getPosition(), sf::Color(255, 255, 255, 50));
                 }
             }
         }

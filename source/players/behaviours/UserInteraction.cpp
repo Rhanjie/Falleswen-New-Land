@@ -146,11 +146,18 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
         } break;
         case BrushOp_Remove:
         {
+            //TODO: Refactor it
+            /*if (Brush == BrushType_Singular) {
+                this->removeSelectedObject();
+
+                return;
+            }*/
+
             MapBuilding* building = dynamic_cast<MapBuilding*>(object);
             bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex) &&
                 (building && building->getType() != "cityHall" && building->getOwner() == player);
 
-            if (object && (tile->CanBuild() || canRemoveBuilding))
+            if (object && (building == nullptr || canRemoveBuilding))
             {
                 tile->LastKnownMapObjectState = {};
                 map->removeObject(object->getUniqueId());
@@ -257,6 +264,8 @@ bool UserInteraction::interact() {
         }
 
         else if (chosenId == "delete") {
+            std::cout << "test interaction delete\n";
+
             bool isDone = this->removeSelectedObject();
             //if  (isDone)
                 //SoundManager::playRelativeSound("build_up", 0.0f);
