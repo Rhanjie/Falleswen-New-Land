@@ -1,8 +1,8 @@
 #ifndef FALLESWEN_SEASONTYPE_H
 #define FALLESWEN_SEASONTYPE_H
 
-enum SeasonType {
-	SPRING, SUMMER, AUTUMN, WINTER
+enum class SeasonType : int {
+	NONE = 0, SPRING = 1, SUMMER = 2, AUTUMN = 3, WINTER = 4
 };
 
 #endif

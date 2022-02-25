@@ -218,7 +218,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                     {
                         if (BuildingMenuButton("icon_delete", "Delete"))
                         {
-                            player->getMapHandle()->removeObject(target->getUniqueId());
+                            //TODO: Do crashes, repair it
+                            //player->getInteraction().removeSelectedObject();
+                            //player->getMapHandle()->removeObject(target->getUniqueId());
                         }
                     }
 
@@ -422,8 +424,8 @@ Minimap &Hud::getMinimap() {
 void Hud::resetBuildingsList() {
     unlocked_items.clear();
     pushBuildMenuItem("delete", "icon_delete");
-    pushBuildMenuItem("flatten", "icon_flatten");
-    pushBuildMenuItem("walkway", "icon_walkway");
+    //pushBuildMenuItem("flatten", "icon_flatten");
+    //pushBuildMenuItem("walkway", "icon_walkway");
 }
 
 void Hud::setStatement(const std::string &message) {

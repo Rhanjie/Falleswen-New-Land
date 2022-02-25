@@ -29,27 +29,30 @@ SeasonType SeasonsManager::getCurrentSeason() {
 
 SeasonType SeasonsManager::getNextSeason() {
 	switch (currentSeason) {
-		case SPRING:
-			return SUMMER;
-		case SUMMER:
-			return AUTUMN;
-		case AUTUMN:
-			return WINTER;
-		case WINTER:
-			return SPRING;
+		case SeasonType::SPRING:
+			return SeasonType::SUMMER;
+		case SeasonType::SUMMER:
+			return SeasonType::AUTUMN;
+		case SeasonType::AUTUMN:
+			return SeasonType::WINTER;
+		case SeasonType::WINTER:
+		case SeasonType::NONE: //default value set before updating the new object
+			return SeasonType::SPRING;
 	}
 }
 
 std::string SeasonsManager::getCurrentSeasonName() {
 	switch (currentSeason) {
-		case SPRING:
+		case SeasonType::SPRING:
 			return "Spring";
-		case SUMMER:
+		case SeasonType::SUMMER:
 			return "Summer";
-		case AUTUMN:
+		case SeasonType::AUTUMN:
 			return "Autumn";
-		case WINTER:
+		case SeasonType::WINTER:
 			return "Winter";
+		default:
+			return "Unknown";
 	}
 }
 

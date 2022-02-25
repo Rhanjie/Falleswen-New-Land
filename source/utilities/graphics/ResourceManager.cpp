@@ -345,6 +345,14 @@ void ResourceManager::registerAllParametersForLua() {
     //Create empty vector<string> because lua do not have templates
     luaHandle.set_function("createStringVector", &createStringVector);
 
+    luaHandle.new_enum("SeasonType",
+        "NONE", SeasonType::NONE,
+        "SPRING", SeasonType::SPRING,
+        "SUMMER", SeasonType::SUMMER,
+        "AUTUMN", SeasonType::AUTUMN,
+        "WINTER", SeasonType::WINTER
+    );
+
     //registerGuiElements();
     //MessageLog::registerForLua();
 }

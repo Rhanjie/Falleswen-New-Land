@@ -31,7 +31,7 @@ void MapBuilding::registerForLua() {
             "modifyEfficiency", &MapBuilding::modifyEfficiency,
 
             "createWorker", &MapBuilding::createWorker,
-            sol::base_classes, sol::bases<MapObject>()
+            sol::base_classes, sol::bases<MapObject, MapRenderedObject>()
 
             //TODO: Register all properties and methods
     );

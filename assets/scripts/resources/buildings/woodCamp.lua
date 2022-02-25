@@ -10,7 +10,7 @@ woodCamp = {
     tileHeight = 1,
 
     name = "Wood Camp",
-    description = "A woodcutter's camp.\n",
+    description = "A place for felling wood, the most important\nbuilding material in your settlement.",
     moneyCost = 0,
     woodCost = 15,
     stoneCost = 0,
