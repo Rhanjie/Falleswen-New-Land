@@ -69,6 +69,7 @@ public:
     void resetColor();
 
     virtual void changeSeason(SeasonType newSeason);
+    SeasonType getCurrentSeason();
 
     int getRedColor();
     int getGreenColor();
@@ -84,7 +85,7 @@ protected:
 
     std::map<SeasonType, SeasonState> seasonStates;
 
-    SeasonType currentSeason;
+    SeasonType currentSeason = SeasonType::NONE;
 
     int textureVariant;
     sf::Sprite sprite;

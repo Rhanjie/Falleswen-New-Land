@@ -56,7 +56,9 @@ void MapRenderedObject::registerForLua() {
             "setColor", &MapRenderedObject::setColorLua,
             "red", sol::readonly_property(&MapRenderedObject::getRedColor),
             "green", sol::readonly_property(&MapRenderedObject::getGreenColor),
-            "blue", sol::readonly_property(&MapRenderedObject::getBlueColor)
+            "blue", sol::readonly_property(&MapRenderedObject::getBlueColor),
+
+            "currentSeason", sol::readonly_property(&MapRenderedObject::getCurrentSeason)
 
             //TODO: Register all properties and methods
     );
@@ -117,6 +119,10 @@ void MapRenderedObject::changeSeason(SeasonType newSeason) {
     defaultColor = color->getColor();
 }
 
+SeasonType MapRenderedObject::getCurrentSeason() {
+    return currentSeason;
+}
+
 void MapRenderedObject::updateSprite() {
     if (textureType == "multi") {
         auto position = getPosition();
@@ -136,10 +142,10 @@ void MapRenderedObject::updateSprite() {
 }
 
 void MapRenderedObject::updateSeasonsState(sol::table& data) {
-    seasonStates[SPRING] = SeasonState();
-    seasonStates[SUMMER] = SeasonState();
-    seasonStates[AUTUMN] = SeasonState();
-    seasonStates[WINTER] = SeasonState();
+    seasonStates[SeasonType::SPRING] = SeasonState();
+    seasonStates[SeasonType::SUMMER] = SeasonState();
+    seasonStates[SeasonType::AUTUMN] = SeasonState();
+    seasonStates[SeasonType::WINTER] = SeasonState();
 
     sol::table seasonVariants = data.get_or<sol::table>("seasonVariants", sol::nil);
 
@@ -147,30 +153,30 @@ void MapRenderedObject::updateSeasonsState(sol::table& data) {
         SeasonState* state = loadSeasonState(seasonVariants, "ANY");
 
         if (state != nullptr) {
-            seasonStates[SPRING] = *state;
-            seasonStates[SUMMER] = *state;
-            seasonStates[AUTUMN] = *state;
-            seasonStates[WINTER] = *state;
+            seasonStates[SeasonType::SPRING] = *state;
+            seasonStates[SeasonType::SUMMER] = *state;
+            seasonStates[SeasonType::AUTUMN] = *state;
+            seasonStates[SeasonType::WINTER] = *state;
         }
 
         state = loadSeasonState(seasonVariants, "SPRING");
         if (state != nullptr) {
-            seasonStates[SPRING] = *state;
+            seasonStates[SeasonType::SPRING] = *state;
         }
 
         state = loadSeasonState(seasonVariants, "SUMMER");
         if (state != nullptr) {
-            seasonStates[SUMMER] = *state;
+            seasonStates[SeasonType::SUMMER] = *state;
         }
 
         state = loadSeasonState(seasonVariants, "AUTUMN");
         if (state != nullptr) {
-            seasonStates[AUTUMN] = *state;
+            seasonStates[SeasonType::AUTUMN] = *state;
         }
 
         state = loadSeasonState(seasonVariants, "WINTER");
         if (state != nullptr) {
-            seasonStates[WINTER] = *state;
+            seasonStates[SeasonType::WINTER] = *state;
         }
     }
 }
@@ -234,6 +240,6 @@ int MapRenderedObject::getBlueColor() {
 
 sf::Color MapRenderedObject::getMinimapColor() {
     //Summer is default season
-    return seasonStates[SUMMER].color->getColor();
+    return seasonStates[SeasonType::SUMMER].color->getColor();
 }
 

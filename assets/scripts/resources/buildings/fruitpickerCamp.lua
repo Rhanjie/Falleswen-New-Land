@@ -33,6 +33,14 @@ fruitpickerCamp = {
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, true, "walk")
         backToWork:setBehaviourIfSuccess(function()
+            --TODO: Temporary code
+            if building.currentSeason == SeasonType.AUTUMN or building.currentSeason == SeasonType.WINTER then
+                worker:wait(2)
+                worker:resetCurrentTask()
+
+                do return end
+            end
+
             worker:changeTask("findWheat")
         end )
 
@@ -43,6 +51,15 @@ fruitpickerCamp = {
 
         local findWheat = TaskGoTo.new("Finding the ripe fruits", worker, resources, 10, false, "walk")
         findWheat:setBehaviourIfSuccess(function()
+            print(building.currentSeason)
+
+            --TODO: Temporary code
+            if building.currentSeason == SeasonType.AUTUMN or building.currentSeason == SeasonType.WINTER then
+                worker:changeTask("backToWork")
+
+                do return end
+            end
+
             worker:changeTask("gatherFruits")
         end )
 
@@ -53,8 +70,6 @@ fruitpickerCamp = {
 
         local gatherFruits = TaskGather.new("Gathering", worker, resources, 10, false, "gather")
         gatherFruits:setBehaviourIfSuccess(function()
-            local target = gatherFruits.target;
-
             worker:changeTask("bringFruits")
         end )
 
