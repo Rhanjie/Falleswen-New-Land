@@ -9,10 +9,10 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignor
     operatingRange = executor->getRange();
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::string& targetId, unsigned int range, bool ignoreOperatingRange, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
 
-    this->setTargetId(targetId, ignoreOperatingRange);
+    this->setTargetIds(targetIds, ignoreOperatingRange);
     this->setRange(range);
     operatingRange = executor->getRange();
 }
@@ -29,7 +29,7 @@ void TaskGoTo::registerForLua() {
     lua->new_usertype<TaskGoTo>(
             "TaskGoTo", sol::constructors<
                     TaskGoTo(const std::string&, Human*, int, bool, const std::string&),
-                    TaskGoTo(const std::string&, Human*, const std::string&, unsigned int, bool, const std::string&),
+                    TaskGoTo(const std::string&, Human*, std::vector<std::string>&, unsigned int, bool, const std::string&),
                     TaskGoTo(const std::string&, Human*, MapObject*, bool, const std::string&)>(),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
@@ -39,8 +39,8 @@ void TaskGoTo::registerForLua() {
 void TaskGoTo::start() {
     Task::start();
 
-    if (!targetId.empty()) {
-        this->index = this->findClosestObject(targetId, range);
+    if (!targetIds.empty()) {
+        this->index = this->findClosestObject(targetIds, range);
     }
 
     else if (index == 0) {
@@ -66,7 +66,7 @@ void TaskGoTo::start() {
 }
 
 void TaskGoTo::setIndex(int index, bool ignoreOperatingRange) {
-    this->targetId = "";
+    this->targetIds.clear();
     this->index = index;
     this->ignoreOperatingRange = ignoreOperatingRange;
 
@@ -94,7 +94,7 @@ void TaskGoTo::setPosition(sf::Vector2f position, bool ignoreOperatingRange) {
     //targetObject = nullptr;
     TargetObjectStr.clear();
 
-    if (targetId.empty() || index == 0) {
+    if (targetIds.empty() || index == 0) {
         auto mapHandle = executor->getMapHandle();
 
         auto tile = mapHandle->getTile(position, Map::CheckType::SURFACE);
@@ -108,8 +108,8 @@ void TaskGoTo::setPosition(sf::Vector2f position, bool ignoreOperatingRange) {
     }
 }
 
-void TaskGoTo::setTargetId(const std::string& targetId, bool ignoreOperatingRange) {
-    this->targetId = targetId;
+void TaskGoTo::setTargetIds(const std::vector<std::string>& targetIds, bool ignoreOperatingRange) {
+    this->targetIds = targetIds;
     this->ignoreOperatingRange = ignoreOperatingRange;
 }
 
@@ -332,33 +332,33 @@ void TaskGoTo::findNewPath(int start, int target) {
     currentDirection = AUTOMATIC;
 }
 
-unsigned int TaskGoTo::findClosestObject(const std::string &id, int steps) {
+unsigned int TaskGoTo::findClosestObject(const std::vector<std::string>& ids, int steps) {
     sf::Vector2i tiledPosition = executor->getTiledPosition();
 
     for (int step = 1; step < steps + 1; step++) {
         for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
-            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x - step, y), id);
+            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x - step, y), ids);
 
             if (tile != nullptr)
                 return tile->getIndex();
         }
 
         for (int y = tiledPosition.y - step; y < tiledPosition.y - step + (1 + step * 2); y++){
-            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x + step, y), id);
+            MapTile *tile = this->checkObject(sf::Vector2i(tiledPosition.x + step, y), ids);
 
             if (tile != nullptr)
                 return tile->getIndex();
         }
 
         for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
-            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y - step), id);
+            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y - step), ids);
 
             if (tile != nullptr)
                 return tile->getIndex();
         }
 
         for (int x = tiledPosition.x - step; x < tiledPosition.x - step + (1 + step * 2); x++){
-            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y + step), id);
+            MapTile *tile = this->checkObject(sf::Vector2i(x, tiledPosition.y + step), ids);
 
             if (tile != nullptr)
                 return tile->getIndex();
@@ -369,7 +369,7 @@ unsigned int TaskGoTo::findClosestObject(const std::string &id, int steps) {
     return executor->getTilesUnder().back()->getIndex();
 }
 
-MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id) {
+MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::vector<std::string>& ids) {
     auto map = executor->getMapHandle();
 
     unsigned int checkedIndex = map->getIndexFromMapCoords(tiledPosition);
@@ -378,8 +378,11 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::string &id
     if (tile != nullptr) {
         MapObject *object = tile->getObjectOnTile();
 
-        if (object != nullptr && object->getType() == id && object->isMaxLevel())
-            return tile;
+        for (auto id : ids) {
+            if (object != nullptr && object->getType() == id && object->isMaxLevel()) {
+                return tile;
+            }
+        }
     }
 
     return nullptr;

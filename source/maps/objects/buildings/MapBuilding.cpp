@@ -47,7 +47,7 @@ void MapBuilding::init(Hud *hud) {
         }
     }
 
-    else Logger::warning("Not found method body in lua script");
+    else Logger::warning("Not found init method body in lua script. Building: " + name);
 
     if (owner->getType() == PlayerData::PLAYER) {
         mapHandle->RevealFogPermanent(getCenterPosition(), 20);
@@ -67,7 +67,7 @@ void MapBuilding::update(bool exactUpdate) {
         }
     }
 
-    else Logger::warning("Not found method body in lua script");
+    else Logger::warning("Not found update method body in lua script. Building: " + name);
 
     if (exactUpdate && animation != nullptr)
         animation->play();
@@ -109,7 +109,7 @@ void MapBuilding::onDestroy() {
         }
     }
 
-    else Logger::warning("Not found method body in lua script");
+    else Logger::warning("Not found onDestroy method body in lua script. Building: " + name);
 }
 
 std::string MapBuilding::getName() {
@@ -195,7 +195,7 @@ void MapBuilding::drawUI(Interface::UserInterface *userInterface, Hud *hud) {
         }
     }
 
-    else Logger::warning("Not found method body in lua script");
+    else Logger::warning("Not found drawUI method body in lua script. Building: " + name);
 }
 
 void MapBuilding::setFurtherDesc(const std::string &text) {
