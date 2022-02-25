@@ -206,7 +206,7 @@ void Human::finishCurrentTask() {
 
 std::shared_ptr<Task> Human::getTask(const std::string &id) {
     if (definedTasks.find(id) == definedTasks.end()) {
-        Logger::warning("Task with id '" + id + "' not found!");
+        Logger::warning("Task with id '" + id + "' not found! Building: '" + building->getName() + "'");
 
         return std::shared_ptr<Task>(nullptr);
     }

@@ -3,7 +3,7 @@
 #include "../../../../players/PlayerData.h"
 #include "../../../Map.h"
 
-TaskGather::TaskGather(const std::string& id, Human* executor, const std::vector<std::string>& targetTypes, float seconds, bool remove, const std::string& animationId)
+TaskGather::TaskGather(const std::string& id, Human* executor, std::vector<std::string>& targetTypes, float seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {
 
     this->targetTypes = targetTypes;
@@ -14,7 +14,7 @@ TaskGather::TaskGather(const std::string& id, Human* executor, const std::vector
 void TaskGather::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGather>(
-            "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, const std::vector<std::string>&, float, bool, const std::string&)>(),
+            "TaskGather", sol::constructors<TaskGather(const std::string&, Human*, std::vector<std::string>&, float, bool, const std::string&)>(),
             "target", sol::readonly_property(&TaskGather::getTarget),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods

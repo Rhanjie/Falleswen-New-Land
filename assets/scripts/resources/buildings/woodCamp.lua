@@ -24,7 +24,12 @@ woodCamp = {
 
     init = function(building, owner, hud)
         local worker = building:createWorker()
-        local resources = {"tree", "treeBig", "treeConiferous", "treeFruit"}
+
+        local resources = createStringVector()
+        resources:add("tree")
+        resources:add("treeBig")
+        resources:add("treeConiferous")
+        resources:add("treeFruit")
 
         --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
         --owner.messageLog.pushMessage("%s gathered %i wood!", worker.name, woodAmount)
@@ -39,7 +44,7 @@ woodCamp = {
             worker:resetCurrentTask()
         end )
 
-        local findTree = TaskGoTo.new("Finding the trees", worker, {"tree", "treeBig", "treeConiferous", "treeFruit"}, 5, false, "walk")
+        local findTree = TaskGoTo.new("Finding the trees", worker, resources, 5, false, "walk")
         findTree:setBehaviourIfSuccess(function()
             worker:changeTask("cutTree")
         end )
@@ -49,7 +54,7 @@ woodCamp = {
             worker:resetCurrentTask()
         end )
 
-        local cutTree = TaskGather.new("Cutting", worker, {"tree", "treeBig", "treeConiferous", "treeFruit"}, 3.0, true, "gather")
+        local cutTree = TaskGather.new("Cutting", worker, resources, 3.0, true, "gather")
         cutTree:setBehaviourIfSuccess(function()
             worker:changeTask("bringWood")
         end )

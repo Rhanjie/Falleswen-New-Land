@@ -9,7 +9,7 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignor
     operatingRange = executor->getRange();
 }
 
-TaskGoTo::TaskGoTo(const std::string &id, Human *executor, const std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId)
+TaskGoTo::TaskGoTo(const std::string &id, Human *executor, std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
 
     this->setTargetIds(targetIds, ignoreOperatingRange);
@@ -29,7 +29,7 @@ void TaskGoTo::registerForLua() {
     lua->new_usertype<TaskGoTo>(
             "TaskGoTo", sol::constructors<
                     TaskGoTo(const std::string&, Human*, int, bool, const std::string&),
-                    TaskGoTo(const std::string&, Human*, const std::vector<std::string>&, unsigned int, bool, const std::string&),
+                    TaskGoTo(const std::string&, Human*, std::vector<std::string>&, unsigned int, bool, const std::string&),
                     TaskGoTo(const std::string&, Human*, MapObject*, bool, const std::string&)>(),
             sol::base_classes, sol::bases<Task>()
             //TODO: Register all properties and methods
