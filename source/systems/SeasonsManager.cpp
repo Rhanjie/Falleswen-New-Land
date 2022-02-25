@@ -36,6 +36,7 @@ SeasonType SeasonsManager::getNextSeason() {
 		case AUTUMN:
 			return WINTER;
 		case WINTER:
+		case NONE: //default value set before updating the new object
 			return SPRING;
 	}
 }
@@ -50,6 +51,8 @@ std::string SeasonsManager::getCurrentSeasonName() {
 			return "Autumn";
 		case WINTER:
 			return "Winter";
+		default:
+			return "Unknown";
 	}
 }
 

@@ -6,6 +6,8 @@ farmland = {
     positionDiffY = 14,
     colorVariation = {35, 35, 35},
 
+    name = "Farmland",
+    description = "Put on the ground to plant wheat.",
     objectType = "plant",
     growMinTime = 10,
     growMaxTime = 20,
@@ -22,7 +24,7 @@ farmland = {
     end,
 
     onSeasonChange = function(object, newSeason)
-        if (newSeason ~= 3) then
+        if (newSeason ~= 4) then
             local tile = object.lowestTile
 
             if tile ~= nil then

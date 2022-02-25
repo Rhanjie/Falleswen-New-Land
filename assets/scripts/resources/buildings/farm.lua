@@ -10,7 +10,7 @@ farm = {
 
 
     name = "Farm",
-    description = "A wheat farm.",
+    description = "A wheat farm used to make delicious bread.",
 
     hp = 1000,
     moneyCost = 0,

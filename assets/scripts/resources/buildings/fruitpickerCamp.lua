@@ -9,8 +9,8 @@ fruitpickerCamp = {
     tileHeight = 1,
 
 
-    name = "Farm",
-    description = "A fruitpicker's camp.",
+    name = "Fruitpicker's Camp",
+    description = "The building is used to pick nearby ripe\nfruit to replenish the granary",
 
     hp = 1000,
     moneyCost = 0,

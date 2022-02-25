@@ -422,8 +422,8 @@ Minimap &Hud::getMinimap() {
 void Hud::resetBuildingsList() {
     unlocked_items.clear();
     pushBuildMenuItem("delete", "icon_delete");
-    pushBuildMenuItem("flatten", "icon_flatten");
-    pushBuildMenuItem("walkway", "icon_walkway");
+    //pushBuildMenuItem("flatten", "icon_flatten");
+    //pushBuildMenuItem("walkway", "icon_walkway");
 }
 
 void Hud::setStatement(const std::string &message) {
