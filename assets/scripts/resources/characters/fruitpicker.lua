@@ -6,7 +6,7 @@ fruitpicker = {
         idle = {0, 4, 0.8},
         walk = {1, 10, 0.1},
         walkWithStuff = {2, 10, 0.1},
-        gather = {3, 10, 0.2, "wood"}
+        gather = {3, 10, 0.2, "fruit"}
     },
 
     targetable = false,
