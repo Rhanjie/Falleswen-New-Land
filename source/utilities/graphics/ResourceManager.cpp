@@ -319,6 +319,10 @@ void ResourceManager::registerForLua() {
     //Todo: Register getMultiSprite and getSyncAnimation
 }
 
+std::vector<std::string> createStringVector() {
+    return {};
+}
+
 void ResourceManager::registerAllParametersForLua() {
     luaHandle.open_libraries(sol::lib::base, sol::lib::package, sol::lib::math, sol::lib::string);
 
@@ -337,6 +341,9 @@ void ResourceManager::registerAllParametersForLua() {
     Task::registerForLua();
     TaskGoTo::registerForLua();
     TaskGather::registerForLua();
+
+    //Create empty vector<string> because lua do not have templates
+    luaHandle.set_function("createStringVector", &createStringVector);
 
     //registerGuiElements();
     //MessageLog::registerForLua();

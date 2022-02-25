@@ -178,7 +178,9 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
             executor->changeTask("marchOrder");
 
             //TODO: Add attack task
-            auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+            std::vector<std::string> targets;
+            targets.emplace_back("cityHall");
+            auto attackOrder = new TaskGather("attackOrder", executor, targets, 0.4f, false, "attack");
 
             marchOrder->setBehaviourIfSuccess([executor]() {
                 executor->finishCurrentTask();
@@ -214,7 +216,9 @@ void PlayerData::registerBasicTasks(Human* executor, int index) {
     executor->changeTask("marchOrder");
 
     //TODO: Add attack task
-    auto attackOrder = new TaskGather("attackOrder", executor, "cityHall", 0.4f, false, "attack");
+    std::vector<std::string> targets;
+    targets.emplace_back("cityHall");
+    auto attackOrder = new TaskGather("attackOrder", executor, targets, 0.4f, false, "attack");
 
     marchOrder->setBehaviourIfSuccess([executor]() {
         executor->finishCurrentTask();

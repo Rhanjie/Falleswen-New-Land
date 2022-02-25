@@ -27,6 +27,9 @@ fruitpickerCamp = {
 
     init = function(building, owner, hud)
         local worker = building:createWorker()
+        local resources = createStringVector()
+        resources:add("treeFruit")
+        resources:add("bushFruit")
 
         local backToWork = TaskGoTo.new("Returning to the work", worker, building.entranceTile.index, true, "walk")
         backToWork:setBehaviourIfSuccess(function()
@@ -38,7 +41,7 @@ fruitpickerCamp = {
             worker:resetCurrentTask()
         end )
 
-        local findWheat = TaskGoTo.new("Finding the ripe fruits", worker, "treeFruit", 10, false, "walk")
+        local findWheat = TaskGoTo.new("Finding the ripe fruits", worker, resources, 10, false, "walk")
         findWheat:setBehaviourIfSuccess(function()
             worker:changeTask("gatherFruits")
         end )
@@ -48,7 +51,7 @@ fruitpickerCamp = {
             worker:resetCurrentTask()
         end )
 
-        local gatherFruits = TaskGather.new("Gathering", worker, "treeFruit", 10, false, "gather")
+        local gatherFruits = TaskGather.new("Gathering", worker, resources, 10, false, "gather")
         gatherFruits:setBehaviourIfSuccess(function()
             local target = gatherFruits.target;
 

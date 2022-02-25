@@ -7,7 +7,7 @@
 class Human;
 class TaskGather: public Task {
 public:
-    TaskGather(const std::string& id, Human* executor, const std::string& targetType, float seconds, bool remove, const std::string& animationId = "gather");
+    TaskGather(const std::string& id, Human* executor, std::vector<std::string>& targetTypes, float seconds, bool remove, const std::string& animationId = "gather");
 
     void start() override;
     void executeTask() override;
@@ -24,7 +24,7 @@ private:
     double howLong = 0;
     bool remove = false;
 
-    std::string targetType = "";
+    std::vector<std::string> targetTypes;
     MapObject* target = nullptr;
 };
 
