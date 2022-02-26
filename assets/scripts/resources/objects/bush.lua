@@ -1,13 +1,26 @@
 bush = {
     colorVariation = {35, 35, 35},
-    textureType = "single",
-    useShadow = true,
+    textureType = "multi",
+    rows = 6,
 
-    shadowX = -7,
-    shadowY = -5,
-    shadowScale = 0.8,
     objectType = "plant",
     rotationSpeed = 4,
     rotationPower = 2,
     rotationRandomize = true,
+	
+	seasonVariants = {		
+		AUTUMN = {
+            customTextureName = "bush_autumn";
+            colorVariation = {20, 20, 20},
+        },
+	
+        WINTER = {
+            customTextureName = "bush_winter";
+            colorVariation = {10, 10, 10},
+        },
+		
+		ANY = {
+            colorVariation = {20, 20, 20},
+        },
+    },
 }

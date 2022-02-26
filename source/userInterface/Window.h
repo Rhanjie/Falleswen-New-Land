@@ -13,6 +13,12 @@ namespace Interface {
         };
     }
 
+    struct View {
+        sf::FloatRect Position;
+        float Scroll;
+        int32_t Clip;
+    };
+
     class Window {
     public:
         float OutlineThickness;
@@ -40,6 +46,10 @@ namespace Interface {
         int32_t Minimized;
         uint64_t LastFrameActive;
         
+        static constexpr int32_t ViewStackSize = 1;
+        int32_t ViewStackIndex;
+        View ViewStack[ViewStackSize];
+
         sf::FloatRect GetTitleBarRect();
         sf::Vector2f GetPosition();
         void SetPosition(sf::Vector2f position);

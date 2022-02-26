@@ -2,22 +2,34 @@ woodCamp = {
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_woodcamp",
-    positionDiffX = -32,
-    positionDiffY = 0,
+    positionDiffX = -18,
+    positionDiffY = 12,
     buildBlock = true,
     movingBlock = true,
     tileWidth = 2,
     tileHeight = 1,
 
     name = "Wood Camp",
-    description = "A woodcutter's camp.\n",
+    description = "A place for felling wood, the most important\nbuilding material in your settlement.",
     moneyCost = 0,
     woodCost = 15,
     stoneCost = 0,
     workerType = "woodcutter",
 
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "woodCamp_winter";
+        }
+    },
+
     init = function(building, owner, hud)
         local worker = building:createWorker()
+
+        local resources = createStringVector()
+        resources:add("tree")
+        resources:add("treeBig")
+        resources:add("treeConiferous")
+        resources:add("treeFruit")
 
         --pushMessage(owner.messageLog, "%s gathered %i wood!", worker.name, 123)
         --owner.messageLog.pushMessage("%s gathered %i wood!", worker.name, woodAmount)
@@ -32,7 +44,7 @@ woodCamp = {
             worker:resetCurrentTask()
         end )
 
-        local findTree = TaskGoTo.new("Finding the trees", worker, "tree", 5, false, "walk")
+        local findTree = TaskGoTo.new("Finding the trees", worker, resources, 5, false, "walk")
         findTree:setBehaviourIfSuccess(function()
             worker:changeTask("cutTree")
         end )
@@ -42,7 +54,7 @@ woodCamp = {
             worker:resetCurrentTask()
         end )
 
-        local cutTree = TaskGather.new("Cutting", worker, "tree", 3.0, true, "gather")
+        local cutTree = TaskGather.new("Cutting", worker, resources, 3.0, true, "gather")
         cutTree:setBehaviourIfSuccess(function()
             worker:changeTask("bringWood")
         end )

@@ -7,7 +7,7 @@
 class MapGrowablePlant : public MapObject {
 public:
     MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
-                Map* mapHandle, std::vector<MapTile*> &tilesUnder);
+                Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool randomizeLevel = false);
     ~MapGrowablePlant() override;
 
     void update(bool exactUpdate) override;

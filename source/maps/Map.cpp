@@ -1,9 +1,12 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
+#include "../utilities/utilities.h"
+
 
 Map::Map(Player* player, Hud* hud)
-    : hud(hud) {
+    : hud(hud),
+    seasonsManager(this, SeasonType::SPRING, sf::seconds(7)) {
     Owner = player;
 }
 
@@ -17,15 +20,28 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     else if (this->size == BIG)     sizeX = sizeY = 200;
     else if (this->size == VAST)    sizeX = sizeY = 300;
 
-    /** [RESET ZONE] **/
-
     this->generate();
 }
 
-/**
- * Updating the map
- * @param view
- */
+
+void Map::updateSeasons(SeasonType currentSeason) {
+    for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
+        MapTile* tile = getTile(i);
+
+        if (tile == nullptr || !isObjectVisible(tile->getPosition()))
+            continue;
+
+        tile->changeSeason(currentSeason);
+
+        MapObject* object = tile->getObjectOnTile();
+
+        if (object == nullptr)
+            continue;
+
+        object->changeSeason(currentSeason);
+    }
+}
+
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
 
@@ -65,6 +81,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
+    seasonsManager.update();
     UpdateTimestamp();
 }
 
@@ -79,23 +96,6 @@ void Map::UpdateTimestamp(void)
  * Displaying the map
  * @param sf::RenderWindow window
  */
-static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
-{
-    sf::Color result(
-        lerp(A.r, B.r, t),
-        lerp(A.g, B.g, t),
-        lerp(A.b, B.b, t),
-        lerp(A.a, B.a, t));
-    return result;
-}
-
-static void FadeOut(sf::RenderTarget& target, sf::Sprite &sprite, float t)
-{
-    sf::Color prev_color = sprite.getColor();
-    sprite.setColor(LerpColor(prev_color, sf::Color::Black, t));
-    target.draw(sprite);
-    sprite.setColor(prev_color);
-}
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
 {
@@ -108,9 +108,23 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         T = 0.0f;
     }
 
+    if (DEBUG_DisableFogOfWar)
+    {
+        T = 0.0f;
+    }
+
     FadeOut(target, tile->getSprite(), T);
 
     {
+        // Sprite
+        {
+            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
+            if (sprite)
+            {
+                FadeOut(target, *sprite, T);
+            }
+        }
+
         MapObject* object = tile->getObjectOnTile();
         if (object != nullptr && object->getLowestTile() == tile &&
             T < 1.0f /* isn't obscured by fog of war */)
@@ -137,12 +151,12 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 }
             }
 
-            FadeOut(target, object->getSprite(), T);
-
             for (auto& human : humans_above_the_building)
             {
                 target.draw(*human);
             }
+
+            FadeOut(target, object->getSprite(), T);
         }
 
         else
@@ -154,7 +168,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
             }
 
-            if (!object)
+            if (!object && T == 0.0f)
             {
                 for (auto& human : tile->getHumans())
                 {
@@ -210,7 +224,7 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
  * @param std::vector<MapTile*> &tilesUnder
  * @param PlayerData* owner
  */
-void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
+void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
     bool isSynchronized = false;
@@ -229,7 +243,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, randomLevel)));
 
             objects[uniqueId]->init(hud);
             return;

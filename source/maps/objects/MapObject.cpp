@@ -140,10 +140,11 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
     tiledSize.x     = data.get_or("tileHeight", 1);
     centerPosition  = data.get_or("centerPos", false);
 
-    initFunction        = data["init"];
-    updateFunction      = data["update"];
-    drawUiFunction      = data["drawUi"];
-    onDestroyFunction   = data["onDestroy"];
+    initFunction            = data["init"];
+    onSeasonChangeFunction  = data["onSeasonChange"];
+    updateFunction          = data["update"];
+    drawUiFunction          = data["drawUi"];
+    onDestroyFunction       = data["onDestroy"];
 
     useShadow = data.get_or("useShadow", false);
 
@@ -156,15 +157,68 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
         shadow = new Shadow(sprite.getPosition(), shadowOffset, this->getMapHandle(), shadowScale);
     }
 
-    if (data["colorVariation"] != sol::nil) {
-        sol::table colorVariation = data["colorVariation"];
+    updateSeasonsState(data);
+}
 
-        sf::Color color(200,200,200);
-        color.r += randInt(-static_cast<int>(colorVariation[0]), static_cast<int>(colorVariation[0]));
-        color.g += randInt(-static_cast<int>(colorVariation[1]), static_cast<int>(colorVariation[1]));
-        color.b += randInt(-static_cast<int>(colorVariation[2]), static_cast<int>(colorVariation[2]));
-        sprite.setColor(color);
+void MapObject::updateSprite() {
+    if (textureType == "multi") {
+        auto position = getPosition();
+        auto origin = sprite.getOrigin();
+        auto scale = sprite.getScale();
+
+        sprite = *ResourceManager::getMultiSprite(textureName).getSprite(currentLevel - 1, textureVariant);
+
+        sprite.setOrigin(origin);
+        sprite.setScale(scale);
+        sprite.setPosition(position + sprite.getOrigin());
     }
+
+    else sprite.setTexture(ResourceManager::getTexture(textureName));
+}
+
+void MapObject::changeSeason(SeasonType newSeason) {
+    if (currentSeason == newSeason) {
+        return;
+    }
+
+    if (onSeasonChangeFunction) {
+        auto result = onSeasonChangeFunction(*this, newSeason);
+
+        if (!result.valid()) {
+            sol::error err = result;
+            Logger::error(err.what());
+        }
+    }
+
+    MapRenderedObject::changeSeason(newSeason);
+}
+
+SeasonState* MapObject::loadSeasonState(sol::table& data, const std::string& type) {
+    SeasonState* state = new SeasonState();
+
+    sol::table anySeasonTable = data.get_or<sol::table>(type, sol::nil);
+
+    if (anySeasonTable == sol::nil) {
+        return nullptr;
+    }
+
+    state->customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
+
+    state->colorBase = getColorFromLua(anySeasonTable, "colorBase");
+    sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation", sf::Color::Black);
+    sf::Color colorMinLimit = getColorFromLua(anySeasonTable, "colorMin", sf::Color::Black);
+    sf::Color colorMaxLimit = getColorFromLua(anySeasonTable, "colorMax");
+
+    int colorReversedInt = colorReversed ? -1 : 1;
+
+    ExColor* color = new ExColor(state->colorBase, colorMinLimit, colorMaxLimit);
+    color->r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) * colorReversedInt);
+    color->g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) * colorReversedInt);
+    color->b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) * colorReversedInt);
+
+    state->color = color;
+
+    return state;
 }
 
 void MapObject::setShadowAlpha(sf::Uint8 alpha) {
@@ -226,18 +280,17 @@ int MapObject::getCurrentLevel() {
 }
 
 void MapObject::updateLevel() {
-    auto position = getPosition();
-    auto origin = sprite.getOrigin();
-    auto scale = sprite.getScale();
+    SeasonState seasonState = seasonStates[currentSeason];
+    ExColor* color = seasonState.color;
 
     if (maxLevel > 1) {
-        sprite = *ResourceManager::getMultiSprite(type).getSprite(currentLevel - 1, 0);
-        sprite.setOrigin(origin);
-        sprite.setScale(scale);
-        sprite.setPosition(position + sprite.getOrigin());
+        updateSprite();
     }
 
-    else sprite.setTexture(ResourceManager::getTexture(type));
+    else sprite.setTexture(ResourceManager::getTexture(textureName));
+
+    this->setColor(color->getColor());
+    defaultColor = color->getColor();
 }
 
 int MapObject::getMaxLevel() {

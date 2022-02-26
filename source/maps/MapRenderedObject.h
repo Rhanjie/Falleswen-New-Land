@@ -6,6 +6,8 @@
 #include "../utilities/graphics/ExTexture.h"
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/graphics/ExColor.h"
+#include "../systems/SeasonType.h"
 
 struct RenderObjectProperties
 {
@@ -28,6 +30,13 @@ struct RenderObjectProperties
     sf::Color ScatterColor;
     sf::Color MinColor;
     sf::Color MaxColor;
+};
+
+struct SeasonState {
+public:
+    std::string customTextureName = "";
+    sf::Color colorBase = sf::Color::White;
+    ExColor* color = new ExColor(sf::Color::White);
 };
 
 class Map;
@@ -59,9 +68,14 @@ public:
     void saveCurrentColor();
     void resetColor();
 
+    virtual void changeSeason(SeasonType newSeason);
+    SeasonType getCurrentSeason();
+
     int getRedColor();
     int getGreenColor();
     int getBlueColor();
+
+    sf::Color getMinimapColor();
 
     Map* getMapHandle();
 
@@ -69,10 +83,25 @@ protected:
     std::string type = "";
     Map* mapHandle = nullptr;
 
+    std::map<SeasonType, SeasonState> seasonStates;
+
+    SeasonType currentSeason = SeasonType::NONE;
+
+    int textureVariant;
     sf::Sprite sprite;
+    std::string textureName;
+    std::string textureType;
+
+    sf::Color defaultColor;
     sf::Color normalColor = sf::Color::White;
     sf::Vector2f positionDiff = sf::Vector2f(0, 0);
 
+    bool colorReversed = false;
+
+    virtual void updateSprite();
+
+    void updateSeasonsState(sol::table& data);
+    virtual SeasonState* loadSeasonState(sol::table& data, const std::string& type);
     virtual void loadLuaValues(const ExTexture &texture);
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 };

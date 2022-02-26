@@ -2,10 +2,12 @@ farmland = {
     textureType = "multi",
     iconTexture = "icon_farmland",
     rows = 1,
-    maxColumns = 4,
+    maxColumns = 6,
     positionDiffY = 14,
     colorVariation = {35, 35, 35},
 
+    name = "Farmland",
+    description = "Put on the ground to plant wheat.",
     objectType = "plant",
     growMinTime = 10,
     growMaxTime = 20,
@@ -18,16 +20,23 @@ farmland = {
     buildBlock = false,
     useShadow = false,
 
-    init = function(object)
-        local tile = object.lowestTile
+    init = function(object, hud)
+    end,
 
-        if tile ~= nil then
-            local r = 114 + math.random(-5, 5)
-            local g = 61  + math.random(-3, 7)
-            local b = 30  + math.random(-10, 7)
-            local a = 255;
+    onSeasonChange = function(object, newSeason)
+        if (newSeason ~= 4) then
+            local tile = object.lowestTile
 
-            tile:setColor(r, g, b, a)
+            if tile ~= nil then
+                local r = 114 + math.random(-5, 5)
+                local g = 61  + math.random(-3, 7)
+                local b = 30  + math.random(-10, 7)
+                local a = 255;
+
+                tile:setColor(r, g, b, a)
+            end
+        else
+            object.currentLevel = 1;
         end
     end,
 

@@ -13,6 +13,7 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
 class Hud;
@@ -31,12 +32,16 @@ public:
     void generatePlants();
     void reset();
 
+    void updateSeasons(SeasonType seasonType);
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderTarget&window);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
+    sf::Vector2i getTileIndex2D(sf::Vector2f position);
+    sf::IntRect getBounds(void);
+
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
@@ -67,7 +72,12 @@ public:
     sf::Vector2i getMapCoordsFromIndex(unsigned int index);
     unsigned int getIndexFromMapCoords(sf::Vector2i position);
 
+    int getFirstVisibleTileIndex();
+    int getLastVisibleTileIndex();
+
     uint8_t GetTileTypeIDFromString(const std::string& type);
+
+    SeasonsManager* getSeasonsManager();
     
     void PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier);
     void Write(ByteStream* stream) const;
@@ -85,8 +95,13 @@ public:
 
     float DimTileAlpha = 0.5f;
 
+    //
+
+    void FlattenTerrain(sf::Vector2i at, int32_t range);
+    int32_t DEBUG_DisableFogOfWar = false;
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
+    void UpdateObjectPositions(MapTile* tile, float oldHeight);
 
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;
@@ -94,6 +109,7 @@ private:
     std::vector<MapTile> tiles;
     std::map<std::string, MapObject*> objects;
 
+    SeasonsManager seasonsManager;
     Hud* hud;
 
     int firstIndex = 0;
@@ -114,7 +130,7 @@ private:
     sf::Vector2f viewableArea, viewableAreaSize;
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
-            sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner);
+            sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel = false);
 };
 
 #endif //FALLESWEN_MAP_H

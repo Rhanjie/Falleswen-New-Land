@@ -1,0 +1,72 @@
+#include "SeasonsManager.h"
+#include "../maps/Map.h"
+
+SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
+	this->mapHandle = mapHandle;
+	this->currentSeason = startSeason;
+	this->timeToChange = timeToChange;
+
+	clock.restart();
+}
+
+void SeasonsManager::update() {
+	if (clock.getElapsedTime().asSeconds() >= timeToChange.asSeconds()) {
+		changeSeason();
+
+		clock.restart();
+	}
+
+	mapHandle->updateSeasons(currentSeason);
+}
+
+void SeasonsManager::changeSeason() {
+	currentSeason = getNextSeason();
+}
+
+SeasonType SeasonsManager::getCurrentSeason() {
+	return currentSeason;
+}
+
+SeasonType SeasonsManager::getNextSeason() {
+	switch (currentSeason) {
+		case SeasonType::SPRING:
+			return SeasonType::SUMMER;
+		case SeasonType::SUMMER:
+			return SeasonType::AUTUMN;
+		case SeasonType::AUTUMN:
+			return SeasonType::WINTER;
+		case SeasonType::WINTER:
+		case SeasonType::NONE: //default value set before updating the new object
+			return SeasonType::SPRING;
+	}
+}
+
+std::string SeasonsManager::getCurrentSeasonName() {
+	switch (currentSeason) {
+		case SeasonType::SPRING:
+			return "Spring";
+		case SeasonType::SUMMER:
+			return "Summer";
+		case SeasonType::AUTUMN:
+			return "Autumn";
+		case SeasonType::WINTER:
+			return "Winter";
+		default:
+			return "Unknown";
+	}
+}
+
+float SeasonsManager::getCurrentTime() {
+	return (float)clock.getElapsedTime().asMilliseconds() / (float)timeToChange.asMilliseconds();
+}
+
+void SeasonsManager::registerForLua() {
+	sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+	lua->new_usertype<SeasonsManager>(
+		"SeasonsManager", sol::constructors<>(),
+		"currentSeason", sol::readonly_property(&SeasonsManager::getCurrentSeason),
+		"nextSeason", sol::readonly_property(&SeasonsManager::getNextSeason),
+		"currentSeasonName", sol::readonly_property(&SeasonsManager::getCurrentSeasonName),
+		"currentTime", sol::readonly_property(&SeasonsManager::getCurrentTime)
+	);
+}

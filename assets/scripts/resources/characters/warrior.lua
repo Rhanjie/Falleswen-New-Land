@@ -16,5 +16,10 @@ warrior = {
     useShadow = true,
     shadowScale = 0.5,
     shadowX = -3,
-    shadowY = -1
+    shadowY = -1,
+
+    foodCost = 100,
+    villagerCost = 1,
+    name="Warrior",
+    iconName = "icon_recruit_warrior"
 }

@@ -35,6 +35,8 @@ public:
     std::vector<MapTile*> getTilesUnder();
     MapTile* getLowestTile();
 
+    void changeSeason(SeasonType newSeason) override;
+
     virtual void Write(ByteStream* stream) const;
 protected:
 
@@ -54,10 +56,14 @@ protected:
     Shadow* shadow = nullptr;
     Animation* animation = nullptr;
 
+    sf::Color colorBase = sf::Color::White;
+
     bool isDeleted = false;
     bool useShadow = false;
+    bool colorReversed = false;
 
     sol::protected_function initFunction;
+    sol::protected_function onSeasonChangeFunction;
     sol::protected_function updateFunction;
     sol::protected_function drawUiFunction;
     sol::protected_function onDestroyFunction;
@@ -67,6 +73,9 @@ protected:
 
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
     virtual void setCenteredPosition(sf::Vector2f position, bool centered);
+
+    void updateSprite() override;
+    SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
 };
 

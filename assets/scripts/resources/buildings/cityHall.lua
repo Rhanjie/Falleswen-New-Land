@@ -2,20 +2,27 @@ cityHall = {
     textureType = "single",
     objectType = "building",
     iconTexture = "icon_cityhall",
-    positionDiffY = 5,
+    positionDiffX = -26,
+    positionDiffY = -12,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 2,
-    tileHeight = 2,
+    tileWidth = 7,
+    tileHeight = 4,
 
     name = "City Hall",
-    description = "A heart of the entire city.",
+    description = "The most important place in the whole village.\nIts loss means the end of the game.",
     moneyCost = 0,
     woodCost = 0,
     stoneCost = 0,
 
     foodClock = Clock.new(),
     peopleClock = Clock.new(),
+
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "cityHall_winter";
+        }
+    },
 
     init = function(building, owner)
         owner:addPeople(250)
@@ -48,12 +55,10 @@ cityHall = {
         --end
     end,
 
-    drawUi = function(building, worker, owner, userInterface)
+    drawUi = function(building, worker, owner, userInterface, hud)
         --local size = Vector2f.new(150.0, 25.0)
 
-        if userInterface:Button(5.0, 5.0, 100.0, 15.0, "Recruit Villager", nil) then
-            owner:recruitVillager()
-        end
+        hud:RecruitButton("villager", building)
     end,
 
     onDestroy = function(object, owner)

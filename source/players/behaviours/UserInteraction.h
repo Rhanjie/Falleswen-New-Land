@@ -2,6 +2,7 @@
 #define FALLESWEN_USERINTERACTION_H
 
 #include "BasicPlayerInteraction.h"
+#include <unordered_map>
 
 struct BrushPosition
 {
@@ -31,6 +32,7 @@ public:
     void setSecondMousePosition(sf::Vector2f position);
 
     void HandleMouseEvent(const sf::Event& event, const sf::Vector2f &cursor_position);
+    void HandleDrag(const sf::Event& event, const sf::Vector2f& mousePosition);
 
     sf::FloatRect getRect();
     void updateSelectionRect();
@@ -38,6 +40,9 @@ public:
     void RenderBrush(sf::RenderTarget& target);
 
     sf::Sprite getChosenSprite() const;
+    sf::Sprite* GetTileSprite(MapTile *tile);
+
+    int32_t CheckForRequiredResources = 0;
 
 private:
     sf::Sprite chosenSprite = sf::Sprite();
@@ -53,19 +58,26 @@ private:
     bool selectionMode = false;
     bool isClicked = false;
 
-#if 0
-    sf::Vector2f CursorPosition;
-    sf::Vector2f BrushCenterPosition;
-#endif
     int32_t Dragging = false;
     BrushPosition Position = {};
     BrushPosition CursorPosition = {};
     BrushType Brush = BrushType_Singular;
+    BrushRepeatMode Mode = BrushRepeatMode_Single;
 
-    BrushPosition GetBrushPosition(sf::Vector2f at);
+    int32_t IsDragging = 0;
+    int32_t DragStart = 0;
+    int32_t DragEnd = 0;
+    int32_t DragEnded = 0;
+    sf::Vector2f DragStartCursorPos;
 
     sf::RenderTarget* RenderTarget;
     sf::Texture* BrushTexture;
+
+    std::unordered_map<int32_t, sf::Sprite>TileSprites;
+
+    BrushPosition GetBrushPosition(sf::Vector2f at);
+    void RenderSpriteOnTile(MapTile* tile, const sf::Texture& texture, sf::Color color);
+    void HandleDrag(const sf::Event& event);
 
     // Brushes
 

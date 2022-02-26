@@ -3,6 +3,8 @@
 #include "../players/Player.h"
 
 #include "../utilities/utilities.h"
+#include "../utilities/TileIterator.h"
+#include "../systems/SeasonsManager.h"
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -17,11 +19,11 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
 
     int index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
 
-    if (index < 0)
-        index = 0;
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    if (&tiles[index] == nullptr) {
+        return -1;
+    }
 
     float height = tiles[index].getHeight();
     position.x += height / 2;
@@ -31,14 +33,21 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
     tiledPosition.x -= 1;
 
     index = (tiledPosition.y * this->getMapSize().x + tiledPosition.x);
-
-    if (index < 0)
-        index = 0;
-
-    if (index >= tiles.size())
-        index = (int)(tiles.size() - 1);
+    index = toRange(index, 0, (int)(tiles.size() - 1));
 
     return (unsigned int)index;
+}
+
+sf::Vector2i Map::getTileIndex2D(sf::Vector2f position)
+{
+    sf::Vector2i result = getMapCoordsFromIndex(getTileIndex(position));
+    return result;
+}
+
+sf::IntRect Map::getBounds(void)
+{
+    sf::IntRect result(sf::Vector2i(0, 0), getMapSize());
+    return result;
 }
 
 /**
@@ -409,15 +418,20 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
     averageHeight /= owner.getChosenTiles()->size();
     for (auto &tile : *owner.getChosenTiles()) {
         tile->setHeight(averageHeight);
-
-        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-        hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
     }
 
     position.y -= averageHeight;
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, *owner.getChosenTiles(), &owner);
+
+    for (auto& tile : *owner.getChosenTiles()) {
+        auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+
+        if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+            hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+        }
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -452,10 +466,13 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -492,10 +509,13 @@ MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &o
     tilesContainer.emplace_back(tile);
 
     auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
-    hud->getMinimap().setPixel(tilePosition.x, tilePosition.y, owner.getColor());
 
     std::string uniqueId = newId + std::to_string(objectIndex++);
     this->choiceGoodObjectType(newId, uniqueId, position, tilesContainer, &owner);
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
+    }
 
     return objects.find(uniqueId)->second;
 }
@@ -525,7 +545,7 @@ MapObject* Map::PlaceObject(const std::string& type, std::string ID, int32_t til
             MapObject* object = tile->getObjectOnTile();
             if (object)
             {
-                objects.erase(object->getUniqueId()); // TODO Potential pointer leak?
+                objects.erase(object->getUniqueId()); //TODO: Potential pointer leak?
                 tile->setObjectOnTile(0);
             }
         }
@@ -589,7 +609,7 @@ void Map::removeObject(const std::string &id) {
     if (objects.find(id) != objects.end()) {
         for (MapTile* tile : objects[id]->getTilesUnder()) {
             tile->setObjectOnTile(nullptr);
-            tile->resetColor();
+            tile->setDefaultColor();
 
             auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
             minimap.clearPixel(tilePosition.x, tilePosition.y, tile);
@@ -620,6 +640,13 @@ unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
     return (unsigned int) (position.x + this->getMapSize().x * position.y);
 }
 
+int Map::getFirstVisibleTileIndex() {
+    return firstIndex;
+}
+int Map::getLastVisibleTileIndex() {
+    return lastIndex;
+}
+
 uint8_t Map::GetTileTypeIDFromString(const std::string& type)
 {
     uint8_t result = 0;
@@ -633,6 +660,10 @@ uint8_t Map::GetTileTypeIDFromString(const std::string& type)
         result = it->second;
     }
     return result;
+}
+
+SeasonsManager* Map::getSeasonsManager() {
+    return &seasonsManager;
 }
 
 struct PropertyCache
@@ -838,18 +869,18 @@ inline void Vector128::mm_load_ps1(float x, float y)
 
 void Map::RevealFog(const sf::Vector2f& position, float range)
 {
+#ifdef _MSC_VER
     sf::Vector2i center = GetMapIndex2i(position);
 
     sf::Vector2i min(center - V2i_s((int32_t)range));
     sf::Vector2i max(center + V2i_s((int32_t)range));
-    
+
     // clamp to map's edges
     min.x = std::max(min.x, 0);
     min.y = std::max(min.y, 0);
     max.x = std::min(max.x, sizeX);
     max.y = std::min(max.y, sizeY);
 
-#ifdef _MSC_VER
     MapTile* tile_data = tiles.data();
     __m128 radius = _mm_load_ps1(&range);
 
@@ -893,28 +924,33 @@ void Map::RevealFog(const sf::Vector2f& position, float range)
         }
     }
 #else
-    for (int32_t y = min.y; y <= max.y; y++)
+    for (TileIterator it =
+        TileIterator(GetMapIndex2i(position), range, getBounds());
+        it.Valid;
+        it.Advance())
     {
-        for (int32_t x = min.x; x <= max.x; x++)
+        if (it.InsideRadius())
         {
-            MapTile* tile = GetTile(sf::Vector2i(x, y));
-            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range) &&
-                tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT) // don't overwirte permanent fog
+            MapTile* tile = GetTile(it.At);
+            if (tile)
             {
-                tile->LastTimeVisited = Timestamp;
-
-                // Save data into LastKnowObjectState
-                MapObjectFoWState state = {};
-
-                MapObject* object = tile->getObjectOnTile();
-                if (object)
+                if (tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT)
                 {
-                    state.Sprite = object->getSprite();
-                    state.Valid = true;
-                    // state.Health = object->getHealth();
-                }
+                    tile->LastTimeVisited = Timestamp;
 
-                tile->LastKnownMapObjectState = state;
+                    // Save data into LastKnowObjectState
+                    MapObjectFoWState state = {};
+
+                    MapObject* object = tile->getObjectOnTile();
+                    if (object)
+                    {
+                        state.Sprite = object->getSprite();
+                        state.Valid = true;
+                        // state.Health = object->getHealth();
+                    }
+
+                    tile->LastKnownMapObjectState = state;
+                }
             }
         }
     }
@@ -1049,21 +1085,17 @@ void Map::ClearPermanentFog(int32_t color)
     }
 }
 
-void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range)
-{
-    sf::Vector2i center = GetMapIndex2i(position);
+void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range) {
+    auto minimap = hud->getMinimap();
 
-    sf::Vector2i min(center - V2i_s(range));
-    sf::Vector2i max(center + V2i_s(range));
-
-    for (int32_t y = min.y; y <= max.y; y++)
-    {
-        for (int32_t x = min.x; x <= max.x; x++)
-        {
-            MapTile* tile = GetTile(sf::Vector2i(x, y));
-            if (tile && IsPointInsideACircle2i(sf::Vector2i(x, y), center, range))
-            {
+    for (TileIterator it = TileIterator(GetMapIndex2i(position), range, getBounds()); it.Valid; it.Advance()) {
+        if (it.InsideRadius()) {
+            MapTile* tile = GetTile(it.At);
+            if (tile) {
                 tile->LastTimeVisited = FOG_TIMESTAMP_PERMANENT;
+
+                auto tilePosition = this->getMapCoordsFromIndex(tile->getIndex());
+                hud->getMinimap().clearPixel(tilePosition.x, tilePosition.y, tile);
             }
         }
     }
@@ -1089,10 +1121,84 @@ void Map::UpdateVisibilityGrid(void)
         MapBuilding* building = (MapBuilding *)getObject(*ID);
         if (building && !building->IsRemoved())
         {
-            RevealFogPermanent(building->getCenterPosition(), 10);
+            RevealFogPermanent(building->getCenterPosition(), 20);
         }
     }
 
     Logger::getInstance().info("Map: visibility grid updated in " +
         std::to_string(clock.getElapsedTime().asSeconds()) + "s");
+}
+
+void Map::FlattenTerrain(sf::Vector2i at, int32_t range)
+{
+    const float step_height = 20.0f;
+
+    //
+    for (TileIterator it(at, range, getBounds());
+        it.Valid;
+        it.Advance())
+    {
+        if (it.InsideRadius())
+        {
+            MapTile* tile = GetTile(it.At);
+            if (tile != nullptr)
+            {
+                float oldHeight = tile->getHeight();
+                tile->setHeight(0.0f);
+
+                UpdateObjectPositions(tile, oldHeight);
+            }
+        }
+    }
+
+    //
+
+    for (int32_t step = 1; step <= 16; step++)
+    {
+        for (TileIterator it(at, range + step, getBounds());
+            it.Valid;
+            it.Advance())
+        {
+            if (it.OnCircumference())
+            {
+                MapTile* tile = GetTile(it.At);
+                if (tile)
+                {
+                    float new_height = step_height * (float)step;
+                    if (tile->getHeight() > new_height)
+                    {
+                        float heightDifference = tile->getHeight() - new_height;
+
+                        tile->setHeight(new_height);
+
+                        UpdateObjectPositions(tile, heightDifference);
+                    }
+                }
+            }
+        }
+    }
+    //
+}
+
+void Map::UpdateObjectPositions(MapTile* tile, float oldHeight) {
+    //TODO: Add height paramether for objects
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        if (object->getTilesUnder().size() > 1) {
+            for (MapTile* tile : object->getTilesUnder()) {
+                tile->setHeight(0.0f);
+            }
+
+            sf::Vector2f newPosition = object->getPosition();
+            newPosition.y += oldHeight;
+
+            object->setPosition(newPosition);
+
+            return;
+        }
+
+        sf::Vector2f newPosition = object->getLowestTile()->getSurfaceCenter();
+        object->setPosition(newPosition);
+    }
 }

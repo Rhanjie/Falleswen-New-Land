@@ -84,7 +84,9 @@ void Human::update(bool exactUpdate) {
     if (exactUpdate)
         animation->play();
 
-    mapHandle->RevealFog(getCenterPosition(), 4);
+    if (owner->getType() == PlayerData::PLAYER) {
+        mapHandle->RevealFog(getCenterPosition(), 4);
+    }
 }
 
 void Human::setAnimation(const std::string &id) {
@@ -204,7 +206,7 @@ void Human::finishCurrentTask() {
 
 std::shared_ptr<Task> Human::getTask(const std::string &id) {
     if (definedTasks.find(id) == definedTasks.end()) {
-        Logger::warning("Task with id '" + id + "' not found!");
+        Logger::warning("Task with id '" + id + "' not found! Building: '" + building->getName() + "'");
 
         return std::shared_ptr<Task>(nullptr);
     }
