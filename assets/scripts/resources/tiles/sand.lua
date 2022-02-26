@@ -1,10 +1,18 @@
 sand = {
-    customTextureName = "terrain",
-    colorBase = {205, 207, 89},
-    colorVariation = {15, 7, 15},
     colorReversed = true,
     colorHeightMultipler = 1.0,
     textureType = "multi",
     rows = 1,
-    maxColumns = 3
+    maxColumns = 3,
+
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "sand_winter";
+			colorVariation = {5, 5, 5},
+        },
+
+        ANY = {
+            colorVariation = {20, 20, 20},
+        },
+    },
 }

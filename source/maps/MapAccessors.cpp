@@ -4,6 +4,7 @@
 
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
+#include "../systems/SeasonsManager.h"
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -639,6 +640,13 @@ unsigned int Map::getIndexFromMapCoords(sf::Vector2i position) {
     return (unsigned int) (position.x + this->getMapSize().x * position.y);
 }
 
+int Map::getFirstVisibleTileIndex() {
+    return firstIndex;
+}
+int Map::getLastVisibleTileIndex() {
+    return lastIndex;
+}
+
 uint8_t Map::GetTileTypeIDFromString(const std::string& type)
 {
     uint8_t result = 0;
@@ -652,6 +660,10 @@ uint8_t Map::GetTileTypeIDFromString(const std::string& type)
         result = it->second;
     }
     return result;
+}
+
+SeasonsManager* Map::getSeasonsManager() {
+    return &seasonsManager;
 }
 
 struct PropertyCache

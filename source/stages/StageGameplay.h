@@ -10,6 +10,7 @@
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
 #include "../players/EnemyPlayer.h"
+#include "../systems/SeasonsManager.h"
 
 struct GameplayOptions{
     Map::Size mapSize;

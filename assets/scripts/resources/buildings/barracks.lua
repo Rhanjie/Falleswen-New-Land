@@ -10,10 +10,16 @@ barracks = {
     tileHeight = 3,
 
     name = "Barracks",
-    description = "In this building you can get new recruit to your army.",
+    description = "A place to recruit and train new troops.",
     moneyCost = 0,
     woodCost = 105,
     stoneCost = 35,
+
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "barracks_winter";
+        }
+    },
 
     init = function(building, owner)
     end,

@@ -3,8 +3,10 @@
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
 
+
 Map::Map(Player* player, Hud* hud)
-    : hud(hud) {
+    : hud(hud),
+    seasonsManager(this, SeasonType::SPRING, sf::seconds(7)) {
     Owner = player;
 }
 
@@ -21,10 +23,25 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->generate();
 }
 
-/**
- * Updating the map
- * @param view
- */
+
+void Map::updateSeasons(SeasonType currentSeason) {
+    for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
+        MapTile* tile = getTile(i);
+
+        if (tile == nullptr || !isObjectVisible(tile->getPosition()))
+            continue;
+
+        tile->changeSeason(currentSeason);
+
+        MapObject* object = tile->getObjectOnTile();
+
+        if (object == nullptr)
+            continue;
+
+        object->changeSeason(currentSeason);
+    }
+}
+
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
 
@@ -64,6 +81,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
+    seasonsManager.update();
     UpdateTimestamp();
 }
 
@@ -206,7 +224,7 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
  * @param std::vector<MapTile*> &tilesUnder
  * @param PlayerData* owner
  */
-void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
+void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
     bool isSynchronized = false;
@@ -225,7 +243,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, randomLevel)));
 
             objects[uniqueId]->init(hud);
             return;

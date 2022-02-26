@@ -10,13 +10,19 @@ cityHall = {
     tileHeight = 4,
 
     name = "City Hall",
-    description = "A heart of the entire city.",
+    description = "The most important place in the whole village.\nIts loss means the end of the game.",
     moneyCost = 0,
     woodCost = 0,
     stoneCost = 0,
 
     foodClock = Clock.new(),
     peopleClock = Clock.new(),
+
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "cityHall_winter";
+        }
+    },
 
     init = function(building, owner)
         owner:addPeople(250)

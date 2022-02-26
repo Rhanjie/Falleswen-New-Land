@@ -122,9 +122,19 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         ResourceIcon(&centerX, "food", playerData->getResource("food"));
         ResourceIcon(&centerX, "people", playerData->getTotalPopulation(), playerData->getMaxPeople());
 
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "Available Villagers: %i", playerData->getPeople());
+        GUI.TextFormat(sf::FloatRect(centerX + 20, 1.0f, 15.0f, 15.0f), "Available Villagers: %i", playerData->getPeople());
+
+        SeasonsManager* seasonsManager = playerData->getMapHandle()->getSeasonsManager();
+
+        GUI.TextFormat(sf::FloatRect(centerX + 200, 1.0f, 15.0f, 15.0f), "Next season ", playerData->getPeople());
+        GUI.ProgressBar(centerX + 290, 2.0f, 100.0f, 16.0f, seasonsManager->getCurrentTime(), sf::Color(210, 210, 210));
+
+        GUI.TextFormat(sf::FloatRect(centerX + 400, 1.0f, 15.0f, 15.0f), seasonsManager->getCurrentSeasonName().c_str());
+
+        //...
+
         centerX = windowSize.x - 100.0f;
-        GUI.TextFormat(sf::FloatRect(centerX, 0.0f, 0.0f, 0.0f), "FPS %i", DeltaTime::getFps());
+        GUI.TextFormat(sf::FloatRect(centerX, 1.0f, 15.0f, 15.0f), "FPS %i", DeltaTime::getFps());
 
         GUI.EndWindow();
     }
@@ -208,7 +218,9 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
                     {
                         if (BuildingMenuButton("icon_delete", "Delete"))
                         {
-                            player->getMapHandle()->removeObject(target->getUniqueId());
+                            //TODO: Do crashes, repair it
+                            //player->getInteraction().removeSelectedObject();
+                            //player->getMapHandle()->removeObject(target->getUniqueId());
                         }
                     }
 
@@ -412,8 +424,8 @@ Minimap &Hud::getMinimap() {
 void Hud::resetBuildingsList() {
     unlocked_items.clear();
     pushBuildMenuItem("delete", "icon_delete");
-    pushBuildMenuItem("flatten", "icon_flatten");
-    pushBuildMenuItem("walkway", "icon_walkway");
+    //pushBuildMenuItem("flatten", "icon_flatten");
+    //pushBuildMenuItem("walkway", "icon_walkway");
 }
 
 void Hud::setStatement(const std::string &message) {
@@ -435,14 +447,16 @@ Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
 
 void Hud::ResourceIcon(float* x, const char* icon_name, int32_t count, int32_t max_count)
 {
-    sf::FloatRect position(*x, 2.0f, 15.0f, 15.0f);
+    sf::FloatRect position(*x, 3.0f, 15.0f, 15.0f);
     GUI.Image(position, &ResourceManager::getTexture(icon_name));
     
     position.left += position.width + 5.0f;
 
+    position.top = 1.0f;
+
     GUI.TextFormat(position, max_count > 0 ? "%i/%i" : "%i", count, max_count);
     
-    position.left += position.width + 20.0f;
+    position.left += position.width + 30.0f;
 
     *x = position.left;
 }

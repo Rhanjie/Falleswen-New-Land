@@ -40,7 +40,7 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
 }
 
 void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
-    sf::Color color = tile->getSprite().getColor();
+    sf::Color color = tile->getMinimapColor();
 
     if (tile->getType() == "water") {
         color -= sf::Color(100, 100, 30, 0);

@@ -698,10 +698,10 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     CaretEnd = Caret = min;
 }
 
-void UserInterface::ProgressBar(float x, float y, float width, float height, float t)
+void UserInterface::ProgressBar(float x, float y, float width, float height, float t, sf::Color color)
 {
     Image(sf::FloatRect(x, y, width, height), 0, sf::Color::Black);
-    Image(sf::FloatRect(x, y, width * t, height), 0, sf::Color::Green);
+    Image(sf::FloatRect(x, y, width * t, height), 0, color);
 }
 
 void UserInterface::Checkbox(const char* text, float x, float y, float width, int32_t* value)
