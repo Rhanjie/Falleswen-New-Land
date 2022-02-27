@@ -76,17 +76,17 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 - *Natalia '@Esmira' Praska* - Current graphics and creator of the season change system
 
 ### Files with modifications necessary for the season change system
-- **SeasonsManager.h
-- **SeasonType.h
-- **ResourceManager.h
-- **MapRenderedObject.h
-- **MapObject.h
-- **MapTile.h
-- **Map.h
-- **SeasonsManager.cpp
-- **ResourceManager.cpp
-- **MapRenderedObject.cpp
-- **MapObject.cpp
-- **MapTile.cpp
-- **Map.cpp
-- **MapGenerator.cpp
+- **SeasonsManager.h**
+- **SeasonType.h**
+- **ResourceManager.h**
+- **MapRenderedObject.h**
+- **MapObject.h**
+- **MapTile.h**
+- **Map.h**
+- **SeasonsManager.cpp**
+- **ResourceManager.cpp**
+- **MapRenderedObject.cpp**
+- **MapObject.cpp**
+- **MapTile.cpp**
+- **Map.cpp**
+- **MapGenerator.cpp**
