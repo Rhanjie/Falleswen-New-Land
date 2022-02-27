@@ -72,4 +72,4 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 ### Acknowledgments
 - **Jakub '@seamonster131' Wegner** - Graphics and programming at the initial stage
 - **Bartłomiej '@Arc' Piet** - Graphical user interface and compiling the project on windows
-- **Natalia '@Esmira' Praska** - Current graphics and ideas
+- **Natalia '@Esmira' Praska** - Current graphics and ideas, implementation of a season system
