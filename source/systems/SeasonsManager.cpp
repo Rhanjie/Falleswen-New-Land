@@ -6,14 +6,16 @@ SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time 
 	this->currentSeason = startSeason;
 	this->timeToChange = timeToChange;
 
-	clock.restart();
+	clock = 0.0f;
 }
 
 void SeasonsManager::update() {
-	if (clock.getElapsedTime().asSeconds() >= timeToChange.asSeconds()) {
+	clock += DeltaTime::getDt();
+
+	if (clock >= timeToChange.asSeconds()) {
 		changeSeason();
 
-		clock.restart();
+		clock = 0.0f;
 	}
 
 	mapHandle->updateSeasons(currentSeason);
@@ -57,11 +59,12 @@ std::string SeasonsManager::getCurrentSeasonName() {
 }
 
 float SeasonsManager::getCurrentTime() {
-	return (float)clock.getElapsedTime().asMilliseconds() / (float)timeToChange.asMilliseconds();
+	return (clock * 1000.0) / (float)timeToChange.asMilliseconds();
 }
 
 void SeasonsManager::registerForLua() {
 	sol::state* lua = ResourceManager::getInstance().getLuaHandle();
+
 	lua->new_usertype<SeasonsManager>(
 		"SeasonsManager", sol::constructors<>(),
 		"currentSeason", sol::readonly_property(&SeasonsManager::getCurrentSeason),

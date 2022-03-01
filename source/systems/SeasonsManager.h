@@ -26,7 +26,7 @@ private:
 	SeasonType currentSeason;
 
 	sf::Time timeToChange;
-	sf::Clock clock;
+	double clock;
 
 	void changeSeason();
 };
