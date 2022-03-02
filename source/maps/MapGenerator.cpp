@@ -174,7 +174,7 @@ void Map::generatePlants() {
                         probability[0] = 5;
                         probability[1] = 2;
                         probability[2] = 10;
-                        probability[3] = 5;
+                        probability[3] = 1;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 5;
@@ -195,7 +195,7 @@ void Map::generatePlants() {
                         probability[0] = 20;
                         probability[1] = 5;
                         probability[2] = 15;
-                        probability[3] = 5;
+                        probability[3] = 3;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 10;
@@ -216,7 +216,7 @@ void Map::generatePlants() {
                         probability[0] = 40;
                         probability[1] = 10;
                         probability[2] = 30;
-                        probability[3] = 5;
+                        probability[3] = 3;
                     } else if (type == "dirt") {
                         probability[0] = 0;
                         probability[1] = 20;

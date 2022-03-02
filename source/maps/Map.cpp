@@ -16,8 +16,8 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->resourcesNum = resourcesNum;
 
     if      (this->size == SMALL)   sizeX = sizeY = 70;
-    else if (this->size == MEDIUM)  sizeX = sizeY = 140;
-    else if (this->size == BIG)     sizeX = sizeY = 200;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 160;
+    else if (this->size == BIG)     sizeX = sizeY = 220;
     else if (this->size == VAST)    sizeX = sizeY = 300;
 
     this->generate();
