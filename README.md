@@ -70,6 +70,23 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 17. If you did everything correct, you should see compiled game.<br>
 
 ### Acknowledgments
-- **Jakub '@seamonster131' Wegner** - Graphics and programming at the initial stage
-- **Bartłomiej '@Arc' Piet** - Graphical user interface and compiling the project on windows
-- **Natalia '@Esmira' Praska** - Current graphics and ideas
+- *Marcin '@RhAnjiE' Dyla* - Main developer of the game, programming
+- *Jakub '@seamonster131' Wegner* - Graphics and programming at the initial stage
+- *Bartłomiej '@Arc' Piet* - Graphical user interface and compiling the project on windows
+- *Natalia '@Esmira' Praska* - Current graphics and creator of the season change system
+
+### Files with modifications necessary for the season change system
+- **SeasonsManager.h**
+- **SeasonType.h**
+- **ResourceManager.h**
+- **MapRenderedObject.h**
+- **MapObject.h**
+- **MapTile.h**
+- **Map.h**
+- **SeasonsManager.cpp**
+- **ResourceManager.cpp**
+- **MapRenderedObject.cpp**
+- **MapObject.cpp**
+- **MapTile.cpp**
+- **Map.cpp**
+- **MapGenerator.cpp**
