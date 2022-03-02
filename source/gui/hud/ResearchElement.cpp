@@ -1,7 +1,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-ResearchElement::ResearchElement(void)
+ResearchElement::ResearchElement()
 {
 
 }

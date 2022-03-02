@@ -85,7 +85,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     UpdateTimestamp();
 }
 
-void Map::UpdateTimestamp(void)
+void Map::UpdateTimestamp()
 {
     constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
     Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() /
