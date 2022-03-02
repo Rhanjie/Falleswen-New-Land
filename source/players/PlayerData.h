@@ -39,7 +39,7 @@ public:
     void addMaxPeople(int people);
 
     int32_t RecruitUnit(int32_t required_food);
-    int32_t RecruitVillager(void);
+    int32_t RecruitVillager();
 
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
@@ -83,11 +83,11 @@ public:
     bool giveGoToOrder(MapTile* tile);
     bool giveAttackOrder(MapBuilding* building);
 
-    std::vector<std::string>& GetBuildings(void);
+    std::vector<std::string>& GetBuildings();
 
     void Write(ByteStream* stream) const;
     void Read(ByteStream* stream);
-    void Clear(void);
+    void Clear();
 
     void RecruitUnit(const std::string& type, MapBuilding *building);
 protected:

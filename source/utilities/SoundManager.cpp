@@ -35,7 +35,7 @@ ExSound* SoundManager::playRelativeSound(const std::string &id, float secondsDel
     sound->setBuffer(*buffer);
     sound->setRelativeToListener(true);
 
-    sound->setVolume(80);
+    sound->setVolume(12);
     sound->init(secondsDelay);
 
     playingSounds->emplace_back(sound);
@@ -62,6 +62,8 @@ void SoundManager::loadNewMusic(std::vector<std::string> &titles) {
 
     for (auto& title : titles) {
         sf::Music* song = &ResourceManager::getSong(title);
+
+        song->setVolume(35);
 
         songs.emplace_back(song);
     }

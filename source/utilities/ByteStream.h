@@ -19,10 +19,10 @@ struct ByteStream
     void WriteVector2f(const sf::Vector2f &vector);
 
     void ReadBytes(size_t count, void* buffer);
-    uint8_t ReadU8(void);
-    int32_t ReadI32(void);
+    uint8_t ReadU8();
+    int32_t ReadI32();
     void ReadString(std::string& string);
-    float ReadFloat(void);
+    float ReadFloat();
 
     int32_t SaveToFile(const char* path);
     void LoadFromFile(const char* path);

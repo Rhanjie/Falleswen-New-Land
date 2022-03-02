@@ -85,11 +85,9 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     UpdateTimestamp();
 }
 
-void Map::UpdateTimestamp(void)
-{
+void Map::UpdateTimestamp() {
     constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
-    Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() /
-        TimestampUpdateFrequency);
+    Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() / TimestampUpdateFrequency);
 }
 
 /**
@@ -97,19 +95,16 @@ void Map::UpdateTimestamp(void)
  * @param sf::RenderWindow window
  */
 
-void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building)
-{
+void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
     float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
         ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
         : 1.0f; // was never visited
 
-    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
-    {
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
         T = 0.0f;
     }
 
-    if (DEBUG_DisableFogOfWar)
-    {
+    if (DEBUG_DisableFogOfWar) {
         T = 0.0f;
     }
 
@@ -126,24 +121,19 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         }
 
         MapObject* object = tile->getObjectOnTile();
-        if (object != nullptr && object->getLowestTile() == tile &&
-            T < 1.0f /* isn't obscured by fog of war */)
-        {
+        if (object != nullptr && object->getLowestTile() == tile && T < 1.0f /* isn't obscured by fog of war */) {
             // Render MapObject
 
             humans_above_the_building.clear();
 
-            for (auto& tile : object->getTilesUnder())
-            {
-                for (auto& human : tile->getHumans())
-                {
+            for (auto& tile : object->getTilesUnder()) {
+                for (auto& human : tile->getHumans()){
                     sf::Image image = object->getSprite().getTexture()->copyToImage();
 
                     auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
                     auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
 
-                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40)
-                    {
+                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
                         humans_above_the_building.emplace_back(human);
                     }
 
@@ -151,16 +141,14 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 }
             }
 
-            for (auto& human : humans_above_the_building)
-            {
+            for (auto& human : humans_above_the_building) {
                 target.draw(*human);
             }
 
             FadeOut(target, object->getSprite(), T);
         }
 
-        else
-        {
+        else {
             // Render LastKnownObjectState
 
             //if(tile->LastKnownMapObjectState.Valid)
@@ -168,10 +156,8 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
             }
 
-            if (!object && T == 0.0f)
-            {
-                for (auto& human : tile->getHumans())
-                {
+            if (!object && T == 0.0f) {
+                for (auto& human : tile->getHumans()) {
                     target.draw(*human);
                 }
             }
@@ -182,10 +168,8 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
 void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
-    for (int i = firstIndex; i <= lastIndex; i++)
-    {
-        if (this->isObjectVisible(tiles[i].getPosition()))
-        {
+    for (int i = firstIndex; i <= lastIndex; i++) {
+        if (this->isObjectVisible(tiles[i].getPosition())) {
             RenderTile(window, tiles.data() + i, humansAboveBuilding);
         }
     }
@@ -198,8 +182,9 @@ void Map::reset() {
 
     tiles.clear();
 
-    for (auto& object : objects)
+    for (auto& object : objects) {
         delete object.second;
+    }
 
     objects.clear();
 }

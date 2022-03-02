@@ -269,7 +269,7 @@ int32_t PlayerData::RecruitUnit(int32_t required_food)
     return result;
 }
 
-int32_t PlayerData::RecruitVillager(void)
+int32_t PlayerData::RecruitVillager()
 {
     int32_t result = RecruitUnit(10);
     if(result)
@@ -566,7 +566,7 @@ void PlayerData::addNewBuilding(const std::string &type) {
 
 }
 
-std::vector<std::string>& PlayerData::GetBuildings(void)
+std::vector<std::string>& PlayerData::GetBuildings()
 {
     return Buildings;
 }
@@ -768,7 +768,7 @@ void PlayerData::Read(ByteStream* stream)
 
 }
 
-void PlayerData::Clear(void)
+void PlayerData::Clear()
 {
     buildingsData.clear();
     Buildings.clear();

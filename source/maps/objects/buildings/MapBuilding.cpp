@@ -251,7 +251,7 @@ PlayerData* MapBuilding::getOwner() {
     return owner;
 }
 
-int32_t MapBuilding::IsRemoved(void)
+int32_t MapBuilding::IsRemoved()
 {
     int32_t result = isDeleted;
     return result;
@@ -262,13 +262,13 @@ void MapBuilding::Write(ByteStream* stream) const
     assert(0);
 }
 
-const std::string& MapBuilding::GetWorkerID(void) const
+const std::string& MapBuilding::GetWorkerID() const
 {
     const std::string& result = worker->getUniqueId();
     return result;
 }
 
-const std::string& MapBuilding::GetWorkerType(void) const
+const std::string& MapBuilding::GetWorkerType() const
 {
     return workerType;
 }
@@ -292,7 +292,7 @@ void MapBuilding::QueueUnit(const char* type)
     }
 }
 
-float MapBuilding::GetRecruitmentCompletionPercentage(void)
+float MapBuilding::GetRecruitmentCompletionPercentage()
 {
     const float training_time = 10.0f;
 

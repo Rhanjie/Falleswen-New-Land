@@ -51,7 +51,7 @@ private:
 	int pushMenuElement(sf::String string, int element_selection, int max,
 	int characterSize = 64);
 
-	void DrawLoadMenu(void);
+	void DrawLoadMenu();
 	void drawMenu(GameManager &gameManager);
 	void drawBackground();
 
