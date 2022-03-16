@@ -6,7 +6,7 @@ farmer = {
         idle = {0, 8, 0.8},
         walk = {1, 10, 0.1},
         walkWithStuff = {2, 10, 0.1},
-        gather = {3, 4, 0.2, "wood"}
+        gather = {3, 4, 0.2, "scythe"}
     },
 
     targetable = false,
