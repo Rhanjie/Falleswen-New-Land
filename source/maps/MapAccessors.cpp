@@ -1129,6 +1129,21 @@ void Map::UpdateVisibilityGrid(void)
         std::to_string(clock.getElapsedTime().asSeconds()) + "s");
 }
 
+void Map::ChangeSnowDistributionSeed(int32_t seed)
+{
+    srand(seed);
+    SnowDistributionMap.resize(sizeX * sizeY);
+    for (int32_t index = 0;
+        index < SnowDistributionMap.size();
+        index++)
+    {
+        float* value = SnowDistributionMap.data() + index;
+        *value = ((float)rand() / (float)RAND_MAX);
+    }
+
+    Logger::info("Map: Snow distribution seed has changed (" + std::to_string(seed) + ")");
+}
+
 void Map::FlattenTerrain(sf::Vector2i at, int32_t range)
 {
     const float step_height = 20.0f;

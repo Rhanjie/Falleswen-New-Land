@@ -16,11 +16,12 @@ void SeasonsManager::update() {
 		clock.restart();
 	}
 
-	mapHandle->updateSeasons(currentSeason);
+	mapHandle->updateSeasons(currentSeason, clock.getElapsedTime().asSeconds() / (timeToChange.asSeconds() * 0.7f));
 }
 
 void SeasonsManager::changeSeason() {
 	currentSeason = getNextSeason();
+	mapHandle->ChangeSnowDistributionSeed(rand());
 }
 
 SeasonType SeasonsManager::getCurrentSeason() {
