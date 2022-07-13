@@ -5,7 +5,7 @@ water = {
     synchronizedAnim = true,
     rows = 1,
     maxColumns = 4,
-    animations = {idle = {0, 4, 0.8}},
+    animations = {idle = {0, 4, 0.6}},
     buildBlock = true,
 	
 	seasonVariants = {

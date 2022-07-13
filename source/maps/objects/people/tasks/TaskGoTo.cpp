@@ -295,7 +295,7 @@ void TaskGoTo::eliminateSpeedInccuracy(sf::Vector2f newPosition) {
     }
 }
 
-MapObject* TaskGoTo::GetTargetObjectPointer(void)
+MapObject* TaskGoTo::GetTargetObjectPointer()
 {
     MapObject* result = executor->getMapHandle()->getObject(TargetObjectStr);
     return result;

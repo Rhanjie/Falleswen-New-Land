@@ -13,13 +13,13 @@ static int32_t iSignf(float value)
     return result;
 }
 
-static double GetElapsedTime(void)
+static double GetElapsedTime()
 {
     double result = DeltaTime::GetElapsedTime();
     return result;
 }
 
-static float GetElapsedTimeF(void)
+static float GetElapsedTimeF()
 {
     float result = (float)GetElapsedTime();
     return result;

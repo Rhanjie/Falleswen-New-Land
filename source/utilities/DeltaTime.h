@@ -9,7 +9,7 @@ public:
 
     static int getFps();
     static float getDt();
-    static double GetElapsedTime(void);
+    static double GetElapsedTime();
 
     DeltaTime(const DeltaTime&) = delete;
     DeltaTime& operator = (const DeltaTime&) = delete;

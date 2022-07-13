@@ -31,9 +31,7 @@ public:
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
             sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
 
-#if 0
     MapTile(const MapTile &mapTile);
-#endif
     ~MapTile() override;
 
     static void registerForLua();
@@ -77,7 +75,7 @@ public:
     uint32_t LastTimeVisited = 0;
     MapObjectFoWState LastKnownMapObjectState = {};
 
-    int32_t CanBuild(void);
+    int32_t CanBuild();
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

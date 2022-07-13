@@ -84,6 +84,33 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
     TileType = mapHandle->GetTileTypeIDFromString(type);
 }
 
+MapTile::MapTile(const MapTile &mapTile)
+        : MapRenderedObject(mapTile){
+    index           = mapTile.index;
+    type            = mapTile.type;
+    sprite          = mapTile.sprite;
+    synchronized    = mapTile.synchronized;
+    buildBlock      = mapTile.buildBlock;
+    state           = mapTile.state;
+    height          = mapTile.height;
+    colorBase       = mapTile.colorBase;
+    defaultColor    = mapTile.defaultColor;
+
+
+    if (mapTile.animation != nullptr) {
+        if ((mapTile.animation)->texture.getType() == "animation") {
+            if (!synchronized) {
+                animation = new Animation((mapTile.animation)->texture);
+                animation->loadAnimationsFromLua(type);
+            }
+
+            else animation = &ResourceManager::getSyncAnimation(type);
+
+            animation->addSprite(&sprite);
+        }
+    }
+}
+
 MapTile::~MapTile() {
     if (animation != nullptr)
         animation->removeSprite(&sprite);
@@ -320,7 +347,7 @@ void MapTile::Write(ByteStream* stream) const
     stream->WriteI32(height);
 }
 
-int32_t MapTile::CanBuild(void)
+int32_t MapTile::CanBuild()
 {
     MapObject* object = getObjectOnTile();
 

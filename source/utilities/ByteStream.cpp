@@ -103,14 +103,14 @@ void ByteStream::ReadBytes(size_t count, void* buffer)
     At += count;
 }
 
-uint8_t ByteStream::ReadU8(void)
+uint8_t ByteStream::ReadU8()
 {
     uint8_t result = 0;
     ReadBytes(sizeof(result), &result);
     return result;
 }
 
-int32_t ByteStream::ReadI32(void)
+int32_t ByteStream::ReadI32()
 {
     int32_t result = 0;
     ReadBytes(sizeof(result), &result);
@@ -124,7 +124,7 @@ void ByteStream::ReadString(std::string& string)
     ReadBytes(length, string.data());
 }
 
-float ByteStream::ReadFloat(void)
+float ByteStream::ReadFloat()
 {
     float result = 0;
     ReadBytes(sizeof(result), &result);
