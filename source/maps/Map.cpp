@@ -2,7 +2,7 @@
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
-#include "../debug/Debug.h"
+#include "../debugInfrastructure/Debug.h"
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),

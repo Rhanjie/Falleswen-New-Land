@@ -1,6 +1,6 @@
 #include "Hud.h"
 #include <time.h>
-#include "../../debug/Debug.h"
+#include "../../debugInfrastructure/Debug.h"
 
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"

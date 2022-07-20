@@ -4,7 +4,7 @@
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
 
-#include "../debug/Debug.h"
+#include "../debugInfrastructure/Debug.h"
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)

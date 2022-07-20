@@ -1,6 +1,6 @@
 #include "SeasonsManager.h"
 #include "../maps/Map.h"
-#include "../debug/Debug.h"
+#include "../debugInfrastructure/Debug.h"
 
 SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
 	this->mapHandle = mapHandle;
