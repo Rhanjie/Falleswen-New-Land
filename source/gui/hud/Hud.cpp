@@ -1,5 +1,6 @@
 #include "Hud.h"
 #include <time.h>
+#include "../../debug/Debug.h"
 
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
@@ -41,6 +42,8 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
         "BuildingMenuButton", &Hud::BuildingMenuButton);
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "RecruitButton", &Hud::RecruitButton);
+
+    Debug::InitializeDebugContext(GUI);
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -79,11 +82,21 @@ void Hud::processEvent(const sf::Event &event) {
     GUI.DispatchEvent(event);
 }
 
-void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
+void Hud::BeginUIScope(sf::Vector2f cursorPosition)
+{
+    GUI.Begin(cursorPosition);
+}
+
+void Hud::EndUIScope(void)
+{
+    GUI.End();
+}
+
+void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     using namespace Interface;
     using namespace WindowStyle;
-    
-    GUI.Begin(mousePosition);
+
+    static constexpr int32_t HUDModalWindow = Modal | HideOnCreation;
 
     if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f), Interface::WindowStyle::NoTitlebar, sf::Keyboard::M))
     {
@@ -234,7 +247,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
-        Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
+        HUDModalWindow | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
     {
         std::map<std::string, ResearchElement>& elements = researchTree.getElements();
         for (auto it = elements.begin(); it != elements.end(); it++)
@@ -254,7 +267,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f),
-        Modal | MinimizeButton | Resizable, sf::Keyboard::Tilde))
+        HUDModalWindow | MinimizeButton | Resizable, sf::Keyboard::Tilde))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -277,11 +290,29 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         
         y += adv;
 
+        GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f),
+            "---HIDDEN DEBUG WINDOWS---");
+        
+        y += adv;
+        WindowIterator It = GUI.GetWindowList();
+        for (int32_t index = 0; index < It.count;
+            index++)
+        {
+            Window* window = It.windows + index;
+            if ((window->Flags & DebugWindow) && (window->Closed))
+            {
+                if (GUI.Button(x, y, w, h, window->Name))
+                {
+                    window->Closed = false;
+                }
+                y += adv;
+            }
+        }
         GUI.EndWindow();
     }
 
     sf::FloatRect rect = sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f);
-    if (GUI.BeginWindow("TERMINAL", rect, Modal | MinimizeButton, sf::Keyboard::T)) {
+    if (GUI.BeginWindow("TERMINAL", rect, HUDModalWindow | MinimizeButton, sf::Keyboard::T)) {
         static char TerminalLines[64][64];
         static int32_t LineCount = 0;
 
@@ -377,7 +408,23 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
-    GUI.End();
+    if (GUI.BeginWindow("Debug-Output-Stream", sf::FloatRect(0.0f, 0.0f, windowSize.x, windowSize.y),
+        Transparent | NoTitlebar | HideOnCreation, sf::Keyboard::Tab))
+    {
+        sf::FloatRect R = GUI.GetWindowRect();
+        GUI.Image(R, 0, sf::Color(0, 0, 0, 150));
+        //static float scroll_value = 0.0f;
+        //scroll_value = GUI.ScrollbarH(sf::FloatRect(0.0f, 0.0f, R.width, 25.0f), "Scrollbar", 100.0f, 50.0f, scroll_value);
+
+        Debug::DebugContext *context = Debug::GetCurrentContext();
+        GUI.Text(sf::FloatRect(25.0f, 25.0f, 0.0f, 0.0f), context->OutputStream.c_str());
+
+        {
+            float x = R.width / 2.0f;
+            //GUI.Image(sf::FloatRect(x, 0.0f, 0.5f, R.height), 0, sf::Color(200, 200, 200));
+        }
+        GUI.EndWindow();
+    }
 }
 
 void Hud::PushMessage(const char* message)

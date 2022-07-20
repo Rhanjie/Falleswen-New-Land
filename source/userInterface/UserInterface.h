@@ -26,6 +26,8 @@ namespace Interface {
     // 5. Controls
     // 6. Layouting
 
+
+
     class UserInterface {
         // INPUT
         sf::Vector2f CursorPosition;
@@ -203,13 +205,25 @@ namespace Interface {
 
         // 6. LAYOUTING
 
-        void Space(float space);
+        // DEPRECATED
 
-        void AutoText(const char *text);
-        void AutoTextFormat(const char *format, ...);
-        void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
-        int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
-        int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
+            void Space(float space);
+
+            void AutoText(const char *text);
+            void AutoTextFormat(const char *format, ...);
+            void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
+            int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
+            int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
+
+        // 
+
+        int32_t _Auto_Button(const char *label);
+        void _Auto_Text(const char* label);
+        void _Auto_Check_Box(const char* label, bool* value);
+        void _Auto_ScrollBarH(const char* lable, float* value);
+
+        void BeginLine(void);
+        void EndLine(void);
 
         // 
 

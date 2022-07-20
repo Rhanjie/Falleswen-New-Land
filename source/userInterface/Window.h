@@ -10,6 +10,8 @@ namespace Interface {
             NoTitlebar        = 1 << 4,
             Scrollbar         = 1 << 5,
             MinimizeButton    = 1 << 7,
+            HideOnCreation    = 1 << 8,
+            DebugWindow       = 1 << 9
         };
     }
 
@@ -19,8 +21,24 @@ namespace Interface {
         int32_t Clip;
     };
 
+    enum AutoLayoutMode
+    {
+        AutoLayoutMode_Vertical,
+        AutoLayoutMode_Horizontal,
+    };
+
+    struct AutoLayoutCursor
+    {
+        AutoLayoutMode Mode;
+        sf::Vector2f Position;
+        float LineHeight;
+
+        void Advance(float x, float y);
+    };
+
     class Window {
     public:
+        AutoLayoutCursor Cursor;
         float OutlineThickness;
         float TitlebarHeight;
 
@@ -40,6 +58,7 @@ namespace Interface {
 
         int32_t ID;
         int32_t Hash;
+        int32_t Flags;
 
         int32_t CalledLastFrame;
         int32_t Closed;

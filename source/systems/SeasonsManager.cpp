@@ -1,5 +1,6 @@
 #include "SeasonsManager.h"
 #include "../maps/Map.h"
+#include "../debug/Debug.h"
 
 SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
 	this->mapHandle = mapHandle;
@@ -10,7 +11,54 @@ SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time 
 }
 
 void SeasonsManager::update() {
-	clock += DeltaTime::getDt();
+	Debug::Print("SeasonsManager::clock=%f\n", (float)clock);
+
+	static bool StopTime = 0;
+	if (Debug::Begin("SeasonsManager::update()"))
+	{
+		{
+			Debug::BeginLine();
+			Debug::CheckBox("stop time", &StopTime);
+
+			static bool DisableTransitions = 0;
+			Debug::CheckBox("disable transitions", &DisableTransitions);
+
+			if (Debug::Button("Set Default Settings"))
+			{
+				DisableTransitions = 0;
+				StopTime = 0;
+			}
+			Debug::EndLine();
+		}
+
+		static float TimeToChange = 1.0f;
+		Debug::BeginLine();
+		Debug::ScrollBarH("timeToChange", &TimeToChange);
+		Debug::Text("timeToChange = %f", timeToChange.asSeconds());
+		timeToChange = sf::seconds(30.0f * TimeToChange);
+		Debug::EndLine();
+
+		{
+			Debug::BeginLine();
+
+			if (Debug::Button("Button 2"))
+			{
+
+			}
+			if (Debug::Button("Button 3"))
+			{
+
+			}
+			Debug::EndLine();
+		}
+
+		Debug::End();
+	}
+
+	if (!StopTime)
+	{
+		clock += DeltaTime::getDt();
+	}
 
 	if (clock >= timeToChange.asSeconds()) {
 		changeSeason();

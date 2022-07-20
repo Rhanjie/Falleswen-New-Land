@@ -27,7 +27,7 @@ public:
     Hud(sf::RenderTarget &target, sf::RenderWindow &window);
 
     void init(Player* player, sf::Vector2u windowSize, PlayerData &playerData);
-    void UpdateAndDraw(float DeltaTime, sf::Vector2f mousePosition);
+    void DisplayHUD(float DeltaTime, sf::Vector2f mousePosition);
     void updateSize(sf::Vector2u windowSize);
 	void processEvent(const sf::Event &event);
 	//receive the pointers of window, player, buidlings manager
@@ -53,6 +53,8 @@ public:
     void ResourceIcon(float* x, const char* resource_name, int32_t count, int32_t max_count = 0);
     void RequiredResources(float x, float *y, const char*resource_name, int32_t required, int32_t total);
     
+    void BeginUIScope(sf::Vector2f cursorPosition);
+    void EndUIScope(void);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

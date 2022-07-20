@@ -165,6 +165,7 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name, sf
     result->ClientArea = position;
     result->ID = NextWindowID++;
     result->SetPosition(sf::Vector2f(position.left, position.top));
+    result->Cursor.LineHeight = 20.0f;
 
     MurmurHash3_x86_32(result->Name, strlen(result->Name), 0, &result->Hash);
     
@@ -251,11 +252,13 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     Wnd = FindWindow(name);
     if (!Wnd) {
         Wnd = CreateWindow(rect, name, key);
-        if (style & WindowStyle::Modal) // close modal windows by default
+        if ((style & WindowStyle::HideOnCreation)) // close modal windows by default
         {
             Wnd->Closed = 1;
         }
     }
+
+    Wnd->Flags = style;
 
     if (Wnd->Closed) {
         Wnd = 0;
@@ -267,7 +270,7 @@ int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t
     // TODO An activated window will get its position reseted to the original state. A flag that lets you modify this behaviour?
     uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
     Wnd->LastFrameActive = FrameCount;
-    
+
     PushID(Wnd->Name);
     Wnd->At = sf::Vector2f(0.0f, 0.0f);
 
@@ -415,6 +418,8 @@ end:
         r.h -= Wnd->ScrollSize;
         buffer->PushClipRect(r.GetRectangle());
     }
+
+    Wnd->Cursor.Position = {};
 
     return true;
 }
@@ -1145,4 +1150,92 @@ void UserInterface::SetupLuaCallbacks(sol::state* state) {
         //"InputField", &UserInterface::InputField //compilation error
         "InputFieldC", &UserInterface::InputFieldC
    );
+}
+
+void AutoLayoutCursor::Advance(float x, float y)
+{
+    float spacing = 4.0f;
+
+    switch (Mode)
+    {
+    case AutoLayoutMode_Vertical:
+    {
+        Position.y += y;
+    } break;
+    case AutoLayoutMode_Horizontal:
+    {
+        Position.x += x + spacing;
+    } break;
+    }
+
+}
+
+int32_t UserInterface::_Auto_Button(const char *label)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    float width = 150.0f;
+    float height = cursor->LineHeight;
+
+    int32_t result = Button(cursor->Position.x, cursor->Position.y,
+        width, height, label);
+
+    cursor->Advance(width, height);
+
+    return result;
+}
+
+void UserInterface::_Auto_Text(const char* text)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    Text(sf::FloatRect(cursor->Position.x, cursor->Position.y,
+        0.0f, 0.0f), text);
+
+    sf::Vector2f size = GetTextSize(text);
+    cursor->Advance(size.x, size.y);
+}
+
+void UserInterface::_Auto_Check_Box(const char* label, bool* value)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    sf::FloatRect bb(cursor->Position,
+        sf::Vector2f(cursor->LineHeight, cursor->LineHeight));
+
+    int32_t value_int32 = (int32_t)*value;
+    Checkbox(label, bb.left, bb.top, bb.width, &value_int32);
+    *value = (bool)value_int32;
+    bb.width += GetTextSize(label).x + 20.0f;
+
+    cursor->Advance(bb.width, bb.height);
+}
+
+void UserInterface::_Auto_ScrollBarH(const char* label, float* value)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    sf::FloatRect bb(cursor->Position,
+        sf::Vector2f(200.0f, cursor->LineHeight));
+
+    *value = ScrollbarH(bb, label, 1.0f, 0.1f, *value);
+    Text(sf::FloatRect(bb.left, bb.top, 0.0f, 0.0f), label);
+
+    cursor->Advance(bb.width, bb.height);
+}
+
+void UserInterface::BeginLine(void)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    assert(cursor->Mode == AutoLayoutMode_Vertical);
+    cursor->Mode = AutoLayoutMode_Horizontal;
+}
+
+void UserInterface::EndLine(void)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    assert(cursor->Mode == AutoLayoutMode_Horizontal);
+    cursor->Mode = AutoLayoutMode_Vertical;
+    cursor->Position.y += cursor->LineHeight;
+    cursor->Position.x = 0.0f;
 }

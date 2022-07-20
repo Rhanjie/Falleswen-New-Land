@@ -2,7 +2,7 @@
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
-
+#include "../debug/Debug.h"
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
@@ -15,7 +15,7 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->type = type;
     this->resourcesNum = resourcesNum;
 
-    if      (this->size == SMALL)   sizeX = sizeY = 70;
+    if (this->size == SMALL)   sizeX = sizeY = 70;
     else if (this->size == MEDIUM)  sizeX = sizeY = 160;
     else if (this->size == BIG)     sizeX = sizeY = 220;
     else if (this->size == VAST)    sizeX = sizeY = 300;
@@ -43,6 +43,19 @@ void Map::updateSeasons(SeasonType currentSeason) {
 }
 
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
+
+    if (Debug::Begin("Map::update()"))
+    {
+        Debug::BeginLine();
+        Debug::Text("Tile Types: ");
+        for (auto& It : TileTypeTable)
+        {
+            Debug::Text(It.first.c_str());
+        }
+        Debug::EndLine();
+        Debug::End();
+    }
+
     hud->setStatement("");
 
     sf::Vector2 rightUpperCorner = sf::Vector2f(
