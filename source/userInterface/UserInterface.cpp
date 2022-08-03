@@ -391,12 +391,8 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
             }
             else
             {
-                // @NOTE Resize
-                if (Wnd->Flags & WindowStyle::Resizable)
-                {
-                    
-                }
-                //
+                // @NOTE resizing is handled in the EndWindow function for
+                // the correct sorting order.
 
                 Cmds.AddQuad(StretchRect(Wnd->ClientArea, 2.0f), out_line_color, 0);
                 Cmds.AddQuad(Wnd->ClientArea, WindowBackgroundColor, 0);
@@ -457,7 +453,7 @@ int32_t UserInterface::BeginTooltip()
         sf::Vector2f position = CursorPosition;
         position.y -= size.y;
 
-        result = BeginWindow("##Tooltip", sf::FloatRect(position, size),
+        result = BeginWindow("@Tooltip", sf::FloatRect(position, size),
             WindowStyle::NoTitlebar);
         if (result)
         {
