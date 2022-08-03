@@ -318,6 +318,14 @@ void UserInterface::RenderTitleBar(sf::Color color)
     Cmds.AddQuad(title_bar_bb, color, 0);
     Cmds.AddText(Wnd->Name, GetPosition(title_bar_bb), sf::Color::White, 13, Font);
     
+    // @NOTE Drag
+    ButtonBehaviour(Wnd->Hash, title_bar_bb, NULL, NULL, NULL);
+    if ((Focus == Wnd->Hash))
+    {
+        Wnd->SetPosition(CursorPosition - CursorOffset);
+    }
+    //
+
     if ((Wnd->Flags && WindowStyle::TitleBarButtons))
     {
         float width = Wnd->TitlebarHeight;
@@ -331,14 +339,6 @@ void UserInterface::RenderTitleBar(sf::Color color)
             Wnd->Minimized = (int32_t)((bool)!Wnd->Minimized);
         }
     }
-    
-    // @NOTE Drag
-    ButtonBehaviour(Wnd->Hash, title_bar_bb, NULL, NULL, NULL);
-    if ((Focus == Wnd->Hash))
-    {
-        Wnd->SetPosition(CursorPosition - CursorOffset);
-    }
-    //
 }
 
 void UserInterface::UpdateFocus(void)
@@ -357,6 +357,7 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
     window->Flags = style;
     if (!window->Closed)
     {
+        // @NOTE initialization
         result = true;
         Wnd = window;
 
@@ -366,7 +367,8 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
         Wnd->At = {};
 
         PushID(Wnd->Name);
-        
+        //
+
         if (!(style & WindowStyle::Modal)) // @NOTE "static" window
         {
             Wnd->ClientArea = bb;
