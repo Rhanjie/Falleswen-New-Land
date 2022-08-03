@@ -70,7 +70,7 @@ namespace Interface {
         View ViewStack[ViewStackSize];
 
         void SetSize(sf::Vector2f size);
-        sf::FloatRect GetTitleBarRect();
+        sf::FloatRect GetTitleBarBounds();
         sf::Vector2f GetPosition();
         void SetPosition(sf::Vector2f position);
         sf::FloatRect GetFullBounds();

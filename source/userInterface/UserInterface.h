@@ -59,7 +59,7 @@ namespace Interface {
 
         //
         Hash Focus;
-        CommandBuffer CmdBuffer;
+        CommandBuffer Cmds;
         CommandBuffer FrontBuffer;
 
         static constexpr int32_t MaxWindowCount = 32;

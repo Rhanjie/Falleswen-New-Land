@@ -43,7 +43,7 @@ sf::FloatRect Window::GetResizeHandleBounds(void)
     return result;
 }
 
-sf::FloatRect Window::GetTitleBarRect() {
+sf::FloatRect Window::GetTitleBarBounds() {
     sf::FloatRect result = ClientArea;
     result.height = TitlebarHeight;
     return result;
