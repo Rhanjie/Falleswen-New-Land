@@ -362,11 +362,11 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
         Wnd->At = {};
 
         PushID(Wnd->Name);
-        CmdBuffer.PushClipRect(Wnd->ClientArea);
-
+        
         if (!(style & WindowStyle::Modal)) // @NOTE "static" window
         {
             Wnd->ClientArea = bb;
+            CmdBuffer.PushClipRect(Wnd->ClientArea);
             if (!(style & WindowStyle::Transparent))
             {
                 CmdBuffer.AddQuad(Wnd->ClientArea, WindowBackgroundColor, 0);
@@ -380,17 +380,17 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
             sf::Color out_line_color = (Focus != Wnd->Hash) ? WindowOutLineColor : sf::Color(255, 0, 0);
             if (Wnd->Minimized)
             {
+                CmdBuffer.PushClipRect(Wnd->GetTitleBarRect());
                 RenderTitleBar(out_line_color);
                 EndWindow();
                 result = 0;
             }
             else
             {
-                CmdBuffer.PopClipRect();
                 CmdBuffer.AddQuad(StretchRect(Wnd->ClientArea, 2.0f), out_line_color, 0);
-                CmdBuffer.PushClipRect(Wnd->ClientArea);
-
                 CmdBuffer.AddQuad(Wnd->ClientArea, WindowBackgroundColor, 0);
+
+                CmdBuffer.PushClipRect(Wnd->ClientArea);
 
                 if (!(style & WindowStyle::NoTitlebar))
                 {
