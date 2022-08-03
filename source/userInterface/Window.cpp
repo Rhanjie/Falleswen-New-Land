@@ -20,9 +20,6 @@ void Window::SetPosition(sf::Vector2f position) {
 
 sf::FloatRect Window::GetFullBounds() {
     sf::FloatRect result = ClientArea;
-    result.top -= TitlebarHeight;
-    result.height += TitlebarHeight;
-
     return result;
 }
 

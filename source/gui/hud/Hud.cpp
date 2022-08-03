@@ -107,8 +107,49 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
+    if (GUI.BeginWindow("ToolBar", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
+        Interface::WindowStyle::NoTitlebar))
+    {
+        GUI.Image(sf::FloatRect(sf::Vector2f(), GUI.GetWindowSize()),
+            0, sf::Color(20, 20, 20));
+
+        int32_t hotkey_index = 2;
+#if 1
+        GUI.BeginLine();
+
+        if (GUI._Auto_Button("Debug (~)"))
+        {
+            GUI.ToggleWindow("DEBUG");
+        }
+
+        WindowIterator It = GUI.GetWindowList();
+        for (int32_t index = 0; index < It.count;
+            index++)
+        {
+            Window* window = It.windows + index;
+            if ((window->Flags & DebugWindow))
+            {
+                char button_label[256] = "";
+                sprintf(button_label, "%s (F%i)", window->Name, (hotkey_index + 1));
+                if (GUI._Auto_Button(button_label) ||
+                    (GUI.PressedKey == sf::Keyboard::F1 + hotkey_index++))
+                {
+                    window->Closed = (int32_t)((bool)!window->Closed);
+
+                    sprintf(button_label, "%s->Closed=%i", window->Name, window->Closed);
+                    PushMessage(button_label);
+                }
+            }
+
+            assert(hotkey_index < 12);
+        }
+        GUI.EndLine();
+#endif
+        GUI.EndWindow();
+    }
+
     // TODO A way to set the size of an automatic layout element.
-    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
+    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 20.0f, windowSize.x, 20.0f),
         Interface::WindowStyle::NoTitlebar))
     {
         float buttonWidth = 150.0f;
@@ -296,20 +337,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
             "---HIDDEN DEBUG WINDOWS---");
         
         y += adv;
-        WindowIterator It = GUI.GetWindowList();
-        for (int32_t index = 0; index < It.count;
-            index++)
-        {
-            Window* window = It.windows + index;
-            if ((window->Flags & DebugWindow) && (window->Closed))
-            {
-                if (GUI.Button(x, y, w, h, window->Name))
-                {
-                    window->Closed = false;
-                }
-                y += adv;
-            }
-        }
+        
         GUI.EndWindow();
     }
 
@@ -385,7 +413,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
 
         if (GUI.BeginWindow(
             "log",
-            sf::FloatRect(5.0f, 25.0f, 300.0f, 128.0f),
+            sf::FloatRect(5.0f, 40.0f, 300.0f, 128.0f),
             Transparent))
         {
             sf::FloatRect view = GUI.GetWindowRect();

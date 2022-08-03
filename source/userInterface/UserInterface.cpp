@@ -257,10 +257,7 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
 
 void UserInterface::DeinitializeWindow()
 {
-    PopID();
-
-    Wnd->CmdBufferEnd = Cmds.End();
-    Wnd = 0;
+    assert(0);
 }
 
 Window* UserInterface::FindOrCreateWindow(const char* name, sf::FloatRect bb, sf::Keyboard::Key hotkey, int32_t style)
@@ -440,7 +437,11 @@ void UserInterface::EndWindow() {
     }
 
     Cmds.PopClipRect();
-    DeinitializeWindow();
+    
+    PopID();
+
+    Wnd->CmdBufferEnd = Cmds.End();
+    Wnd = 0;
 }
 
 int32_t UserInterface::BeginTooltip()
@@ -1062,7 +1063,10 @@ Rect UserInterface::GetItemPosition(Rect r) {
     Wnd->ContentSize.x  = fmaxf(Wnd->ContentSize.x, r.Max().x);
 
     r.SetPosition(r.GetPosition() + Rect(Wnd->ClientArea).GetPosition());
-    r.y += Wnd->TitlebarHeight;
+    if (!(Wnd->Flags & WindowStyle::NoTitlebar))
+    {
+        r.y += Wnd->TitlebarHeight;
+    }
     r.SetPosition(r.GetPosition() - Wnd->ScrollOffset);
 
     if(Wnd->ViewStackIndex > 0)
@@ -1198,7 +1202,7 @@ int32_t UserInterface::_Auto_Button(const char *label)
 {
     AutoLayoutCursor* cursor = &Wnd->Cursor;
 
-    float width = 150.0f;
+    float width = 185.0f;
     float height = cursor->LineHeight;
 
     int32_t result = Button(cursor->Position.x, cursor->Position.y,

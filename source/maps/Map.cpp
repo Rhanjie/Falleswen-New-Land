@@ -44,7 +44,7 @@ void Map::updateSeasons(SeasonType currentSeason) {
 
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
-    if (Debug::Begin("Map::update()"))
+    if (Debug::Begin("Tiles"))
     {
         Debug::BeginLine();
         Debug::Text("Tile Types: ");

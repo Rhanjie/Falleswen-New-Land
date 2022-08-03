@@ -14,7 +14,7 @@ void SeasonsManager::update() {
 	Debug::Print("SeasonsManager::clock=%f\n", (float)clock);
 
 	static bool StopTime = 0;
-	if (Debug::Begin("SeasonsManager::update()"))
+	if (Debug::Begin("Seasons"))
 	{
 		{
 			Debug::BeginLine();
