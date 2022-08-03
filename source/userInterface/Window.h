@@ -9,7 +9,7 @@ namespace Interface {
             Resizable         = 1 << 3,
             NoTitlebar        = 1 << 4,
             Scrollbar         = 1 << 5,
-            MinimizeButton    = 1 << 7,
+            TitleBarButtons    = 1 << 7,
             HideOnCreation    = 1 << 8,
             DebugWindow       = 1 << 9
         };
@@ -69,10 +69,12 @@ namespace Interface {
         int32_t ViewStackIndex;
         View ViewStack[ViewStackSize];
 
+        void SetSize(sf::Vector2f size);
         sf::FloatRect GetTitleBarRect();
         sf::Vector2f GetPosition();
         void SetPosition(sf::Vector2f position);
         sf::FloatRect GetFullBounds();
         sf::FloatRect ClientToScreen(sf::FloatRect position);
+        sf::FloatRect GetResizeHandleBounds(void);
     };
 }

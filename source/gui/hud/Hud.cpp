@@ -44,6 +44,8 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
         "RecruitButton", &Hud::RecruitButton);
 
     Debug::InitializeDebugContext(GUI);
+
+    GUI.ResizeHandleTexture = &ResourceManager::getInstance().getTexture("resize_handle");
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -247,7 +249,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
-        HUDModalWindow | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
+        HUDModalWindow | Scrollbar | Resizable | TitleBarButtons, sf::Keyboard::R))
     {
         std::map<std::string, ResearchElement>& elements = researchTree.getElements();
         for (auto it = elements.begin(); it != elements.end(); it++)
@@ -267,7 +269,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f),
-        HUDModalWindow | MinimizeButton | Resizable, sf::Keyboard::Tilde))
+        HUDModalWindow | TitleBarButtons | Resizable, sf::Keyboard::Tilde))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -312,7 +314,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     sf::FloatRect rect = sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f);
-    if (GUI.BeginWindow("TERMINAL", rect, HUDModalWindow | MinimizeButton, sf::Keyboard::T)) {
+    if (GUI.BeginWindow("TERMINAL", rect, HUDModalWindow | TitleBarButtons, sf::Keyboard::T)) {
         static char TerminalLines[64][64];
         static int32_t LineCount = 0;
 
