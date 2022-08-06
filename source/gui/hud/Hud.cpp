@@ -100,7 +100,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
 
     static constexpr int32_t HUDModalWindow = Modal | HideOnCreation;
 
-    if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f), Interface::WindowStyle::NoTitlebar, sf::Keyboard::M))
+    if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f), Interface::WindowStyle::HideTitleBar, sf::Keyboard::M))
     {
         isMapHovered = GUI.GetWindowRect().contains(mousePosition);
         GUI.AutoImage(minimap.getSprite().getTexture(), sf::Color::White, minimap.getSprite().getTextureRect());
@@ -108,7 +108,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("ToolBar", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
-        Interface::WindowStyle::NoTitlebar))
+        Interface::WindowStyle::HideTitleBar))
     {
         GUI.Image(sf::FloatRect(sf::Vector2f(), GUI.GetWindowSize()),
             0, sf::Color(20, 20, 20));
@@ -127,7 +127,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
             index++)
         {
             Window* window = It.windows + index;
-            if ((window->Flags & DebugWindow))
+            if ((window->Flags & Debug))
             {
                 char button_label[256] = "";
                 sprintf(button_label, "%s (F%i)", window->Name, (hotkey_index + 1));
@@ -150,7 +150,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
 
     // TODO A way to set the size of an automatic layout element.
     if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 20.0f, windowSize.x, 20.0f),
-        Interface::WindowStyle::NoTitlebar))
+        Interface::WindowStyle::HideTitleBar))
     {
         float buttonWidth = 150.0f;
         float buttonHeight = 16.0f;
@@ -196,7 +196,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f),
-        Scrollbar | NoTitlebar, sf::Keyboard::B))
+        Scrollable | HideTitleBar, sf::Keyboard::B))
     {
         for (auto item : unlocked_items)
         {
@@ -227,7 +227,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
 
     {
         float height = 120.0f;
-        if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(408.0f, windowSize.y - (height + 5.0f), 400.0f, height), NoTitlebar))
+        if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(408.0f, windowSize.y - (height + 5.0f), 400.0f, height), HideTitleBar))
         {
             GUI.TextFontSize(5.0f, 5.0f, target->getName().c_str(), 16);
 
@@ -290,7 +290,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
-        HUDModalWindow | Scrollbar | Resizable | TitleBarButtons, sf::Keyboard::R))
+        HUDModalWindow | Scrollable | Resizable | TitleBarButtons, sf::Keyboard::R))
     {
         std::map<std::string, ResearchElement>& elements = researchTree.getElements();
         for (auto it = elements.begin(); it != elements.end(); it++)
@@ -309,8 +309,8 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f),
-        HUDModalWindow | TitleBarButtons | Resizable, sf::Keyboard::Tilde))
+    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 245.0f, 200.0f),
+        HUDModalWindow | TitleBarButtons | Resizable | Scrollable, sf::Keyboard::Tilde))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -439,7 +439,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("Debug-Output-Stream", sf::FloatRect(0.0f, 0.0f, windowSize.x, windowSize.y),
-        Transparent | NoTitlebar | HideOnCreation, sf::Keyboard::Tab))
+        Transparent | HideTitleBar | HideOnCreation, sf::Keyboard::Tab))
     {
         sf::FloatRect R = GUI.GetWindowRect();
         GUI.Image(R, 0, sf::Color(0, 0, 0, 150));

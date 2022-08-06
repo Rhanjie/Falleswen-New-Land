@@ -211,7 +211,7 @@ void StageMenu::drawMenu(GameManager &gameManager) {
     );
 
     sf::FloatRect windowRect = sf::FloatRect(centerPosition.x, centerPosition.y + 100, menuSize.x, menuSize.y);
-    if (GUI.BeginWindow("Falleswen - New Land", windowRect, Interface::WindowStyle::NoTitlebar)) {
+    if (GUI.BeginWindow("Falleswen - New Land", windowRect, Interface::WindowStyle::HideTitleBar)) {
         static int32_t menu = 0;
         if (menu == 0) {
             const int32_t size_count = 4;

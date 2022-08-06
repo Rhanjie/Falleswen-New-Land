@@ -59,6 +59,8 @@ namespace Interface {
 
         //
         Hash Focus;
+        int32_t Active;
+
         CommandBuffer Cmds;
         CommandBuffer FrontBuffer;
 
@@ -90,6 +92,7 @@ namespace Interface {
         int32_t HoveredWindowID;
         int32_t Hovered;
         int32_t LastFrameHovered;
+
         int32_t LastHash;
 
         int32_t FindHoveredWindowID();
@@ -100,7 +103,7 @@ namespace Interface {
         Window *FindWindow(const char *name);
         Window* FindOrCreateWindow(const char* name, sf::FloatRect bb, sf::Keyboard::Key hotkey, int32_t style);
 
-        void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered = 0, int32_t *pressed = 0, int32_t *released = 0);
+        int32_t ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered = 0, int32_t *pressed = 0, int32_t *released = 0);
 
         Rect GetItemPosition(Rect r);
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
@@ -110,9 +113,13 @@ namespace Interface {
         void ValidateCaretPosition();
         void RemoveChars(char *buffer, int32_t length);
 
-        int32_t PushTitleBarButton(const char *label, float *x, float width);
+        int32_t RenderTitleBarButton(const char *label, float *x, float width);
+
         void RenderTitleBar(sf::Color color);
+        void RenderForeground(void);
+
         void UpdateFocus(void);
+        
     public:
         sf::Keyboard::Key PressedKey;
         const sf::Texture* ResizeHandleTexture;
@@ -205,6 +212,7 @@ namespace Interface {
         int32_t InputFieldC(float x, float y, float width, float height, const char *name, size_t length, char *buffer, int32_t flags = 0);
         void ProgressBar(float x, float y, float width, float height, float t, sf::Color color = sf::Color::Green);
         void Checkbox(const char *text, float x, float y, float width, int32_t* value);
+        void SliderVF32(const char* name, float x, float y, float width, float height, float* value);
 
         char EditFieldBuffer[512];
 

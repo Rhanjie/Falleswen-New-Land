@@ -7,11 +7,11 @@ namespace Interface {
             Modal             = 1 << 1,
             Transparent       = 1 << 2,
             Resizable         = 1 << 3,
-            NoTitlebar        = 1 << 4,
-            Scrollbar         = 1 << 5,
+            HideTitleBar        = 1 << 4,
+            Scrollable         = 1 << 5,
             TitleBarButtons    = 1 << 7,
             HideOnCreation    = 1 << 8,
-            DebugWindow       = 1 << 9
+            DebugFlag       = 1 << 9
         };
     }
 

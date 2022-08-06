@@ -54,7 +54,7 @@ int32_t Debug::Begin(const char *name)
 	DEFINE_LOCAL_CONTEXT;
 	int32_t result = context->UI->BeginWindow(name, sf::FloatRect(325.0f, 55.0f, 450.0f, 250.0f),
 		Interface::WindowStyle::Modal | Interface::WindowStyle::TitleBarButtons | Interface::WindowStyle::Resizable |
-		Interface::WindowStyle::DebugWindow | Interface::WindowStyle::HideOnCreation);
+		Interface::WindowStyle::Debug | Interface::WindowStyle::HideOnCreation | Interface::WindowStyle::Scrollable);
 	return result;
 }
 
