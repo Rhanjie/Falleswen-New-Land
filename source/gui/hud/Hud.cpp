@@ -127,7 +127,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
             index++)
         {
             Window* window = It.windows + index;
-            if ((window->Flags & Debug))
+            if ((window->Flags & DebugFlag))
             {
                 char button_label[256] = "";
                 sprintf(button_label, "%s (F%i)", window->Name, (hotkey_index + 1));

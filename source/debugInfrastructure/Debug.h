@@ -40,8 +40,13 @@ namespace Debug
 	void CheckBox(const char* label, bool* value);
 	void Text(const char* format, ...);
 	void ScrollBarH(const char* label, float* value);
+	void InputField(const char* label, std::string& buffer);
+
+	void I32(int32_t* value, const char *label);
 
 		// LAYOUT
 		void BeginLine(void);
 		void EndLine(void);
+		//
+	//
 }

@@ -54,7 +54,7 @@ int32_t Debug::Begin(const char *name)
 	DEFINE_LOCAL_CONTEXT;
 	int32_t result = context->UI->BeginWindow(name, sf::FloatRect(325.0f, 55.0f, 450.0f, 250.0f),
 		Interface::WindowStyle::Modal | Interface::WindowStyle::TitleBarButtons | Interface::WindowStyle::Resizable |
-		Interface::WindowStyle::Debug | Interface::WindowStyle::HideOnCreation | Interface::WindowStyle::Scrollable);
+		Interface::WindowStyle::DebugFlag | Interface::WindowStyle::HideOnCreation | Interface::WindowStyle::Scrollable);
 	return result;
 }
 
@@ -88,6 +88,18 @@ void Debug::ScrollBarH(const char* label, float* value)
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->UI->_Auto_ScrollBarH(label, value);
+}
+
+void Debug::InputField(const char* label, std::string& buffer)
+{
+	DEFINE_LOCAL_CONTEXT;
+	context->UI->_Auto_InputField(buffer, label);
+}
+
+void Debug::I32(int32_t* value, const char* label)
+{
+	DEFINE_LOCAL_CONTEXT;
+	context->UI->_Auto_ValueI32(value, label);
 }
 
 void Debug::BeginLine(void)

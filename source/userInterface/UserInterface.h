@@ -106,6 +106,9 @@ namespace Interface {
         int32_t ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered = 0, int32_t *pressed = 0, int32_t *released = 0);
 
         Rect GetItemPosition(Rect r);
+
+        sf::FloatRect Position(float x, float y, float width, float height);
+
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
         void DeinitializeWindow();
@@ -242,13 +245,15 @@ namespace Interface {
             void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
             int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
             int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
-
+            
         // 
 
         int32_t _Auto_Button(const char *label);
         void _Auto_Text(const char* label);
         void _Auto_Check_Box(const char* label, bool* value);
         void _Auto_ScrollBarH(const char* lable, float* value);
+        int32_t _Auto_InputField(std::string& buffer, const char *label);
+        int32_t _Auto_ValueI32(int32_t* value, const char* label);
 
         void BeginLine(void);
         void EndLine(void);

@@ -52,6 +52,17 @@ void SeasonsManager::update() {
 			Debug::EndLine();
 		}
 
+		static int32_t A = 4, B = 55, C = 33, D = 234;
+		Debug::BeginLine();
+		Debug::I32(&A, "A");
+		Debug::I32(&B, "B");
+		Debug::I32(&C, "C");
+		Debug::I32(&D, "D");
+		Debug::EndLine();
+
+		static std::string TextBuffer = "Hello, World!";
+		//Debug::InputField("TextBuffer", TextBuffer);
+
 		Debug::End();
 	}
 
