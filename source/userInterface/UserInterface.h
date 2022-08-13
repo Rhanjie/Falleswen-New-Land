@@ -2,6 +2,7 @@
 #include "Renderer.h"
 #include "Window.h"
 #include "Rect.h"
+#include "TextField.h"
 
 #include "sol.hpp"
 
@@ -48,9 +49,8 @@ namespace Interface {
         sf::Vector2f TargetSize;
 
         // TEXT BOX
-        int32_t Caret;
-        int32_t CaretEnd;
-        Hash ActiveEditBox;
+        TextEditorCursor InputFieldCursor;
+        Hash ActiveInputField;
 
         // COMBO BOX
         Hash ActiveComboBox;

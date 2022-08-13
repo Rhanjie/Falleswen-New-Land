@@ -727,6 +727,8 @@ void UserInterface::ValidateCaretPosition()
 
 void UserInterface::RemoveChars(char *buffer, int32_t length)
 {
+    assert(0);
+#if 0
     int32_t min = std::min<int32_t>(Caret, CaretEnd);
     int32_t max = std::max<int32_t>(Caret, CaretEnd);
 
@@ -741,6 +743,7 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     }
 #endif
     CaretEnd = Caret = min;
+#endif
 }
 
 void UserInterface::ProgressBar(float x, float y, float width, float height, float t, sf::Color color)
@@ -798,7 +801,7 @@ void UserInterface::ValueI32(float x, float y, float width, float height, int32_
     static std::string EditBuffer;
 
     Hash ID = GetHash(name);
-    if (ActiveEditBox != ID)
+    if (ActiveInputField != ID)
     {
         char label[256] = "";
         sprintf(label, "%s=%i", name, *value);
@@ -812,17 +815,17 @@ void UserInterface::ValueI32(float x, float y, float width, float height, int32_
         {
             if (Button(x, y, width, height, label, 0))
             {
-                ActiveEditBox = ID;
+                ActiveInputField = ID;
                 
                 //sprintf(label, "%i", *value);
                 //EditBuffer = label;
                 EditBuffer.clear();
-                Caret = CaretEnd = EditBuffer.length();
+                InputFieldCursor.At = InputFieldCursor.End = EditBuffer.length();
             }
         }
     }
 
-    if(ActiveEditBox == ID)
+    if(ActiveInputField == ID)
     {
         if (InputField(x, y, width, height, name, EditBuffer))
         {
@@ -850,188 +853,45 @@ sf::FloatRect UserInterface::Position(float x, float y, float width, float heigh
     return result;
 }
 
-enum TextEditorFlags
-{
-    InputType_ASCII,
-    //InputType_Unicode,
-    InputType_Integer,
-    InputType_Float,
-};
-
-class TextEditor
-{
-public:
-    const sf::Font* Font;
-    int32_t FontSize;
-    sf::FloatRect Bounds;
-
-    std::string* Buffer;
-
-    int32_t* At;
-    int32_t* End;
-    
-    TextEditorFlags InputFlags;
-
-    sf::FloatRect ComputeCursorBounds(void);
-
-    sf::Vector2f GetTextPosition(void);
-    sf::Vector2f GetPosition(void);
-    
-    void ValidateCursor(void);
-
-    sf::Vector2f FindScreenPosition(int32_t index);
-    void Move(int32_t offset);
-
-    void Set(int32_t index);
-    void Pick(sf::Vector2f P);
-
-    void Push(uint32_t codepoint);
-    void DispatchKeyEvent(sf::Keyboard::Key key);
-};
-
-sf::Vector2f TextEditor::FindScreenPosition(int32_t at)
-{
-    sf::Vector2f result = GetTextPosition();
-    for (int32_t index = 0;
-        index < Buffer->size() && index < at;
-        index++)
-    {
-        sf::Glyph glyph = Font->getGlyph(Buffer->at(index), FontSize, false);
-        result.x += glyph.advance;
-    }
-    return result;
-}
-
-void TextEditor::ValidateCursor(void)
-{
-    const int32_t max = (int32_t)Buffer->length();
-    *At  = std::clamp(*At,  0, max);
-    *End = std::clamp(*End, 0, max);
-}
-
-void TextEditor::Move(int32_t offset)
-{
-    Set(*At + offset);
-}
-
-void TextEditor::Set(int32_t index)
-{
-    *At = *End = index;
-    ValidateCursor();
-}
-
-sf::Vector2f TextEditor::GetTextPosition(void)
-{
-    sf::Vector2f result = GetPosition();
-    return result;
-}
-
-sf::Vector2f TextEditor::GetPosition(void)
-{
-    sf::Vector2f result = { Bounds.left, Bounds.top };
-    return result;
-}
-
-sf::FloatRect TextEditor::ComputeCursorBounds(void)
-{
-    sf::FloatRect result;
-    if (*At == *End)
-    {
-        sf::Vector2f P = FindScreenPosition(*At);
-        result = sf::FloatRect(P.x, P.y, 1.0f, Bounds.height);
-    }
-    else
-    {
-        int32_t min = std::min(*At, *End);
-        sf::Vector2f A = FindScreenPosition(min);
-
-        int32_t max = std::max(*At, *End);
-        sf::Vector2f B = FindScreenPosition(max);
-        
-        result = sf::FloatRect(A.x, A.y,
-            B.x - A.x, Bounds.height);
-    }
-    return result;
-}
-
-void TextEditor::DispatchKeyEvent(sf::Keyboard::Key key)
-{
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
-    {
-        switch (key)
-        {
-        case sf::Keyboard::Right:
-        {
-            (*End)++;
-            ValidateCursor();
-        } break;
-        case sf::Keyboard::Left:
-        {
-            (*End)--;
-            ValidateCursor();
-        } break;
-        }
-    }
-    else
-    {
-        switch (key)
-        {
-        case sf::Keyboard::Right:
-        {
-            Move(+1);
-        } break;
-        case sf::Keyboard::Left:
-        {
-            Move(-1);
-        } break;
-        }
-    }
-}
-
-void TextEditor::Push(uint32_t codepoint)
-{
-    if (isalnum(codepoint)) // Backspace
-    {
-        Buffer->insert(Buffer->begin() + *At, (char)codepoint);
-        Move(+1);
-    }
-    else
-    if (codepoint == 8)
-    {
-        Move(-1);
-        Buffer->erase(Buffer->begin() + *At);
-    }
-}
-
 int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, std::string& buffer)
 {
     int32_t result = 0;
 
-    TextEditor Editor = {};
-    Editor.Bounds = Position(x, y, width, height);
-    Editor.Buffer = &buffer;
-    Editor.FontSize = 13;
-    Editor.Font = Font;
-    Editor.End = &CaretEnd;
-    Editor.At = &Caret;
-    
     Hash ID = GetHash(name);
-
-    sf::Color color = sf::Color::Black;
-    if (ActiveEditBox != ID)
+    TextEditor Editor = CreateTextEditor(&InputFieldCursor, Position(x, y, width, height),
+        &buffer, Font, 13, InputType_ASCII);
+    
+    //
+    if (ActiveInputField != ID)
     {
         if (ButtonBehaviour(ID, Editor.Bounds))
         {
             if (Focus == ID)
             {
-                ActiveEditBox = ID;
+                ActiveInputField = ID;
+                Focus = NULL;
             }
         }
     }
+    else
+    {
+        if (MouseButtonPressed[0])
+        {
+            if ((!Editor.Bounds.contains(CursorPosition)))
+            {
+                ActiveInputField = NULL;
+            }
+        }
+    }
+    //
 
-    if (ActiveEditBox == ID)
+    sf::Color color = sf::Color::Black;
+    int32_t RenderCursor = 0;
+    if (ActiveInputField == ID)
     {
         color = sf::Color::Blue;
+        RenderCursor = true;
+
         if (CharCount > 0) // if (TextEntered())
         {
             for (int32_t index = 0; index < CharCount; index++)
@@ -1045,7 +905,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
         {
             if (PressedKey == sf::Keyboard::Enter)
             {
-                ActiveEditBox = NULL;
+                ActiveInputField = NULL;
                 result = true;
             }
             else
@@ -1055,29 +915,36 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
         }
     }
 
+    //
     Cmds.AddQuad(Editor.Bounds, color, 0);
 
-    static sf::Clock Clock;
-    if (*Editor.At == *Editor.End)
+    if (RenderCursor)
     {
-        if (((fmodf(Clock.getElapsedTime().asSeconds(), 1.0f)) >= 0.5f))
+        Editor.ValidateCursorPosition();
+        if (InputFieldCursor.At == InputFieldCursor.End)
         {
-            Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Black, 0);
+            static sf::Clock Clock;
+            if (((fmodf(Clock.getElapsedTime().asSeconds(), 1.0f)) >= 0.5f))
+            {
+                Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Black, 0);
+            }
         }
-    }
-    else
-    {
-        Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Magenta, 0);
+        else
+        {
+            Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Magenta, 0);
+        }
     }
 
     Cmds.AddText(&buffer[0], Editor.GetTextPosition(),
         sf::Color::White, Editor.FontSize, Font);
+    //
 
     return result;
 }
 
 int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer, int32_t flags)
 {
+#if 0
     // TODO unicode
     int32_t result = 0;
 
@@ -1091,7 +958,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
 
     sf::Color color = sf::Color(64, 64, 64);
     Hash hash = GetHash(name);
-    if (ActiveEditBox == hash)
+    if (ActiveInputField == hash)
     {
         color = sf::Color(100, 100, 100);
         if (MouseButtonPressed[0])
@@ -1102,7 +969,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
             }
             else
             {
-                ActiveEditBox = 0;
+                ActiveInputField = 0;
             }
         }
 
@@ -1201,7 +1068,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
         //TODO CanBeHovered()
         if (HoveredWindowID == Wnd->ID && MouseButtonPressed[0] && position.contains(CursorPosition))
         {
-            ActiveEditBox = hash;
+            ActiveInputField = hash;
             Caret = CaretEnd = PickCaret(Font, char_size, buffer, length, cursor_rel);
         }
     }
@@ -1210,7 +1077,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
     Cmds.PushClipRect(position);
     
     // Caret
-    if(ActiveEditBox == hash)
+    if(ActiveInputField == hash)
     {
         // TODO
         
@@ -1250,6 +1117,10 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
     Cmds.PopClipRect();
 
     return result;
+#else
+int32_t result = 0;
+return result;
+#endif
 }
 
 static sf::FloatRect ShrinkRect(sf::FloatRect rect, float amount)
@@ -1378,7 +1249,7 @@ int32_t UserInterface::ShouldDiscardMouseInput() {
 
 int32_t UserInterface::ShouldDiscardTextInput()
 {
-    int32_t result = ActiveEditBox != 0;
+    int32_t result = ActiveInputField != 0;
     return result;
 }
 
