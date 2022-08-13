@@ -870,16 +870,7 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
             {
                 ActiveInputField = ID;
                 Focus = NULL;
-            }
-        }
-    }
-    else
-    {
-        if (MouseButtonPressed[0])
-        {
-            if ((!Editor.Bounds.contains(CursorPosition)))
-            {
-                ActiveInputField = NULL;
+                Editor.Set(CursorPosition);
             }
         }
     }
@@ -891,6 +882,26 @@ int32_t UserInterface::InputField(float x, float y, float width, float height, c
     {
         color = sf::Color::Blue;
         RenderCursor = true;
+
+        if (MouseButtonPressed[0])
+        {
+            if (!(Editor.Bounds.contains(CursorPosition)))
+            {
+                ActiveInputField = NULL;
+            }
+            else
+            {
+                Editor.Set(CursorPosition);
+            }
+        }
+
+        if (MouseButtonDown[0])
+        {
+            if ((Editor.Bounds.contains(CursorPosition)))
+            {
+                Editor.Cur->End = Editor.Pick(CursorPosition);
+            }
+        }
 
         if (CharCount > 0) // if (TextEntered())
         {
@@ -1394,7 +1405,7 @@ void AutoLayoutCursor::Advance(float x, float y)
     {
     case AutoLayoutMode_Vertical:
     {
-        Position.y += y;
+        Position.y += y + 2.0F;
     } break;
     case AutoLayoutMode_Horizontal:
     {
@@ -1490,6 +1501,6 @@ void UserInterface::EndLine(void)
     AutoLayoutCursor* cursor = &Wnd->Cursor;
     assert(cursor->Mode == AutoLayoutMode_Horizontal);
     cursor->Mode = AutoLayoutMode_Vertical;
-    cursor->Position.y += cursor->LineHeight;
+    cursor->Position.y += cursor->LineHeight + 2.0F;
     cursor->Position.x = 0.0f;
 }

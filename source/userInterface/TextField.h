@@ -39,7 +39,8 @@ public:
 
     void ValidateCursorPosition(void);
     void Set(int32_t index);
-    void Pick(sf::Vector2f P);
+    void Set(sf::Vector2f P);
+    int32_t Pick(sf::Vector2f P);
 
     void Push(uint32_t codepoint);
     void DispatchKeyEvent(sf::Keyboard::Key key);

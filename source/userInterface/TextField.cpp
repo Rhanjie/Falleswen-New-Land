@@ -135,3 +135,43 @@ TextEditor CreateTextEditor(TextEditorCursor* cursor, sf::FloatRect bb, std::str
     result.InputFlags = input_type;
     return result;
 }
+
+int32_t TextEditor::Pick(sf::Vector2f P)
+{
+    int32_t result = -1;
+    
+    P.x -= Bounds.left;
+
+    float x = 0.0f;
+    auto* at = Buffer->data();
+    while (*at)
+    {
+        auto codepoint = *at++;
+        sf::Glyph glyph = Font->getGlyph((sf::Uint32)codepoint,
+            FontSize, false);
+        if (P.x < x + glyph.bounds.width)
+        {
+            if (P.x - x > glyph.bounds.width / 2.0f)
+            {
+                result++;
+            }
+            break;
+        }
+        x += glyph.advance;
+        result++;
+    }
+    if (*at == NULL)
+    {
+        result++;
+    }
+    return result;
+}
+
+void TextEditor::Set(sf::Vector2f P)
+{
+    int32_t index = Pick(P);
+    if (index >= 0)
+    {
+        Set(index);
+    }
+}

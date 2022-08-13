@@ -60,8 +60,16 @@ void SeasonsManager::update() {
 		Debug::I32(&D, "D");
 		Debug::EndLine();
 
+		Debug::BeginLine();
 		static std::string TextBuffer = "Hello, World!";
-		Debug::InputField("TextBuffer", TextBuffer);
+		Debug::InputField("ABC", TextBuffer);
+
+		static std::string TextBuffer2 = "TextBuffer2";
+		Debug::InputField("TextBuffer2", TextBuffer2);
+		Debug::EndLine();
+
+		static std::string TextBuffer3 = "TextBuffer3";
+		Debug::InputField("DEF", TextBuffer3);
 
 		Debug::End();
 	}
