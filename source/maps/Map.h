@@ -99,9 +99,10 @@ public:
 
     void FlattenTerrain(sf::Vector2i at, int32_t range);
     int32_t DEBUG_DisableFogOfWar = false;
+
+    void UpdateObjectPositions(MapTile* tile, float oldHeight);
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
-    void UpdateObjectPositions(MapTile* tile, float oldHeight);
 
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;

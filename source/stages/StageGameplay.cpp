@@ -153,6 +153,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    Debug::CursorPosition = fixedMousePosition;
     centerTilePosition = Camera::getMapPosition(cameraCenter);
 
     // Fog

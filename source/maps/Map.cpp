@@ -3,6 +3,7 @@
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
 #include "../debugInfrastructure/Debug.h"
+#include "../utilities/TileIterator.h"
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
@@ -42,19 +43,312 @@ void Map::updateSeasons(SeasonType currentSeason) {
     }
 }
 
+struct TileFillNode
+{
+    sf::Vector2i Position;
+    int32_t Traversed;
+    float PrevHeight;
+};
+
+struct TileFillOp
+{
+    std::map<int32_t, TileFillNode>Nodes;
+    std::vector<TileFillNode>Queue;
+    sf::Vector2i Origin;
+
+    float TargetHeight;
+    float Radius;
+
+    int32_t MinStepHeight = 15;
+    int32_t MaxStepHeight = 20;
+    bool RandomizeStepHeight = true;
+
+    bool EnableStepByStepDebugging = false;
+
+    void Flood(int32_t X, int32_t Y, Map *map, std::vector<TileFillNode>* nodes, TileFillNode *parent);
+};
+
+static void UpdateTileHeight(Map* map, MapTile* tile, float height)
+{
+    if (tile)
+    {
+        tile->setHeight(height);
+        map->UpdateObjectPositions(tile, height);
+    }
+}
+
+void TileFillOp::Flood(int32_t X, int32_t Y, Map *map, std::vector<TileFillNode>*Out, TileFillNode *parent)
+{
+    const sf::Vector2i position(X, Y);
+    TileFillNode& node = Nodes[map->getIndexFromMapCoords(position)];
+    if (!node.Traversed)
+    {
+        node.Traversed = true;
+        node.Position = position;
+
+        MapTile* tile = map->GetTile(node.Position);
+        if (tile)
+        {
+            float distance = Distance((sf::Vector2f)Origin, (sf::Vector2f)position);
+
+            node.PrevHeight = tile->getHeight();
+#if 1
+            if (distance < Radius)
+            {
+                MapTile* tile = map->GetTile(node.Position);
+                if (tile)
+                {
+                    UpdateTileHeight(map, tile, TargetHeight);
+                    Out->push_back(node);
+                }
+            }
+            else
+            {
+                MapTile* parent_tile = map->GetTile(parent->Position);
+
+                float diff = tile->getHeight() - parent_tile->getHeight();
+                float sign = diff >= 0.0f ? 1.0f : -1.0f;
+
+                if (fabsf(diff) > (float)MaxStepHeight)
+                {
+                    int32_t step = MinStepHeight;
+                    if (RandomizeStepHeight)
+                    {
+                        step = randInt(MinStepHeight, MaxStepHeight);
+                    }
+
+                    float new_height = parent_tile->getHeight() + ((float)step * sign);
+                    UpdateTileHeight(map, tile, new_height);
+                    Out->push_back(node);
+                }
+            }
+#endif
+        }
+    }
+}
+
+static void SetTileColor(Map* map, sf::Vector2i position, sf::Color color = sf::Color(0, 255, 0, 150))
+{
+    MapTile* tile = map->GetTile(position);
+    if (tile)
+    {
+        sf::Sprite* sprite = &tile->DebugTempSprite;
+        sprite->setTexture(ResourceManager::getInstance().getTexture("empty_tile"));
+        sprite->setColor(color);
+    }
+}
+
+static void Advance(TileFillOp& OP, Map *map)
+{
+    auto& queue = OP.Queue;
+
+    std::vector<TileFillNode>Out;
+    for (int32_t index = 0; index < queue.size(); index++)
+    {
+        TileFillNode* node = queue.data() + index;
+        OP.Flood(node->Position.x + 1, node->Position.y, map, &Out, node);
+        OP.Flood(node->Position.x - 1, node->Position.y, map, &Out, node);
+        OP.Flood(node->Position.x, node->Position.y + 1, map, &Out, node);
+        OP.Flood(node->Position.x, node->Position.y - 1, map, &Out, node);
+        OP.Flood(node->Position.x + 1, node->Position.y + 1, map, &Out, node);
+        OP.Flood(node->Position.x - 1, node->Position.y + 1, map, &Out, node);
+        OP.Flood(node->Position.x + 1, node->Position.y - 1, map, &Out, node);
+        OP.Flood(node->Position.x - 1, node->Position.y - 1, map, &Out, node);
+    }
+
+    queue.clear();
+    queue.insert(queue.end(), Out.begin(), Out.end());
+    for (int32_t index = 0; index < Out.size(); index++)
+    {
+        queue.push_back(*(Out.data() + index));
+    }
+}
+
+static void ChangeTerrainHeight(TileFillOp &OP, Map* map, float height, float radius, sf::Vector2i at)
+{
+    OP.Radius = radius;
+    OP.Origin = at;
+    
+    MapTile* tile = map->GetTile(OP.Origin);
+    if (tile)
+    {
+        OP.TargetHeight = height;
+        OP.Nodes.clear();
+        OP.Queue.clear();
+
+        auto& node = OP.Queue.emplace_back(OP.Nodes[map->getIndexFromMapCoords(at)]);
+        node.Traversed = true;
+        node.Position = OP.Origin;
+
+        if (!OP.EnableStepByStepDebugging)
+        {
+            while (OP.Queue.size() > 0)
+            {
+                Advance(OP, map);
+            }
+        }
+    }
+}
+
+static float GetTileHeight(Map* map, sf::Vector2i P)
+{
+    float result = 0.0f;
+    MapTile* tile = map->GetTile(P);
+    if (tile)
+    {
+        result = tile->getHeight();
+    }
+    return result;
+}
+
+sf::Vector2i PickTile(Map *map, sf::Vector2f at)
+{
+    sf::Vector2i result;
+
+    MapTile* tile = map->getTile(at, Map::WHOLE);
+    if (tile)
+    {
+        result = map->getMapCoordsFromIndex(tile->getIndex());
+    }
+
+    return result;
+}
+
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
-    if (Debug::Begin("Tiles"))
+    static TileFillOp TileFillOP;
+
+    static bool PickCursor = false;
+    static bool ShowRadius = true;
+    static bool DrawNodes = true;
+    if (Debug::Begin("Terrain Topology"))
     {
+        static int32_t X = 25, Y = 25;
+        static int32_t Radius = 10;
+        static int32_t StepHeight = 1;
+        static bool DisableFOW = true;
+
         Debug::BeginLine();
-        Debug::Text("Tile Types: ");
-        for (auto& It : TileTypeTable)
+        Debug::CheckBox("Step By Step Debugging", &TileFillOP.EnableStepByStepDebugging);
+        if (TileFillOP.EnableStepByStepDebugging)
         {
-            Debug::Text(It.first.c_str());
+            if (Debug::Button("Do Step"))
+            {
+                Advance(TileFillOP, this);
+            }
         }
         Debug::EndLine();
+
+        Debug::CheckBox("Render Traversed Nodes", &DrawNodes);
+        Debug::CheckBox("Show Radius", &ShowRadius);
+        Debug::CheckBox("Disable Fog of War", &DisableFOW);    
+        DEBUG_DisableFogOfWar = DisableFOW;
+     
+        Debug::BeginLine();
+        Debug::Text("Cursor Location =");
+        Debug::I32(&X, "X");
+        Debug::I32(&Y, "Y");
+        if (Debug::Button("Pick"))
+        {
+            PickCursor = true;
+        }
+        if (PickCursor)
+        {
+            sf::Vector2i result = PickTile(this, Debug::CursorPosition);
+            
+            X = result.x;
+            Y = result.y;
+            if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
+            {
+                PickCursor = false;
+            }
+            SetTileColor(this, result, sf::Color::Red);
+        }
+        Debug::EndLine();
+
+        Debug::BeginLine();
+        Debug::I32(&Radius, "Radius");
+        Debug::EndLine();
+
+        Debug::BeginLine();
+        Debug::Text("Step Height = ");
+        Debug::I32(&TileFillOP.MinStepHeight, "Min");
+        Debug::I32(&TileFillOP.MaxStepHeight, "Max");
+        Debug::CheckBox("Randomize", &TileFillOP.RandomizeStepHeight);
+        Debug::EndLine();
+
+        Debug::Text("");
+        Debug::Text("Tools:");
+        Debug::BeginLine();
+        Debug::I32(&StepHeight, "Height");
+
+        sf::Vector2i CursorP = sf::Vector2i(X, Y);
+        if (Debug::Button("Lower"))
+        {
+            ChangeTerrainHeight(TileFillOP, this, GetTileHeight(this, CursorP) - (float)StepHeight, (float)Radius, CursorP);
+        }
+        if (Debug::Button("Raise"))
+        {
+            ChangeTerrainHeight(TileFillOP, this, GetTileHeight(this, CursorP) + (float)StepHeight, (float)Radius, CursorP);
+        }
+        Debug::EndLine();
+        Debug::BeginLine();
+        if (Debug::Button("Even out"))
+        {
+            ChangeTerrainHeight(TileFillOP, this, GetTileHeight(this, CursorP), (float)Radius, CursorP);
+        }
+        if (Debug::Button("Lower to the sea level"))
+        {
+            ChangeTerrainHeight(TileFillOP, this, 0.0f, (float)Radius, CursorP);
+        }
+        if (Debug::Button("Restore"))
+        {
+            for (auto& It : TileFillOP.Nodes)
+            {
+                TileFillNode* Node = &It.second;
+                MapTile* Tile = GetTile(Node->Position);
+                UpdateTileHeight(this, Tile, Node->PrevHeight);
+            }
+        }
+        Debug::EndLine();
+
         Debug::End();
+
+        if (ShowRadius)
+        {
+            for (TileIterator It(sf::Vector2i(X, Y), (int32_t)Radius, getBounds());
+                It.Valid;
+                It.Advance())
+            {
+                if (It.InsideRadius())
+                {
+                    SetTileColor(this, It.At, sf::Color(0, 0, 255, 100));
+                }
+                if (It.OnCircumference())
+                {
+                    SetTileColor(this, It.At, sf::Color::Blue);
+                }
+            }
+        }
+
+        SetTileColor(this, sf::Vector2i(X, Y));
+
+        if (DrawNodes)
+        {
+            for (auto& It : TileFillOP.Nodes)
+            {
+                TileFillNode* node = &(It.second);
+                SetTileColor(this, node->Position, sf::Color(0, 255, 0, 50));
+                //HighlightTile(this, node->Position, sf::Color(0, 0, 255, 150));
+            }
+            for (auto& It : TileFillOP.Queue)
+            {
+                SetTileColor(this, It.Position, sf::Color(0, 0, 255));
+            }
+        }
     }
+
+    
 
     hud->setStatement("");
 
@@ -133,6 +427,10 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
             }
         }
 
+        tile->DebugTempSprite.setPosition(tile->getSprite().getPosition());
+        target.draw(tile->DebugTempSprite);
+        tile->DebugTempSprite = sf::Sprite();
+
         MapObject* object = tile->getObjectOnTile();
         if (object != nullptr && object->getLowestTile() == tile && T < 1.0f /* isn't obscured by fog of war */) {
             // Render MapObject
@@ -140,13 +438,13 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
             humans_above_the_building.clear();
 
             for (auto& tile : object->getTilesUnder()) {
-                for (auto& human : tile->getHumans()){
+                for (auto& human : tile->getHumans()) {
                     sf::Image image = object->getSprite().getTexture()->copyToImage();
 
                     auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
                     auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
 
-                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
+                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
                         humans_above_the_building.emplace_back(human);
                     }
 

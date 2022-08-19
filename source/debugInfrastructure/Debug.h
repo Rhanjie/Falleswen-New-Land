@@ -3,6 +3,8 @@
 
 namespace Debug
 {
+	extern sf::Vector2f CursorPosition;
+
 	struct DebugContext
 	{
 		Interface::UserInterface* UI = 0;

@@ -619,10 +619,12 @@ BrushPosition UserInteraction::GetBrushPosition(sf::Vector2f at)
 
 void UserInteraction::RenderSpriteOnTile(MapTile* tile, const sf::Texture& texture, sf::Color color)
 {
+#if 0
     sf::Sprite* sprite = &TileSprites[tile->getIndex()];
     sprite->setTexture(texture);
     sprite->setColor(color);
     sprite->setPosition(tile->getPosition());
+#endif
 }
 
 sf::Sprite* UserInteraction::GetTileSprite(MapTile* tile)

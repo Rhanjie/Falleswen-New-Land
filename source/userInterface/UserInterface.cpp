@@ -1419,7 +1419,7 @@ int32_t UserInterface::_Auto_Button(const char *label)
 {
     AutoLayoutCursor* cursor = &Wnd->Cursor;
 
-    float width = 185.0f;
+    float width = 125.0f;
     float height = cursor->LineHeight;
 
     int32_t result = Button(cursor->Position.x, cursor->Position.y,
@@ -1482,7 +1482,7 @@ int32_t UserInterface::_Auto_ValueI32(int32_t* value, const char* label)
 {
     AutoLayoutCursor* cursor = &Wnd->Cursor;
     sf::FloatRect bb(cursor->Position,
-        sf::Vector2f(50.0f, cursor->LineHeight));
+        sf::Vector2f(85.0f, cursor->LineHeight));
     int32_t result = 0; ValueI32(bb.left, bb.top, bb.width,
         bb.height, value, label);
     cursor->Advance(bb.width, bb.height);
