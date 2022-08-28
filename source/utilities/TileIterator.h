@@ -1,5 +1,8 @@
-#pragma once
+#ifndef FALLESWEN_TILEITERATOR_H
+#define FALLESWEN_TILEITERATOR_H
+
 #include <SFML/Graphics.hpp>
+#include <climits>
 
 struct TileIterator
 {
@@ -25,3 +28,5 @@ struct TileIterator
 private:
     void ClampToBounds(sf::IntRect bounds);
 };
+
+#endif //FALLESWEN_TILEITERATOR_H

@@ -51,8 +51,6 @@ fruitpickerCamp = {
 
         local findWheat = TaskGoTo.new("Finding the ripe fruits", worker, resources, 10, false, "walk")
         findWheat:setBehaviourIfSuccess(function()
-            print(building.currentSeason)
-
             --TODO: Temporary code
             if building.currentSeason == SeasonType.AUTUMN or building.currentSeason == SeasonType.WINTER then
                 worker:changeTask("backToWork")

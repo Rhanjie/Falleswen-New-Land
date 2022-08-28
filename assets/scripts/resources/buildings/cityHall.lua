@@ -58,7 +58,7 @@ cityHall = {
     drawUi = function(building, worker, owner, userInterface, hud)
         --local size = Vector2f.new(150.0, 25.0)
 
-        hud:RecruitButton("villager", building)
+        --hud:RecruitButton("villager", building)
     end,
 
     onDestroy = function(object, owner)

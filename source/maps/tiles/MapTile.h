@@ -31,9 +31,7 @@ public:
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
             sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
 
-#if 0
     MapTile(const MapTile &mapTile);
-#endif
     ~MapTile() override;
 
     static void registerForLua();
