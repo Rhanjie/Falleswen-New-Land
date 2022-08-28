@@ -89,7 +89,7 @@ void Hud::BeginUIScope(sf::Vector2f cursorPosition)
     GUI.Begin(cursorPosition);
 }
 
-void Hud::EndUIScope(void)
+void Hud::EndUIScope()
 {
     GUI.End();
 }

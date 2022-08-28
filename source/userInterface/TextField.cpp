@@ -23,20 +23,20 @@ void TextEditor::Set(int32_t index)
     Cur->At = Cur->End = index;
 }
 
-sf::Vector2f TextEditor::GetTextPosition(void)
+sf::Vector2f TextEditor::GetTextPosition()
 {
     sf::Vector2f result = GetPosition();
     result.x += 4.0f;
     return result;
 }
 
-sf::Vector2f TextEditor::GetPosition(void)
+sf::Vector2f TextEditor::GetPosition()
 {
     sf::Vector2f result = { Bounds.left, Bounds.top };
     return result;
 }
 
-sf::FloatRect TextEditor::ComputeCursorBounds(void)
+sf::FloatRect TextEditor::ComputeCursorBounds()
 {
     const float height = Bounds.height;
 
@@ -116,7 +116,7 @@ void TextEditor::Push(uint32_t codepoint)
     }
 }
 
-void TextEditor::ValidateCursorPosition(void)
+void TextEditor::ValidateCursorPosition()
 {
     const int32_t max = (size_t)Buffer->length();
     Cur->At  = std::clamp(Cur->At,  0, max);

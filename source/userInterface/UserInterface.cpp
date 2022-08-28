@@ -350,7 +350,7 @@ void UserInterface::RenderTitleBar(sf::Color color)
     }
 }
 
-void UserInterface::UpdateFocus(void)
+void UserInterface::UpdateFocus()
 {
     if (MouseButtonPressed[0] && (HoveredWindowID == Wnd->ID))
     {
@@ -430,7 +430,7 @@ int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t s
     return result;
 }
 
-void UserInterface::RenderForeground(void)
+void UserInterface::RenderForeground()
 {
     if ((Wnd->Flags & WindowStyle::Modal) && (!Wnd->Minimized))
     {
@@ -1489,14 +1489,14 @@ int32_t UserInterface::_Auto_ValueI32(int32_t* value, const char* label)
     return result;
 }
 
-void UserInterface::BeginLine(void)
+void UserInterface::BeginLine()
 {
     AutoLayoutCursor* cursor = &Wnd->Cursor;
     assert(cursor->Mode == AutoLayoutMode_Vertical);
     cursor->Mode = AutoLayoutMode_Horizontal;
 }
 
-void UserInterface::EndLine(void)
+void UserInterface::EndLine()
 {
     AutoLayoutCursor* cursor = &Wnd->Cursor;
     assert(cursor->Mode == AutoLayoutMode_Horizontal);

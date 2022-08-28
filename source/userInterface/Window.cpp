@@ -31,7 +31,7 @@ sf::FloatRect Window::ClientToScreen(sf::FloatRect position) {
     return result;
 }
 
-sf::FloatRect Window::GetResizeHandleBounds(void)
+sf::FloatRect Window::GetResizeHandleBounds()
 {
     const sf::Vector2f HandleSize(15.0f, 15.0f);
     sf::FloatRect bb = GetFullBounds();

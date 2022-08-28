@@ -1,9 +1,9 @@
-#include "debug.h"
+#include "Debug.h"
 
 sf::Vector2f Debug::CursorPosition;
 using namespace Debug;
 static DebugContext *Context = 0;
-DebugContext* Debug::GetCurrentContext(void)
+DebugContext* Debug::GetCurrentContext()
 {
 	DebugContext* result = Context;
 	return result;
@@ -21,7 +21,7 @@ void Debug::InitializeDebugContext(Interface::UserInterface& UI)
 
 #include <inttypes.h>
 
-void Debug::BeginFrame(void)
+void Debug::BeginFrame()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->FrameCounter++;
@@ -29,7 +29,7 @@ void Debug::BeginFrame(void)
 	Debug::Print("DebugContext::FrameCounter=%lu\n", context->FrameCounter);
 }
 
-void Debug::EndFrame(void)
+void Debug::EndFrame()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->OutputStream.clear();
@@ -59,7 +59,7 @@ int32_t Debug::Begin(const char *name)
 	return result;
 }
 
-void Debug::End(void)
+void Debug::End()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->UI->EndWindow();
@@ -103,13 +103,13 @@ void Debug::I32(int32_t* value, const char* label)
 	context->UI->_Auto_ValueI32(value, label);
 }
 
-void Debug::BeginLine(void)
+void Debug::BeginLine()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->UI->BeginLine();
 }
 
-void Debug::EndLine(void)
+void Debug::EndLine()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->UI->EndLine();

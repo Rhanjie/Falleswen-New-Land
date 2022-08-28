@@ -54,7 +54,7 @@ public:
     void RequiredResources(float x, float *y, const char*resource_name, int32_t required, int32_t total);
     
     void BeginUIScope(sf::Vector2f cursorPosition);
-    void EndUIScope(void);
+    void EndUIScope();
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

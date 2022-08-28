@@ -119,9 +119,9 @@ namespace Interface {
         int32_t RenderTitleBarButton(const char *label, float *x, float width);
 
         void RenderTitleBar(sf::Color color);
-        void RenderForeground(void);
+        void RenderForeground();
 
-        void UpdateFocus(void);
+        void UpdateFocus();
         
     public:
         sf::Keyboard::Key PressedKey;
@@ -255,8 +255,8 @@ namespace Interface {
         int32_t _Auto_InputField(std::string& buffer, const char *label);
         int32_t _Auto_ValueI32(int32_t* value, const char* label);
 
-        void BeginLine(void);
-        void EndLine(void);
+        void BeginLine();
+        void EndLine();
 
         // 
 

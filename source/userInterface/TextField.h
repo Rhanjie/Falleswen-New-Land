@@ -29,15 +29,15 @@ public:
 
     TextEditorInputType InputFlags;
 
-    sf::FloatRect ComputeCursorBounds(void);
+    sf::FloatRect ComputeCursorBounds();
 
-    sf::Vector2f GetTextPosition(void);
-    sf::Vector2f GetPosition(void);
+    sf::Vector2f GetTextPosition();
+    sf::Vector2f GetPosition();
 
     sf::Vector2f FindScreenPosition(int32_t index);
     void Move(int32_t offset);
 
-    void ValidateCursorPosition(void);
+    void ValidateCursorPosition();
     void Set(int32_t index);
     void Set(sf::Vector2f P);
     int32_t Pick(sf::Vector2f P);

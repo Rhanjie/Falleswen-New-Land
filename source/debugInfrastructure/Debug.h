@@ -16,10 +16,10 @@ namespace Debug
 
 	// 1. FLOW CONTROL
 
-	DebugContext* GetCurrentContext(void);
+	DebugContext* GetCurrentContext();
 	void InitializeDebugContext(Interface::UserInterface& UI);
-	void BeginFrame(void);
-	void EndFrame(void);
+	void BeginFrame();
+	void EndFrame();
 	void Render(sf::RenderTarget& target);
 
 	// 2. DRAWING
@@ -36,7 +36,7 @@ namespace Debug
 	// 4. GUI
 
 	int32_t Begin(const char *name);
-	void End(void);
+	void End();
 
 	int32_t Button(const char* name);
 	void CheckBox(const char* label, bool* value);
@@ -47,8 +47,8 @@ namespace Debug
 	void I32(int32_t* value, const char *label);
 
 		// LAYOUT
-		void BeginLine(void);
-		void EndLine(void);
+		void BeginLine();
+		void EndLine();
 		//
 	//
 }

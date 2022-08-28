@@ -75,6 +75,6 @@ namespace Interface {
         void SetPosition(sf::Vector2f position);
         sf::FloatRect GetFullBounds();
         sf::FloatRect ClientToScreen(sf::FloatRect position);
-        sf::FloatRect GetResizeHandleBounds(void);
+        sf::FloatRect GetResizeHandleBounds();
     };
 }
