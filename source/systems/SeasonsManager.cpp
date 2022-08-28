@@ -18,7 +18,7 @@ void SeasonsManager::update() {
 		clock = 0.0f;
 	}
 
-	mapHandle->updateSeasons(currentSeason, clock.getElapsedTime().asSeconds() / (timeToChange.asSeconds() * 0.1f));
+	mapHandle->updateSeasons(currentSeason, (float) clock / (timeToChange.asSeconds() * 0.1f));
 }
 
 void SeasonsManager::changeSeason() {
