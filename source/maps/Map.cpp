@@ -28,43 +28,24 @@ void Map::updateSeasons(SeasonType currentSeason, float T) {
     for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
         MapTile* tile = getTile(i);
 
-        switch (currentSeason)
-        {
-        case SeasonType::SPRING:
-        case SeasonType::WINTER:
-        {
-            if (tile)
-            {
-                float noise = 0.0f;
-                if (!SnowDistributionMap.empty())
-                {
-                    noise = SnowDistributionMap[tile->getIndex()];
-                }
+        if (tile == nullptr)
+            continue;
 
-                float rounded_T = T;
-                if (rounded_T >= noise)
-                {
-                    tile->changeSeason(currentSeason);
-                    MapObject* object = tile->getObjectOnTile();
-                    if (object)
-                    {
-                        object->changeSeason(currentSeason);
-                    }
-                }
-            }
-        } break;
-        default:
-            if (tile == nullptr || !isObjectVisible(tile->getPosition()))
-                continue;
+        float noise = 0.0f;
+        if (!SnowDistributionMap.empty())
+        {
+            noise = SnowDistributionMap[tile->getIndex()];
+        }
 
+        float rounded_T = T;
+        if (rounded_T >= noise || tile->getType() == "water")
+        {
             tile->changeSeason(currentSeason);
-
             MapObject* object = tile->getObjectOnTile();
-
-            if (object == nullptr)
-                continue;
-
-            object->changeSeason(currentSeason);
+            if (object)
+            {
+                object->changeSeason(currentSeason);
+            }
         }
     }
 }
