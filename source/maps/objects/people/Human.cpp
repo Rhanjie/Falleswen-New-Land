@@ -246,7 +246,7 @@ std::map<std::string, std::shared_ptr<Task>>& Human::getTasks() {
     return definedTasks;
 }
 
-std::string Human::GetBuildingID(void) const
+std::string Human::GetBuildingID() const
 {
     std::string result;
     

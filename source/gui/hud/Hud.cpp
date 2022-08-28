@@ -404,7 +404,7 @@ void Hud::pushBuildMenuItem(const std::string &name, const std::string &texture_
     unlocked_items.push_back({ name, ResourceManager::getTexture(texture_name) });
 }
 
-MapBuilding *Hud::GetTarget(void)
+MapBuilding *Hud::GetTarget()
 {
     return target;
 }

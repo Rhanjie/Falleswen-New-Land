@@ -40,18 +40,18 @@ public:
     MapTile* getEntranceTile();
     PlayerData* getOwner();
 
-    int32_t IsRemoved(void);
+    int32_t IsRemoved();
 
     int getHp();
 
     virtual void Write(ByteStream* stream) const;
 
-    const std::string &GetWorkerID(void) const;
-    const std::string& GetWorkerType(void) const;
+    const std::string &GetWorkerID() const;
+    const std::string& GetWorkerType() const;
     void SetWorkerPointer(Human* worker);
 
     void QueueUnit(const char* type);
-    float GetRecruitmentCompletionPercentage(void);
+    float GetRecruitmentCompletionPercentage();
 
     std::vector<std::string>RecruitmentQueue;
     float RecruitmentStartTime = 0.0f;

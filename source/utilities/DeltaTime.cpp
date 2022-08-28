@@ -30,7 +30,7 @@ DeltaTime &DeltaTime::get() {
 }
 
 
-double DeltaTime::GetElapsedTime(void)
+double DeltaTime::GetElapsedTime()
 {
     return DeltaTime::get().Clock.getElapsedTime().asSeconds();
 }

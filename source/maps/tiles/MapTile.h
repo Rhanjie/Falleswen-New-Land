@@ -77,7 +77,7 @@ public:
     uint32_t LastTimeVisited = 0;
     MapObjectFoWState LastKnownMapObjectState = {};
 
-    int32_t CanBuild(void);
+    int32_t CanBuild();
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

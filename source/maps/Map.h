@@ -40,7 +40,7 @@ public:
 
     unsigned int getTileIndex(sf::Vector2f position);
     sf::Vector2i getTileIndex2D(sf::Vector2f position);
-    sf::IntRect getBounds(void);
+    sf::IntRect getBounds();
 
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
     MapTile* getTile(unsigned int index);
@@ -82,7 +82,7 @@ public:
     void PushTile(const std::string& type, const sf::Vector2f& position, int32_t height, float height_multiplier);
     void Write(ByteStream* stream) const;
     void Read(ByteStream* stream, Player &player);
-    void Clear(void);
+    void Clear();
 
     void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
 
@@ -91,7 +91,7 @@ public:
     void ClearFog(int32_t color = 0);
     void ClearPermanentFog(int32_t color = 0);
     void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
-    void UpdateVisibilityGrid(void);
+    void UpdateVisibilityGrid();
 
     float DimTileAlpha = 0.5f;
 
@@ -117,7 +117,7 @@ private:
     int firstIndex = 0;
     int lastIndex = 0;
 
-    void UpdateTimestamp(void);
+    void UpdateTimestamp();
     int32_t Timestamp = 0;
     static constexpr int32_t TileFadeOutFrameDuration = 50;
 

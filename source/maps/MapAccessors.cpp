@@ -44,7 +44,7 @@ sf::Vector2i Map::getTileIndex2D(sf::Vector2f position)
     return result;
 }
 
-sf::IntRect Map::getBounds(void)
+sf::IntRect Map::getBounds()
 {
     sf::IntRect result(sf::Vector2i(0, 0), getMapSize());
     return result;
@@ -778,7 +778,7 @@ void Map::PushTile(const std::string& type, const sf::Vector2f& position, int32_
     tile->setColor(color);
 }
 
-void Map::Clear(void)
+void Map::Clear()
 {
     for (auto tile : tiles)
     {
@@ -1101,7 +1101,7 @@ void Map::RevealFogPermanent(const sf::Vector2f& position, int32_t range) {
     }
 }
 
-void Map::UpdateVisibilityGrid(void)
+void Map::UpdateVisibilityGrid()
 {
     sf::Clock clock;
 

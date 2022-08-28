@@ -37,7 +37,7 @@ TileIterator::TileIterator(sf::Vector2i A, sf::Vector2i B,
     Valid = true;
 }
 
-void TileIterator::Advance(void)
+void TileIterator::Advance()
 {
     int32_t result = true;
 
@@ -53,7 +53,7 @@ void TileIterator::Advance(void)
     }
 }
 
-int32_t TileIterator::InsideRadius(void)
+int32_t TileIterator::InsideRadius()
 {
     Dist = Distance((sf::Vector2f)Center, (sf::Vector2f)At);
 
@@ -61,7 +61,7 @@ int32_t TileIterator::InsideRadius(void)
     return result;
 }
 
-int32_t TileIterator::OnCircumference(void)
+int32_t TileIterator::OnCircumference()
 {
     Dist = Distance((sf::Vector2f)Center, (sf::Vector2f)At);
 
