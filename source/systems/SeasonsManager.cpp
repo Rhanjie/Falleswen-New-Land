@@ -19,9 +19,9 @@ void SeasonsManager::update() {
 	}
 
     float transitionTime = (currentSeason == SeasonType::WINTER || currentSeason == SeasonType::SPRING)
-            ? 0.2f : 0.1f;
+            ? 1.5f : 0.7f;
 
-	mapHandle->updateSeasons(currentSeason, (float) clock / (timeToChange.asSeconds() * transitionTime));
+	mapHandle->updateSeasons(currentSeason, (float) clock / transitionTime);
 }
 
 void SeasonsManager::changeSeason() {

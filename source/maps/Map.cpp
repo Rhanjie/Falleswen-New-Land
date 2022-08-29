@@ -6,7 +6,7 @@
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
-    seasonsManager(this, SeasonType::SPRING, sf::seconds(7)) {
+    seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
     Owner = player;
 }
 
