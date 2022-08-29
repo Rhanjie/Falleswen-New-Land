@@ -32,7 +32,7 @@ public:
     void generatePlants();
     void reset();
 
-    void updateSeasons(SeasonType seasonType);
+    void updateSeasons(SeasonType seasonType, float T);
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderTarget&window);
 
@@ -99,6 +99,8 @@ public:
 
     void FlattenTerrain(sf::Vector2i at, int32_t range);
     int32_t DEBUG_DisableFogOfWar = false;
+
+    void ChangeSnowDistributionSeed(int32_t seed);
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
     void UpdateObjectPositions(MapTile* tile, float oldHeight);
@@ -128,6 +130,8 @@ private:
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
+
+    std::vector<float>SnowDistributionMap;
 
     void choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId,
             sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel = false);
