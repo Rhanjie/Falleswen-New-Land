@@ -18,9 +18,9 @@ struct TileIterator
     float Dist;
 
     TileIterator(sf::Vector2i center, int32_t range,
-        sf::IntRect bounds = sf::IntRect(INT_MIN, INT_MIN, INT_MAX, INT_MAX));
+        sf::IntRect bounds = sf::IntRect(INT32_MIN, INT32_MIN, INT32_MAX, INT32_MAX));
     TileIterator(sf::Vector2i A, sf::Vector2i B,
-        sf::IntRect bounds = sf::IntRect(INT_MIN, INT_MIN, INT_MAX, INT_MAX));
+        sf::IntRect bounds = sf::IntRect(INT32_MIN, INT32_MIN, INT32_MAX, INT32_MAX));
 
     void Advance();
     int32_t InsideRadius();

@@ -85,11 +85,15 @@ void SeasonsManager::update() {
 		clock = 0.0f;
 	}
 
-	mapHandle->updateSeasons(currentSeason);
+    float transitionTime = (currentSeason == SeasonType::WINTER || currentSeason == SeasonType::SPRING)
+            ? 1.5f : 0.7f;
+
+	mapHandle->updateSeasons(currentSeason, (float) clock / transitionTime);
 }
 
 void SeasonsManager::changeSeason() {
 	currentSeason = getNextSeason();
+	mapHandle->ChangeSnowDistributionSeed(rand());
 }
 
 SeasonType SeasonsManager::getCurrentSeason() {

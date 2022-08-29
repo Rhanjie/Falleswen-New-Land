@@ -7,7 +7,7 @@
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
-    seasonsManager(this, SeasonType::SPRING, sf::seconds(30)) {
+    seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
     Owner = player;
 }
 
@@ -25,21 +25,30 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
 }
 
 
-void Map::updateSeasons(SeasonType currentSeason) {
+void Map::updateSeasons(SeasonType currentSeason, float T) {
     for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
         MapTile* tile = getTile(i);
 
-        if (tile == nullptr || !isObjectVisible(tile->getPosition()))
+        if (tile == nullptr)
             continue;
 
-        tile->changeSeason(currentSeason);
+        float noise = 0.0f;
+        if (!SnowDistributionMap.empty())
+        {
+            noise = SnowDistributionMap[tile->getIndex()];
+        }
 
-        MapObject* object = tile->getObjectOnTile();
+        float rounded_T = T;
+        if (rounded_T >= noise || tile->getType() == "water")
+        {
+            tile->changeSeason(currentSeason);
 
-        if (object == nullptr)
-            continue;
-
-        object->changeSeason(currentSeason);
+            MapObject* object = tile->getObjectOnTile();
+            if (object)
+            {
+                object->changeSeason(currentSeason);
+            }
+        }
     }
 }
 
@@ -396,11 +405,6 @@ void Map::UpdateTimestamp() {
     constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
     Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() / TimestampUpdateFrequency);
 }
-
-/**
- * Displaying the map
- * @param sf::RenderWindow window
- */
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
     float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
