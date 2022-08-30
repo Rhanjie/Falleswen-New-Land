@@ -2,12 +2,18 @@
 #include "../../utilities/Extensions.h"
 
 MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
-                  sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder)
+                  sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder, bool randomizeLevel)
         : MapObject(type, uniqueId, texture, position, mapHandle, tilesUnder) {
     this->loadLuaValues(texture);
 
     sprite.setOrigin(sprite.getGlobalBounds().width / 2, sprite.getGlobalBounds().height);
     sprite.move(sprite.getOrigin());
+
+    if (randomizeLevel) {
+        int level = randInt(1, maxLevel);
+
+        setLevel(level);
+    }
 }
 
 MapGrowablePlant::~MapGrowablePlant() = default;
@@ -15,7 +21,7 @@ MapGrowablePlant::~MapGrowablePlant() = default;
 void MapGrowablePlant::update(bool exactUpdate) {
     MapObject::update(exactUpdate);
 
-    if (currentLevel < maxLevel) {
+    if (currentLevel < maxLevel && currentSeason != SeasonType::WINTER) {
         timer += 1 * DeltaTime::getDt();
 
         if (timer >= timeToGrow) {
@@ -27,8 +33,9 @@ void MapGrowablePlant::update(bool exactUpdate) {
 
     if (exactUpdate) {
         rotation += rotationSpeed / rotationPower * DeltaTime::getDt();
-        if (currentLevel > 1 || currentLevel == maxLevel)
-            sprite.setRotation((float) sin(rotation) * rotationPower);
+        if (currentLevel > 1 || currentLevel == maxLevel) {
+            sprite.setRotation((float)sin(rotation) * rotationPower);
+        }
     }
 }
 
@@ -39,7 +46,7 @@ sf::Vector2f MapGrowablePlant::getPosition() const {
 void MapGrowablePlant::loadLuaValues(const ExTexture &texture) {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     if ((*lua)[type] == sol::nil) {
-        Logger::warning("MapGrowablePlant's data from lua not found!");
+        Logger::warning("MapGrowablePlant's data from lua not found! " + type);
 
         return;
     }

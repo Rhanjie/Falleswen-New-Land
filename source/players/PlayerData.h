@@ -16,9 +16,13 @@ struct ModifiableData {
 
 class PlayerData: public sf::Drawable {
 public:
-    Hud* HudHandle;
+    enum Type {
+        PLAYER, ENEMY
+    };
 
-    PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle);
+    Hud* hudHandle;
+
+    PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type);
 
     virtual void interact();
 
@@ -33,6 +37,9 @@ public:
     void addMoney(int money);
     void addPeople(int people);
     void addMaxPeople(int people);
+
+    int32_t RecruitUnit(int32_t required_food);
+    int32_t RecruitVillager();
 
     void registerBuilding(MapBuilding* building);
     void deleteBuilding(MapBuilding* building);
@@ -51,6 +58,7 @@ public:
     void addHuman(const std::string& id, Human* human);
     void removeHuman(const std::string& id);
 
+    void addWarriorID(const std::string& type, MapBuilding* building, const std::string &ID);
     void addWarrior(const std::string& type, MapBuilding* building);
     void registerBasicTasks(Human* executor, int index);
 
@@ -60,7 +68,9 @@ public:
     sf::Color getColor();
     int getMoney() const;
     int getPeople() const;
+    int getTotalPopulation() const;
     int getMaxPeople() const;
+    Type getType() const;
 
     MapBuilding* getCityHall();
     Map* getMapHandle();
@@ -73,7 +83,16 @@ public:
     bool giveGoToOrder(MapTile* tile);
     bool giveAttackOrder(MapBuilding* building);
 
+    std::vector<std::string>& GetBuildings();
+
+    void Write(ByteStream* stream) const;
+    void Read(ByteStream* stream);
+    void Clear();
+
+    void RecruitUnit(const std::string& type, MapBuilding *building);
 protected:
+    Type type;
+
     //MessageLog messageLog;
     //std::vector<MapBuilding*>buildings;
     std::vector<std::string>Buildings;

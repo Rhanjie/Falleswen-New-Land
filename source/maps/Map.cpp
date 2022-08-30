@@ -1,9 +1,13 @@
 #include "Map.h"
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
+#include "../utilities/utilities.h"
+
 
 Map::Map(Player* player, Hud* hud)
-    : hud(hud) {
+    : hud(hud),
+    seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
+    Owner = player;
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -12,19 +16,41 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->resourcesNum = resourcesNum;
 
     if      (this->size == SMALL)   sizeX = sizeY = 70;
-    else if (this->size == MEDIUM)  sizeX = sizeY = 140;
-    else if (this->size == BIG)     sizeX = sizeY = 200;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 160;
+    else if (this->size == BIG)     sizeX = sizeY = 220;
     else if (this->size == VAST)    sizeX = sizeY = 300;
-
-    /** [RESET ZONE] **/
 
     this->generate();
 }
 
-/**
- * Updating the map
- * @param view
- */
+
+void Map::updateSeasons(SeasonType currentSeason, float T) {
+    for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
+        MapTile* tile = getTile(i);
+
+        if (tile == nullptr)
+            continue;
+
+        float noise = 0.0f;
+        if (!SnowDistributionMap.empty())
+        {
+            noise = SnowDistributionMap[tile->getIndex()];
+        }
+
+        float rounded_T = T;
+        if (rounded_T >= noise || tile->getType() == "water")
+        {
+            tile->changeSeason(currentSeason);
+
+            MapObject* object = tile->getObjectOnTile();
+            if (object)
+            {
+                object->changeSeason(currentSeason);
+            }
+        }
+    }
+}
+
 void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     hud->setStatement("");
 
@@ -63,50 +89,92 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
 
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
+
+    seasonsManager.update();
+    UpdateTimestamp();
 }
 
-/**
- * Displaying the map
- * @param sf::RenderWindow window
- */
-void Map::render(sf::RenderWindow &window) {
+void Map::UpdateTimestamp() {
+    constexpr float TimestampUpdateFrequency = 1.0f / 60.0f;
+    Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() / TimestampUpdateFrequency);
+}
+
+void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
+    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
+        ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
+        : 1.0f; // was never visited
+
+    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        T = 0.0f;
+    }
+
+    if (DEBUG_DisableFogOfWar) {
+        T = 0.0f;
+    }
+
+    FadeOut(target, tile->getSprite(), T);
+
+    {
+        // Sprite
+        {
+            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
+            if (sprite)
+            {
+                FadeOut(target, *sprite, T);
+            }
+        }
+
+        MapObject* object = tile->getObjectOnTile();
+        if (object != nullptr && object->getLowestTile() == tile && T < 1.0f /* isn't obscured by fog of war */) {
+            // Render MapObject
+
+            humans_above_the_building.clear();
+
+            for (auto& tile : object->getTilesUnder()) {
+                for (auto& human : tile->getHumans()){
+                    sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                    auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                    auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
+                        humans_above_the_building.emplace_back(human);
+                    }
+
+                    else target.draw(*human);
+                }
+            }
+
+            for (auto& human : humans_above_the_building) {
+                target.draw(*human);
+            }
+
+            FadeOut(target, object->getSprite(), T);
+        }
+
+        else {
+            // Render LastKnownObjectState
+
+            //if(tile->LastKnownMapObjectState.Valid)
+            {
+                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
+            }
+
+            if (!object && T == 0.0f) {
+                for (auto& human : tile->getHumans()) {
+                    target.draw(*human);
+                }
+            }
+        }
+    }
+}
+
+void Map::render(sf::RenderTarget &window) {
     std::vector<Human*>humansAboveBuilding;
 
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
-            window.draw(tiles[i]);
-
-            MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i]) {
-                humansAboveBuilding.clear();
-
-                for (auto& tile : object->getTilesUnder()) {
-                    for (auto &human : tile->getHumans()) {
-                        sf::Image image = object->getSprite().getTexture()->copyToImage();
-
-                        auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                        auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                        if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40) {
-                            humansAboveBuilding.emplace_back(human);
-                        }
-
-                        else window.draw(*human);
-                    }
-                }
-
-                window.draw(*object);
-
-                for (auto &human : humansAboveBuilding) {
-                    window.draw(*human);
-                }
-            }
-
-            else if (object == nullptr) {
-                for (auto& human : tiles[i].getHumans()) {
-                    window.draw(*human);
-                }
-            }
+            RenderTile(window, tiles.data() + i, humansAboveBuilding);
         }
     }
 }
@@ -118,8 +186,9 @@ void Map::reset() {
 
     tiles.clear();
 
-    for (auto& object : objects)
+    for (auto& object : objects) {
         delete object.second;
+    }
 
     objects.clear();
 }
@@ -144,7 +213,7 @@ bool Map::isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize) {
  * @param std::vector<MapTile*> &tilesUnder
  * @param PlayerData* owner
  */
-void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner) {
+void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uniqueId, sf::Vector2f position, std::vector<MapTile*> &tilesUnder, PlayerData* owner, bool randomLevel) {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
 
     bool isSynchronized = false;
@@ -163,7 +232,7 @@ void Map::choiceGoodObjectType(const std::string& typeId, const std::string& uni
 
         if (data.get<std::string>("objectType") == "plant") {
             objects.insert(std::make_pair(uniqueId, new MapGrowablePlant(typeId, uniqueId,
-                    ResourceManager::getTexture(typeId), position, this, tilesUnder)));
+                    ResourceManager::getTexture(typeId), position, this, tilesUnder, randomLevel)));
 
             objects[uniqueId]->init(hud);
             return;

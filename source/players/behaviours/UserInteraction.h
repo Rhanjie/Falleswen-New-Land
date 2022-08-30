@@ -2,7 +2,16 @@
 #define FALLESWEN_USERINTERACTION_H
 
 #include "BasicPlayerInteraction.h"
+#include <unordered_map>
 
+struct BrushPosition
+{
+    sf::Vector2f At;
+    sf::Vector2i TileIndex;
+    int32_t Valid;
+};
+
+class MapTile;
 class Map;
 class MapObject;
 class Player;
@@ -22,11 +31,18 @@ public:
     void setStartMousePosition(sf::Vector2f position);
     void setSecondMousePosition(sf::Vector2f position);
 
+    void HandleMouseEvent(const sf::Event& event, const sf::Vector2f &cursor_position);
+    void HandleDrag(const sf::Event& event, const sf::Vector2f& mousePosition);
+
     sf::FloatRect getRect();
     void updateSelectionRect();
     void renderSelectionRect(sf::RenderTarget& target) const;
+    void RenderBrush(sf::RenderTarget& target);
 
     sf::Sprite getChosenSprite() const;
+    sf::Sprite* GetTileSprite(MapTile *tile);
+
+    int32_t CheckForRequiredResources = 0;
 
 private:
     sf::Sprite chosenSprite = sf::Sprite();
@@ -41,6 +57,37 @@ private:
 
     bool selectionMode = false;
     bool isClicked = false;
+
+    int32_t Dragging = false;
+    BrushPosition Position = {};
+    BrushPosition CursorPosition = {};
+    BrushType Brush = BrushType_Singular;
+    BrushRepeatMode Mode = BrushRepeatMode_Single;
+
+    int32_t IsDragging = 0;
+    int32_t DragStart = 0;
+    int32_t DragEnd = 0;
+    int32_t DragEnded = 0;
+    sf::Vector2f DragStartCursorPos;
+
+    sf::RenderTarget* RenderTarget;
+    sf::Texture* BrushTexture;
+
+    std::unordered_map<int32_t, sf::Sprite>TileSprites;
+
+    BrushPosition GetBrushPosition(sf::Vector2f at);
+    void RenderSpriteOnTile(MapTile* tile, const sf::Texture& texture, sf::Color color);
+    void HandleDrag(const sf::Event& event);
+
+    // Brushes
+
+    void Singular(BrushOperation op);
+    void Circural(BrushOperation op);
+    void Rectangular(BrushOperation op);
+    void Linear(BrushOperation op);
+    sf::Vector2i Linear(BrushOperation op, int32_t count, int32_t x, int32_t y, sf::Vector2i position);
+
+    void DoBrushOp(BrushOperation op, int32_t x, int32_t y);
 
     void setObjectInfo();
 };

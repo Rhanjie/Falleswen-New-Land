@@ -1,12 +1,12 @@
 farmer = {
     textureType = "animation",
     rows = 4,
-    maxColumns = 6,
+    maxColumns = 10,
     animations = {
-        idle = {0, 6, 0.8},
-        walk = {1, 6, 0.2},
-        walkWithStuff = {2, 6, 0.15},
-        gather = {3, 4, 0.2, "wood"}
+        idle = {0, 8, 0.8},
+        walk = {1, 10, 0.1},
+        walkWithStuff = {2, 10, 0.1},
+        gather = {3, 4, 0.2, "scythe"}
     },
 
     targetable = false,

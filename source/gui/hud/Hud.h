@@ -8,8 +8,8 @@
 #include "Icon.h"
 
 #include "../../maps/objects/buildings/MapBuilding.h"
-#include "../../shared.h"
 #include "../../userInterface/UserInterface.h"
+#include "../../utilities/utilities.h"
 
 struct MessageLogLine
 {
@@ -38,6 +38,7 @@ public:
     void pushBuildMenuItem(const std::string &name, const std::string &texture_name);
     void resetBuildingsList();
 
+    MapBuilding *GetTarget();
     void setTargetInfo(const std::string &name, const std::string &desc, MapBuilding* building = nullptr);
     void setStatement(const std::string &message);
     MenuButtonStatus getMenuButtonStatus();
@@ -48,6 +49,10 @@ public:
     int32_t ShouldDiscardInput();
 
     void PushMessage(const char* message);
+    void Icon(const std::string& type, float x, float y, float width);
+    void ResourceIcon(float* x, const char* resource_name, int32_t count, int32_t max_count = 0);
+    void RequiredResources(float x, float *y, const char*resource_name, int32_t required, int32_t total);
+    
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;
@@ -63,7 +68,7 @@ private:
     ResearchTree researchTree;
 
     bool debugMode = 0;
-    bool enableDebugCamera = false;
+    int32_t enableDebugCamera = false;
 
     sf::Font font;
 
@@ -82,6 +87,15 @@ private:
     // message log
     double ElapsedTime = 0.0f;
     std::vector<MessageLogLine>MsgLines;
+
+
+    float BuildingMenuItemWidth = 40.0f;
+    sf::Vector2i BuildingMenuGridSize = sf::Vector2i(5, 3);
+    int32_t BuildingMenuCurrentIndex = 0;
+    bool BuildingMenuButton(const char* icon_name, const char *tooltip);
+    bool RecruitButton(const char *unit_type, MapBuilding *building);
+
+    void Tooltip(const std::string& type);
 };
 
 #endif //IZOGAME_HUD_H

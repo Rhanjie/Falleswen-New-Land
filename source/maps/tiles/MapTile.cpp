@@ -3,6 +3,64 @@
 #include "../Map.h"
 #include "../objects/people/Human.h"
 
+MapTile::MapTile(uint32_t index, RenderObjectProperties* properties,
+    sf::Vector2f position, float height, float height_multiplier, Map* map)
+    : MapRenderedObject(properties, position, map)
+{
+    this->index = index;
+    this->heightMultipler = heightMultipler;
+    this->setHeight(height);
+
+    // loadLuaValues
+    colorMultipler = properties->ColorMultiplier;
+    colorReversed = properties->ColorReversed;
+
+    buildBlock = properties->Block;
+    if (buildBlock)
+    {
+        state = State::Collision;
+    }
+
+    if (properties->HasAnimation)
+    {
+        synchronized = properties->HasExclusiveAnimation;
+    }
+
+    colorBase = properties->BaseColor;   
+    sf::Color colorScatter = properties->ScatterColor;
+    sf::Color colorMinLimit = properties->MinColor;
+    sf::Color colorMaxLimit = properties->MaxColor;
+
+    int colorReversedInt = colorReversed ? -1 : 1;
+
+    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
+    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+
+    this->setColor(color.getColor());
+    defaultColor = color.getColor();
+
+    //
+
+    if (properties->HasAnimation)
+    {
+        if (properties->SharedAnimation)
+        {
+            assert(0);
+            animation = properties->SharedAnimation;
+        }
+        else
+        {
+            animation = new Animation(*properties->ExclusiveAnimation); // TODO(Arc) Is this being freed somewhere?
+        }
+
+        animation->addSprite(&sprite);
+    }
+
+    TileType = map->GetTileTypeIDFromString(type);
+}
+
 MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
         sf::Vector2f position, Map* mapHandle, float height, float heightMultipler)
         : MapRenderedObject(type, texture, position, mapHandle) {
@@ -22,15 +80,12 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
 
         animation->addSprite(&sprite);
     }
-}
 
-MapTile::~MapTile() {
-    if (animation != nullptr)
-        animation->removeSprite(&sprite);
+    TileType = mapHandle->GetTileTypeIDFromString(type);
 }
 
 MapTile::MapTile(const MapTile &mapTile)
-    : MapRenderedObject(mapTile){
+        : MapRenderedObject(mapTile){
     index           = mapTile.index;
     type            = mapTile.type;
     sprite          = mapTile.sprite;
@@ -38,6 +93,7 @@ MapTile::MapTile(const MapTile &mapTile)
     buildBlock      = mapTile.buildBlock;
     state           = mapTile.state;
     height          = mapTile.height;
+    colorBase       = mapTile.colorBase;
     defaultColor    = mapTile.defaultColor;
 
 
@@ -54,6 +110,39 @@ MapTile::MapTile(const MapTile &mapTile)
         }
     }
 }
+
+MapTile::~MapTile() {
+    if (animation != nullptr)
+        animation->removeSprite(&sprite);
+}
+
+#if 0
+MapTile::MapTile(const MapTile &mapTile)
+    : MapRenderedObject(mapTile){
+    index           = mapTile.index;
+    type            = mapTile.type;
+    sprite          = mapTile.sprite;
+    synchronized    = mapTile.synchronized;
+    buildBlock      = mapTile.buildBlock;
+    state           = mapTile.state;
+    height          = mapTile.height;
+    defaultColor    = mapTile.defaultColor;
+    TileType = mapTile.TileType;
+
+    if (mapTile.animation != nullptr) {
+        if ((mapTile.animation)->texture.getType() == "animation") {
+            if (!synchronized) {
+                animation = new Animation((mapTile.animation)->texture);
+                animation->loadAnimationsFromLua(type);
+            }
+
+            else animation = &ResourceManager::getSyncAnimation(type);
+
+            animation->addSprite(&sprite);
+        }
+    }
+}
+#endif
 
 void MapTile::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
@@ -132,20 +221,35 @@ void MapTile::loadLuaValues(const ExTexture &texture) {
         synchronized = data.get_or("synchronizedAnim", false);
     }
 
-              colorBase     = getColorFromLua(data, "colorBase");
-    sf::Color colorScatter  = getColorFromLua(data, "colorVariation");
-    sf::Color colorMinLimit = getColorFromLua(data, "colorMin", sf::Color::Black);
-    sf::Color colorMaxLimit = getColorFromLua(data, "colorMax");
+    updateSeasonsState(data);
+}
+
+SeasonState* MapTile::loadSeasonState(sol::table& data, const std::string& type) {
+    SeasonState* state = new SeasonState();
+
+    sol::table anySeasonTable = data.get_or<sol::table>(type, sol::nil);
+
+    if (anySeasonTable == sol::nil) {
+        return nullptr;
+    }
+
+    state->customTextureName = anySeasonTable.get_or<std::string>("customTextureName", "");
+
+    state->colorBase = getColorFromLua(anySeasonTable, "colorBase");
+    sf::Color colorScatter = getColorFromLua(anySeasonTable, "colorVariation");
+    sf::Color colorMinLimit = getColorFromLua(anySeasonTable, "colorMin", sf::Color::Black);
+    sf::Color colorMaxLimit = getColorFromLua(anySeasonTable, "colorMax");
 
     int colorReversedInt = colorReversed ? -1 : 1;
 
-    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
-    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    ExColor* color = new ExColor(state->colorBase, colorMinLimit, colorMaxLimit);
+    color->r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color->g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
+    color->b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
 
-    this->setColor(color.getColor());
-    defaultColor = color.getColor();
+    state->color = color;
+
+    return state;
 }
 
 Animation *MapTile::getAnimation() {
@@ -235,4 +339,21 @@ sf::Vector2f MapTile::getSurfaceCenter() const {
 
 sf::Color MapTile::getBaseColor() {
     return colorBase;
+}
+
+void MapTile::Write(ByteStream* stream) const
+{
+    stream->WriteU8(TileType);
+    stream->WriteI32(height);
+}
+
+int32_t MapTile::CanBuild()
+{
+    MapObject* object = getObjectOnTile();
+
+    int32_t result =
+        state == MapTile::NotCollision &&
+        LastTimeVisited != FOG_TIMESTAMP_OBSCURED &&
+        (!object || !object->getBuildBlock());
+    return result;
 }

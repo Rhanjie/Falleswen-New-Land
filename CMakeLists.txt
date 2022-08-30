@@ -22,6 +22,7 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/utilities/graphics/*"
     "${DIR_SOURCE}/utilities/pathfinding/*"
     "${DIR_SOURCE}/stages/*"
+    "${DIR_SOURCE}/systems/*"
     "${DIR_SOURCE}/userInterface/*"
     "${DIR_SOURCE}/maps/*"
     "${DIR_SOURCE}/maps/tiles/*"

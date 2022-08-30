@@ -10,6 +10,7 @@
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
 #include "../players/EnemyPlayer.h"
+#include "../systems/SeasonsManager.h"
 
 struct GameplayOptions{
     Map::Size mapSize;
@@ -29,6 +30,8 @@ public:
 
 	void setMapSettings(GameplayOptions &gameplayOptions);
 
+    void Load(const char* path);
+    void Save(const char* path);
 private:
 	Camera camera;
     Player player;
@@ -51,6 +54,8 @@ private:
 	void drawCameraRegion();
 	void updateCamera();
     bool updatePauseMenu(GameManager &gameManager);
+
+    void HandleMouseButtonEvent(const sf::Event &event);
 
 	struct {
         Camera camera;

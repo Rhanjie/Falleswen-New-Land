@@ -7,14 +7,16 @@ void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     image.create(mapSize.x, mapSize.y, sf::Color::White);
     for (unsigned int y = 0; y < mapSize.y; y++) {
         for (unsigned int x = 0; x < mapSize.x; x++) {
-            tile = map.getTile(y * mapSize.x + x);
+            image.setPixel(x, y, sf::Color(0, 0, 0, alpha));
+
+            /*tile = map.getTile(y * mapSize.x + x);
 
             if (tile != nullptr) {
                 this->clearPixel(x, y, tile);
 
                 if (tile->getObjectOnTile() != nullptr)
                     image.setPixel(x, y, sf::Color(0, 150, 0, alpha));
-            }
+            }*/
         }
     }
 
@@ -38,12 +40,22 @@ void Minimap::setPixel(unsigned int x, unsigned int y, sf::Color color) {
 }
 
 void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
-    sf::Color color = tile->getSprite().getColor();
-    color.a = alpha;
+    sf::Color color = tile->getMinimapColor();
 
     if (tile->getType() == "water") {
         color -= sf::Color(100, 100, 30, 0);
     }
+
+    MapObject* object = tile->getObjectOnTile();
+    if (object != nullptr) {
+        MapBuilding* building = dynamic_cast<MapBuilding*>(object);
+
+        color = (building != nullptr)
+            ? building->getOwner()->getColor()
+            : sf::Color(0, 150, 0, alpha);
+    }
+
+    color.a = alpha;
 
     image.setPixel(x, y, color);
 

@@ -1,7 +1,7 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
 
-ResearchElement::ResearchElement(void)
+ResearchElement::ResearchElement()
 {
 
 }
@@ -129,7 +129,7 @@ void ResearchElement::doEffect() {
         }
     }
 
-    else Logger::warning("Not found method body in lua script");
+    else Logger::warning("Not found doEffect method body in lua script");
 }
 
 void ResearchElement::addParent(ResearchElement *parent) {

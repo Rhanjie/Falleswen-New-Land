@@ -1,7 +1,7 @@
 #include "EnemyPlayer.h"
 
-EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud *hudHandle)
-        : PlayerData(color, money, mapHandle, hudHandle)
+EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type)
+        : PlayerData(color, money, mapHandle, hudHandle, type)
         , interaction(this, mapHandle) {
 
     this->init();
@@ -45,7 +45,7 @@ void EnemyPlayer::createBasicBuildings() {
     }
 
     attemptsNumber = 0;
-    while (Buildings.size() < 10 && attemptsNumber < 10) {
+    while (Buildings.size() < 6 && attemptsNumber < 10) {
         sf::Vector2i position = sf::Vector2i(
             tiledPosition.x + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1),
             tiledPosition.y + randInt(1, 4) * (randInt(100) < 50 ? 1 : -1)
@@ -57,7 +57,7 @@ void EnemyPlayer::createBasicBuildings() {
     }
 
     attemptsNumber = 0;
-    while (Buildings.size() < 11 && attemptsNumber < 10) {
+    while (Buildings.size() < 7 && attemptsNumber < 10) {
         sf::Vector2i position = sf::Vector2i(
             tiledPosition.x + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1),
             tiledPosition.y + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1)
@@ -65,6 +65,28 @@ void EnemyPlayer::createBasicBuildings() {
 
         if (this->createBuilding("barracks", position)) {
             attemptsNumber += 1;
+        }
+    }
+
+    attemptsNumber = 0;
+    while (Buildings.size() < 11 && attemptsNumber < 10) {
+        sf::Vector2i position = sf::Vector2i(
+            tiledPosition.x + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1),
+            tiledPosition.y + randInt(2, 5) * (randInt(100) < 50 ? 1 : -1)
+        );
+
+        if (this->createBuilding("farm", position)) {
+            attemptsNumber += 1;
+
+            //TODO: Add farmlands
+            this->createBuilding("farmland", position + sf::Vector2i(1, 1));
+            this->createBuilding("farmland", position + sf::Vector2i(1, 0));
+            this->createBuilding("farmland", position + sf::Vector2i(0, 1));
+            this->createBuilding("farmland", position + sf::Vector2i(-1, -1));
+            this->createBuilding("farmland", position + sf::Vector2i(-1, 0));
+            this->createBuilding("farmland", position + sf::Vector2i(0, -1));
+            this->createBuilding("farmland", position + sf::Vector2i(1, -1));
+            this->createBuilding("farmland", position + sf::Vector2i(-1, 1));
         }
     }
 }

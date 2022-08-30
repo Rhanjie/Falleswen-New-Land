@@ -1,20 +1,26 @@
 house = {
     textureType = "multi",
     rows = 1,
-    maxColumns = 2,
+    maxColumns = 1,
     objectType = "building",
     iconTexture = "icon_house",
     positionDiffY = 14,
     buildBlock = true,
     movingBlock = true,
-    tileWidth = 1,
-    tileHeight = 1,
+    tileWidth = 2,
+    tileHeight = 2,
 
     name = "House",
     description = "House for your people. Can accommodate five men.",
     moneyCost = 0,
-    woodCost = 5,
-    stoneCost = 2,
+    woodCost = 105,
+    stoneCost = 0,
+
+    seasonVariants = {
+        WINTER = {
+            customTextureName = "house_winter";
+        }
+    },
 
     init = function(building, owner)
         owner:addMaxPeople(5)

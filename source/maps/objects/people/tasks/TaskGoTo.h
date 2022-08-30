@@ -10,7 +10,7 @@ class Human;
 class TaskGoTo: public Task {
 public:
     TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId = "walk");
-    TaskGoTo(const std::string& id, Human* executor, const std::string& targetId, unsigned int range, bool ignoreOperatingRange, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, MapObject* target, bool ignoreOperatingRange, const std::string& animationId = "walk");
 
     void start() override;
@@ -21,14 +21,14 @@ public:
     void setIndex(int index, bool ignoreOperatingRange);
     void setTarget(MapObject* target, bool ignoreOperatingRange);
     void setPosition(sf::Vector2f position, bool ignoreOperatingRange);
-    void setTargetId(const std::string& targetId, bool ignoreOperatingRange);
+    void setTargetIds(const std::vector<std::string>& targetIds, bool ignoreOperatingRange);
     void setRange(unsigned int range);
 
     void reset() override;
     void forceFinish() override;
 
 private:
-    std::string targetId = "";
+    std::vector<std::string> targetIds;
     unsigned int index = 0;
     sf::Vector2f position = sf::Vector2f();
 
@@ -56,14 +56,14 @@ private:
     void moveToPosition(sf::Vector2f position);
     void eliminateSpeedInccuracy(sf::Vector2f position);
 
-    unsigned int findClosestObject(const std::string& id, int steps);
+    unsigned int findClosestObject(const std::vector<std::string>& ids, int steps);
     void findNewPath(int start, int target);
 
     void updateDirection();
 
-    MapTile *checkObject(sf::Vector2i tiledPosition, const std::string &id);
+    MapTile *checkObject(sf::Vector2i tiledPosition, const std::vector<std::string>& ids);
 
-    MapObject* GetTargetObjectPointer(void);
+    MapObject* GetTargetObjectPointer();
 };
 
 #endif //FALLESWEN_TASKGOTO_H

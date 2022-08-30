@@ -52,6 +52,7 @@ public:
     bool isIdle();
     bool isWaiting() const;
 
+    std::string GetBuildingID() const;
 private:
     Animation* animation;
     sf::Vector2i positionOnTile;

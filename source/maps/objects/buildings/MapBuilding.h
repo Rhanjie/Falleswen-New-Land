@@ -15,7 +15,7 @@ public:
 
     void init(Hud *hud) override;
     void update(bool exactUpdate) override;
-    void drawUI(Interface::UserInterface *userInterface);
+    void drawUI(Interface::UserInterface *userInterface, Hud *hud);
 
     static void registerForLua();
 
@@ -40,8 +40,21 @@ public:
     MapTile* getEntranceTile();
     PlayerData* getOwner();
 
+    int32_t IsRemoved();
+
     int getHp();
 
+    virtual void Write(ByteStream* stream) const;
+
+    const std::string &GetWorkerID() const;
+    const std::string& GetWorkerType() const;
+    void SetWorkerPointer(Human* worker);
+
+    void QueueUnit(const char* type);
+    float GetRecruitmentCompletionPercentage();
+
+    std::vector<std::string>RecruitmentQueue;
+    float RecruitmentStartTime = 0.0f;
 protected:
     PlayerData* owner = nullptr;
     sf::Vector2i tileSize = sf::Vector2i(1, 1);

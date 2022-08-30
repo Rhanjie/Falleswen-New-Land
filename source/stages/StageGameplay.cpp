@@ -1,8 +1,12 @@
 #include "StageGameplay.h"
 #include "../GameManager.h"
+
+#include "../utilities/utilities.h"
+#include "../utilities/TileIterator.h"
+
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
-    , player(sf::Color::Blue, 100, &map, &hud)
+    , player(sf::Color::Blue, 100, &map, &hud, PlayerData::PLAYER)
     , map(&player, &hud)
     , hud(*window, *window) {
 
@@ -34,7 +38,9 @@ void StageGameplay::start() {
     player.setObjectToBuild("cityHall");
 
     map.update(fixedMousePosition, camera.getView());
-    enemies.emplace_back(sf::Color::Red, 1000, &map, &hud);
+
+    enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
+
     Logger::debug("Stage changed to gameplay!");
 }
 
@@ -60,6 +66,21 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
     while (window->pollEvent(event)) {
         hud.processEvent(event);
+
+        if (event.type == sf::Event::KeyPressed)
+        {
+            if (event.key.code == sf::Keyboard::F1)
+            {
+                Save("saves/0.save");
+                hud.PushMessage("Game State Saved -> 0.save!!");
+            }
+
+            if (event.key.code == sf::Keyboard::F2)
+            {
+                Load("saves/0.save");
+                hud.PushMessage("Game State Loaded!! -> 0.save");
+            }
+        }
 
         if (event.type == sf::Event::Closed) {
             SoundManager::clearAll();
@@ -88,75 +109,23 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         }
 
         if (isActive) {
-            windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
+            player.getInteraction().HandleDrag(event, fixedMousePosition);
 
-            UserInteraction& interaction = player.getInteraction();
-
+            //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
             if (!hud.ShouldDiscardInput()) {
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));
+                HandleMouseButtonEvent(event);
 
-                if (event.type == sf::Event::MouseButtonPressed) {
-                    if (event.mouseButton.button == sf::Mouse::Left) {
-                        if (!hud.interact(map, windowMousePosition)) {
-                            if (interaction.getChosenID().empty()) {
-                                interaction.setStartMousePosition(fixedMousePosition);
-                                interaction.setSecondMousePosition(fixedMousePosition);
-
-                                interaction.setSelectionMode(true);
-                            }
-                        }
-                    }
-
-                    if (event.mouseButton.button == sf::Mouse::Right) {
-                        interaction.setSelectionMode(false);
-                        interaction.setChosenObject("");
-                        player.clearChosenWarriors();
-
-                        map.clearObjectInfo();
-                    }
-                }
-
-                if (event.type == sf::Event::MouseButtonReleased) {
-                    if (event.mouseButton.button == sf::Mouse::Left) {
-                        if (interaction.isSelectionMode() && interaction.isMouseMoved()) {
-                            sf::FloatRect rect = interaction.getRect();
-
-                            player.chooseWarriorsUnderSelection(rect);
-                            interaction.setSelectionMode(false);
-                        }
-
-                        else if (!player.getChosenWarriors().empty()) {
-                            if (player.getChosenObject() != nullptr) {
-                                auto building = dynamic_cast<MapBuilding*>(player.getChosenObject());
-                                if (building != nullptr) {
-                                    if (building->getOwner() != &player) {
-                                        //player.giveGoToOrder(building->getLowestTile());
-                                        player.giveAttackOrder(building);
-                                    }
-                                }
-                            }
-
-                            //player.giveGoToOrder(player.getLowestTile());
-                            MapTile* clickedTile = map.getTile(fixedMousePosition, Map::CheckType::WHOLE);
-
-                            player.giveGoToOrder(clickedTile);
-                        }
-
-                        else player.interact();
-
-                        interaction.setSelectionMode(false);
-                    }
-
-                    if (event.mouseButton.button == sf::Mouse::Right) {
-                        MapObject *object = player.getChosenObject();
-                        if (object != nullptr && object->getType() != "cityHall") {
-                            interaction.setChosenObject(object->getType());
-                        }
-                    }
-                }
+                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));             
             }
         }
     }
+}
+
+void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
+{
+    UserInteraction& interaction = player.getInteraction();
+
+    interaction.HandleMouseEvent(event, fixedMousePosition);
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
@@ -175,6 +144,16 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
     centerTilePosition = Camera::getMapPosition(cameraCenter);
+
+    // Fog
+    map.DimTileAlpha = player.getCityHall() ? 0.5f : 0.0f;
+
+    if (player.getInteraction().getChosenID() == "cityHall")
+    {
+        map.RevealFog(fixedMousePosition, 10);
+    }
+
+    //
 
     float zoom = camera.getZoom();
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);
@@ -199,10 +178,32 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     SoundManager::update();
 }
 
-void StageGameplay::renderSection() {
-    window->clear(sf::Color(0, 150, 255));
+void StageGameplay::renderSection() {  
+    
+    window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);
+
+    MapBuilding* target = hud.GetTarget();
+    if (target) {
+        Human* worker = target->getWorker();
+        if (worker) {
+            TileIterator it(map.getTileIndex2D(target->getCenterPosition()),
+                worker->getRange(), map.getBounds());
+
+            for (; it.Valid; it.Advance()) {
+                if (it.InsideRadius()) {
+                    MapTile* tile = map.GetTile(it.At);
+
+                    //TODO: Improve that and uncomment when will be ready
+                    //tile->setColor(sf::Color(100, 100, 100);
+                    //RenderSprite(*window, ResourceManager::getTexture("brush"),
+                    //    tile->getPosition(), sf::Color(255, 255, 255, 50));
+                }
+            }
+        }
+    }        
+
     window->draw(player);
 
     this->drawCameraRegion();
@@ -285,4 +286,28 @@ bool StageGameplay::updatePauseMenu(GameManager &gameManager) {
     }
 
     return false;
+}
+
+void StageGameplay::Load(const char* path)
+{
+    ByteStream stream = {};
+    stream.LoadFromFile(path);
+
+    map.Read(&stream, player);
+    player.Read(&stream);
+
+    assert(stream.At == stream.Capacity);
+    free(stream.Bytes);
+}
+
+void StageGameplay::Save(const char* path)
+{
+    ByteStream stream = {};
+    stream.Create(65536);
+
+    map.Write(&stream);
+    player.Write(&stream);
+
+    stream.SaveToFile(path);
+    free(stream.Bytes);
 }
