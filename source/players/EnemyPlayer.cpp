@@ -98,7 +98,6 @@ void EnemyPlayer::updateAI() {
 bool EnemyPlayer::createBuilding(const std::string &name, sf::Vector2i position) {
     interaction.setChosenObject(name);
     bool isSelected = interaction.selectTileAndObject(position);
-
     if (!isSelected)
         return false;
 

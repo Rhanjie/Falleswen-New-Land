@@ -154,8 +154,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             }*/
 
             MapBuilding* building = dynamic_cast<MapBuilding*>(object);
-            bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex) &&
-                (building && building->getType() != "cityHall" && building->getOwner() == player);
+            bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex)
+                /*building && building->getType() != "cityHall" *//*&& building->getOwner() == player*/;
 
             if (object && (building == nullptr || canRemoveBuilding))
             {
