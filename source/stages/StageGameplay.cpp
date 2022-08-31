@@ -150,7 +150,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        map.RevealFog(fixedMousePosition, 10);
+        map.RevealFogPermanent(fixedMousePosition, 3);
     }
 
     //
