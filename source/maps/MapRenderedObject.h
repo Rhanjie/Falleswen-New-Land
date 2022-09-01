@@ -60,6 +60,7 @@ public:
 
     virtual sf::Vector2f getCenterPosition() const;
     sf::Vector2i getSize() const;
+    sf::Vector2i getMapCoords() const;
 
     virtual void update(bool exactUpdate){};
 
@@ -95,6 +96,7 @@ protected:
     sf::Color defaultColor;
     sf::Color normalColor = sf::Color::White;
     sf::Vector2f positionDiff = sf::Vector2f(0, 0);
+    sf::Vector2i mapCoords = sf::Vector2i(0, 0);
 
     bool colorReversed = false;
 

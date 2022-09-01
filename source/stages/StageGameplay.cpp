@@ -134,12 +134,12 @@ void StageGameplay::serve(GameManager &gameManager) {
             return;
         }
 
-        this->updateSection(gameManager);
-        this->renderSection();
+        this->update(gameManager);
+        this->render();
     }
 }
 
-void StageGameplay::updateSection(GameManager &gameManager) {
+void StageGameplay::update(GameManager &gameManager) {
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -150,13 +150,13 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        map.RevealFog(fixedMousePosition, 3);
+        map.RevealFog(fixedMousePosition, 5);
     }
 
     //
 
     float zoom = camera.getZoom();
-    sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);
+    sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4f) * 600, cameraCenter.y);
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
 
@@ -178,8 +178,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     SoundManager::update();
 }
 
-void StageGameplay::renderSection() {  
-    
+void StageGameplay::render() {
     window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);

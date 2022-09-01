@@ -48,8 +48,8 @@ private:
 
     sf::Sound sound;
 
-    void updateSection(GameManager &gameManager);
-    void renderSection();
+    void update(GameManager &gameManager);
+    void render();
 
 	void drawCameraRegion();
 	void updateCamera();

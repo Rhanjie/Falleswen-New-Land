@@ -11,6 +11,8 @@ MapTile::MapTile(uint32_t index, RenderObjectProperties* properties,
     this->heightMultipler = heightMultipler;
     this->setHeight(height);
 
+    mapCoords = mapHandle->getMapCoordsFromIndex(index);
+
     // loadLuaValues
     colorMultipler = properties->ColorMultiplier;
     colorReversed = properties->ColorReversed;

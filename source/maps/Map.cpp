@@ -100,7 +100,7 @@ void Map::UpdateTimestamp() {
 }
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
-    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
+    float T = tile->LastTimeVisited != 0 ? lerp(0.0f, 1.0f - DimTileAlpha,
         ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
         : 1.0f; // was never visited
 
@@ -124,36 +124,49 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
                 FadeOut(target, *sprite, T);
             }
         }
+    }
+}
 
-        MapObject* object = tile->getObjectOnTile();
-        if (object != nullptr && object->getLowestTile() == tile && T < 1.0f /* isn't obscured by fog of war */) {
-            // Render MapObject
+void Map::render(sf::RenderTarget &window) {
+    std::vector<Human*>humansAboveBuilding;
 
-            humans_above_the_building.clear();
+    float T = 0.5f;
 
-            for (auto& tile : object->getTilesUnder()) {
-                for (auto& human : tile->getHumans()){
-                    sf::Image image = object->getSprite().getTexture()->copyToImage();
+    std::vector<MapObject*> sorted = {};
+    for (int i = firstIndex; i <= lastIndex; i++) {
+        if (this->isObjectVisible(tiles[i].getPosition())) {
+            RenderTile(window, tiles.data() + i, humansAboveBuilding);
 
-                    auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                    auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
-                        humans_above_the_building.emplace_back(human);
-                    }
-
-                    else target.draw(*human);
-                }
+            MapObject* object = tiles[i].getObjectOnTile();
+            if (object != nullptr && object->getLowestTile() == &tiles[i] && T < 1.0f /* isn't obscured by fog of war */) {
+                sorted.emplace_back(object);
             }
-
-            for (auto& human : humans_above_the_building) {
-                target.draw(*human);
-            }
-
-            FadeOut(target, object->getSprite(), T);
         }
+    }
 
-        else {
+    std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
+    {
+        return a->getMapCoords().x > b->getMapCoords().x || a->getMapCoords().y > b->getMapCoords().y;
+    });
+
+    for (auto& object : sorted) {
+        // Render MapObject
+
+        humansAboveBuilding.clear();
+
+        for (auto& tile : object->getTilesUnder()) {
+            for (auto& human : tile->getHumans()){
+                sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
+                    humansAboveBuilding.emplace_back(human);
+                }
+
+                else window.draw(*human);
+        /*else {
             
 #if 0
             //if(tile->LastKnownMapObjectState.Valid)
@@ -165,20 +178,31 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
             if (!object && T == 0.0f) {
                 for (auto& human : tile->getHumans()) {
                     target.draw(*human);
-                }
+                }*/
             }
         }
-    }
-}
 
-void Map::render(sf::RenderTarget &window) {
-    std::vector<Human*>humansAboveBuilding;
-
-    for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition())) {
-            RenderTile(window, tiles.data() + i, humansAboveBuilding);
+        for (auto& human : humansAboveBuilding) {
+            window.draw(*human);
         }
+
+        FadeOut(window, object->getSprite(), T);
     }
+
+    /*else {
+        // Render LastKnownObjectState
+
+        //if(tile->LastKnownMapObjectState.Valid)
+        {
+            FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
+        }
+
+        if (!object && T == 0.0f) {
+            for (auto& human : tile->getHumans()) {
+                target.draw(*human);
+            }
+        }
+    }*/
 }
 
 void Map::reset() {
