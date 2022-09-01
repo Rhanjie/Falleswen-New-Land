@@ -109,6 +109,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
     }
 
     if (DEBUG_DisableFogOfWar) {
+
         T = 0.0f;
     }
 

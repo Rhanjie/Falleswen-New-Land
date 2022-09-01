@@ -808,7 +808,7 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
             auto attack_target = dynamic_cast<MapBuilding*>(getChosenObject()); // @TODO find the target object based on the passed cursor position
             if (attack_target)
             {
-                if (attack_target->getOwner() != this) { // @NOTE compare ownership so that don't we won't let the player to attack its own building
+                if (attack_target->getOwner() != this) { // @NOTE compare ownership so that we won't let the player to attack its own building
                     giveAttackOrder(attack_target);
                 }
             }
