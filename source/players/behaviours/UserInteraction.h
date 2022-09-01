@@ -44,6 +44,7 @@ public:
 
     int32_t CheckForRequiredResources = 0;
 
+    void ExecuteBrushOPs(BrushOperation OP);
 private:
     sf::Sprite chosenSprite = sf::Sprite();
 
@@ -59,8 +60,8 @@ private:
     bool isClicked = false;
 
     int32_t Dragging = false;
-    BrushPosition Position = {};
-    BrushPosition CursorPosition = {};
+    BrushPosition FixedPosition = {};
+    BrushPosition CurrentCursorPosition = {};
     BrushType Brush = BrushType_Singular;
     BrushRepeatMode Mode = BrushRepeatMode_Single;
 

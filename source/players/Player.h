@@ -24,6 +24,8 @@ public:
     void chooseWarriorsUnderSelection(sf::FloatRect rect);
     void clearChosenWarriors();
 
+    bool GiveOrders(sf::Vector2f cursor_position);
+
     UserInteraction &getInteraction();
 
     static void registerForLua();

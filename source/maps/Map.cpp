@@ -153,13 +153,14 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
         }
 
         else {
-            // Render LastKnownObjectState
-
+            
+#if 0
             //if(tile->LastKnownMapObjectState.Valid)
+            // Render LastKnownObjectState
             {
                 FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
             }
-
+#endif
             if (!object && T == 0.0f) {
                 for (auto& human : tile->getHumans()) {
                     target.draw(*human);
