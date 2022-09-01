@@ -20,11 +20,8 @@ public:
     void addBasicBuildings() override;
     void addNewBuilding(const std::string& type) override;
 
-    std::map<std::string, Human*> &getChosenWarriors();
     void chooseWarriorsUnderSelection(sf::FloatRect rect);
     void clearChosenWarriors();
-
-    bool GiveOrders(sf::Vector2f cursor_position);
 
     UserInteraction &getInteraction();
 

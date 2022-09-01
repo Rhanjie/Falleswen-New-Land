@@ -74,10 +74,6 @@ void Player::addNewBuilding(const std::string& type) {
     }
 }
 
-std::map<std::string, Human*> &Player::getChosenWarriors() {
-    return chosenWarriors;
-}
-
 void Player::chooseWarriorsUnderSelection(sf::FloatRect rect) {
     this->clearChosenWarriors();
 
@@ -98,38 +94,6 @@ void Player::clearChosenWarriors() {
     }
 
     chosenWarriors.clear();
-}
-
-// Sends out a move order to the currently selected units to a specified world location.
-// Returns true if the order was processed.
-// 
-// It's important to note that as of now the target map object is
-// pulled out from the global state rather than being found based on the passed cursor position,
-// so the function won't behave as expected when called without prior preparation.
-
-bool Player::GiveOrders(sf::Vector2f target_position)
-{
-    bool result = false;   
-    if (!getChosenWarriors().empty())
-    {
-        {
-            // @NOTE send out an attack order if the player
-            // clicked on an enemy building
-
-            auto attack_target = dynamic_cast<MapBuilding*>(getChosenObject()); // @TODO find the target object based on the passed cursor position
-            if (attack_target)
-            {
-                if (attack_target->getOwner() != this) { // @NOTE compare ownership so that don't we won't let the player to attack its own building
-                    giveAttackOrder(attack_target);
-                }
-            }
-        }
-        
-        giveGoToOrder(mapHandle->getTile(target_position, Map::CheckType::WHOLE));
-
-        result = true;
-    }
-    return result;
 }
 
 void Player::registerForLua() {
