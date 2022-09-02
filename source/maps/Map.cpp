@@ -128,6 +128,18 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
 }
 
 void Map::render(sf::RenderTarget &window) {
+    static sf::Font Font;
+
+    {
+        static int32_t Initialized = false;
+        if (!Initialized)
+        {
+            bool result = Font.loadFromFile("assets/fonts/Inconsolata-Regular.ttf");
+            assert(result);
+            Initialized = true;
+        }
+    }
+
     std::vector<Human*>humansAboveBuilding;
 
     float T = 0.5f;
@@ -141,12 +153,30 @@ void Map::render(sf::RenderTarget &window) {
             if (object != nullptr && object->getLowestTile() == &tiles[i] && T < 1.0f /* isn't obscured by fog of war */) {
                 sorted.emplace_back(object);
             }
+
+            {
+
+                {
+                    sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
+                    char buffer[64] = "";
+                    sprintf(buffer, "%i", P.x + P.y);
+                    sf::Text text;
+                    text.setFillColor(sf::Color::White);
+                    text.setFont(Font);
+                    text.setPosition(tiles[i].getPosition());
+                    text.setCharacterSize(14);
+                    text.setString(buffer);
+                    window.draw(text);
+                }
+            }
         }
     }
 
     std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
     {
-        return a->getMapCoords().x > b->getMapCoords().x || a->getMapCoords().y > b->getMapCoords().y;
+            sf::Vector2i A = a->getMapCoords();
+            sf::Vector2i B = b->getMapCoords();
+            return A.x + A.y < B.x + B.y;
     });
 
     for (auto& object : sorted) {
