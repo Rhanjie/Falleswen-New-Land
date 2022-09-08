@@ -8,6 +8,19 @@ using namespace Interface;
 
 #include <stdarg.h>
 
+static constexpr char* ResizeHandleName = "@ResizeHandle";
+
+static const sf::Color WindowBackgroundColor(32, 32, 32);
+static const sf::Color WindowOutLineColor(25, 25, 25);
+
+sf::Vector2f Max(sf::Vector2f A, sf::Vector2f B)
+{
+    sf::Vector2f result(
+        fmaxf(A.x, B.x),
+        fmaxf(A.y, B.y));
+    return result;
+}
+
 UserInterface::UserInterface() {
     (void)(!!(0));
     assert(0);
@@ -17,7 +30,7 @@ UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font) {
     memset(this, 0, sizeof(UserInterface));
     NextWindowID = 1;
     
-    CmdBuffer.Create();
+    Cmds.Create();
     FrontBuffer.Create(1024 * 1024);
 
     Font = &font;
@@ -27,7 +40,7 @@ UserInterface::UserInterface(sf::RenderTarget &target, const sf::Font& font) {
 }
 
 UserInterface::~UserInterface() {
-    CmdBuffer.Destroy();
+    Cmds.Destroy();
     FrontBuffer.Destroy();
 }
 
@@ -77,7 +90,7 @@ int32_t UserInterface::FindHoveredWindowID() {
         sf::FloatRect bounds;
         if(entry->Wnd->Minimized)
         {
-            bounds = entry->Wnd->GetTitleBarRect();
+            bounds = entry->Wnd->GetTitleBarBounds();
         }
         else
         {
@@ -100,12 +113,15 @@ void UserInterface::Begin(sf::Vector2f cursor_pos) {
     TargetSize = (sf::Vector2f)RenderTarget->getSize();
     CursorPosition = cursor_pos;
 
-    MouseAbovePopUp = 0;
+    IsMouseAbovePopUp = 0;
     if (ActiveComboBox != 0)
     {
-        MouseAbovePopUp = ComboBoxPopUp.contains(CursorPosition);
+        IsMouseAbovePopUp = ComboBoxPopUp.contains(CursorPosition);
         ActiveComboBox  = 0;
     }
+
+    Hovered = 0;
+    Active = 0;
 }
 
 void UserInterface::End() {
@@ -123,7 +139,7 @@ void UserInterface::End() {
 }
 
 void UserInterface::EndFrame() {
-    CmdBuffer.Flush();
+    Cmds.Flush();
     FrontBuffer.Flush();
 
     CharCount = 0;
@@ -135,7 +151,6 @@ void UserInterface::EndFrame() {
     }
 
     LastFrameHovered = Hovered;
-    Hovered = 0;
 
     assert(HashStackIndex == 0);
 
@@ -165,6 +180,7 @@ Window *UserInterface::CreateWindow(sf::FloatRect position, const char *name, sf
     result->ClientArea = position;
     result->ID = NextWindowID++;
     result->SetPosition(sf::Vector2f(position.left, position.top));
+    result->Cursor.LineHeight = 20.0f;
 
     MurmurHash3_x86_32(result->Name, strlen(result->Name), 0, &result->Hash);
     
@@ -203,11 +219,14 @@ Window* UserInterface::FindWindow(const char* name) {
     return result;
 }
 
-void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released) {
+int32_t UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released) {
+    int32_t result = true;
+
     assert(Wnd);
 
     int32_t can_be_hovered =
-        HoveredWindowID == Wnd->ID && !MouseAbovePopUp;
+        (HoveredWindowID == Wnd->ID) && (!IsMouseAbovePopUp) &&
+        (LastFrameHovered == 0 || LastFrameHovered == hash);
     
     if (Focus == hash) {
         if(pressed) { *pressed = true; }
@@ -220,210 +239,243 @@ void UserInterface::ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *ho
         }
     }
     else
-    if (Focus == 0 && can_be_hovered) {
+    if (Focus == 0) {
         if (bounds.contains(CursorPosition)) {
             Hovered = hash;
+            
+            if (can_be_hovered)
+            {
+                Active = hash;
+                if (hovered) { *hovered = true; }
+                if (MouseButtonPressed[0]) {
+                    Focus = hash;
 
-            if(hovered) { *hovered = true; }
-            if (MouseButtonPressed[0]) {
-                Focus = hash;
-
-                CursorOffset = (CursorPosition - sf::Vector2f(bounds.left, bounds.top));
+                    CursorOffset = (CursorPosition - sf::Vector2f(bounds.left, bounds.top));
+                }
             }
         }
     }
 
     LastHash = hash;
+
+    return true;
 }
 
 void UserInterface::DeinitializeWindow()
 {
-    PopID();
-
-    Wnd->CmdBufferEnd = CmdBuffer.End();
-    Wnd = 0;
+    assert(0); // DEPRECATED
 }
 
-int32_t UserInterface::BeginWindow(const char *name, sf::FloatRect rect, int32_t style, sf::Keyboard::Key key) {
-    //assert(!Wnd);
-    assert(WindowStackSize > 0);
-    // NOTE Early out and initialization stuff.
-    Wnd = FindWindow(name);
-    if (!Wnd) {
-        Wnd = CreateWindow(rect, name, key);
-        if (style & WindowStyle::Modal) // close modal windows by default
+Window* UserInterface::FindOrCreateWindow(const char* name, sf::FloatRect bb, sf::Keyboard::Key hotkey, int32_t style)
+{
+    Window* result = FindWindow(name);
+    if (!result)
+    {
+        result = CreateWindow(bb, name, hotkey);
+        if (style & WindowStyle::HideOnCreation)
         {
-            Wnd->Closed = 1;
+            result->Closed = true;
+        }
+        if (style & WindowStyle::Modal)
+        {
+            FocusWindow(result);
         }
     }
+    return result;
+}
 
-    if (Wnd->Closed) {
-        Wnd = 0;
-        return 0;
+static sf::Vector2f GetPosition(sf::FloatRect FloatRect)
+{
+    sf::Vector2f result(FloatRect.left, FloatRect.top);
+    return result;
+}
+
+int32_t UserInterface::RenderTitleBarButton(const char* label, float* x, float width)
+{
+    int32_t result = 0;
+
+    sf::FloatRect bb = Wnd->ClientArea;
+    bb.width = width;
+
+    bb.height = Wnd->TitlebarHeight;
+    bb.left += *x;
+
+    Hash ID = GetHash(label);
+    sf::Color color = sf::Color::Blue;
+    ButtonBehaviour(ID, bb, NULL, NULL, &result);
+    if (Hovered == ID)
+    {
+        color = sf::Color::Green;
     }
+    if (Focus == ID)
+    {
+        color = sf::Color::Magenta;
+    }
+    Cmds.AddQuad(bb, color, 0);
+    Cmds.AddText(label, sf::Vector2f(bb.left, bb.top), sf::Color::White, 13, Font);
+    *x -= bb.width;
+    return result;
+}
 
-    Wnd->FirstCommand = CmdBuffer.End();
+void UserInterface::RenderTitleBar(sf::Color color)
+{
+    sf::FloatRect title_bar_bb = Wnd->GetTitleBarBounds();
+    Wnd->Cursor.Position.y = title_bar_bb.height;
 
-    // TODO An activated window will get its position reseted to the original state. A flag that lets you modify this behaviour?
-    uint32_t just_activated = Wnd->LastFrameActive < (FrameCount == 0 ? 0 : FrameCount - 1);
-    Wnd->LastFrameActive = FrameCount;
+    Cmds.AddQuad(title_bar_bb, color, 0);
+    Cmds.AddText(Wnd->Name, GetPosition(title_bar_bb), sf::Color::White, 13, Font);
     
-    PushID(Wnd->Name);
-    Wnd->At = sf::Vector2f(0.0f, 0.0f);
-
-    // NOW THE WINDOW STARTS FOR REALZIES
-    // IMPORTANT - From now on you'll need to call DeinitializeWindow if you want to return false from this function.
-
-    CommandBuffer *buffer = &CmdBuffer;
-    sf::Color border_color = sf::Color(64, 64, 64);
-
-    if (style & WindowStyle::Transparent) {
-        Wnd->ClientArea = rect;
-        goto end;
-    }
-
-    // NOTE Titlebar and focus is handled here    
-
+    // @NOTE Drag
+    if (ButtonBehaviour(Wnd->Hash, title_bar_bb, NULL, NULL, NULL))
     {
-        if(style & WindowStyle::Modal) {
-            if(just_activated) {
-                Wnd->ClientArea = rect;
-                FocusWindow(Wnd);
-            }
-
-            // Drag
-            if (Focus == Wnd->Hash) {
-                border_color = sf::Color(25, 25, 25);
-                Wnd->SetPosition(CursorPosition - CursorOffset);
-            }
-
-            // Focus
-            if (MouseButtonPressed[0] /*&& IsHovered(Wnd->GetFullBounds())*/) {
-                int32_t can_be_hovered = (HoveredWindowID == 0 ||
-                    HoveredWindowID == Wnd->ID);
-
-                if (Wnd->GetFullBounds().contains(CursorPosition) && can_be_hovered) {
-                    FocusWindow(Wnd);
-                }
-            }
-
-            if (style & WindowStyle::Resizable) {
-                Rect r = Wnd->GetFullBounds();
-                r.SetPosition(r.Max());
-                r.SetSize(sf::Vector2f(15.0f, 15.0f));
-                r.SetPosition(r.GetPosition() - r.GetSize());
-
-                Hash hash = GetHash("__Resize");
-                ButtonBehaviour(hash, r.GetRectangle(), 0, 0, 0);
-                if (Focus == hash)
-                {
-                    border_color = sf::Color(25, 25, 25);
-
-                    sf::Vector2f size = Rect(Wnd->GetFullBounds()).GetPosition();
-                    float x = fmaxf(50.0f, CursorPosition.x - size.x);
-                    float y = fmaxf(50.0f, CursorPosition.y - (size.y + Wnd->ScrollSize));
-
-                    Wnd->ClientArea.width = x;
-                    Wnd->ClientArea.height = y;
-                }
-            }
-        }
-        else {
-            Wnd->ClientArea = rect;
-        }
-
-        if(!(style & WindowStyle::NoTitlebar)) {
-            buffer->AddQuad(Wnd->GetTitleBarRect(), border_color, 0);
-
-            {
-                float x = (Wnd->ClientArea.left + 4.0f);
-                float y = Wnd->ClientArea.top - Wnd->TitlebarHeight;
-
-                buffer->PushClipRect(Wnd->GetTitleBarRect());
-                buffer->AddText(Wnd->Name, sf::Vector2f(x, y), sf::Color::White, 13, Font);
-                buffer->PopClipRect();
-            }
-
-            if(style & WindowStyle::MinimizeButton)
-            {
-                // zero-out scroll offset and restore it after drawing the buttons
-                // so that they don't move along with the scrollbar
-
-                sf::Vector2f scroll_offset = Wnd->ScrollOffset;
-                Wnd->ScrollOffset = sf::Vector2f(0.0f, 0.0f);
-
-                // draw close and minimize buttons
-
-                float padding = 2.0f;
-                float size = Wnd->TitlebarHeight - padding * 2;
-                float x = Wnd->ClientArea.width - size;
-
-                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "x"))
-                {
-                    Wnd->Closed = !Wnd->Closed;
-                }
-                x -= size;
-                
-                if (Button(x, -Wnd->TitlebarHeight + padding, size, size, "-"))
-                {
-                    Wnd->Minimized = !Wnd->Minimized;
-                }
-                x -= size;
-
-                Wnd->ScrollOffset = scroll_offset;
-            }
-
-            // NOTE The actual drag is handled BEFORE drawing the titlebar.  
-            ButtonBehaviour(Wnd->Hash, Wnd->GetTitleBarRect(), 0, 0, 0);
+        if ((Focus == Wnd->Hash))
+        {
+            Wnd->SetPosition(CursorPosition - CursorOffset);
         }
     }
+    //
 
-    if (Wnd->Minimized)
+    if ((Wnd->Flags && WindowStyle::TitleBarButtons))
     {
-        DeinitializeWindow();
-        return 0;
+        float width = Wnd->TitlebarHeight;
+        float x = Wnd->ClientArea.width - width;
+        if (RenderTitleBarButton("x", &x, width))
+        {
+            Wnd->Closed = true;
+        }
+        if (RenderTitleBarButton("-", &x, width))
+        {
+            Wnd->Minimized = (int32_t)((bool)!Wnd->Minimized);
+        }
     }
+}
 
-    // Client area
-    if (!(style & WindowStyle::NoTitlebar))
+void UserInterface::UpdateFocus()
+{
+    if (MouseButtonPressed[0] && (HoveredWindowID == Wnd->ID))
     {
-        buffer->AddQuad(StretchRect(Wnd->ClientArea, 2.0f), border_color, 0);
+        FocusWindow(Wnd);
     }
+}
 
-    buffer->AddQuad(Wnd->ClientArea, sf::Color(32, 32, 32), 0);
+int32_t UserInterface::BeginWindow(const char* name, sf::FloatRect bb, int32_t style, sf::Keyboard::Key hotkey)
+{
+    int32_t result = 0;
+    assert(WindowStackSize > 0);
+    Window* window = FindOrCreateWindow(name, bb, hotkey, style);
+    window->Flags = style;
+    if (!window->Closed)
+    {
+        // @NOTE initialization
+        result = true;
+        Wnd = window;
 
-    if (style & WindowStyle::Scrollbar) {
-        Wnd->ScrollSize = 12.0f;
-
-        Rect r;
-        r.SetSize(Rect(Wnd->ClientArea).GetSize());
-        r.h = Wnd->ScrollSize;
-        r.y = Wnd->ClientArea.height - r.h;
-
-        Wnd->ScrollValue = ScrollbarH(r.GetRectangle(), "_scroll", Wnd->ContentSize.x, r.w, Wnd->ScrollValue);        
-        Wnd->ScrollOffset.x = Wnd->ScrollValue * (Wnd->ContentSize.x - r.w);
-
+        Wnd->LastFrameActive = FrameCount;
+        Wnd->FirstCommand = Cmds.End(); // @TODO this way of sorting render commands won't work in case of calling BeginWindow multiple times per frame. they should be stored in some kind of array instead.
+        Wnd->Cursor.Position = {};
+        Wnd->At = {};
         Wnd->ContentSize = {};
-    }
-    else {
-        Wnd->ScrollSize = 0.0f;
+        Wnd->ScrollOffset.y -= Wnd->ScrollValue * 500.0f;
+
+        PushID(Wnd->Name);
+        //
+
+        if (!(style & WindowStyle::Modal)) // @NOTE "static" window
+        {
+            Wnd->ClientArea = bb;
+
+            Cmds.PushClipRect(Wnd->ClientArea);
+         
+            if (!(style & WindowStyle::Transparent))
+            {
+                Cmds.AddQuad(Wnd->ClientArea, WindowBackgroundColor, 0);
+            }
+        }
+        else
+        if ((style & WindowStyle::Modal))
+        {
+            UpdateFocus();
+
+            sf::Color out_line_color = (Focus != Wnd->Hash) ? WindowOutLineColor : sf::Color(255, 0, 0);
+            if (Wnd->Minimized)
+            {
+                Cmds.PushClipRect(Wnd->GetTitleBarBounds());
+               
+                RenderTitleBar(out_line_color);
+                EndWindow();
+                result = 0;
+            }
+            else
+            {
+                // @NOTE resizing is handled in the EndWindow function for
+                // the correct sorting order.
+
+                Cmds.AddQuad(StretchRect(Wnd->ClientArea, 2.0f), out_line_color, 0);
+                Cmds.AddQuad(Wnd->ClientArea, WindowBackgroundColor, 0);
+
+                sf::FloatRect Viewport = Wnd->ClientArea;      
+                if (!(style & WindowStyle::HideTitleBar))
+                {
+                    Viewport.height -= Wnd->TitlebarHeight;
+                    Viewport.top += Wnd->TitlebarHeight;
+                    
+                    RenderTitleBar(out_line_color);
+                }
+
+                Cmds.PushClipRect(Viewport);
+            }
+        } // if ((style & WindowStyle::Modal)
     }
 
-end:
+    return result;
+}
+
+void UserInterface::RenderForeground()
+{
+    if ((Wnd->Flags & WindowStyle::Modal) && (!Wnd->Minimized))
     {
-        Rect r = Wnd->ClientArea;
-        r.h -= Wnd->ScrollSize;
-        buffer->PushClipRect(r.GetRectangle());
-    }
+        if ((Wnd->Flags & WindowStyle::Scrollable))
+        {
+            const float width = 15.0f;
+            SliderVF32("@ScrollBarV", Wnd->ClientArea.width - width, 0.0f, width, Wnd->ClientArea.height - Wnd->GetTitleBarBounds().height , &Wnd->ScrollValue);
+        }
 
-    return true;
+        if ((Wnd->Flags & WindowStyle::Resizable))
+        {
+            const Hash ID = GetHash(ResizeHandleName);
+            sf::FloatRect bb = Wnd->GetResizeHandleBounds();
+            ButtonBehaviour(ID, bb);
+
+            sf::Color color = sf::Color(55, 55, 55);
+            if (Hovered == ID)
+            {
+                color = sf::Color(80, 80, 80);
+            }
+            if (Focus == ID)
+            {
+                const sf::Vector2f MinSize(100.0f, 100.0f);
+                Wnd->SetSize(Max(MinSize, ((sf::Vector2f(CursorPosition.x + (bb.width / 2.0f),
+                    CursorPosition.y - (bb.height / 2.0f))) - Wnd->GetPosition())));
+                color = sf::Color::Red;
+            }
+
+            Cmds.AddQuad(bb, color, ResizeHandleTexture);
+
+        }
+    }
 }
 
 void UserInterface::EndWindow() {
     assert(Wnd);
 
-    CmdBuffer.PopClipRect();
-    DeinitializeWindow();
+    Wnd->ScrollOffset = {};
+    RenderForeground();
+    
+    PopID();
+    Cmds.PopClipRect();
+
+    Wnd->CmdBufferEnd = Cmds.End();
+    Wnd = 0;
 }
 
 int32_t UserInterface::BeginTooltip()
@@ -438,8 +490,8 @@ int32_t UserInterface::BeginTooltip()
         sf::Vector2f position = CursorPosition;
         position.y -= size.y;
 
-        result = BeginWindow("##Tooltip", sf::FloatRect(position, size),
-            WindowStyle::NoTitlebar);
+        result = BeginWindow("@Tooltip", sf::FloatRect(position, size),
+            WindowStyle::HideTitleBar);
         if (result)
         {
             FocusWindow(Wnd);
@@ -476,8 +528,8 @@ void UserInterface::BeginView(float x, float y, float width, float height, float
     view->Position = sf::FloatRect(x, y, width, height);
     view->Scroll = scroll;
     if (width > 0.0f && height > 0.0f) {
-        view->Clip = 1;
-        CmdBuffer.PushClipRect(GetItemPosition(view->Position).GetRectangle());
+        view->Clip = true;
+        Cmds.PushClipRect(GetItemPosition(view->Position).GetRectangle());
 
         //TODO: Only for debug purposes
         Image(view->Position, 0, sf::Color(32, 32, 32, 128));
@@ -491,7 +543,7 @@ void UserInterface::EndView() {
     assert(Wnd->ViewStackIndex > 0);
     View *view = Wnd->ViewStack + --Wnd->ViewStackIndex;
     if(view->Clip) {
-        CmdBuffer.PopClipRect();
+        Cmds.PopClipRect();
     }
 }
 
@@ -522,11 +574,11 @@ void UserInterface::TextColor(sf::FloatRect position, const char* text, sf::Colo
     assert(Wnd);
 
     Window* window = Wnd;
-    position = window->ClientToScreen(position);
+    position = GetItemPosition(position).GetRectangle();
 
     float charSize = position.width != 0 ? position.width : CharacterSize;
 
-    CommandBuffer* buffer = &CmdBuffer;
+    CommandBuffer* buffer = &Cmds;
     buffer->AddText(text, sf::Vector2f(position.left, position.top), color, charSize, Font);
 }
 
@@ -561,7 +613,7 @@ void UserInterface::TextFormat(sf::FloatRect position, const char* format, ...) 
 }
 
 void UserInterface::Image(sf::FloatRect position, const sf::Texture* texture, sf::Color color, sf::IntRect tex_rect) {
-    CommandBuffer *buffer = &CmdBuffer;
+    CommandBuffer *buffer = &Cmds;
     buffer->AddQuad(GetItemPosition(position).GetRectangle(), color, texture, tex_rect);
 }
 
@@ -577,16 +629,16 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
     if (hovered) { color = sf::Color(80, 80, 80); }
     if (pressed) { color = sf::Color(91, 37, 151); };
 
-    CommandBuffer *buffer = &CmdBuffer;
+    CommandBuffer *buffer = &Cmds;
     buffer->AddQuad(position, color, texture);
 
     if(!texture) {
         Rect r = Rect(position);
         sf::Vector2f text_pos = (r.GetPosition() + (r.GetSize() / 2.0f)) - (GetTextSize(label) / 2.0f);
         
-        buffer->PushClipRect(position);
+        //buffer->PushClipRect(position);
         buffer->AddText(label, text_pos, sf::Color::White, CharacterSize, Font);
-        buffer->PopClipRect();
+        //buffer->PopClipRect();
     }
 
     return result;
@@ -595,7 +647,7 @@ bool UserInterface::Button(float x, float y, float width, float height, const ch
 float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float content_size, float view_size, float value) {
     assert(Wnd);
     Window *window = Wnd;
-    position = window->ClientToScreen(position);
+    position = GetItemPosition(position).GetRectangle();
 
     sf::Color thumb_color = sf::Color(104, 104, 104);
     sf::FloatRect thumb_rect = position;
@@ -620,7 +672,7 @@ float UserInterface::ScrollbarH(sf::FloatRect position, const char* name, float 
         value = value < 0.0f ? 0.0f : value > 1.0f ? 1.0f : value;
     }
 
-    CommandBuffer *buffer = &CmdBuffer;
+    CommandBuffer *buffer = &Cmds;
     buffer->AddQuad(position, sf::Color(62, 62, 62), 0);
     buffer->AddQuad(thumb_rect, thumb_color, 0);
 
@@ -673,15 +725,10 @@ void UserInterface::ValidateCaretPosition()
     assert(0);
 }
 
-int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, std::string& buffer)
-{
-    assert(Wnd);
-    int32_t result = 0;
-    return result;
-}
-
 void UserInterface::RemoveChars(char *buffer, int32_t length)
 {
+    assert(0);
+#if 0
     int32_t min = std::min<int32_t>(Caret, CaretEnd);
     int32_t max = std::max<int32_t>(Caret, CaretEnd);
 
@@ -696,6 +743,7 @@ void UserInterface::RemoveChars(char *buffer, int32_t length)
     }
 #endif
     CaretEnd = Caret = min;
+#endif
 }
 
 void UserInterface::ProgressBar(float x, float y, float width, float height, float t, sf::Color color)
@@ -706,25 +754,213 @@ void UserInterface::ProgressBar(float x, float y, float width, float height, flo
 
 void UserInterface::Checkbox(const char* text, float x, float y, float width, int32_t* value)
 {
+    PushID(text);
+    if (Button(x, y, width * 0.8f, width * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
     {
-        PushID(text);
-        if (Button(x, y, width * 0.8f, width * 0.8f, "", 0, *value ? sf::Color(91, 37, 151) : sf::Color(45, 45, 45)))
-        {
-            *value = !*value;
-        }
+        *value = !*value;
+    }
 
-        Text(sf::FloatRect(x + width + 5, y, 0, 0), text);
-        PopID();
+    Text(sf::FloatRect(x + width + 5, y, 0, 0), text);
+    PopID();
+}
+
+void UserInterface::SliderVF32(const char* name, float x, float y, float width, float height, float* value)
+{
+    Hash ID = GetHash(name);
+
+    sf::FloatRect bb = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
+
+    sf::FloatRect handle_bb = bb;
+    handle_bb.height = 45.0f;
+
+    float view = (bb.height - handle_bb.height);
+    handle_bb.top += view * *value;
+
+    sf::Color handle_color = sf::Color::Blue;
+    if (ButtonBehaviour(ID, handle_bb))
+    {
+        if (ID == Active)
+        {
+            handle_color = sf::Color::Yellow;
+        }
+        if (ID == Focus)
+        {
+            handle_color = sf::Color::Magenta;
+            *value = (((CursorPosition.y - bb.top) - CursorOffset.y) / view);
+            *value = std::clamp(*value, 0.0f, 1.0f);
+        }
+    }
+
+    Cmds.AddQuad(bb, sf::Color::White, 0);
+    Cmds.AddQuad(handle_bb, handle_color, 0);
+}
+
+
+void UserInterface::ValueI32(float x, float y, float width, float height, int32_t* value, const char* name)
+{
+    static std::string EditBuffer;
+
+    Hash ID = GetHash(name);
+    if (ActiveInputField != ID)
+    {
+        char label[256] = "";
+        sprintf(label, "%s=%i", name, *value);
+
+        //sf::FloatRect bb = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
+
+        //Cmds.AddQuad(bb, sf::Color::Black, 0);
+        //Cmds.AddText(buffer, sf::Vector2f(bb.left, bb.top), sf::Color::White, 13, Font);
+
+        if (1)
+        {
+            if (Button(x, y, width, height, label, 0))
+            {
+                ActiveInputField = ID;
+                
+                //sprintf(label, "%i", *value);
+                //EditBuffer = label;
+                EditBuffer.clear();
+                InputFieldCursor.At = InputFieldCursor.End = EditBuffer.length();
+            }
+        }
+    }
+
+    if(ActiveInputField == ID)
+    {
+        if (InputField(x, y, width, height, name, EditBuffer))
+        {
+            int32_t new_value = 0;
+            int32_t set_value = true;
+            try
+            {
+                new_value = std::stoi(EditBuffer);
+            }
+            catch (std::invalid_argument const& Exception)
+            {
+                set_value = false;
+            }
+            if (set_value)
+            {
+                *value = new_value;
+            }
+        }
     }
 }
 
-int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer)
+sf::FloatRect UserInterface::Position(float x, float y, float width, float height)
 {
+    sf::FloatRect result = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
+    return result;
+}
+
+int32_t UserInterface::InputField(float x, float y, float width, float height, const char* name, std::string& buffer)
+{
+    int32_t result = 0;
+
+    Hash ID = GetHash(name);
+    TextEditor Editor = CreateTextEditor(&InputFieldCursor, Position(x, y, width, height),
+        &buffer, Font, 13, InputType_ASCII);
+    
+    //
+    if (ActiveInputField != ID)
+    {
+        if (ButtonBehaviour(ID, Editor.Bounds))
+        {
+            if (Focus == ID)
+            {
+                ActiveInputField = ID;
+                Focus = NULL;
+                Editor.Set(CursorPosition);
+            }
+        }
+    }
+    //
+
+    sf::Color color = sf::Color::Black;
+    int32_t RenderCursor = 0;
+    if (ActiveInputField == ID)
+    {
+        color = sf::Color::Blue;
+        RenderCursor = true;
+
+        if (MouseButtonPressed[0])
+        {
+            if (!(Editor.Bounds.contains(CursorPosition)))
+            {
+                ActiveInputField = NULL;
+            }
+            else
+            {
+                Editor.Set(CursorPosition);
+            }
+        }
+
+        if (MouseButtonDown[0])
+        {
+            if ((Editor.Bounds.contains(CursorPosition)))
+            {
+                Editor.Cur->End = Editor.Pick(CursorPosition);
+            }
+        }
+
+        if (CharCount > 0) // if (TextEntered())
+        {
+            for (int32_t index = 0; index < CharCount; index++)
+            {
+                uint32_t* Ch = CharBuffer + index;
+                Editor.Push(*Ch);
+            }
+        }
+
+        if (PressedKey != 0)
+        {
+            if (PressedKey == sf::Keyboard::Enter)
+            {
+                ActiveInputField = NULL;
+                result = true;
+            }
+            else
+            {
+                Editor.DispatchKeyEvent(PressedKey);
+            }
+        }
+    }
+
+    //
+    Cmds.AddQuad(Editor.Bounds, color, 0);
+
+    if (RenderCursor)
+    {
+        Editor.ValidateCursorPosition();
+        if (InputFieldCursor.At == InputFieldCursor.End)
+        {
+            static sf::Clock Clock;
+            if (((fmodf(Clock.getElapsedTime().asSeconds(), 1.0f)) >= 0.5f))
+            {
+                Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Black, 0);
+            }
+        }
+        else
+        {
+            Cmds.AddQuad(Editor.ComputeCursorBounds(), sf::Color::Magenta, 0);
+        }
+    }
+
+    Cmds.AddText(&buffer[0], Editor.GetTextPosition(),
+        sf::Color::White, Editor.FontSize, Font);
+    //
+
+    return result;
+}
+
+int32_t UserInterface::InputFieldC(float x, float y, float width, float height, const char* name, size_t length, char* buffer, int32_t flags)
+{
+#if 0
     // TODO unicode
     int32_t result = 0;
 
     assert(Wnd);
-    sf::FloatRect position = Wnd->ClientToScreen(sf::FloatRect(x, y, width, height));
+    sf::FloatRect position = GetItemPosition(sf::FloatRect(x, y, width, height)).GetRectangle();
     int32_t char_size = 13;
     float text_x = position.left + 5.0f;
 
@@ -733,7 +969,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
 
     sf::Color color = sf::Color(64, 64, 64);
     Hash hash = GetHash(name);
-    if (ActiveEditBox == hash)
+    if (ActiveInputField == hash)
     {
         color = sf::Color(100, 100, 100);
         if (MouseButtonPressed[0])
@@ -744,7 +980,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
             }
             else
             {
-                ActiveEditBox = 0;
+                ActiveInputField = 0;
             }
         }
 
@@ -843,16 +1079,16 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
         //TODO CanBeHovered()
         if (HoveredWindowID == Wnd->ID && MouseButtonPressed[0] && position.contains(CursorPosition))
         {
-            ActiveEditBox = hash;
+            ActiveInputField = hash;
             Caret = CaretEnd = PickCaret(Font, char_size, buffer, length, cursor_rel);
         }
     }
 
-    CmdBuffer.AddQuad(position, color, 0);
-    CmdBuffer.PushClipRect(position);
+    Cmds.AddQuad(position, color, 0);
+    Cmds.PushClipRect(position);
     
     // Caret
-    if(ActiveEditBox == hash)
+    if(ActiveInputField == hash)
     {
         // TODO
         
@@ -870,7 +1106,7 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
             {
                 sf::Vector2f caret_position = FindCaretPosition(Font, char_size, buffer, length, Caret);
                 float x = position.left + caret_position.x + 5.0f;
-                CmdBuffer.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top + 1.0f), sf::Vector2f(1.0f, height - 2.0f)), sf::Color::Black, 0);
+                Cmds.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top + 1.0f), sf::Vector2f(1.0f, height - 2.0f)), sf::Color::Black, 0);
             }
         }
         else
@@ -882,16 +1118,20 @@ int32_t UserInterface::InputFieldC(float x, float y, float width, float height, 
             float width = FindCaretPosition(Font, char_size, buffer, length, max).x - pos.x;
             float x = position.left + pos.x + 5.0f;
 
-            CmdBuffer.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top), sf::Vector2f(width, height)), sf::Color(0, 122, 204), 0);
+            Cmds.AddQuad(sf::FloatRect(sf::Vector2f(x, position.top), sf::Vector2f(width, height)), sf::Color(0, 122, 204), 0);
             //sf::Vector2f size = pos - FindCaretPosition(Font, char_size, buffer, length, max);
 
         }
     }
 
-    CmdBuffer.AddText(buffer, sf::Vector2f(text_x, position.top), sf::Color::White, char_size, Font);
-    CmdBuffer.PopClipRect();
+    Cmds.AddText(buffer, sf::Vector2f(text_x, position.top), sf::Color::White, char_size, Font);
+    Cmds.PopClipRect();
 
     return result;
+#else
+int32_t result = 0;
+return result;
+#endif
 }
 
 static sf::FloatRect ShrinkRect(sf::FloatRect rect, float amount)
@@ -980,10 +1220,10 @@ int32_t UserInterface::ComboBox(float x, float y, float width, float height, con
     }
 
     // TODO CommandBuffer::OutlineRect
-    CmdBuffer.AddQuad(r, border_color, 0);
-    CmdBuffer.AddQuad(ShrinkRect(r, 1.0f), color, 0);
+    Cmds.AddQuad(r, border_color, 0);
+    Cmds.AddQuad(ShrinkRect(r, 1.0f), color, 0);
     
-    CmdBuffer.AddText(fields[index], sf::Vector2f(r.left + text_padding, r.top), sf::Color::White, 13, Font);
+    Cmds.AddText(fields[index], sf::Vector2f(r.left + text_padding, r.top), sf::Color::White, 13, Font);
 
     if (clear_focus)
     {
@@ -1020,7 +1260,7 @@ int32_t UserInterface::ShouldDiscardMouseInput() {
 
 int32_t UserInterface::ShouldDiscardTextInput()
 {
-    int32_t result = ActiveEditBox != 0;
+    int32_t result = ActiveInputField != 0;
     return result;
 }
 
@@ -1031,10 +1271,20 @@ int32_t UserInterface::IsHovered() {
 
 Rect UserInterface::GetItemPosition(Rect r) {
     assert(Wnd);
-    Wnd->ContentSize.x  = fmaxf(Wnd->ContentSize.x, r.Max().x);
+    Wnd->ContentSize.x = fmaxf(Wnd->ContentSize.x, r.Max().x);
+    Wnd->ContentSize.y = fmaxf(Wnd->ContentSize.y, r.Max().y);
 
     r.SetPosition(r.GetPosition() + Rect(Wnd->ClientArea).GetPosition());
-    r.SetPosition(r.GetPosition() - Wnd->ScrollOffset);
+    if (!(Wnd->Flags & WindowStyle::HideTitleBar))
+    {
+        r.y += Wnd->TitlebarHeight;
+    }
+    if ((Wnd->Flags & WindowStyle::Scrollable))
+    {
+        r.y += Wnd->ScrollOffset.y;
+    }
+
+    r.SetPosition(r.GetPosition());
 
     if(Wnd->ViewStackIndex > 0)
     {
@@ -1145,4 +1395,112 @@ void UserInterface::SetupLuaCallbacks(sol::state* state) {
         //"InputField", &UserInterface::InputField //compilation error
         "InputFieldC", &UserInterface::InputFieldC
    );
+}
+
+void AutoLayoutCursor::Advance(float x, float y)
+{
+    float spacing = 4.0f;
+
+    switch (Mode)
+    {
+    case AutoLayoutMode_Vertical:
+    {
+        Position.y += y + 2.0F;
+    } break;
+    case AutoLayoutMode_Horizontal:
+    {
+        Position.x += x + spacing;
+    } break;
+    }
+
+}
+
+int32_t UserInterface::_Auto_Button(const char *label)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    float width = 125.0f;
+    float height = cursor->LineHeight;
+
+    int32_t result = Button(cursor->Position.x, cursor->Position.y,
+        width, height, label);
+
+    cursor->Advance(width, height);
+
+    return result;
+}
+
+void UserInterface::_Auto_Text(const char* text)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    Text(sf::FloatRect(cursor->Position.x, cursor->Position.y,
+        0.0f, 0.0f), text);
+
+    sf::Vector2f size = GetTextSize(text);
+    cursor->Advance(size.x, size.y);
+}
+
+void UserInterface::_Auto_Check_Box(const char* label, bool* value)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    sf::FloatRect bb(cursor->Position,
+        sf::Vector2f(cursor->LineHeight, cursor->LineHeight));
+
+    int32_t value_int32 = (int32_t)*value;
+    Checkbox(label, bb.left, bb.top, bb.width, &value_int32);
+    *value = (bool)value_int32;
+    bb.width += GetTextSize(label).x + 20.0f;
+
+    cursor->Advance(bb.width, bb.height);
+}
+
+void UserInterface::_Auto_ScrollBarH(const char* label, float* value)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+
+    sf::FloatRect bb(cursor->Position,
+        sf::Vector2f(200.0f, cursor->LineHeight));
+
+    *value = ScrollbarH(bb, label, 1.0f, 0.1f, *value);
+    Text(sf::FloatRect(bb.left, bb.top, 0.0f, 0.0f), label);
+
+    cursor->Advance(bb.width, bb.height);
+}
+
+int32_t UserInterface::_Auto_InputField(std::string& buffer, const char* label)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    sf::FloatRect bb(cursor->Position, sf::Vector2f(200.0f, cursor->LineHeight));
+    int32_t result = InputField(bb.left, bb.top, bb.width, bb.height, label, buffer);
+    cursor->Advance(bb.width, bb.height);
+    return result;
+}
+
+int32_t UserInterface::_Auto_ValueI32(int32_t* value, const char* label)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    sf::FloatRect bb(cursor->Position,
+        sf::Vector2f(85.0f, cursor->LineHeight));
+    int32_t result = 0; ValueI32(bb.left, bb.top, bb.width,
+        bb.height, value, label);
+    cursor->Advance(bb.width, bb.height);
+    return result;
+}
+
+void UserInterface::BeginLine()
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    assert(cursor->Mode == AutoLayoutMode_Vertical);
+    cursor->Mode = AutoLayoutMode_Horizontal;
+}
+
+void UserInterface::EndLine()
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    assert(cursor->Mode == AutoLayoutMode_Horizontal);
+    cursor->Mode = AutoLayoutMode_Vertical;
+    cursor->Position.y += cursor->LineHeight + 2.0F;
+    cursor->Position.x = 0.0f;
 }

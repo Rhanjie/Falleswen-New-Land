@@ -1,5 +1,6 @@
 #include "Hud.h"
 #include <time.h>
+#include "../../debugInfrastructure/Debug.h"
 
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
@@ -41,6 +42,10 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
         "BuildingMenuButton", &Hud::BuildingMenuButton);
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "RecruitButton", &Hud::RecruitButton);
+
+    Debug::InitializeDebugContext(GUI);
+
+    GUI.ResizeHandleTexture = &ResourceManager::getInstance().getTexture("resize_handle");
 }
 
 void Hud::updateSize(sf::Vector2u windowSize) {
@@ -79,22 +84,73 @@ void Hud::processEvent(const sf::Event &event) {
     GUI.DispatchEvent(event);
 }
 
-void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
+void Hud::BeginUIScope(sf::Vector2f cursorPosition)
+{
+    GUI.Begin(cursorPosition);
+}
+
+void Hud::EndUIScope()
+{
+    GUI.End();
+}
+
+void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     using namespace Interface;
     using namespace WindowStyle;
-    
-    GUI.Begin(mousePosition);
 
-    if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f), Interface::WindowStyle::NoTitlebar, sf::Keyboard::M))
+    static constexpr int32_t HUDModalWindow = Modal | HideOnCreation;
+
+    if (GUI.BeginWindow("MINIMAP", sf::FloatRect(windowSize.x - 205.0f, windowSize.y - 205.0f, 200.0f, 200.0f), Interface::WindowStyle::HideTitleBar, sf::Keyboard::M))
     {
         isMapHovered = GUI.GetWindowRect().contains(mousePosition);
         GUI.AutoImage(minimap.getSprite().getTexture(), sf::Color::White, minimap.getSprite().getTextureRect());
         GUI.EndWindow();
     }
 
+    if (GUI.BeginWindow("ToolBar", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
+        Interface::WindowStyle::HideTitleBar))
+    {
+        GUI.Image(sf::FloatRect(sf::Vector2f(), GUI.GetWindowSize()),
+            0, sf::Color(20, 20, 20));
+
+        int32_t hotkey_index = 2;
+#if 1
+        GUI.BeginLine();
+
+        if (GUI._Auto_Button("Debug (~)"))
+        {
+            GUI.ToggleWindow("DEBUG");
+        }
+
+        WindowIterator It = GUI.GetWindowList();
+        for (int32_t index = 0; index < It.count;
+            index++)
+        {
+            Window* window = It.windows + index;
+            if ((window->Flags & DebugFlag))
+            {
+                char button_label[256] = "";
+                sprintf(button_label, "%s (F%i)", window->Name, (hotkey_index + 1));
+                if (GUI._Auto_Button(button_label) ||
+                    (GUI.PressedKey == sf::Keyboard::F1 + hotkey_index++))
+                {
+                    window->Closed = (int32_t)((bool)!window->Closed);
+
+                    sprintf(button_label, "%s->Closed=%i", window->Name, window->Closed);
+                    PushMessage(button_label);
+                }
+            }
+
+            assert(hotkey_index < 12);
+        }
+        GUI.EndLine();
+#endif
+        GUI.EndWindow();
+    }
+
     // TODO A way to set the size of an automatic layout element.
-    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 0.0f, windowSize.x, 20.0f),
-        Interface::WindowStyle::NoTitlebar))
+    if (GUI.BeginWindow("BAR", sf::FloatRect(0.0f, 20.0f, windowSize.x, 20.0f),
+        Interface::WindowStyle::HideTitleBar))
     {
         float buttonWidth = 150.0f;
         float buttonHeight = 16.0f;
@@ -140,7 +196,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f),
-        Scrollbar | NoTitlebar, sf::Keyboard::B))
+        Scrollable | HideTitleBar, sf::Keyboard::B))
     {
         for (auto item : unlocked_items)
         {
@@ -171,7 +227,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
     {
         float height = 120.0f;
-        if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(408.0f, windowSize.y - (height + 5.0f), 400.0f, height), NoTitlebar))
+        if (target && GUI.BeginWindow("SELECTION", sf::FloatRect(408.0f, windowSize.y - (height + 5.0f), 400.0f, height), HideTitleBar))
         {
             GUI.TextFontSize(5.0f, 5.0f, target->getName().c_str(), 16);
 
@@ -234,7 +290,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
     }
 
     if(GUI.BeginWindow("RESEARCH", sf::FloatRect((windowSize.x / 2.0f) - (400.0f / 2.0f), (windowSize.y / 2.0f) - (279.0f / 2.0f), 400.0f, 279.0f),
-        Modal | Scrollbar | Resizable | MinimizeButton, sf::Keyboard::R))
+        HUDModalWindow | Scrollable | Resizable | TitleBarButtons, sf::Keyboard::R))
     {
         std::map<std::string, ResearchElement>& elements = researchTree.getElements();
         for (auto it = elements.begin(); it != elements.end(); it++)
@@ -253,8 +309,8 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 200.0f, 200.0f),
-        Modal | MinimizeButton | Resizable, sf::Keyboard::Tilde))
+    if (GUI.BeginWindow("DEBUG", sf::FloatRect(50.0f, 50.0f, 245.0f, 200.0f),
+        HUDModalWindow | TitleBarButtons | Resizable | Scrollable, sf::Keyboard::Tilde))
     {
         // TODO vertical layouts
         float x = 5.0f;
@@ -277,11 +333,16 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         
         y += adv;
 
+        GUI.Text(sf::FloatRect(x, y, 0.0f, 0.0f),
+            "---HIDDEN DEBUG WINDOWS---");
+        
+        y += adv;
+        
         GUI.EndWindow();
     }
 
     sf::FloatRect rect = sf::FloatRect(150.0f, 150.0f, 350.0f, 190.0f);
-    if (GUI.BeginWindow("TERMINAL", rect, Modal | MinimizeButton, sf::Keyboard::T)) {
+    if (GUI.BeginWindow("TERMINAL", rect, HUDModalWindow | TitleBarButtons, sf::Keyboard::T)) {
         static char TerminalLines[64][64];
         static int32_t LineCount = 0;
 
@@ -352,7 +413,7 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
 
         if (GUI.BeginWindow(
             "log",
-            sf::FloatRect(5.0f, 25.0f, 300.0f, 128.0f),
+            sf::FloatRect(5.0f, 40.0f, 300.0f, 128.0f),
             Transparent))
         {
             sf::FloatRect view = GUI.GetWindowRect();
@@ -377,7 +438,23 @@ void Hud::UpdateAndDraw(float deltaTime, sf::Vector2f mousePosition) {
         }
     }
 
-    GUI.End();
+    if (GUI.BeginWindow("Debug-Output-Stream", sf::FloatRect(0.0f, 0.0f, windowSize.x, windowSize.y),
+        Transparent | HideTitleBar | HideOnCreation, sf::Keyboard::Tab))
+    {
+        sf::FloatRect R = GUI.GetWindowRect();
+        GUI.Image(R, 0, sf::Color(0, 0, 0, 150));
+        //static float scroll_value = 0.0f;
+        //scroll_value = GUI.ScrollbarH(sf::FloatRect(0.0f, 0.0f, R.width, 25.0f), "Scrollbar", 100.0f, 50.0f, scroll_value);
+
+        Debug::DebugContext *context = Debug::GetCurrentContext();
+        GUI.Text(sf::FloatRect(25.0f, 25.0f, 0.0f, 0.0f), context->OutputStream.c_str());
+
+        {
+            float x = R.width / 2.0f;
+            //GUI.Image(sf::FloatRect(x, 0.0f, 0.5f, R.height), 0, sf::Color(200, 200, 200));
+        }
+        GUI.EndWindow();
+    }
 }
 
 void Hud::PushMessage(const char* message)

@@ -7,9 +7,11 @@ namespace Interface {
             Modal             = 1 << 1,
             Transparent       = 1 << 2,
             Resizable         = 1 << 3,
-            NoTitlebar        = 1 << 4,
-            Scrollbar         = 1 << 5,
-            MinimizeButton    = 1 << 7,
+            HideTitleBar        = 1 << 4,
+            Scrollable         = 1 << 5,
+            TitleBarButtons    = 1 << 7,
+            HideOnCreation    = 1 << 8,
+            DebugFlag       = 1 << 9
         };
     }
 
@@ -19,8 +21,24 @@ namespace Interface {
         int32_t Clip;
     };
 
+    enum AutoLayoutMode
+    {
+        AutoLayoutMode_Vertical,
+        AutoLayoutMode_Horizontal,
+    };
+
+    struct AutoLayoutCursor
+    {
+        AutoLayoutMode Mode;
+        sf::Vector2f Position;
+        float LineHeight;
+
+        void Advance(float x, float y);
+    };
+
     class Window {
     public:
+        AutoLayoutCursor Cursor;
         float OutlineThickness;
         float TitlebarHeight;
 
@@ -40,6 +58,7 @@ namespace Interface {
 
         int32_t ID;
         int32_t Hash;
+        int32_t Flags;
 
         int32_t CalledLastFrame;
         int32_t Closed;
@@ -50,10 +69,12 @@ namespace Interface {
         int32_t ViewStackIndex;
         View ViewStack[ViewStackSize];
 
-        sf::FloatRect GetTitleBarRect();
+        void SetSize(sf::Vector2f size);
+        sf::FloatRect GetTitleBarBounds();
         sf::Vector2f GetPosition();
         void SetPosition(sf::Vector2f position);
         sf::FloatRect GetFullBounds();
         sf::FloatRect ClientToScreen(sf::FloatRect position);
+        sf::FloatRect GetResizeHandleBounds();
     };
 }

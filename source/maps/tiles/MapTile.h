@@ -76,6 +76,9 @@ public:
     MapObjectFoWState LastKnownMapObjectState = {};
 
     int32_t CanBuild();
+
+    sf::Sprite DebugTempSprite;
+
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

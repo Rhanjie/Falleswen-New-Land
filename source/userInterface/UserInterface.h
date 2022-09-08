@@ -2,10 +2,18 @@
 #include "Renderer.h"
 #include "Window.h"
 #include "Rect.h"
+#include "TextField.h"
 
 #include "sol.hpp"
 
 namespace Interface {
+    enum InputType
+    {
+        InputType_Float32,
+        InputType_Int32,
+        InputType_UnsignedInt32,
+    };
+
     typedef int32_t Hash;
 
     struct SortBufferEntry {
@@ -41,17 +49,19 @@ namespace Interface {
         sf::Vector2f TargetSize;
 
         // TEXT BOX
-        int32_t Caret;
-        int32_t CaretEnd;
-        Hash ActiveEditBox;
+        TextEditorCursor InputFieldCursor;
+        Hash ActiveInputField;
 
         // COMBO BOX
         Hash ActiveComboBox;
-        sf::FloatRect ComboBoxPopUp; // NOTE Pop-up rectangle obtained from the last frame. Should be clear to zero at the begining of a frame.
-        int32_t MouseAbovePopUp;
+        sf::FloatRect ComboBoxPopUp; // NOTE Pop-up rectangle obtained from the last frame. Should be cleared to zero at the begining of a frame.
+        int32_t IsMouseAbovePopUp;
 
+        //
         Hash Focus;
-        CommandBuffer CmdBuffer;
+        int32_t Active;
+
+        CommandBuffer Cmds;
         CommandBuffer FrontBuffer;
 
         static constexpr int32_t MaxWindowCount = 32;
@@ -82,6 +92,7 @@ namespace Interface {
         int32_t HoveredWindowID;
         int32_t Hovered;
         int32_t LastFrameHovered;
+
         int32_t LastHash;
 
         int32_t FindHoveredWindowID();
@@ -90,17 +101,31 @@ namespace Interface {
         Window *CreateWindow(sf::FloatRect position, const char *name, sf::Keyboard::Key key);
         void FocusWindow(Window *window);
         Window *FindWindow(const char *name);
-        void ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered, int32_t *pressed, int32_t *released);
+        Window* FindOrCreateWindow(const char* name, sf::FloatRect bb, sf::Keyboard::Key hotkey, int32_t style);
+
+        int32_t ButtonBehaviour(Hash hash, sf::FloatRect bounds, int32_t *hovered = 0, int32_t *pressed = 0, int32_t *released = 0);
 
         Rect GetItemPosition(Rect r);
+
+        sf::FloatRect Position(float x, float y, float width, float height);
+
         sf::Vector2f GetTextSize(const char *string, int32_t characterSize = 0);
 
         void DeinitializeWindow();
         
         void ValidateCaretPosition();
         void RemoveChars(char *buffer, int32_t length);
+
+        int32_t RenderTitleBarButton(const char *label, float *x, float width);
+
+        void RenderTitleBar(sf::Color color);
+        void RenderForeground();
+
+        void UpdateFocus();
+        
     public:
         sf::Keyboard::Key PressedKey;
+        const sf::Texture* ResizeHandleTexture;
 
         UserInterface();
         UserInterface(sf::RenderTarget &target, const sf::Font &font);
@@ -187,9 +212,17 @@ namespace Interface {
         bool Button(float x, float y, float width, float height, const char *label, const sf::Texture *texture = 0, sf::Color color = sf::Color(45, 45, 45));
         float ScrollbarH(sf::FloatRect position, const char *name, float content_size, float view_size, float value);
         int32_t InputField(float x, float y, float width, float height, const char *name, std::string &buffer);
-        int32_t InputFieldC(float x, float y, float width, float height, const char *name, size_t length, char *buffer);
+        int32_t InputFieldC(float x, float y, float width, float height, const char *name, size_t length, char *buffer, int32_t flags = 0);
         void ProgressBar(float x, float y, float width, float height, float t, sf::Color color = sf::Color::Green);
         void Checkbox(const char *text, float x, float y, float width, int32_t* value);
+        void SliderVF32(const char* name, float x, float y, float width, float height, float* value);
+
+        char EditFieldBuffer[512];
+
+        void ValueF32(float x, float y, float width, float height, float* value, const char* name = 0);
+        void ValueI32(float x, float y, float width, float height, int32_t* value, const char* name = 0);
+        void ValueU32(float x, float y, float width, float height, uint32_t* value, const char* name = 0);
+
         // NOTE "Fields" should be an array of NULL-terminated C strings
         int32_t ComboBox(float x, float y, float width, float height, const char *name, const char **fields, int32_t count, int32_t index);
 
@@ -203,13 +236,27 @@ namespace Interface {
 
         // 6. LAYOUTING
 
-        void Space(float space);
+        // DEPRECATED
 
-        void AutoText(const char *text);
-        void AutoTextFormat(const char *format, ...);
-        void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
-        int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
-        int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
+            void Space(float space);
+
+            void AutoText(const char *text);
+            void AutoTextFormat(const char *format, ...);
+            void AutoImage(const sf::Texture *texture, sf::Color color = sf::Color::White, sf::IntRect tex_rect = sf::IntRect());
+            int32_t AutoButton(float width, float height, const char *label, const sf::Texture *texture = 0);
+            int32_t AutoButton(const char *label, const sf::Texture *texture = 0);
+            
+        // 
+
+        int32_t _Auto_Button(const char *label);
+        void _Auto_Text(const char* label);
+        void _Auto_Check_Box(const char* label, bool* value);
+        void _Auto_ScrollBarH(const char* lable, float* value);
+        int32_t _Auto_InputField(std::string& buffer, const char *label);
+        int32_t _Auto_ValueI32(int32_t* value, const char* label);
+
+        void BeginLine();
+        void EndLine();
 
         // 
 

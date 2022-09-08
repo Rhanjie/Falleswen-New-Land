@@ -4,6 +4,8 @@
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
 
+#include "../debugInfrastructure/Debug.h"
+
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)
     , player(sf::Color::Blue, 100, &map, &hud, PlayerData::PLAYER)
@@ -129,6 +131,9 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
+
+    Debug::BeginFrame();
+
     if (isActive) {
         if (this->updatePauseMenu(gameManager)) {
             return;
@@ -137,12 +142,15 @@ void StageGameplay::serve(GameManager &gameManager) {
         this->update(gameManager);
         this->render();
     }
+
+    Debug::EndFrame();
 }
 
 void StageGameplay::update(GameManager &gameManager) {
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
+    Debug::CursorPosition = fixedMousePosition;
     centerTilePosition = Camera::getMapPosition(cameraCenter);
 
     // Fog
@@ -207,6 +215,8 @@ void StageGameplay::render() {
 
     this->drawCameraRegion();
 
+    Debug::Render(*window);
+
     window->setView(normalView);
     /*{ //TODO: Check it out
         sf::Vector2f size = (sf::Vector2f)window->getSize();
@@ -215,8 +225,9 @@ void StageGameplay::render() {
     }*/
 
     float deltaTime = DeltaTime::getDt();
-    sf::Vector2f debugMousePosition = sf::Vector2f(sf::Mouse::getPosition(*window));
-    hud.UpdateAndDraw(deltaTime, debugMousePosition);
+    sf::Vector2f screenSpaceCursorPosition = sf::Vector2f(sf::Mouse::getPosition(*window));
+    hud.DisplayHUD(deltaTime, screenSpaceCursorPosition);
+    hud.EndUIScope();
 
     window->display();
 }

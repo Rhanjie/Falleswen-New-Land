@@ -17,6 +17,7 @@ SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -pthread")
 # EXE
 file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/*"
+    "${DIR_SOURCE}/debugInfrastructure/*"
     "${DIR_SOURCE}/utilities/*"
     "${DIR_SOURCE}/utilities/external/*"
     "${DIR_SOURCE}/utilities/graphics/*"
