@@ -85,8 +85,12 @@ sf::Vector2f MapRenderedObject::getCenterPosition() const {
     return sf::Vector2f(sprite.getPosition().x + sprite.getGlobalBounds().width / 2, sprite.getPosition().y + sprite.getGlobalBounds().height / 2);
 }
 
-sf::Vector2i MapRenderedObject::getMapCoords() const {
-    return mapCoords;
+sf::Vector2i MapRenderedObject::getMapCoordsMin() const {
+    return mapCoordsMin;
+}
+
+sf::Vector2i MapRenderedObject::getMapCoordsMax() const {
+    return mapCoordsMax;
 }
 
 void MapRenderedObject::setPosition(sf::Vector2f newPosition) {

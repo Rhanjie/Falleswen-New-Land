@@ -18,7 +18,9 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
         }
     }
 
-    mapCoords = mapHandle->getMapCoordsFromIndex(getLowestTile()->getIndex());
+    mapCoordsMin = mapHandle->getMapCoordsFromIndex(tilesUnder.front()->getIndex());
+    mapCoordsMax = mapHandle->getMapCoordsFromIndex(tilesUnder.back()->getIndex());
+
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
 
     maxLevel = 1;

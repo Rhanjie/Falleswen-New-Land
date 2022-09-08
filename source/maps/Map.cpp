@@ -128,7 +128,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
 }
 
 void Map::render(sf::RenderTarget &window) {
-    static sf::Font Font;
+    /*static sf::Font Font;
 
     {
         static int32_t Initialized = false;
@@ -138,7 +138,7 @@ void Map::render(sf::RenderTarget &window) {
             assert(result);
             Initialized = true;
         }
-    }
+    }*/
 
     std::vector<Human*>humansAboveBuilding;
 
@@ -154,7 +154,7 @@ void Map::render(sf::RenderTarget &window) {
                 sorted.emplace_back(object);
             }
 
-            {
+            /*{
 
                 {
                     sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
@@ -168,15 +168,36 @@ void Map::render(sf::RenderTarget &window) {
                     text.setString(buffer);
                     window.draw(text);
                 }
-            }
+            }*/
         }
     }
 
-    std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
+    std::sort(sorted.begin(), sorted.end(), [](MapObject* a, MapObject* b) -> bool
     {
-            sf::Vector2i A = a->getMapCoords();
-            sf::Vector2i B = b->getMapCoords();
-            return A.x + A.y < B.x + B.y;
+            //sf::Vector2i A = a->getMapCoords();
+            //sf::Vector2i B = b->getMapCoords();
+            //return A.x + A.y < B.x + B.y;
+
+            //return a->getMapCoords().x > b->getMapCoords().x && a->getMapCoords().y > b->getMapCoords().y;
+
+            //float z1 = a->getMapCoords().x + a->getMapCoords().y + a->getLowestTile()->getIndex();
+            //float z2 = b->getMapCoords().x + b->getMapCoords().y + b->getLowestTile()->getIndex();
+
+            //return (z1 < z2);
+
+            //return (a->getMapCoords().x + a->getSize().x <= b->getMapCoords().x) ||
+            //       (a->getMapCoords().y + a->getSize().y <= b->getMapCoords().y);
+
+            
+            //SIMPLIFIED CONDITION
+            if ((b->getSize().x != 1 || b->getSize().y != 1))
+                return false;
+
+            if (((!(b->getMapCoordsMin().x < a->getMapCoordsMin().x) || (b->getMapCoordsMin().x > a->getMapCoordsMax().x)) || //x out of building boundaries
+                (!(b->getMapCoordsMin().y < a->getMapCoordsMin().y) || (b->getMapCoordsMin().y > a->getMapCoordsMax().y))) && //y out of building boundaries
+                (a->getMapCoordsMin().x < b->getMapCoordsMin().x && b->getMapCoordsMin().x < a->getMapCoordsMax().x ||
+                a->getMapCoordsMin().y < b->getMapCoordsMin().y && b->getMapCoordsMin().y < a->getMapCoordsMax().y)); 
+               
     });
 
     for (auto& object : sorted) {
