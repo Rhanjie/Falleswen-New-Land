@@ -254,6 +254,7 @@ namespace Interface {
         void _Auto_ScrollBarH(const char* lable, float* value);
         int32_t _Auto_InputField(std::string& buffer, const char *label);
         int32_t _Auto_ValueI32(int32_t* value, const char* label);
+        int32_t _Auto_ComboBox(const char* name, const char** fields, int32_t count, int32_t index);
 
         void BeginLine();
         void EndLine();

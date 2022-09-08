@@ -114,9 +114,8 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             player.getInteraction().HandleDrag(event, fixedMousePosition);
 
             //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
-            if (!hud.ShouldDiscardInput()) {
+            if (hud.IsUserInputAllowed()) {
                 HandleMouseButtonEvent(event);
-
                 (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));             
             }
         }
@@ -131,9 +130,6 @@ void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
-
-    Debug::BeginFrame();
-
     if (isActive) {
         if (this->updatePauseMenu(gameManager)) {
             return;
@@ -142,11 +138,11 @@ void StageGameplay::serve(GameManager &gameManager) {
         this->update(gameManager);
         this->render();
     }
-
-    Debug::EndFrame();
 }
 
 void StageGameplay::update(GameManager &gameManager) {
+    hud.BeginUIScope(sf::Vector2f(sf::Mouse::getPosition(*window)));
+
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());

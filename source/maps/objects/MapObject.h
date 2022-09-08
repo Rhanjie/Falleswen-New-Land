@@ -33,6 +33,7 @@ public:
     bool getMovingBlock();
     sf::Vector2i getTiledSize();
     std::vector<MapTile*> getTilesUnder();
+
     MapTile* getLowestTile();
 
     void changeSeason(SeasonType newSeason) override;

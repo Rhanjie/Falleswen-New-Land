@@ -434,47 +434,276 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
     }
 }
 
-void Map::render(sf::RenderTarget &window) {
-    static sf::Font Font;
+static void RenderOutlines(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size, sf::Color color = sf::Color::White)
+{
+    sf::RectangleShape shape;
+    shape.setFillColor(sf::Color::Transparent);
+    shape.setOutlineColor(color);
+    shape.setOutlineThickness(0.5f);
+    shape.setPosition(position);
+    shape.setSize(size);
+    target.draw(shape);
+}
 
+static void RenderOutlines(sf::RenderTarget& target, sf::FloatRect BB, sf::Color color = sf::Color::White)
+{
+    RenderOutlines(target, sf::Vector2f(BB.left, BB.top), sf::Vector2f(BB.width, BB.height));
+}
+
+namespace DEBUG
+{
+    static void RenderText(sf::RenderTarget& target, sf::Vector2f position, const char *string, sf::Color color = sf::Color::White)
     {
-        static int32_t Initialized = false;
-        if (!Initialized)
+        static sf::Font Font;
+        static int32_t WasInitialized = false;
+        if (!WasInitialized)
         {
             bool result = Font.loadFromFile("assets/fonts/Inconsolata-Regular.ttf");
             assert(result);
-            Initialized = true;
+            WasInitialized = true;
+        }
+    
+        sf::Text text;
+        text.setFillColor(sf::Color::White);
+        text.setFont(Font);
+        text.setPosition(position);
+        text.setCharacterSize(14);
+        text.setString(string);
+        target.draw(text);
+    }
+}
+
+namespace Renderer
+{
+    struct Tile
+    {
+        const sf::Texture* Texture;
+        sf::IntRect UV;
+
+        sf::Vector2f Position;
+        
+        int32_t TileCount;
+        MapTile **Tiles;
+
+        sf::Vector2i TileIndex;
+
+        MapObject* Data;
+    };
+}
+
+static void RenderTexturedRectangle(sf::RenderTarget& target, sf::Vector2f position, 
+    sf::IntRect UV, const sf::Texture* texture, sf::Color color = sf::Color::White)
+{
+    sf::Sprite sprite;
+    sprite.setPosition(position);
+    sprite.setTexture(*texture);
+    sprite.setTextureRect(UV);
+    sprite.setColor(color);
+    target.draw(sprite);
+}
+
+static Renderer::Tile* PushTile(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map, sf::Vector2i Size)
+{
+    Renderer::Tile* result = &Output->emplace_back();
+    result->TileIndex = (map->getMapCoordsFromIndex(object->getLowestTile()->getIndex()) - (Size - sf::Vector2i(1, 1)));
+    result->Position = map->GetTile(result->TileIndex)->getPosition();
+    result->Texture = object->getSprite().getTexture();
+    result->UV = object->getSprite().getTextureRect();
+    result->Data = object;
+    return result;
+}
+
+static Renderer::Tile *PushTile(std::vector<Renderer::Tile>* Output, MapObject* object,
+    int32_t X, int32_t Y, Map* map, sf::Vector2i Size)
+{
+    // @TODO THESE ARE HARD-CODED FOR ""BARRACKS"" RIGHT NOW
+    const sf::Vector2i UV(75, 139);
+    //
+
+    Renderer::Tile* entry = PushTile(Output, object, map, Size);
+    entry->TileIndex += sf::Vector2i(X, Y);
+    entry->Position = map->GetTile(entry->TileIndex)->getPosition();
+    entry->Texture = object->getSprite().getTexture();
+
+    entry->UV = sf::IntRect(UV.x, UV.y, 64, 32);    
+    entry->UV.left += X * (entry->UV.width  / 2);
+    entry->UV.top  += X * (entry->UV.height / 2);
+    entry->UV.left -= Y * (entry->UV.width  / 2);
+    entry->UV.top  += Y * (entry->UV.height / 2);
+
+    return entry;
+}
+
+static void ExtendToUpperBoundry(Renderer::Tile* tile, MapObject *object)
+{
+    float min = object->getPosition().y;
+    float max = tile->Position.y;
+
+    tile->Position.y = min;
+
+    tile->UV.top = 0.0f;
+    tile->UV.height = max - min;
+
+    const float Y_offset = 32.0f;
+    tile->Position.y += Y_offset;
+}
+
+static void Split(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map)
+{
+    sf::Vector2i Size = object->getTiledSize();
+    if (Size.x == 1 && Size.y == 1)
+    {
+#if 0
+        PushTile(Output, object, map, Size);
+#else
+        Renderer::Tile* entry = &Output->emplace_back();
+        entry->Position = object->getPosition();
+        entry->Texture = object->getSprite().getTexture();
+        entry->UV = object->getSprite().getTextureRect();
+        entry->TileIndex = map->getMapCoordsFromIndex(object->getLowestTile()->getIndex());
+        entry->Data = object;
+#endif
+    }
+    else
+    {
+        Size = sf::Vector2i(3, 3);
+        
+        for (int32_t Y = 0; Y < Size.y; Y++)
+        {
+            Renderer::Tile* entry = PushTile(Output, object, 0, Y, map, Size);
+            entry->UV.width /= 2;
+
+            ExtendToUpperBoundry(entry, object);
+        }
+
+        for (int32_t X = 0; X < Size.x; X++)
+        {
+            Renderer::Tile* entry = PushTile(Output, object, X, 0, map, Size);
+            sf::IntRect* UV = &entry->UV;
+            UV->width /= 2;
+            UV->left += UV->width;
+            entry->Position.x += UV->width;
+
+            ExtendToUpperBoundry(entry, object);
+        }
+
+        for (int32_t Y = 1; Y < Size.y; Y++)
+        {
+            for(int32_t X = 1; X < Size.x; X++)
+            {
+                PushTile(Output, object, X, Y, map, Size);
+            }
+        }
+    }
+}
+
+static void Sort(std::vector<Renderer::Tile>* Output)
+{
+    std::sort(Output->begin(), Output->end(), [](const Renderer::Tile& a, const Renderer::Tile& b) -> bool
+        {
+            sf::Vector2i A = a.TileIndex;
+            sf::Vector2i B = b.TileIndex;
+            
+            int32_t Z1 = A.x + A.y;
+            int32_t Z2 = B.x + B.y;
+            
+            int32_t result = false;
+            if (Z1 == Z2)
+            {
+                result = A.x < B.x;
+            }
+            else
+            {
+                result = Z1 < Z2;
+            }
+            return result;
+        });
+}
+
+void Map::render(sf::RenderTarget &window) {
+    float transparency = 0.5f;
+    const int32_t is_tile_visible = transparency < 1.0f;
+
+    std::vector<Human*>humansAboveBuilding;
+#if 0
+    std::vector<Renderer::Tile>entries;
+    for (int32_t index = firstIndex;
+        index < lastIndex;
+        index++)
+    {
+        MapTile* tile = tiles.data() + index;
+        if (isObjectVisible(tile->getPosition()) && is_tile_visible)
+        {
+            RenderTile(window, tile, humansAboveBuilding);
+            
+            if (Debug::GetBool("Render Tile Z Value"))
+            {
+                sf::Vector2i P = getMapCoordsFromIndex(tile->getIndex());
+                char buffer[64] = "";
+                sprintf(buffer, "%i", P.x + P.y);
+                DEBUG::RenderText(window, tile->getPosition(), buffer);
+            }
+
+            MapObject* object = tile->getObjectOnTile();
+            if (object)
+            {
+                if (object->getLowestTile() == tile)
+                {
+                    Split(&entries, object, this);
+                }
+            }
         }
     }
 
-    std::vector<Human*>humansAboveBuilding;
+    Sort(&entries);
 
-    float T = 0.5f;
+    for (int32_t entry_index = 0;
+        entry_index < entries.size();
+        entry_index++)
+    {
+        Renderer::Tile* entry = entries.data() + entry_index;
 
+        sf::Color color = sf::Color::White;
+        if (Debug::GetBool("Make Objects Transparent"))
+        {
+            color = sf::Color(255, 255, 255, 150);
+        }
+        RenderTexturedRectangle(window, entry->Position, entry->UV, entry->Texture, color);
+
+        if (dynamic_cast<MapBuilding*>(entry->Data) &&
+            Debug::GetBool("Render Bounding Boxes For Map Objects"))
+        {
+            RenderOutlines(window, entry->Position, sf::Vector2f(entry->UV.width,
+                entry->UV.height), sf::Color::Magenta);
+        }
+
+        if (entry->Tiles)
+        {
+            for (int32_t tile_index = 0;
+                tile_index < entry->TileCount;
+                tile_index++)
+            {
+                MapTile *tile = entry->Tiles[0] + tile_index;
+            }
+        }
+    }
+#else
     std::vector<MapObject*> sorted = {};
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
             RenderTile(window, tiles.data() + i, humansAboveBuilding);
 
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i] && T < 1.0f /* isn't obscured by fog of war */) {
+            if (object != nullptr && object->getLowestTile() == &tiles[i] && is_visible) {
                 sorted.emplace_back(object);
             }
 
+            if (Debug::GetBool("Show Tile Z Value"))
             {
-
-                {
-                    sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
-                    char buffer[64] = "";
-                    sprintf(buffer, "%i", P.x + P.y);
-                    sf::Text text;
-                    text.setFillColor(sf::Color::White);
-                    text.setFont(Font);
-                    text.setPosition(tiles[i].getPosition());
-                    text.setCharacterSize(14);
-                    text.setString(buffer);
-                    window.draw(text);
-                }
+                sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
+                char buffer[64] = "";
+                sprintf(buffer, "%i", P.x + P.y);
+                DEBUG::RenderText(window, tiles[i].getPosition(), buffer);
             }
         }
     }
@@ -523,7 +752,14 @@ void Map::render(sf::RenderTarget &window) {
             window.draw(*human);
         }
 
-        FadeOut(window, object->getSprite(), T);
+        FadeOut(window, object->getSprite(), transparency);
+
+        if (dynamic_cast<MapBuilding*>(object) && Debug::GetBool("Render Map Object Bounding Box"))
+        {
+            sf::Sprite &sprite = object->getSprite();
+            sf::FloatRect UV = (sf::FloatRect)sprite.getTextureRect();
+            RenderOutlines(window, sprite.getPosition(), sf::Vector2f(UV.width, UV.height));
+        }
     }
 
     /*else {
@@ -540,6 +776,7 @@ void Map::render(sf::RenderTarget &window) {
             }
         }
     }*/
+#endif
 }
 
 void Map::reset() {

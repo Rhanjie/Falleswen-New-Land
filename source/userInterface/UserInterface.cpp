@@ -110,6 +110,7 @@ int32_t UserInterface::FindHoveredWindowID() {
 
 void UserInterface::Begin(sf::Vector2f cursor_pos) {
     HoveredWindowID = FindHoveredWindowID();
+
     TargetSize = (sf::Vector2f)RenderTarget->getSize();
     CursorPosition = cursor_pos;
 
@@ -1485,6 +1486,15 @@ int32_t UserInterface::_Auto_ValueI32(int32_t* value, const char* label)
         sf::Vector2f(85.0f, cursor->LineHeight));
     int32_t result = 0; ValueI32(bb.left, bb.top, bb.width,
         bb.height, value, label);
+    cursor->Advance(bb.width, bb.height);
+    return result;
+}
+
+int32_t UserInterface::_Auto_ComboBox(const char* name, const char** fields, int32_t count, int32_t index)
+{
+    AutoLayoutCursor* cursor = &Wnd->Cursor;
+    sf::FloatRect bb(cursor->Position, sf::Vector2f(200.0f, cursor->LineHeight));
+    int32_t result = ComboBox(bb.left, bb.top, bb.width, bb.height, name, fields, count, index);
     cursor->Advance(bb.width, bb.height);
     return result;
 }

@@ -34,6 +34,15 @@ void Debug::EndFrame()
 	DEFINE_LOCAL_CONTEXT;
 	context->OutputStream.clear();
 	context->RenderCommands.Flush();
+
+	if (Begin("Variables"))
+	{
+		for (auto &It : context->Variables)
+		{
+			CheckBox(It.first.c_str(), &It.second.Value);
+		}
+		End();
+	}
 }
 
 void Debug::Render(sf::RenderTarget& target)
@@ -97,6 +106,13 @@ void Debug::InputField(const char* label, std::string& buffer)
 	context->UI->_Auto_InputField(buffer, label);
 }
 
+int32_t  Debug::ComboBox(const char* name, const char** fields, int32_t count, int32_t index)
+{
+	DEFINE_LOCAL_CONTEXT;
+	int32_t result =context->UI->_Auto_ComboBox(name, fields, count, index); 
+	return result;
+}
+
 void Debug::I32(int32_t* value, const char* label)
 {
 	DEFINE_LOCAL_CONTEXT;
@@ -120,4 +136,11 @@ void Debug::RenderTexturedQuad(sf::Vector2f position, sf::Vector2f size, const s
 	DEFINE_LOCAL_CONTEXT;
 	context->RenderCommands.AddQuad(sf::FloatRect(position, size),
 		color, 0);
+}
+
+bool Debug::GetBool(const char* name)
+{
+	DEFINE_LOCAL_CONTEXT;
+	bool result = (bool)context->Variables[name].Value;
+	return result;
 }

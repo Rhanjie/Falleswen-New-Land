@@ -98,7 +98,12 @@ public:
     //
 
     void FlattenTerrain(sf::Vector2i at, int32_t range);
-    int32_t DEBUG_DisableFogOfWar = false;
+    int32_t DEBUG_DisableFogOfWar =
+#if _DEBUG
+        true;
+#else
+        false;
+#endif
 
     void ChangeSnowDistributionSeed(int32_t seed);
     void UpdateObjectPositions(MapTile* tile, float oldHeight);

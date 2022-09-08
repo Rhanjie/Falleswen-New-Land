@@ -5,6 +5,11 @@ namespace Debug
 {
 	extern sf::Vector2f CursorPosition;
 
+	struct Variable
+	{
+		bool Value;
+	};
+
 	struct DebugContext
 	{
 		Interface::UserInterface* UI = 0;
@@ -12,6 +17,7 @@ namespace Debug
 		char TempStringBuffer[512] = {};
 		Interface::CommandBuffer RenderCommands = {};
 		uint64_t FrameCounter = 0;
+		std::map<std::string, Variable>Variables;
 	};
 
 	// 1. FLOW CONTROL
@@ -43,6 +49,7 @@ namespace Debug
 	void Text(const char* format, ...);
 	void ScrollBarH(const char* label, float* value);
 	void InputField(const char* label, std::string& buffer);
+	int32_t  ComboBox(const char* name, const char** fields, int32_t count, int32_t index);
 
 	void I32(int32_t* value, const char *label);
 
@@ -51,4 +58,6 @@ namespace Debug
 		void EndLine();
 		//
 	//
+
+	bool GetBool(const char *name);
 }

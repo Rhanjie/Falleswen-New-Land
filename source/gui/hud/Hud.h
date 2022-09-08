@@ -55,6 +55,8 @@ public:
     
     void BeginUIScope(sf::Vector2f cursorPosition);
     void EndUIScope();
+
+    int32_t IsUserInputAllowed(void);
 private:
     sf::RenderWindow &RenderWindow;
     Interface::UserInterface GUI;

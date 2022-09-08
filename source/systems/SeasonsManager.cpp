@@ -13,70 +13,20 @@ SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time 
 void SeasonsManager::update() {
 	Debug::Print("SeasonsManager::clock=%f\n", (float)clock);
 
-	static bool StopTime = 0;
 	if (Debug::Begin("Seasons"))
 	{
 		{
-			Debug::BeginLine();
-			Debug::CheckBox("stop time", &StopTime);
-
-			static bool DisableTransitions = 0;
-			Debug::CheckBox("disable transitions", &DisableTransitions);
-
-			if (Debug::Button("Set Default Settings"))
+			// NONE = 0, SPRING = 1, SUMMER = 2, AUTUMN = 3, WINTER = 4
+			const char* season_names[5] =
 			{
-				DisableTransitions = 0;
-				StopTime = 0;
-			}
-			Debug::EndLine();
+				"NONE", "SPRING","SUMMER","AUTUMN","WINTER"
+			};
+
+			int32_t season = (int32_t)currentSeason;
+			season = Debug::ComboBox("Season", season_names, 5, season);
+			currentSeason = (SeasonType)season;
 		}
-
-		static float TimeToChange = 1.0f;
-		Debug::BeginLine();
-		Debug::ScrollBarH("timeToChange", &TimeToChange);
-		Debug::Text("timeToChange = %f", timeToChange.asSeconds());
-		timeToChange = sf::seconds(30.0f * TimeToChange);
-		Debug::EndLine();
-
-		{
-			Debug::BeginLine();
-
-			if (Debug::Button("Button 2"))
-			{
-
-			}
-			if (Debug::Button("Button 3"))
-			{
-
-			}
-			Debug::EndLine();
-		}
-
-		static int32_t A = 4, B = 55, C = 33, D = 234;
-		Debug::BeginLine();
-		Debug::I32(&A, "A");
-		Debug::I32(&B, "B");
-		Debug::I32(&C, "C");
-		Debug::I32(&D, "D");
-		Debug::EndLine();
-
-		Debug::BeginLine();
-		static std::string TextBuffer = "Hello, World!";
-		Debug::InputField("ABC", TextBuffer);
-
-		static std::string TextBuffer2 = "TextBuffer2";
-		Debug::InputField("TextBuffer2", TextBuffer2);
-		Debug::EndLine();
-
-		static std::string TextBuffer3 = "TextBuffer3";
-		Debug::InputField("DEF", TextBuffer3);
-
 		Debug::End();
-	}
-
-	if (!StopTime)
-	{
-		clock += DeltaTime::getDt();
 	}
 
 	if (clock >= timeToChange.asSeconds()) {

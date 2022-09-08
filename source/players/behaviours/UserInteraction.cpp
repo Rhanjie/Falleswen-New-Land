@@ -507,9 +507,12 @@ void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2
         CurrentCursorPosition = GetBrushPosition(mousePosition);
 
         if (event.mouseButton.button == sf::Mouse::Left) {
-            if (event.type == sf::Event::MouseButtonPressed) {
-                FixedPosition = GetBrushPosition(mousePosition);
-                Dragging = true;
+            if (hud->IsUserInputAllowed())
+            {
+                if (event.type == sf::Event::MouseButtonPressed) {
+                    FixedPosition = GetBrushPosition(mousePosition);
+                    Dragging = true;
+                }
             }
 
             if (event.type == sf::Event::MouseButtonReleased) {
@@ -521,7 +524,8 @@ void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2
 
     // OPEN/CLOSE THE SELECTION
     {
-        if (event.type == sf::Event::MouseMoved && IsDragging) {
+        
+        if ((event.type == sf::Event::MouseMoved && IsDragging)) {
             sf::Vector2f distance = mousePosition - DragStartCursorPos;
             float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
 
@@ -536,7 +540,7 @@ void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2
 
             }
         }
-
+    
         if (event.type == sf::Event::MouseButtonPressed)
         {
             // Clear the selection on right click.
@@ -579,13 +583,16 @@ void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2
 void UserInteraction::HandleDrag(const sf::Event& event, const sf::Vector2f& mousePosition) {
     DragEnded = false;
 
-    if (event.type == sf::Event::MouseButtonPressed) {
-        IsDragging = 0;
-        DragStart = map->getTileIndex(mousePosition);
+    if (hud->IsUserInputAllowed())
+    {
+        if (event.type == sf::Event::MouseButtonPressed) {
+            IsDragging = 0;
+            DragStart = map->getTileIndex(mousePosition);
 
-        if (DragStart >= 0) {
-            IsDragging = true;
-            DragStartCursorPos = mousePosition;
+            if (DragStart >= 0) {
+                IsDragging = true;
+                DragStartCursorPos = mousePosition;
+            }
         }
     }
 

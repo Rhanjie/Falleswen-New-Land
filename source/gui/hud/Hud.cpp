@@ -87,10 +87,12 @@ void Hud::processEvent(const sf::Event &event) {
 void Hud::BeginUIScope(sf::Vector2f cursorPosition)
 {
     GUI.Begin(cursorPosition);
+    Debug::BeginFrame();
 }
 
 void Hud::EndUIScope()
 {
+    Debug::EndFrame();
     GUI.End();
 }
 
@@ -516,6 +518,12 @@ bool Hud::isEnableDebugCamera() const {
 int32_t Hud::ShouldDiscardInput()
 {
     return GUI.ShouldDiscardMouseInput();
+}
+
+int32_t Hud::IsUserInputAllowed(void)
+{
+    int32_t result = (int32_t)((bool)!ShouldDiscardInput());
+    return result;
 }
 
 Hud::MenuButtonStatus Hud::getMenuButtonStatus() {
