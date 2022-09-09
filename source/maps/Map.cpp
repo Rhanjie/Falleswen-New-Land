@@ -516,20 +516,17 @@ static Renderer::Tile* PushTile(std::vector<Renderer::Tile>* Output, MapObject* 
 static Renderer::Tile *PushTile(std::vector<Renderer::Tile>* Output, MapObject* object,
     int32_t X, int32_t Y, Map* map, sf::Vector2i Size)
 {
-    // @TODO THESE ARE HARD-CODED FOR ""BARRACKS"" RIGHT NOW
-    const sf::Vector2i UV(75, 139);
-    //
-
     Renderer::Tile* entry = PushTile(Output, object, map, Size);
     entry->TileIndex += sf::Vector2i(X, Y);
     entry->Position = map->GetTile(entry->TileIndex)->getPosition();
     entry->Texture = object->getSprite().getTexture();
 
-    entry->UV = sf::IntRect(UV.x, UV.y, 64, 32);    
-    entry->UV.left += X * (entry->UV.width  / 2);
-    entry->UV.top  += X * (entry->UV.height / 2);
-    entry->UV.left -= Y * (entry->UV.width  / 2);
-    entry->UV.top  += Y * (entry->UV.height / 2);
+    sf::Vector2f Basis = object->getPosition();
+    
+    entry->UV = sf::IntRect(0, 0, 64, 32);
+
+    entry->UV.left = (int32_t)(entry->Position.x - Basis.x);
+    entry->UV.top = (int32_t)(entry->Position.y - Basis.y);
 
     return entry;
 }
@@ -537,15 +534,12 @@ static Renderer::Tile *PushTile(std::vector<Renderer::Tile>* Output, MapObject* 
 static void ExtendToUpperBoundry(Renderer::Tile* tile, MapObject *object)
 {
     float min = object->getPosition().y;
-    float max = tile->Position.y;
+    float max = tile->Position.y + 32;
 
     tile->Position.y = min;
 
     tile->UV.top = 0.0f;
     tile->UV.height = max - min;
-
-    const float Y_offset = 32.0f;
-    tile->Position.y += Y_offset;
 }
 
 static void Split(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map)
@@ -565,9 +559,7 @@ static void Split(std::vector<Renderer::Tile>* Output, MapObject* object, Map *m
 #endif
     }
     else
-    {
-        Size = sf::Vector2i(3, 3);
-        
+    {        
         for (int32_t Y = 0; Y < Size.y; Y++)
         {
             Renderer::Tile* entry = PushTile(Output, object, 0, Y, map, Size);
@@ -585,6 +577,11 @@ static void Split(std::vector<Renderer::Tile>* Output, MapObject* object, Map *m
             entry->Position.x += UV->width;
 
             ExtendToUpperBoundry(entry, object);
+
+            if (X == 0)
+            {
+                entry->TileIndex.x++;
+            }
         }
 
         for (int32_t Y = 1; Y < Size.y; Y++)
@@ -625,7 +622,7 @@ void Map::render(sf::RenderTarget &window) {
     const int32_t is_tile_visible = transparency < 1.0f;
 
     std::vector<Human*>humansAboveBuilding;
-#if 0
+#if 1
     std::vector<Renderer::Tile>entries;
     for (int32_t index = firstIndex;
         index < lastIndex;
@@ -694,7 +691,7 @@ void Map::render(sf::RenderTarget &window) {
             RenderTile(window, tiles.data() + i, humansAboveBuilding);
 
             MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i] && is_visible) {
+            if (object != nullptr && object->getLowestTile() == &tiles[i] && is_tile_visible) {
                 sorted.emplace_back(object);
             }
 
