@@ -23,7 +23,6 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->generate();
 }
 
-
 void Map::updateSeasons(SeasonType currentSeason, float T) {
     for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
         MapTile* tile = getTile(i);
@@ -153,52 +152,10 @@ void Map::render(sf::RenderTarget &window) {
             if (object != nullptr && object->getLowestTile() == &tiles[i] && T < 1.0f /* isn't obscured by fog of war */) {
                 sorted.emplace_back(object);
             }
-
-            /*{
-
-                {
-                    sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
-                    char buffer[64] = "";
-                    sprintf(buffer, "%i", P.x + P.y);
-                    sf::Text text;
-                    text.setFillColor(sf::Color::White);
-                    text.setFont(Font);
-                    text.setPosition(tiles[i].getPosition());
-                    text.setCharacterSize(14);
-                    text.setString(buffer);
-                    window.draw(text);
-                }
-            }*/
         }
     }
 
-    std::sort(sorted.begin(), sorted.end(), [](MapObject* a, MapObject* b) -> bool
-    {
-            //sf::Vector2i A = a->getMapCoords();
-            //sf::Vector2i B = b->getMapCoords();
-            //return A.x + A.y < B.x + B.y;
-
-            //return a->getMapCoords().x > b->getMapCoords().x && a->getMapCoords().y > b->getMapCoords().y;
-
-            //float z1 = a->getMapCoords().x + a->getMapCoords().y + a->getLowestTile()->getIndex();
-            //float z2 = b->getMapCoords().x + b->getMapCoords().y + b->getLowestTile()->getIndex();
-
-            //return (z1 < z2);
-
-            //return (a->getMapCoords().x + a->getSize().x <= b->getMapCoords().x) ||
-            //       (a->getMapCoords().y + a->getSize().y <= b->getMapCoords().y);
-
-            
-            //SIMPLIFIED CONDITION
-            if ((b->getSize().x != 1 || b->getSize().y != 1))
-                return false;
-
-            if (((!(b->getMapCoordsMin().x < a->getMapCoordsMin().x) || (b->getMapCoordsMin().x > a->getMapCoordsMax().x)) || //x out of building boundaries
-                (!(b->getMapCoordsMin().y < a->getMapCoordsMin().y) || (b->getMapCoordsMin().y > a->getMapCoordsMax().y))) && //y out of building boundaries
-                (a->getMapCoordsMin().x < b->getMapCoordsMin().x && b->getMapCoordsMin().x < a->getMapCoordsMax().x ||
-                a->getMapCoordsMin().y < b->getMapCoordsMin().y && b->getMapCoordsMin().y < a->getMapCoordsMax().y)); 
-               
-    });
+    sortObjects(sorted);
 
     for (auto& object : sorted) {
         // Render MapObject
@@ -217,19 +174,6 @@ void Map::render(sf::RenderTarget &window) {
                 }
 
                 else window.draw(*human);
-        /*else {
-            
-#if 0
-            //if(tile->LastKnownMapObjectState.Valid)
-            // Render LastKnownObjectState
-            {
-                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
-            }
-#endif
-            if (!object && T == 0.0f) {
-                for (auto& human : tile->getHumans()) {
-                    target.draw(*human);
-                }*/
             }
         }
 
@@ -239,21 +183,6 @@ void Map::render(sf::RenderTarget &window) {
 
         FadeOut(window, object->getSprite(), T);
     }
-
-    /*else {
-        // Render LastKnownObjectState
-
-        //if(tile->LastKnownMapObjectState.Valid)
-        {
-            FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
-        }
-
-        if (!object && T == 0.0f) {
-            for (auto& human : tile->getHumans()) {
-                target.draw(*human);
-            }
-        }
-    }*/
 }
 
 void Map::reset() {
@@ -268,6 +197,33 @@ void Map::reset() {
     }
 
     objects.clear();
+}
+
+bool Map::sortObjects(std::vector<MapObject*>& objectsToSort) {
+    //std::vector<MapObject*> copied = objectsToSort;
+
+    for (int i = 0; i < objectsToSort.size() - 1; i++) {
+        for (int j = i + 1; j < objectsToSort.size(); j++) {
+            if (objectsToSort[i]->getTiledSize().x == 1 && objectsToSort[i]->getTiledSize().y == 1) {
+                continue;
+            }
+
+            auto aMin = objectsToSort[i]->getMapCoordsMin(); //obiekt pierwszy
+            auto aMax = objectsToSort[i]->getMapCoordsMax();
+
+            auto bMin = objectsToSort[j]->getMapCoordsMin(); //obiekt sprawdzany
+            auto bMax = objectsToSort[j]->getMapCoordsMax();
+
+            if (bMin.x > aMax.x && (inRange(bMin.y, aMin.y, aMax.y) || inRange(bMax.y, aMin.y, aMax.y))) {
+                auto& temp = objectsToSort[i];
+                objectsToSort[j] = objectsToSort[i];
+                objectsToSort[i] = temp;
+
+                i++;
+                //j++;
+            }
+        }
+    }
 }
 
 /**

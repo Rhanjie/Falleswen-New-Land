@@ -32,6 +32,8 @@ public:
     void generatePlants();
     void reset();
 
+    bool sortObjects(std::vector<MapObject*>& objects);
+
     void updateSeasons(SeasonType seasonType, float T);
     void update(sf::Vector2f mousePosition, sf::View& view);
     void render(sf::RenderTarget&window);

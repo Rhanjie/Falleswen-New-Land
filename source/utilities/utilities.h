@@ -65,12 +65,13 @@ static void FadeOut(sf::RenderTarget& target, sf::Sprite& sprite, float t)
     sprite.setColor(prev_color);
 }
 
-//TODO: It's so heavy function. Did you really need it?
-static void RenderSprite(sf::RenderTarget& target, const sf::Texture& texture, sf::Vector2f at, sf::Color color)
-{
-    sf::Sprite sprite;
-    sprite.setColor(color);
-    sprite.setPosition(at);
-    sprite.setTexture(texture);
-    target.draw(sprite);
+template <typename T>
+static bool inRange(T number, T min, T max) {
+    if (number > max)
+        return false;
+
+    if (number < min)
+        return false;
+
+    return true;
 }
