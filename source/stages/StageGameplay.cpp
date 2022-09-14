@@ -239,7 +239,10 @@ void StageGameplay::render() {
 
     float deltaTime = DeltaTime::getDt();
     sf::Vector2f screenSpaceCursorPosition = sf::Vector2f(sf::Mouse::getPosition(*window));
+
+    Debug::BeginPerformanceCounter("HUD");
     hud.DisplayHUD(deltaTime, screenSpaceCursorPosition);
+    Debug::EndPerformanceCounter();
 
     //Debug::EndPerformanceCounter();
 }

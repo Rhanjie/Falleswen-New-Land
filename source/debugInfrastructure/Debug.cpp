@@ -47,6 +47,7 @@ static sf::Color GetColor(int32_t index)
 			sf::Color::Blue,
 			sf::Color::Green,
 			sf::Color::Cyan,
+			sf::Color::White,
 	};
 	sf::Color result = Colors[index % (sizeof(Colors) / sizeof(*Colors))];
 	return result;
@@ -135,9 +136,10 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 						Cursor->Advance(width, width);
 					}
 
-					Text("%s = %ims (%i%%)", counter->Name,
+					Text("%02ims (%03i%%) %s",
 						(int32_t)counter->GetDelta(),
-						(int32_t)ceilf((counter->GetDelta() / FrameTime) * 100.0f));
+						(int32_t)ceilf((counter->GetDelta() / FrameTime) * 100.0f),
+						counter->Name);
 					EndLine();
 				}
 			}
@@ -329,6 +331,9 @@ void Debug::BeginPerformanceCounter(const char* name)
 	PerformanceCounter* counter = &context->Counters.emplace_back();
 	counter->Name = name;
 	counter->BeginTime = GetElapsedTime();
+
+	assert(!context->InPerfCounterBlock);
+	context->InPerfCounterBlock = true;
 }
 
 void Debug::EndPerformanceCounter()
@@ -336,4 +341,7 @@ void Debug::EndPerformanceCounter()
 	DEFINE_LOCAL_CONTEXT;
 	PerformanceCounter* counter = &context->Counters.back();
 	counter->EndTime = GetElapsedTime();
+	
+	assert(context->InPerfCounterBlock);
+	context->InPerfCounterBlock = false;
 }

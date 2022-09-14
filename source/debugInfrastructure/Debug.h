@@ -38,6 +38,7 @@ namespace Debug
 		double FrameEndTime;
 
 		float Samples[256] = {};
+		int32_t InPerfCounterBlock = false;
 	};
 
 	// 1. FLOW CONTROL
