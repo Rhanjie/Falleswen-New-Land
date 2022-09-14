@@ -21,28 +21,206 @@ void Debug::InitializeDebugContext(Interface::UserInterface& UI)
 
 #include <inttypes.h>
 
+static float GetElapsedTime(void)
+{
+	DEFINE_LOCAL_CONTEXT;
+	float result = context->Clock.getElapsedTime().asMilliseconds();
+	return result;
+}
+
 void Debug::BeginFrame()
 {
 	DEFINE_LOCAL_CONTEXT;
 	context->FrameCounter++;
 	Debug::Print("---DEBUG OUTPUT STREAM---\n");
 	Debug::Print("DebugContext::FrameCounter=%lu\n", context->FrameCounter);
+	context->FrameBeginTime = GetElapsedTime();
 }
 
-void Debug::EndFrame()
+static sf::Color GetColor(int32_t index)
+{
+	static const sf::Color Colors[] =
+	{
+            sf::Color::Yellow,
+			sf::Color::Red,
+			sf::Color::Magenta,
+			sf::Color::Blue,
+			sf::Color::Green,
+			sf::Color::Cyan,
+	};
+	sf::Color result = Colors[index % (sizeof(Colors) / sizeof(*Colors))];
+	return result;
+}
+
+float PerformanceCounter::GetDelta(void)
+{
+	float result = EndTime - BeginTime;
+	return result;
+}
+
+static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 {
 	DEFINE_LOCAL_CONTEXT;
-	context->OutputStream.clear();
-	context->RenderCommands.Flush();
 
 	if (Begin("Variables"))
 	{
-		for (auto &It : context->Variables)
+		for (auto& It : context->Variables)
 		{
 			CheckBox(It.first.c_str(), &It.second.Value);
 		}
 		End();
 	}
+
+	if (Begin("Performance"))
+	{
+		const float FrameTime = (context->FrameEndTime - context->FrameBeginTime);
+
+		Interface::UserInterface* UI = context->UI;
+		Interface::AutoLayoutCursor* Cursor = UI->GetLayoutCursor();
+
+		Cursor->Position.y -= 18.0f;
+		//Text("0x%08x", context->FrameCounter);
+		Text("%ims", (int32_t)FrameTime);
+
+		// counters
+		{
+			auto& counters = context->Counters;
+			static bool Expand = false;
+
+			{
+				BeginLine();
+
+				sf::FloatRect BB = sf::FloatRect(
+					Cursor->Position,
+					sf::Vector2f(600.0f, Cursor->LineHeight));
+				Cursor->Advance(BB.width, BB.height);
+				UI->Image(BB, 0, sf::Color(200, 200, 200));
+
+				float X = 0.0f;
+				for (int32_t index = 0; index < counters.size(); index++)
+				{
+					PerformanceCounter* counter = counters.data() + index;
+					float width = (BB.width * (counter->GetDelta() / FrameTime));
+					UI->Image(sf::FloatRect(
+						BB.left + X, BB.top, width, BB.height),
+						0, GetColor(index));
+					if (width >= 50.0f)
+					{
+						UI->TextColor(sf::FloatRect(X + 5.0f, BB.top, 0.0f, 0.0f),
+							counter->Name, sf::Color::Black);
+					}
+					X += width;
+				}
+
+				CheckBox("+ Expand", &Expand);
+				EndLine();
+			}
+
+			if (Expand)
+			{
+				for (int32_t index = 0; index < counters.size(); index++)
+				{
+					PerformanceCounter* counter = counters.data() + index;
+
+					BeginLine();
+					Cursor->Position.x = 15.0f; // set padding
+
+					// @TODO Auto::Image()
+					{
+						float width = Cursor->LineHeight;
+						UI->Image(sf::FloatRect(
+							Cursor->Position,
+							sf::Vector2f(width, width)),
+							0, GetColor(index));
+						Cursor->Advance(width, width);
+					}
+
+					Text("%s = %ims (%i%%)", counter->Name,
+						(int32_t)counter->GetDelta(),
+						(int32_t)ceilf((counter->GetDelta() / FrameTime) * 100.0f));
+					EndLine();
+				}
+			}
+		}
+
+		// samples
+		{
+			const int32_t SampleCount = (sizeof(context->Samples) / sizeof(*context->Samples));
+
+			sf::FloatRect BB(
+				5.0f, Cursor->Position.y,
+				UI->GetWindowSize().x - 25.0f, 250.0f);
+
+			UI->Image(BB, 0, sf::Color(255, 255, 255, 150));
+
+			float X = BB.left;
+			float width = (BB.width / (float)SampleCount);
+
+			for (int32_t index = 0;
+				index < SampleCount;
+				index++)
+			{
+				float sample = *(context->Samples + index);
+
+				float min = (BB.top + (BB.height - sample));
+				float max = BB.top + BB.height;
+				if (CurrentSampleIndex == index)
+				{
+					min = BB.top;
+				}
+
+				UI->Image(sf::FloatRect(X, min, width, max - min),
+					0, GetColor(index));
+
+				X += width;
+			}
+
+			Cursor->Advance(BB.width, BB.height);
+
+			BeginLine();
+			if (Button("Clear Sample Buffer"))
+			{
+				memset(context->Samples, 0, sizeof(context->Samples));
+			}
+
+			CheckBox("Write Samples", GatherSamples);
+			EndLine();
+		}
+
+		{
+			// @TODO match the window size to the layout bounds that were
+			// calculated in the first window pass.
+			// this should be done internally in UserInterface::EndWindow.
+
+			static int32_t WasSizeSet = 0;
+			if (!WasSizeSet)
+			{
+				UI->SetWindowSize(1000.0f, Cursor->Position.y + Cursor->LineHeight);
+				WasSizeSet = true;
+			}
+		}
+
+		End();
+	}
+}
+
+void Debug::EndFrame()
+{
+	DEFINE_LOCAL_CONTEXT;
+	context->FrameEndTime = GetElapsedTime();
+	context->OutputStream.clear();
+	context->RenderCommands.Flush();
+
+	static bool GatherSamples = true;
+	const int32_t CurrentSampleIndex = context->FrameCounter % (sizeof(context->Samples) / sizeof(*context->Samples));
+	if (GatherSamples)
+	{
+		context->Samples[CurrentSampleIndex] = context->FrameEndTime - context->FrameBeginTime;
+	}
+
+	RenderDebugUI(&GatherSamples, CurrentSampleIndex);
+
+	context->Counters.clear();
 }
 
 void Debug::Render(sf::RenderTarget& target)
@@ -143,4 +321,19 @@ bool Debug::GetBool(const char* name)
 	DEFINE_LOCAL_CONTEXT;
 	bool result = (bool)context->Variables[name].Value;
 	return result;
+}
+
+void Debug::BeginPerformanceCounter(const char* name)
+{
+	DEFINE_LOCAL_CONTEXT;
+	PerformanceCounter* counter = &context->Counters.emplace_back();
+	counter->Name = name;
+	counter->BeginTime = GetElapsedTime();
+}
+
+void Debug::EndPerformanceCounter()
+{
+	DEFINE_LOCAL_CONTEXT;
+	PerformanceCounter* counter = &context->Counters.back();
+	counter->EndTime = GetElapsedTime();
 }

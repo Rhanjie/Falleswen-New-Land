@@ -443,18 +443,22 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
     if (GUI.BeginWindow("Debug-Output-Stream", sf::FloatRect(0.0f, 0.0f, windowSize.x, windowSize.y),
         Transparent | HideTitleBar | HideOnCreation, sf::Keyboard::Tab))
     {
+        Debug::DebugContext* Context = Debug::GetCurrentContext();
+
         sf::FloatRect R = GUI.GetWindowRect();
         GUI.Image(R, 0, sf::Color(0, 0, 0, 150));
         //static float scroll_value = 0.0f;
         //scroll_value = GUI.ScrollbarH(sf::FloatRect(0.0f, 0.0f, R.width, 25.0f), "Scrollbar", 100.0f, 50.0f, scroll_value);
 
-        Debug::DebugContext *context = Debug::GetCurrentContext();
-        GUI.Text(sf::FloatRect(25.0f, 25.0f, 0.0f, 0.0f), context->OutputStream.c_str());
+
+        float y = 45.0f;
+        GUI.Text(sf::FloatRect(25.0f, y, 0.0f, 0.0f), Context->OutputStream.c_str());
 
         {
             float x = R.width / 2.0f;
             //GUI.Image(sf::FloatRect(x, 0.0f, 0.5f, R.height), 0, sf::Color(200, 200, 200));
         }
+
         GUI.EndWindow();
     }
 }

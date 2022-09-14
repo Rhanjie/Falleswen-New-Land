@@ -135,14 +135,19 @@ void StageGameplay::serve(GameManager &gameManager) {
             return;
         }
 
+        hud.BeginUIScope(sf::Vector2f(sf::Mouse::getPosition(*window)));
         this->update(gameManager);
         this->render();
+
+        hud.EndUIScope();
+
+        window->display();
     }
 }
 
 void StageGameplay::update(GameManager &gameManager) {
-    hud.BeginUIScope(sf::Vector2f(sf::Mouse::getPosition(*window)));
-
+    
+    Debug::BeginPerformanceCounter("Misc. Updates");
     sf::Vector2f cameraCenter = camera.getCenter();
 
     fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), camera.getView());
@@ -170,23 +175,34 @@ void StageGameplay::update(GameManager &gameManager) {
     }
 
     this->updateCamera();
+    Debug::EndPerformanceCounter();
+
+    Debug::BeginPerformanceCounter("Update Players");
     player.update();
     player.updateMouse(fixedMousePosition);
+    Debug::EndPerformanceCounter();
 
+    Debug::BeginPerformanceCounter("Update Enemies");
     for (auto& enemy : enemies) {
         enemy.update();
         enemy.updateAI();
     }
+    Debug::EndPerformanceCounter();
 
+    Debug::BeginPerformanceCounter("Update Map");
     map.update(fixedMousePosition, camera.getView());
+    Debug::EndPerformanceCounter();
     SoundManager::update();
 }
 
 void StageGameplay::render() {
+    //Debug::BeginPerformanceCounter("Render");
+
     window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);
 
+#if 0
     MapBuilding* target = hud.GetTarget();
     if (target) {
         Human* worker = target->getWorker();
@@ -206,6 +222,7 @@ void StageGameplay::render() {
             }
         }
     }        
+#endif
 
     window->draw(player);
 
@@ -223,9 +240,8 @@ void StageGameplay::render() {
     float deltaTime = DeltaTime::getDt();
     sf::Vector2f screenSpaceCursorPosition = sf::Vector2f(sf::Mouse::getPosition(*window));
     hud.DisplayHUD(deltaTime, screenSpaceCursorPosition);
-    hud.EndUIScope();
 
-    window->display();
+    //Debug::EndPerformanceCounter();
 }
 
 void StageGameplay::resetGameState() {

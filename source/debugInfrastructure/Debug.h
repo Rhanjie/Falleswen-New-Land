@@ -10,6 +10,18 @@ namespace Debug
 		bool Value;
 	};
 
+	struct PerformanceCounter
+	{
+		const char* Name;
+		double BeginTime;
+		double EndTime;
+
+		float GetDelta(void);
+	};
+
+	void BeginPerformanceCounter(const char *name);
+	void EndPerformanceCounter();
+
 	struct DebugContext
 	{
 		Interface::UserInterface* UI = 0;
@@ -18,6 +30,14 @@ namespace Debug
 		Interface::CommandBuffer RenderCommands = {};
 		uint64_t FrameCounter = 0;
 		std::map<std::string, Variable>Variables;
+
+		sf::Clock Clock;
+		std::vector<PerformanceCounter>Counters;
+		
+		double FrameBeginTime;
+		double FrameEndTime;
+
+		float Samples[256] = {};
 	};
 
 	// 1. FLOW CONTROL

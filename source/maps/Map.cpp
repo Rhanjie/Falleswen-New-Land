@@ -622,7 +622,7 @@ void Map::render(sf::RenderTarget &window) {
     const int32_t is_tile_visible = transparency < 1.0f;
 
     std::vector<Human*>humansAboveBuilding;
-#if 1
+#if 0
     std::vector<Renderer::Tile>entries;
     for (int32_t index = firstIndex;
         index < lastIndex;
@@ -654,25 +654,28 @@ void Map::render(sf::RenderTarget &window) {
 
     Sort(&entries);
 
+    const int32_t MakeObjectsTransparent = Debug::GetBool("Make Objects Transparent");
+    const int32_t RenderBoundingBoxes = Debug::GetBool("Render Bounding Boxes For Map Objects");
+
     for (int32_t entry_index = 0;
         entry_index < entries.size();
         entry_index++)
     {
         Renderer::Tile* entry = entries.data() + entry_index;
-
         sf::Color color = sf::Color::White;
-        if (Debug::GetBool("Make Objects Transparent"))
+#if _DEBUG
+        if (MakeObjectsTransparent)
         {
             color = sf::Color(255, 255, 255, 150);
         }
-        RenderTexturedRectangle(window, entry->Position, entry->UV, entry->Texture, color);
-
-        if (dynamic_cast<MapBuilding*>(entry->Data) &&
-            Debug::GetBool("Render Bounding Boxes For Map Objects"))
+        
+        if (RenderBoundingBoxes && dynamic_cast<MapBuilding*>(entry->Data))
         {
             RenderOutlines(window, entry->Position, sf::Vector2f(entry->UV.width,
                 entry->UV.height), sf::Color::Magenta);
         }
+#endif
+        RenderTexturedRectangle(window, entry->Position, entry->UV, entry->Texture, color);
 
         if (entry->Tiles)
         {
@@ -685,6 +688,8 @@ void Map::render(sf::RenderTarget &window) {
         }
     }
 #else
+    Debug::BeginPerformanceCounter("Render Tiles");
+
     std::vector<MapObject*> sorted = {};
     for (int i = firstIndex; i <= lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
@@ -704,6 +709,9 @@ void Map::render(sf::RenderTarget &window) {
             }
         }
     }
+    Debug::EndPerformanceCounter();
+
+    Debug::BeginPerformanceCounter("Sort");
 
     std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
     {
@@ -711,6 +719,10 @@ void Map::render(sf::RenderTarget &window) {
             sf::Vector2i B = b->getMapCoords();
             return A.x + A.y < B.x + B.y;
     });
+
+    Debug::EndPerformanceCounter();
+
+    Debug::BeginPerformanceCounter("Render Objects");
 
     for (auto& object : sorted) {
         // Render MapObject
@@ -773,6 +785,7 @@ void Map::render(sf::RenderTarget &window) {
             }
         }
     }*/
+    Debug::EndPerformanceCounter();
 #endif
 }
 

@@ -179,6 +179,8 @@ namespace Interface {
         int32_t BeginTooltip();
         void EndTooltip();
 
+        void SetWindowSize(float x, float y);
+
         void ToggleWindow(const char *name);
         // Use these to obtain informations related to the currently active window.
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
@@ -255,6 +257,8 @@ namespace Interface {
         int32_t _Auto_InputField(std::string& buffer, const char *label);
         int32_t _Auto_ValueI32(int32_t* value, const char* label);
         int32_t _Auto_ComboBox(const char* name, const char** fields, int32_t count, int32_t index);
+
+        AutoLayoutCursor* GetLayoutCursor();
 
         void BeginLine();
         void EndLine();

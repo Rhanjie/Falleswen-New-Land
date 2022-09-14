@@ -513,6 +513,11 @@ void UserInterface::EndTooltip()
     Wnd = WindowStack[--WindowStackIndex];
 }
 
+void UserInterface::SetWindowSize(float x, float y)
+{
+    Wnd->SetSize(sf::Vector2f(x, y));
+}
+
 void UserInterface::ToggleWindow(const char *name)
 {
     Interface::Window *window = FindWindow(name);
@@ -1496,6 +1501,12 @@ int32_t UserInterface::_Auto_ComboBox(const char* name, const char** fields, int
     sf::FloatRect bb(cursor->Position, sf::Vector2f(200.0f, cursor->LineHeight));
     int32_t result = ComboBox(bb.left, bb.top, bb.width, bb.height, name, fields, count, index);
     cursor->Advance(bb.width, bb.height);
+    return result;
+}
+
+AutoLayoutCursor* UserInterface::GetLayoutCursor()
+{
+    AutoLayoutCursor* result = &Wnd->Cursor;
     return result;
 }
 
