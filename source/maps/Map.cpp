@@ -32,14 +32,7 @@ void Map::updateSeasons(SeasonType currentSeason, float T) {
         if (tile == nullptr)
             continue;
 
-        float noise = 0.0f;
-        if (!SnowDistributionMap.empty())
-        {
-            noise = SnowDistributionMap[tile->getIndex()];
-        }
-
-        float rounded_T = T;
-        if (rounded_T >= noise || tile->getType() == "water")
+        //if (tile->getType() == "water")
         {
             tile->changeSeason(currentSeason);
 
@@ -358,6 +351,7 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     }
 
     
+    Debug::BeginPerformanceCounter("Update Map");
 
     hud->setStatement("");
 
@@ -394,11 +388,19 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
         object->update(exactUpdate);
     }
 
+    Debug::EndPerformanceCounter();
+
     viewableArea = view.getCenter();
     viewableAreaSize = view.getSize();
 
+    Debug::BeginPerformanceCounter("Update Seasons");
     seasonsManager.update();
+    Debug::EndPerformanceCounter();
+
     UpdateTimestamp();
+
+
+
 }
 
 void Map::UpdateTimestamp() {
@@ -731,6 +733,7 @@ void Map::render(sf::RenderTarget &window) {
 
         for (auto& tile : object->getTilesUnder()) {
             for (auto& human : tile->getHumans()){
+
                 sf::Image image = object->getSprite().getTexture()->copyToImage();
 
                 auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
@@ -763,12 +766,14 @@ void Map::render(sf::RenderTarget &window) {
 
         FadeOut(window, object->getSprite(), transparency);
 
+#if 0
         if (dynamic_cast<MapBuilding*>(object) && Debug::GetBool("Render Map Object Bounding Box"))
         {
             sf::Sprite &sprite = object->getSprite();
             sf::FloatRect UV = (sf::FloatRect)sprite.getTextureRect();
             RenderOutlines(window, sprite.getPosition(), sf::Vector2f(UV.width, UV.height));
         }
+#endif
     }
 
     /*else {

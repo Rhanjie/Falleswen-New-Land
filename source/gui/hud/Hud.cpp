@@ -43,8 +43,6 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
         "RecruitButton", &Hud::RecruitButton);
 
-    Debug::InitializeDebugContext(GUI);
-
     GUI.ResizeHandleTexture = &ResourceManager::getInstance().getTexture("resize_handle");
 }
 
@@ -93,6 +91,7 @@ void Hud::BeginUIScope(sf::Vector2f cursorPosition)
 void Hud::EndUIScope()
 {
     Debug::EndFrame();
+
     GUI.End();
 }
 

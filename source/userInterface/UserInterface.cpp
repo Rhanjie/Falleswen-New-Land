@@ -126,6 +126,7 @@ void UserInterface::Begin(sf::Vector2f cursor_pos) {
 }
 
 void UserInterface::End() {
+
     for (int32_t index = 0; index < WindowCount; index++) {
         SortBufferEntry *entry = SortBuffer + index;
         entry->Wnd->CalledLastFrame = entry->Wnd->LastFrameActive == FrameCount;
@@ -564,6 +565,12 @@ sf::FloatRect UserInterface::GetWindowRect()
 {
     assert(Wnd);
     sf::FloatRect result(Wnd->ClientArea);
+    return result;
+}
+
+sf::Vector2f UserInterface::GetCursorPositionRelativeToWindow(void)
+{
+    sf::Vector2f result = CursorPosition - Wnd->GetPosition();
     return result;
 }
 

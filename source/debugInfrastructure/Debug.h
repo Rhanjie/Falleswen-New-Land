@@ -12,15 +12,25 @@ namespace Debug
 
 	struct PerformanceCounter
 	{
+		int32_t SequenceNumber;
 		const char* Name;
-		double BeginTime;
-		double EndTime;
+		float BeginTime;
+		float EndTime;
 
-		float GetDelta(void);
+		float GetDelta(void) const;
+
+		sf::Color Color;
 	};
 
 	void BeginPerformanceCounter(const char *name);
 	void EndPerformanceCounter();
+
+	struct PerformanceSample
+	{
+		std::vector<PerformanceCounter>Counters;
+		float Time;
+		uint64_t Frame;
+	};
 
 	struct DebugContext
 	{
@@ -37,14 +47,17 @@ namespace Debug
 		double FrameBeginTime;
 		double FrameEndTime;
 
-		float Samples[256] = {};
+		PerformanceSample Samples[256] = {};
 		int32_t InPerfCounterBlock = false;
+		
+		sf::RenderTarget* Target;
+
 	};
 
 	// 1. FLOW CONTROL
 
 	DebugContext* GetCurrentContext();
-	void InitializeDebugContext(Interface::UserInterface& UI);
+	void InitializeDebugContext(Interface::UserInterface& UI, sf::RenderTarget *Target);
 	void BeginFrame();
 	void EndFrame();
 	void Render(sf::RenderTarget& target);

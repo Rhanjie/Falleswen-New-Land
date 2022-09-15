@@ -11,12 +11,39 @@ DebugContext* Debug::GetCurrentContext()
 #define DEFINE_LOCAL_CONTEXT DebugContext *context = GetCurrentContext()
 #define PRINT_TO_TEMP_BUFFER(Context, Format, X) { va_list List; va_start(List, X); vsprintf(context->TempStringBuffer, Format, List); va_end(List); }
 
-void Debug::InitializeDebugContext(Interface::UserInterface& UI)
+#define M_PI 3.14159265358979323846
+
+static float lerp(float a, float b, float t) {
+	float result = t <= 0.0f ? a :
+		t >= 1.0f ? b :
+		(a * (1.0f - t) + b * t);
+
+	return result;
+}
+
+static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
+{
+	sf::Color result(
+		lerp(A.r, B.r, t),
+		lerp(A.g, B.g, t),
+		lerp(A.b, B.b, t),
+		lerp(A.a, B.a, t));
+	return result;
+}
+
+static sf::Color Blink(sf::Color A, sf::Color B, float t)
+{
+	sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
+	return result;
+}
+
+void Debug::InitializeDebugContext(Interface::UserInterface& UI, sf::RenderTarget *Target)
 {
 	assert(Context == 0);
 	Context = new DebugContext;
 	Context->UI = &UI;
 	Context->RenderCommands.Create();
+	Context->Target = Target;
 }
 
 #include <inttypes.h>
@@ -24,7 +51,7 @@ void Debug::InitializeDebugContext(Interface::UserInterface& UI)
 static float GetElapsedTime(void)
 {
 	DEFINE_LOCAL_CONTEXT;
-	float result = context->Clock.getElapsedTime().asMilliseconds();
+	float result = context->Clock.getElapsedTime().asSeconds();
 	return result;
 }
 
@@ -48,15 +75,152 @@ static sf::Color GetColor(int32_t index)
 			sf::Color::Green,
 			sf::Color::Cyan,
 			sf::Color::White,
+			sf::Color(255,165,0)
 	};
 	sf::Color result = Colors[index % (sizeof(Colors) / sizeof(*Colors))];
 	return result;
 }
 
-float PerformanceCounter::GetDelta(void)
+float PerformanceCounter::GetDelta(void) const
 {
 	float result = EndTime - BeginTime;
 	return result;
+}
+
+static void Sort(std::vector<PerformanceCounter>* counters)
+{
+	enum SortOrder
+	{
+		Order_Time,
+		Order_Execution,
+		Order_Max,
+	};
+	const char* Order_Names[] =
+	{
+		"TIME",
+		"EXECUTION",
+	};
+	
+	static SortOrder Order = Order_Time;
+	
+	BeginLine();
+	Text("Order = ");
+	Order = (SortOrder)ComboBox("Order", Order_Names, Order_Max, Order);
+	EndLine();
+	
+	switch (Order)
+	{
+	case Order_Time:
+	{
+		std::sort(counters->begin(), counters->end(),
+		[](const PerformanceCounter& A, const PerformanceCounter& B)->bool
+		{
+			bool result = A.GetDelta() > B.GetDelta();
+			return result;
+		});
+	} break;
+	case Order_Execution:
+	{
+		std::sort(counters->begin(), counters->end(),
+		[](const PerformanceCounter& A, const PerformanceCounter& B)->bool
+		{
+			bool result = A.SequenceNumber < B.SequenceNumber;
+			return result;
+		});
+	} break;
+	}
+}
+
+static void RenderPerfomanceCounters(Interface::UserInterface *UI,
+	const sf::RenderTarget *Target, PerformanceSample* sample)
+{
+	const float FrameTime = sample->Time; // (context->FrameEndTime - context->FrameBeginTime);
+	Interface::AutoLayoutCursor* const Cursor = UI->GetLayoutCursor();
+
+	const char* Compiler = "(Unknown Compiler)";
+#if _MSC_VER
+#if _DEBUG
+	Compiler = "MSVC x64 _DEBUG";
+#else
+	Compiler = "MSVC x64 _RELEASE";
+#endif
+
+#endif
+
+	auto& counters = sample->Counters;
+	static bool Expand = true;
+
+	Text("%s %ix%i %ims 0x%08x",
+		Compiler,
+		(int32_t)Target->getSize().x,
+		(int32_t)Target->getSize().y,
+		(int32_t)sf::seconds(FrameTime).asMilliseconds(),
+		sample->Frame);
+
+	{
+		Sort(&counters);
+
+		BeginLine();
+
+		sf::FloatRect BB = sf::FloatRect(
+			Cursor->Position,
+			sf::Vector2f(600.0f, Cursor->LineHeight));
+		Cursor->Advance(BB.width, BB.height);
+		UI->Image(BB, 0, sf::Color(200, 200, 200));
+
+		float X = 0.0f;
+		for (int32_t index = 0; index < counters.size(); index++)
+		{
+			PerformanceCounter* counter = counters.data() + index;
+			float width = (BB.width * (counter->GetDelta() / FrameTime));
+			UI->Image(sf::FloatRect(
+				BB.left + X, BB.top, width, BB.height),
+				0, counter->Color);
+			if (width >= 50.0f)
+			{
+				UI->TextColor(sf::FloatRect(X + 5.0f, BB.top, 0.0f, 0.0f),
+					counter->Name, sf::Color::Black);
+			}
+			X += width;
+		}
+
+		CheckBox("+ Expand", &Expand);
+
+		EndLine();
+	}
+
+	if (Expand)
+	{
+		for (int32_t index = 0; index < counters.size(); index++)
+		{
+			PerformanceCounter* counter = counters.data() + index;
+
+			BeginLine();
+			Cursor->Position.x = 15.0f; // set padding
+
+			// @TODO Auto::Image()
+			{
+				float width = Cursor->LineHeight;
+				UI->Image(sf::FloatRect(
+					Cursor->Position,
+					sf::Vector2f(width, width)),
+					0, counter->Color);
+				Cursor->Advance(width, width);
+			}
+
+
+			sf::Time time = sf::seconds(counter->GetDelta());
+
+			Text("%05ius (%02ims) (%03i%%) %s",
+				(int32_t)time.asMicroseconds(),
+				(int32_t)time.asMilliseconds(),
+				(int32_t)ceilf((counter->GetDelta() / FrameTime) * 100.0f),
+				counter->Name);
+
+
+			EndLine();
+		}
+	}
 }
 
 static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
@@ -74,77 +238,23 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 
 	if (Begin("Performance"))
 	{
-		const float FrameTime = (context->FrameEndTime - context->FrameBeginTime);
+		if (*GatherSamples)
+		{
+			PerformanceSample* sample = context->Samples + CurrentSampleIndex;
+			sample->Time = context->FrameEndTime - context->FrameBeginTime;
+			sample->Counters = context->Counters; // copy
+			sample->Frame = context->FrameCounter;
+		}
 
 		Interface::UserInterface* UI = context->UI;
 		Interface::AutoLayoutCursor* Cursor = UI->GetLayoutCursor();
 
 		Cursor->Position.y -= 18.0f;
-		//Text("0x%08x", context->FrameCounter);
-		Text("%ims", (int32_t)FrameTime);
 
-		// counters
-		{
-			auto& counters = context->Counters;
-			static bool Expand = false;
-
-			{
-				BeginLine();
-
-				sf::FloatRect BB = sf::FloatRect(
-					Cursor->Position,
-					sf::Vector2f(600.0f, Cursor->LineHeight));
-				Cursor->Advance(BB.width, BB.height);
-				UI->Image(BB, 0, sf::Color(200, 200, 200));
-
-				float X = 0.0f;
-				for (int32_t index = 0; index < counters.size(); index++)
-				{
-					PerformanceCounter* counter = counters.data() + index;
-					float width = (BB.width * (counter->GetDelta() / FrameTime));
-					UI->Image(sf::FloatRect(
-						BB.left + X, BB.top, width, BB.height),
-						0, GetColor(index));
-					if (width >= 50.0f)
-					{
-						UI->TextColor(sf::FloatRect(X + 5.0f, BB.top, 0.0f, 0.0f),
-							counter->Name, sf::Color::Black);
-					}
-					X += width;
-				}
-
-				CheckBox("+ Expand", &Expand);
-				EndLine();
-			}
-
-			if (Expand)
-			{
-				for (int32_t index = 0; index < counters.size(); index++)
-				{
-					PerformanceCounter* counter = counters.data() + index;
-
-					BeginLine();
-					Cursor->Position.x = 15.0f; // set padding
-
-					// @TODO Auto::Image()
-					{
-						float width = Cursor->LineHeight;
-						UI->Image(sf::FloatRect(
-							Cursor->Position,
-							sf::Vector2f(width, width)),
-							0, GetColor(index));
-						Cursor->Advance(width, width);
-					}
-
-					Text("%02ims (%03i%%) %s",
-						(int32_t)counter->GetDelta(),
-						(int32_t)ceilf((counter->GetDelta() / FrameTime) * 100.0f),
-						counter->Name);
-					EndLine();
-				}
-			}
-		}
-
+		static int32_t InspectedSample = -1;
+		PerformanceSample* sample = (context->Samples + (InspectedSample >= 0 ? InspectedSample : CurrentSampleIndex));
+		RenderPerfomanceCounters(UI, context->Target, sample);
+		
 		// samples
 		{
 			const int32_t SampleCount = (sizeof(context->Samples) / sizeof(*context->Samples));
@@ -162,13 +272,21 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 				index < SampleCount;
 				index++)
 			{
-				float sample = *(context->Samples + index);
+				const PerformanceSample* sample = context->Samples + index;
+				float height = sf::seconds(sample->Time).asMilliseconds();
+				height *= 1.5f;
 
-				float min = (BB.top + (BB.height - sample));
+				float min = std::max(BB.top, (BB.top + (BB.height - height)));
 				float max = BB.top + BB.height;
 				if (CurrentSampleIndex == index)
 				{
 					min = BB.top;
+				}
+
+				if (InspectedSample == index)
+				{
+					UI->Image(sf::FloatRect(X, BB.top, width, BB.height),
+						0, Blink(sf::Color::Blue, sf::Color(255, 0, 0, 255), fmodf(context->Clock.getElapsedTime().asSeconds(), 3.0f)));
 				}
 
 				UI->Image(sf::FloatRect(X, min, width, max - min),
@@ -177,7 +295,25 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 				X += width;
 			}
 
+			if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
+			{
+				sf::Vector2f position = UI->GetCursorPositionRelativeToWindow();
+				if (BB.contains(position))
+				{
+					position.x -= BB.left;
+					InspectedSample = std::clamp((int32_t)floorf(position.x / width),
+						0, SampleCount - 1);
+				}
+			}
+
+			if (sf::Mouse::isButtonPressed(sf::Mouse::Right))
+			{
+				InspectedSample = -1;
+			}
+
 			Cursor->Advance(BB.width, BB.height);
+
+			//
 
 			BeginLine();
 			if (Button("Clear Sample Buffer"))
@@ -215,10 +351,6 @@ void Debug::EndFrame()
 
 	static bool GatherSamples = true;
 	const int32_t CurrentSampleIndex = context->FrameCounter % (sizeof(context->Samples) / sizeof(*context->Samples));
-	if (GatherSamples)
-	{
-		context->Samples[CurrentSampleIndex] = context->FrameEndTime - context->FrameBeginTime;
-	}
 
 	RenderDebugUI(&GatherSamples, CurrentSampleIndex);
 
@@ -241,10 +373,10 @@ void Debug::Print(const char* format, ...)
 
 int32_t Debug::Begin(const char *name)
 {
+	using namespace Interface::WindowStyle;
 	DEFINE_LOCAL_CONTEXT;
 	int32_t result = context->UI->BeginWindow(name, sf::FloatRect(325.0f, 55.0f, 450.0f, 280.0f),
-		Interface::WindowStyle::Modal | Interface::WindowStyle::TitleBarButtons | Interface::WindowStyle::Resizable |
-		Interface::WindowStyle::DebugFlag | Interface::WindowStyle::HideOnCreation | Interface::WindowStyle::Scrollable);
+		Modal | TitleBarButtons | Resizable | DebugFlag | HideOnCreation | Scrollable);
 	return result;
 }
 
@@ -331,9 +463,11 @@ void Debug::BeginPerformanceCounter(const char* name)
 	PerformanceCounter* counter = &context->Counters.emplace_back();
 	counter->Name = name;
 	counter->BeginTime = GetElapsedTime();
-
+	counter->SequenceNumber = (context->Counters.size() - 1);
+	counter->Color = GetColor(counter->SequenceNumber);
 	assert(!context->InPerfCounterBlock);
 	context->InPerfCounterBlock = true;
+	
 }
 
 void Debug::EndPerformanceCounter()

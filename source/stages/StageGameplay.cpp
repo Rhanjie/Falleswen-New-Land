@@ -13,6 +13,8 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
     , hud(*window, *window) {
 
     normalView = window->getDefaultView();
+
+    Debug::InitializeDebugContext(hud.GUI, window);
 }
 
 void StageGameplay::start() {
@@ -44,6 +46,7 @@ void StageGameplay::start() {
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
 
     Logger::debug("Stage changed to gameplay!");
+
 }
 
 void StageGameplay::exit() {
@@ -140,7 +143,7 @@ void StageGameplay::serve(GameManager &gameManager) {
         this->render();
 
         hud.EndUIScope();
-
+        
         window->display();
     }
 }
@@ -189,9 +192,9 @@ void StageGameplay::update(GameManager &gameManager) {
     }
     Debug::EndPerformanceCounter();
 
-    Debug::BeginPerformanceCounter("Update Map");
+    
     map.update(fixedMousePosition, camera.getView());
-    Debug::EndPerformanceCounter();
+
     SoundManager::update();
 }
 

@@ -186,6 +186,7 @@ namespace Interface {
         // Make sure you call them in an acctual window scope, it'll assert otherwise.
         sf::Vector2f GetWindowSize();
         sf::FloatRect GetWindowRect();
+        sf::Vector2f GetCursorPositionRelativeToWindow(void);
 
         // Returns count and pointer to the beginning of the window list sorted in creation order.
         // Does NOT copy any memory.

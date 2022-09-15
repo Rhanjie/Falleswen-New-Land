@@ -57,9 +57,9 @@ public:
     void EndUIScope();
 
     int32_t IsUserInputAllowed(void);
+    Interface::UserInterface GUI;
 private:
     sf::RenderWindow &RenderWindow;
-    Interface::UserInterface GUI;
     
     sf::Vector2u windowSize;
 
