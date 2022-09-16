@@ -37,6 +37,8 @@ static sf::Color Blink(sf::Color A, sf::Color B, float t)
 	return result;
 }
 
+#define GetArraySize(Pointer) (sizeof(Pointer) / sizeof(*Pointer))
+
 void Debug::InitializeDebugContext(Interface::UserInterface& UI, sf::RenderTarget *Target)
 {
 	assert(Context == 0);
@@ -44,6 +46,10 @@ void Debug::InitializeDebugContext(Interface::UserInterface& UI, sf::RenderTarge
 	Context->UI = &UI;
 	Context->RenderCommands.Create();
 	Context->Target = Target;
+
+	Context->Sample.resize(256);
+	Context->GraphTexture.create(Context->Sample.size(), 250.0f);
+	Context->GraphTexture.clear(sf::Color::White);
 }
 
 #include <inttypes.h>
@@ -223,6 +229,31 @@ static void RenderPerfomanceCounters(Interface::UserInterface *UI,
 	}
 }
 
+static void RenderVLine(sf::RenderTexture* texture, int32_t min, int32_t max,
+	int32_t x, sf::Color color)
+{
+	sf::RectangleShape rectangle;
+	rectangle.setFillColor(color);
+	rectangle.setPosition(sf::Vector2f((float)x, (float)min));
+	rectangle.setSize(sf::Vector2f((float)1, (float)(max - min)));
+	texture->draw(rectangle);
+}
+
+static int32_t GetMiliseconds(float seconds)
+{
+	int32_t result = (int32_t)sf::seconds(seconds).asMilliseconds();
+	return result;
+}
+
+static void UpdateRow(sf::RenderTexture* texture, int32_t x, float value)
+{
+	const int32_t height = (int32_t)texture->getSize().y;
+	RenderVLine(texture, 0, height, x, sf::Color::Black);
+	RenderVLine(texture, 0, height, x, sf::Color(255, 255, 255, 150));
+
+	RenderVLine(texture, 0, GetMiliseconds(value), x, GetColor(x));
+}
+
 static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 {
 	DEFINE_LOCAL_CONTEXT;
@@ -236,14 +267,16 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 		End();
 	}
 
-	if (Begin("Performance"))
+	if (Begin("Performance", 1000.0f))
 	{
 		if (*GatherSamples)
 		{
-			PerformanceSample* sample = context->Samples + CurrentSampleIndex;
+			PerformanceSample* sample = &context->Sample[CurrentSampleIndex];
 			sample->Time = context->FrameEndTime - context->FrameBeginTime;
 			sample->Counters = context->Counters; // copy
 			sample->Frame = context->FrameCounter;
+
+			UpdateRow(&context->GraphTexture, CurrentSampleIndex, sample->Time);
 		}
 
 		Interface::UserInterface* UI = context->UI;
@@ -251,48 +284,58 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 
 		Cursor->Position.y -= 18.0f;
 
+		//
+		BeginLine();
+		if (Button("Clear Sample Buffer"))
+		{
+			int32_t size = context->Sample.size();
+			context->Sample.clear();
+			context->Sample.resize(size);
+
+			context->GraphTexture.clear(sf::Color::White);
+		}
+
+		CheckBox("Write Samples", GatherSamples);
+
+		static int32_t SampleBufferSize = 256;
+		I32(&SampleBufferSize, "Buffer Size");
+		if (context->Sample.size() != SampleBufferSize)
+		{
+
+		}
+
+		EndLine();
+		//
+
 		static int32_t InspectedSample = -1;
-		PerformanceSample* sample = (context->Samples + (InspectedSample >= 0 ? InspectedSample : CurrentSampleIndex));
+
+		PerformanceSample* sample =&context->Sample[
+			std::clamp(InspectedSample >= 0 ? InspectedSample : CurrentSampleIndex,
+				0, (int32_t)context->Sample.size() - 1)];
+		
 		RenderPerfomanceCounters(UI, context->Target, sample);
 		
-		// samples
+		// Inspector
 		{
-			const int32_t SampleCount = (sizeof(context->Samples) / sizeof(*context->Samples));
-
 			sf::FloatRect BB(
 				5.0f, Cursor->Position.y,
 				UI->GetWindowSize().x - 25.0f, 250.0f);
+			UI->Image(BB, &Context->GraphTexture.getTexture());
 
-			UI->Image(BB, 0, sf::Color(255, 255, 255, 150));
+			const int32_t SampleCount = context->Sample.size();
+			const float row_width = BB.width / (float)SampleCount;
 
-			float X = BB.left;
-			float width = (BB.width / (float)SampleCount);
+			UI->Image(sf::FloatRect(
+				BB.left + ((float)CurrentSampleIndex * row_width),
+				BB.top, row_width, BB.height), 0, GetColor(CurrentSampleIndex));
 
-			for (int32_t index = 0;
-				index < SampleCount;
-				index++)
+			//
+			if (InspectedSample >= 0)
 			{
-				const PerformanceSample* sample = context->Samples + index;
-				float height = sf::seconds(sample->Time).asMilliseconds();
-				height *= 1.5f;
-
-				float min = std::max(BB.top, (BB.top + (BB.height - height)));
-				float max = BB.top + BB.height;
-				if (CurrentSampleIndex == index)
-				{
-					min = BB.top;
-				}
-
-				if (InspectedSample == index)
-				{
-					UI->Image(sf::FloatRect(X, BB.top, width, BB.height),
-						0, Blink(sf::Color::Blue, sf::Color(255, 0, 0, 255), fmodf(context->Clock.getElapsedTime().asSeconds(), 3.0f)));
-				}
-
-				UI->Image(sf::FloatRect(X, min, width, max - min),
-					0, GetColor(index));
-
-				X += width;
+				UI->Image(sf::FloatRect(
+					BB.left + ((float)InspectedSample * row_width),
+					BB.top, row_width, BB.height), 0,
+					Blink(sf::Color::Blue, sf::Color(255, 0, 0, 255), fmodf(context->Clock.getElapsedTime().asSeconds(), 3.0f)));
 			}
 
 			if (sf::Mouse::isButtonPressed(sf::Mouse::Left))
@@ -301,8 +344,12 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 				if (BB.contains(position))
 				{
 					position.x -= BB.left;
-					InspectedSample = std::clamp((int32_t)floorf(position.x / width),
+					InspectedSample = std::clamp((int32_t)floorf(position.x / row_width),
 						0, SampleCount - 1);
+				}
+				else
+				{
+					InspectedSample = -1;
 				}
 			}
 
@@ -310,32 +357,11 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 			{
 				InspectedSample = -1;
 			}
+			//
 
 			Cursor->Advance(BB.width, BB.height);
 
 			//
-
-			BeginLine();
-			if (Button("Clear Sample Buffer"))
-			{
-				memset(context->Samples, 0, sizeof(context->Samples));
-			}
-
-			CheckBox("Write Samples", GatherSamples);
-			EndLine();
-		}
-
-		{
-			// @TODO match the window size to the layout bounds that were
-			// calculated in the first window pass.
-			// this should be done internally in UserInterface::EndWindow.
-
-			static int32_t WasSizeSet = 0;
-			if (!WasSizeSet)
-			{
-				UI->SetWindowSize(1000.0f, Cursor->Position.y + Cursor->LineHeight);
-				WasSizeSet = true;
-			}
 		}
 
 		End();
@@ -350,7 +376,7 @@ void Debug::EndFrame()
 	context->RenderCommands.Flush();
 
 	static bool GatherSamples = true;
-	const int32_t CurrentSampleIndex = context->FrameCounter % (sizeof(context->Samples) / sizeof(*context->Samples));
+	const int32_t CurrentSampleIndex = context->FrameCounter % context->Sample.size();
 
 	RenderDebugUI(&GatherSamples, CurrentSampleIndex);
 
@@ -371,11 +397,11 @@ void Debug::Print(const char* format, ...)
 	context->OutputStream.append(context->TempStringBuffer);
 }
 
-int32_t Debug::Begin(const char *name)
+int32_t Debug::Begin(const char *name, float width)
 {
 	using namespace Interface::WindowStyle;
 	DEFINE_LOCAL_CONTEXT;
-	int32_t result = context->UI->BeginWindow(name, sf::FloatRect(325.0f, 55.0f, 450.0f, 280.0f),
+	int32_t result = context->UI->BeginWindow(name, sf::FloatRect(325.0f, 55.0f, width, 280.0f),
 		Modal | TitleBarButtons | Resizable | DebugFlag | HideOnCreation | Scrollable);
 	return result;
 }

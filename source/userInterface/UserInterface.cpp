@@ -470,6 +470,13 @@ void UserInterface::RenderForeground()
 void UserInterface::EndWindow() {
     assert(Wnd);
 
+    if (!Wnd->WasSizeSet)
+    {
+        Wnd->ClientArea.height = std::max(Wnd->ClientArea.height,
+            Wnd->Cursor.Position.y + Wnd->Cursor.LineHeight);
+        Wnd->WasSizeSet = true;
+    }
+
     Wnd->ScrollOffset = {};
     RenderForeground();
     
@@ -570,7 +577,8 @@ sf::FloatRect UserInterface::GetWindowRect()
 
 sf::Vector2f UserInterface::GetCursorPositionRelativeToWindow(void)
 {
-    sf::Vector2f result = CursorPosition - Wnd->GetPosition();
+    sf::Vector2f result = CursorPosition -
+        sf::Vector2f(Wnd->ClientArea.left, Wnd->ClientArea.top);
     return result;
 }
 

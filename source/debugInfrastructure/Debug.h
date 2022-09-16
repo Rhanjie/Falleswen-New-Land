@@ -47,7 +47,8 @@ namespace Debug
 		double FrameBeginTime;
 		double FrameEndTime;
 
-		PerformanceSample Samples[256] = {};
+		sf::RenderTexture GraphTexture;
+		std::vector<PerformanceSample>_Samples;
 		int32_t InPerfCounterBlock = false;
 		
 		sf::RenderTarget* Target;
@@ -75,7 +76,7 @@ namespace Debug
 
 	// 4. GUI
 
-	int32_t Begin(const char *name);
+	int32_t Begin(const char *name, float width = 450.0f);
 	void End();
 
 	int32_t Button(const char* name);

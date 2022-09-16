@@ -64,7 +64,8 @@ namespace Interface {
         int32_t Closed;
         int32_t Minimized;
         uint64_t LastFrameActive;
-        
+        int32_t WasSizeSet;
+
         static constexpr int32_t ViewStackSize = 1;
         int32_t ViewStackIndex;
         View ViewStack[ViewStackSize];
