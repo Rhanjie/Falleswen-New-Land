@@ -47,8 +47,8 @@ void Debug::InitializeDebugContext(Interface::UserInterface& UI, sf::RenderTarge
 	Context->RenderCommands.Create();
 	Context->Target = Target;
 
-	Context->Sample.resize(256);
-	Context->GraphTexture.create(Context->Sample.size(), 250.0f);
+	Context->Samples.resize(256);
+	Context->GraphTexture.create(Context->Samples.size(), 250.0f);
 	Context->GraphTexture.clear(sf::Color::White);
 }
 
@@ -254,6 +254,14 @@ static void UpdateRow(sf::RenderTexture* texture, int32_t x, float value)
 	RenderVLine(texture, 0, GetMiliseconds(value), x, GetColor(x));
 }
 
+static PerformanceSample* GetSample(DebugContext* context, int32_t index)
+{
+	assert(context->Samples.size());
+	PerformanceSample* result = &context->Samples[
+		std::clamp(index, 0, (int32_t)context->Samples.size() - 1)];
+	return result;
+}
+
 static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 {
 	DEFINE_LOCAL_CONTEXT;
@@ -271,7 +279,7 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 	{
 		if (*GatherSamples)
 		{
-			PerformanceSample* sample = &context->Sample[CurrentSampleIndex];
+			PerformanceSample* sample = GetSample(context, CurrentSampleIndex);
 			sample->Time = context->FrameEndTime - context->FrameBeginTime;
 			sample->Counters = context->Counters; // copy
 			sample->Frame = context->FrameCounter;
@@ -288,9 +296,9 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 		BeginLine();
 		if (Button("Clear Sample Buffer"))
 		{
-			int32_t size = context->Sample.size();
-			context->Sample.clear();
-			context->Sample.resize(size);
+			int32_t size = context->Samples.size();
+			context->Samples.clear();
+			context->Samples.resize(size);
 
 			context->GraphTexture.clear(sf::Color::White);
 		}
@@ -299,7 +307,7 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 
 		static int32_t SampleBufferSize = 256;
 		I32(&SampleBufferSize, "Buffer Size");
-		if (context->Sample.size() != SampleBufferSize)
+		if (context->Samples.size() != SampleBufferSize)
 		{
 
 		}
@@ -309,10 +317,9 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 
 		static int32_t InspectedSample = -1;
 
-		PerformanceSample* sample =&context->Sample[
-			std::clamp(InspectedSample >= 0 ? InspectedSample : CurrentSampleIndex,
-				0, (int32_t)context->Sample.size() - 1)];
-		
+		PerformanceSample* sample = GetSample(context,
+			InspectedSample >= 0 ? InspectedSample : CurrentSampleIndex);		
+
 		RenderPerfomanceCounters(UI, context->Target, sample);
 		
 		// Inspector
@@ -322,7 +329,7 @@ static void RenderDebugUI(bool *GatherSamples, const int32_t CurrentSampleIndex)
 				UI->GetWindowSize().x - 25.0f, 250.0f);
 			UI->Image(BB, &Context->GraphTexture.getTexture());
 
-			const int32_t SampleCount = context->Sample.size();
+			const int32_t SampleCount = context->Samples.size();
 			const float row_width = BB.width / (float)SampleCount;
 
 			UI->Image(sf::FloatRect(
@@ -376,7 +383,7 @@ void Debug::EndFrame()
 	context->RenderCommands.Flush();
 
 	static bool GatherSamples = true;
-	const int32_t CurrentSampleIndex = context->FrameCounter % context->Sample.size();
+	const int32_t CurrentSampleIndex = context->FrameCounter % context->Samples.size();
 
 	RenderDebugUI(&GatherSamples, CurrentSampleIndex);
 

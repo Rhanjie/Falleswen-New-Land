@@ -48,7 +48,7 @@ namespace Debug
 		double FrameEndTime;
 
 		sf::RenderTexture GraphTexture;
-		std::vector<PerformanceSample>_Samples;
+		std::vector<PerformanceSample>Samples;
 		int32_t InPerfCounterBlock = false;
 		
 		sf::RenderTarget* Target;
