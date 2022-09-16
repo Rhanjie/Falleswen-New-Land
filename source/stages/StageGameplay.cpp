@@ -182,7 +182,7 @@ void StageGameplay::update(GameManager &gameManager) {
 
     Debug::BeginPerformanceCounter("Update Players");
     player.update();
-    player.updateMouse(fixedMousePosition);
+    //player.updateMouse(fixedMousePosition);
     Debug::EndPerformanceCounter();
 
     Debug::BeginPerformanceCounter("Update Enemies");
