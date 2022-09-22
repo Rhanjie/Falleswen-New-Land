@@ -156,13 +156,6 @@ static void RenderPerfomanceCounters(Interface::UserInterface *UI,
 	auto& counters = sample->Counters;
 	static bool Expand = true;
 
-	Text("%s %ix%i %ims 0x%08x",
-		Compiler,
-		(int32_t)Target->getSize().x,
-		(int32_t)Target->getSize().y,
-		(int32_t)sf::seconds(FrameTime).asMilliseconds(),
-		sample->Frame);
-
 	{
 		Sort(&counters);
 
@@ -262,6 +255,17 @@ static PerformanceSample* GetSample(DebugContext* context, int32_t index)
 	return result;
 }
 
+static PerformanceSample *WriteSample(DebugContext* context, int32_t index)
+{
+	PerformanceSample* result = GetSample(context, context->CurrentSample);
+	result->Time = context->FrameEndTime - context->FrameBeginTime;
+	result->Counters = context->Counters; // copy
+	result->Frame = context->FrameCounter;
+
+	UpdateRow(&context->GraphTexture, context->CurrentSample, result->Time * (float)context->Zoom);
+	return result;
+}
+
 static void RenderDebugUI(void)
 {
 	DEFINE_LOCAL_CONTEXT;
@@ -279,18 +283,19 @@ static void RenderDebugUI(void)
 	{
 		if (context->GatherSamples)
 		{
-			if (context->CurrentSample > context->Samples.size())
+			context->CurrentSample++;
+			if (context->CurrentSample >= context->Samples.size())
 			{
 				context->CurrentSample = 0;
 			}
-
-			PerformanceSample* sample = GetSample(context, context->CurrentSample);
-			sample->Time = context->FrameEndTime - context->FrameBeginTime;
-			sample->Counters = context->Counters; // copy
-			sample->Frame = context->FrameCounter;
-
-			UpdateRow(&context->GraphTexture, context->CurrentSample, sample->Time);
 		}
+
+		if (context->GatherSamples)
+		{
+			WriteSample(context, context->CurrentSample);
+		}
+
+		//
 
 		Interface::UserInterface* UI = context->UI;
 		Interface::AutoLayoutCursor* Cursor = UI->GetLayoutCursor();
@@ -299,6 +304,7 @@ static void RenderDebugUI(void)
 
 		//
 		BeginLine();
+
 		if (Button("Clear Sample Buffer"))
 		{
 			int32_t size = context->Samples.size();
@@ -317,6 +323,8 @@ static void RenderDebugUI(void)
 
 		}
 
+		I32(&context->Zoom, "Zoom");
+
 		EndLine();
 		//
 		RenderPerfomanceCounters(UI, context->Target, GetSample(context,
@@ -328,6 +336,9 @@ static void RenderDebugUI(void)
 			sf::FloatRect BB(
 				5.0f, Cursor->Position.y,
 				UI->GetWindowSize().x - 25.0f, 250.0f);
+			BB.height = std::max(BB.height,
+				(UI->GetWindowSize().y - BB.top - 25.0f));
+
 			UI->Image(BB, &Context->GraphTexture.getTexture());
 
 			const int32_t SampleCount = context->Samples.size();
@@ -384,8 +395,7 @@ void Debug::EndFrame()
 	context->RenderCommands.Flush();
 
 	RenderDebugUI();
-	context->CurrentSample++;
-
+	
 	context->Counters.clear();
 }
 

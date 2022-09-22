@@ -25,9 +25,6 @@ class MapTile : public MapRenderedObject {
 public:
     enum State {NotCollision, Collision};
 
-    MapTile(uint32_t index, RenderObjectProperties* properties,
-        sf::Vector2f position, float height, float height_multiplier, Map *map);
-
     MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
             sf::Vector2f position, Map* mapHandle, float height = 0, float heightMultipler = 0);
 
@@ -79,6 +76,7 @@ public:
 
     sf::Sprite DebugTempSprite;
 
+    uint16_t Texture = 0;
 protected:
     std::map<std::string, Node>nodes;
     std::map<std::string, MapTile*>parents;

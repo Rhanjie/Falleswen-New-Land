@@ -42,6 +42,8 @@ public:
 class Map;
 class MapRenderedObject: public sf::Drawable {
 public:
+    SeasonType currentSeason = SeasonType::NONE;
+
     MapRenderedObject(RenderObjectProperties* properties, sf::Vector2f position, Map* map);
 
     MapRenderedObject(const std::string &type, const ExTexture &texture, sf::Vector2f position, Map* mapHandle);
@@ -86,7 +88,7 @@ protected:
 
     std::map<SeasonType, SeasonState> seasonStates;
 
-    SeasonType currentSeason = SeasonType::NONE;
+    
 
     int textureVariant;
     sf::Sprite sprite;

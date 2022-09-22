@@ -47,14 +47,16 @@ namespace Debug
 		double FrameBeginTime;
 		double FrameEndTime;
 
+		//
 		sf::RenderTexture GraphTexture;
 		std::vector<PerformanceSample>Samples;
 		int32_t InPerfCounterBlock = false;
 		
 		bool GatherSamples = true;
 		int32_t InspectedSample = -1;
-		int32_t CurrentSample = 0;
-		
+		int32_t CurrentSample = -1;
+		int32_t Zoom = 1;
+
 		sf::RenderTarget* Target;
 
 	};

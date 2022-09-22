@@ -3,66 +3,6 @@
 #include "../Map.h"
 #include "../objects/people/Human.h"
 
-MapTile::MapTile(uint32_t index, RenderObjectProperties* properties,
-    sf::Vector2f position, float height, float height_multiplier, Map* map)
-    : MapRenderedObject(properties, position, map)
-{
-    this->index = index;
-    this->heightMultipler = heightMultipler;
-    this->setHeight(height);
-
-    mapCoords = mapHandle->getMapCoordsFromIndex(index);
-
-    // loadLuaValues
-    colorMultipler = properties->ColorMultiplier;
-    colorReversed = properties->ColorReversed;
-
-    buildBlock = properties->Block;
-    if (buildBlock)
-    {
-        state = State::Collision;
-    }
-
-    if (properties->HasAnimation)
-    {
-        synchronized = properties->HasExclusiveAnimation;
-    }
-
-    colorBase = properties->BaseColor;   
-    sf::Color colorScatter = properties->ScatterColor;
-    sf::Color colorMinLimit = properties->MinColor;
-    sf::Color colorMaxLimit = properties->MaxColor;
-
-    int colorReversedInt = colorReversed ? -1 : 1;
-
-    ExColor color(colorBase, colorMinLimit, colorMaxLimit);
-    color.r += (randInt(-colorScatter.r / 2, colorScatter.r / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.g += (randInt(-colorScatter.g / 2, colorScatter.g / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-    color.b += (randInt(-colorScatter.b / 2, colorScatter.b / 2) - (int)(height * colorMultipler) * colorReversedInt) / heightMultipler;
-
-    this->setColor(color.getColor());
-    defaultColor = color.getColor();
-
-    //
-
-    if (properties->HasAnimation)
-    {
-        if (properties->SharedAnimation)
-        {
-            assert(0);
-            animation = properties->SharedAnimation;
-        }
-        else
-        {
-            animation = new Animation(*properties->ExclusiveAnimation); // TODO(Arc) Is this being freed somewhere?
-        }
-
-        animation->addSprite(&sprite);
-    }
-
-    TileType = map->GetTileTypeIDFromString(type);
-}
-
 MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &texture,
         sf::Vector2f position, Map* mapHandle, float height, float heightMultipler)
         : MapRenderedObject(type, texture, position, mapHandle) {
@@ -84,6 +24,17 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
     }
 
     TileType = mapHandle->GetTileTypeIDFromString(type);
+
+    // update render cache
+    {
+        TileRenderData* data = &mapHandle->RenderCache.emplace_back();
+        data->Position = sprite.getPosition();
+        data->UV = mapHandle->TextureCache.GetUV(
+            mapHandle->TextureCache.CacheTexture(
+                sprite.getTexture(),
+                sprite.getTextureRect()));
+        data->Color = sprite.getColor();
+    }
 }
 
 MapTile::MapTile(const MapTile &mapTile)
@@ -188,7 +139,12 @@ void MapTile::setHeight(float newHeight) {
 }
 
 MapObject *MapTile::getObjectOnTile() {
-    MapObject* result = mapHandle->getObject(ObjectStr);
+
+    MapObject* result = 0;
+    if (!ObjectStr.empty())
+    {
+        result = mapHandle->getObject(ObjectStr);
+    }
     return result;
 }
 

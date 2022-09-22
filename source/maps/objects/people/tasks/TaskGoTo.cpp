@@ -52,8 +52,8 @@ void TaskGoTo::start() {
     if (pathfinder == nullptr) {
         this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
 
-        std::thread findPathThread(&Pathfinder::execute, pathfinder);
-        findPathThread.detach();
+        //std::thread findPathThread(&Pathfinder::execute, pathfinder);
+        //findPathThread.detach();
 
         executor->setAnimation("idle");
     }
@@ -212,8 +212,8 @@ void TaskGoTo::executeTask() {
                     && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
                     this->findNewPath(executor->getTileIndex(), index);
 
-                    std::thread findPathThread(&Pathfinder::execute, pathfinder);
-                    findPathThread.detach();
+                    //std::thread findPathThread(&Pathfinder::execute, pathfinder);
+                    //findPathThread.detach();
                 }
             }
         }

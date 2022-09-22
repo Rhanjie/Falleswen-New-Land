@@ -16,6 +16,37 @@
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
+
+struct RenderData
+{
+    int32_t Count;
+    int32_t MaxVertexCount;
+    sf::Vertex* Vertices;
+
+    inline void RenderTexturedRectangle(sf::Vector2f position, sf::Vector2f size,
+        sf::Color color, const sf::Texture* texture, sf::IntRect UV);
+    void DispatchRenderCommands(sf::VertexBuffer* buffer, sf::RenderTarget *target, const sf::Texture *texture);
+};
+
+typedef uint16_t TileTexture;
+struct TileTextureCache
+{
+    sf::Image Data;
+    sf::Texture Texture;
+    uint16_t TextureCount;
+    std::map<const sf::Texture*, TileTexture>CachedTextures;
+    sf::Vector2i TileSize = sf::Vector2i(64, 32);
+    TileTexture CacheTexture(const sf::Texture* texture, sf::IntRect UV);
+    sf::IntRect GetUV(TileTexture texture);
+};
+
+struct TileRenderData
+{
+    sf::Color Color;
+    sf::IntRect UV;
+    sf::Vector2f Position;
+};
+
 class Hud;
 class Player;
 class Map {
@@ -84,7 +115,7 @@ public:
     void Read(ByteStream* stream, Player &player);
     void Clear();
 
-    void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building);
+    void RenderTile(sf::RenderTarget& target, MapTile* object, std::vector<Human*>& humans_above_the_building, RenderData *Out);
 
     // FOW
     void RevealFog(const sf::Vector2f& position, float range);
@@ -108,8 +139,15 @@ public:
     void ChangeSnowDistributionSeed(int32_t seed);
     void UpdateObjectPositions(MapTile* tile, float oldHeight);
     
+    std::vector<TileRenderData>RenderCache;
+    TileTextureCache TextureCache;
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
+
+    
+
+    sf::Vertex Vertices[0xffff];
+    sf::VertexBuffer VertexBuffer;
 
     uint8_t NextTileTypeID = 1;
     std::map<std::string, uint8_t>TileTypeTable;

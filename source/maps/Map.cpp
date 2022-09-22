@@ -5,10 +5,79 @@
 #include "../debugInfrastructure/Debug.h"
 #include "../utilities/TileIterator.h"
 
+inline int32_t IsVisible(sf::Vector2f objPos, sf::Vector2f viewableArea, sf::Vector2f viewableAreaSize, sf::Vector2i objSize = sf::Vector2i(0,0))
+{
+    int32_t result =
+        (objPos.x >= viewableArea.x - viewableAreaSize.x / 2 - objSize.x - 100 &&
+        objPos.x <= viewableArea.x + viewableAreaSize.x / 2 + 100 &&
+        objPos.y >= viewableArea.y - viewableAreaSize.y / 2 - objSize.y - 100 &&
+        objPos.y <= viewableArea.y + viewableAreaSize.y / 2 + 100);
+    return result;
+}
+
+TileTexture TileTextureCache::CacheTexture(const sf::Texture* texture, sf::IntRect UV)
+{
+    if (Data.getSize().x == 0)
+    {
+        static const int32_t size = 512;
+        static const uint32_t dummy[size][size] = {};
+
+        TextureCount = 0;
+        Data.create(size, size, (const sf::Uint8 *)dummy);
+
+        TileSize = sf::Vector2i(64, 128);
+    }
+
+    TileTexture *result = &CachedTextures[texture];
+    if (*result == 0)
+    {
+        *result = (TileTexture)++TextureCount;
+
+        sf::Image Source = texture->copyToImage();
+        sf::IntRect bounds = GetUV(*result);
+
+        for (int32_t y = 0; y < TileSize.y; y++)
+        {
+            for (int32_t x = 0; x < TileSize.x; x++)
+            {
+                if (x < Source.getSize().x &&
+                    y < Source.getSize().y)
+                {
+                    sf::Color color = Source.getPixel(UV.left + x, UV.top + y);
+                    Data.setPixel(bounds.left + x, bounds.top + y, color);;
+                }
+            }
+        }
+
+        Texture.loadFromImage(Data);
+        Logger::info("A tile texture was cached (" + std::to_string(*result) + ")");
+    }
+
+    
+    return *result;
+}
+
+sf::IntRect TileTextureCache::GetUV(TileTexture texture)
+{
+#if 1
+    int32_t pitch = Data.getSize().x / TileSize.x;
+    int32_t index = (texture - 1);
+
+    sf::Vector2i min;
+    min.x = (index % pitch) * TileSize.x;
+    min.y = (index / pitch) * TileSize.y;
+    
+    sf::IntRect result = {min.x, min.y, TileSize.x, TileSize.y};
+#endif
+    return result;
+}
+
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
     seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
     Owner = player;
+
+    VertexBuffer.create(0xffff);
 }
 
 void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
@@ -26,15 +95,14 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
 
 
 void Map::updateSeasons(SeasonType currentSeason, float T) {
-    for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
-        MapTile* tile = getTile(i);
-
-        if (tile == nullptr)
-            continue;
-
-        //if (tile->getType() == "water")
+    for (int i = firstIndex; i <= lastIndex; i++)
+    {
+        MapTile* tile = &tiles[i];        
+        if (tile->currentSeason != currentSeason)
         {
             tile->changeSeason(currentSeason);
+
+            RenderCache[i].Color = tile->getSprite().getColor();
 
             MapObject* object = tile->getObjectOnTile();
             if (object)
@@ -376,18 +444,21 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     leftDownCorner.y += height;
     lastIndex = this->getTileIndex(leftDownCorner);
 
+#if 0
     for (int i = firstIndex; i < lastIndex; i++) {
         if (this->isObjectVisible(tiles[i].getPosition())) {
             tiles[i].update(true);
         }
     }
 
+
+
     for (auto& [id, object] : objects) {
         bool exactUpdate = this->isObjectVisible(object->getPosition());
 
         object->update(exactUpdate);
     }
-
+#endif
     Debug::EndPerformanceCounter();
 
     viewableArea = view.getCenter();
@@ -408,32 +479,84 @@ void Map::UpdateTimestamp() {
     Timestamp = (int32_t)floorf(DeltaTime::GetElapsedTime() / TimestampUpdateFrequency);
 }
 
-void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
-    float T = tile->LastTimeVisited != 0 ? lerp(0.0f, 1.0f - DimTileAlpha,
-        ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
-        : 1.0f; // was never visited
+static inline sf::Vertex* Push(RenderData* Data, int32_t count)
+{
+#if _DEBUG
+    assert(Data->Count + count < Data->MaxVertexCount);
+#endif
+    sf::Vertex* result = Data->Vertices + Data->Count;
+    Data->Count += count;
+    return result;
+}
+
+inline void RenderData::RenderTexturedRectangle(sf::Vector2f position, sf::Vector2f size,
+    sf::Color color, const sf::Texture* texture, sf::IntRect UV)
+{
+    sf::Vector2f min = position;
+    sf::Vector2f max = min + size;
+
+    sf::Vector2f UV_min(UV.left, UV.top);
+    sf::Vector2f UV_max = UV_min + sf::Vector2f(UV.width, UV.height);
+
+#if _DEBUG
+    assert(Count < MaxVertexCount);
+#endif
+    sf::Vertex* vertices = Push(this, 4);
+    vertices[0].position = sf::Vector2f(min.x, min.y);
+    vertices[1].position = sf::Vector2f(max.x, min.y);
+    vertices[2].position = sf::Vector2f(max.x, max.y);
+    vertices[3].position = sf::Vector2f(min.x, max.y);
+
+    vertices[0].color = color;
+    vertices[1].color = color;
+    vertices[2].color = color;
+    vertices[3].color = color;
+
+    vertices[0].texCoords = sf::Vector2f(UV_min.x, UV_min.y);
+    vertices[1].texCoords = sf::Vector2f(UV_max.x, UV_min.y);
+    vertices[2].texCoords = sf::Vector2f(UV_max.x, UV_max.y);
+    vertices[3].texCoords = sf::Vector2f(UV_min.x, UV_max.y);
+}
+
+void RenderData::DispatchRenderCommands(sf::VertexBuffer *buffer, sf::RenderTarget *target, const sf::Texture *texture)
+{
+    buffer->setPrimitiveType(sf::Quads);
+    buffer->setUsage(sf::VertexBuffer::Stream);
+    buffer->update(Vertices, (size_t)Count, 0);
+
+    sf::RenderStates states = sf::RenderStates::Default;
+    states.texture = texture;
+    target->draw(*buffer, 0, Count, states);
+}
+
+void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building, RenderData* Out) {
+    float transparency = 1.0f; 
+#if 0
+    if (tile->LastTimeVisited > 0)
+    {
+        transparency =
+            lerp(0.0f, 1.0f - DimTileAlpha, ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration);
+    }
 
     if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
-        T = 0.0f;
+        transparency = 0.0f;
     }
+#endif
+    transparency = 0.0f;
 
+#if _DEBUG
     if (DEBUG_DisableFogOfWar) {
 
-        T = 0.0f;
+        transparency = 0.0f;
     }
+#endif
 
-    FadeOut(target, tile->getSprite(), T);
+    sf::Sprite &sprite = tile->getSprite();
 
-    {
-        // Sprite
-        {
-            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
-            if (sprite)
-            {
-                FadeOut(target, *sprite, T);
-            }
-        }
-    }
+    //Out->RenderTexturedRectangle(sprite.getPosition(), sprite.getPosition(),
+    //    sprite.getColor(), sprite.getTexture(), sprite.getTextureRect());
+    sprite.setColor(LerpColor(sprite.getColor(), sf::Color::Black, transparency));
+    target.draw(sprite);
 }
 
 static void RenderOutlines(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size, sf::Color color = sf::Color::White)
@@ -619,7 +742,77 @@ static void Sort(std::vector<Renderer::Tile>* Output)
         });
 }
 
+enum RenderMode
+{
+    RenderMode_Default,
+    RenderMode_Batched_UseTileCache,
+    RenderMode_Count,
+};
+
+const char* RenderMode_Names[RenderMode_Count] =
+{
+    "DEFAULT",
+    "BATCHED+USE RENDER CACHE",
+};
+
+static inline void RenderTexturedRectangle(RenderData *Data, sf::Vector2f position, sf::Vector2f size,
+    sf::Color color, const sf::Texture* texture, sf::IntRect UV)
+{
+    sf::Vector2f min = position;
+    sf::Vector2f max = min + size;
+
+    sf::Vector2f UV_min(UV.left, UV.top);
+    sf::Vector2f UV_max = UV_min + sf::Vector2f(UV.width, UV.height);
+
+#if _DEBUG
+    
+    assert(Data->Count < Data->MaxVertexCount);
+#endif
+    sf::Vertex* vertices = Push(Data, 4);
+    vertices[0].position = sf::Vector2f(min.x, min.y);
+    vertices[1].position = sf::Vector2f(max.x, min.y);
+    vertices[2].position = sf::Vector2f(max.x, max.y);
+    vertices[3].position = sf::Vector2f(min.x, max.y);
+
+    vertices[0].color = color;
+    vertices[1].color = color;
+    vertices[2].color = color;
+    vertices[3].color = color;
+
+    vertices[0].texCoords = sf::Vector2f(UV_min.x, UV_min.y);
+    vertices[1].texCoords = sf::Vector2f(UV_max.x, UV_min.y);
+    vertices[2].texCoords = sf::Vector2f(UV_max.x, UV_max.y);
+    vertices[3].texCoords = sf::Vector2f(UV_min.x, UV_max.y);
+}
+
 void Map::render(sf::RenderTarget &window) {
+    static int32_t Mode = RenderMode_Default;
+    static int32_t PrevFrameVertCount = 0;
+    if(Debug::Begin("Renderer", 512.0f))
+    {
+        Interface::UserInterface* UI = Debug::GetCurrentContext()->UI;
+        Interface::AutoLayoutCursor* Cursor = UI->GetLayoutCursor();
+
+        Debug::BeginLine();
+        Mode = Debug::ComboBox("Render Mode", RenderMode_Names,
+            RenderMode_Count, Mode);
+        if (PrevFrameVertCount)
+        {
+            Debug::Text("Vertex Count = %i", PrevFrameVertCount);
+        }
+        else
+        {
+            Debug::Text("Vertex Count = Unknown");
+        }
+        Debug::EndLine();
+        UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), 0, sf::Color::Magenta);
+        UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), &TextureCache.Texture);
+        Cursor->Advance(0.0f, 512.0f);
+
+        Debug::End();
+    }
+    PrevFrameVertCount = 0;
+
     float transparency = 0.5f;
     const int32_t is_tile_visible = transparency < 1.0f;
 
@@ -690,29 +883,57 @@ void Map::render(sf::RenderTarget &window) {
         }
     }
 #else
-    Debug::BeginPerformanceCounter("Render Tiles");
-
+    
     std::vector<MapObject*> sorted = {};
-    for (int i = firstIndex; i <= lastIndex; i++) {
-        if (this->isObjectVisible(tiles[i].getPosition())) {
-            RenderTile(window, tiles.data() + i, humansAboveBuilding);
+    //
 
-            MapObject* object = tiles[i].getObjectOnTile();
-            if (object != nullptr && object->getLowestTile() == &tiles[i] && is_tile_visible) {
-                sorted.emplace_back(object);
-            }
-
-            if (Debug::GetBool("Show Tile Z Value"))
-            {
-                sf::Vector2i P = getMapCoordsFromIndex(tiles[i].getIndex());
-                char buffer[64] = "";
-                sprintf(buffer, "%i", P.x + P.y);
-                DEBUG::RenderText(window, tiles[i].getPosition(), buffer);
+    switch (Mode)
+    {
+    case RenderMode_Default:
+    {
+        Debug::BeginPerformanceCounter("Render Tiles");
+        for (int i = firstIndex; i <= lastIndex; i++) {
+            MapTile* Tile = &tiles[i];
+            if (this->isObjectVisible(Tile->getPosition())) {
+                //RenderTile(window, tiles.data() + i, humansAboveBuilding, 0);
+                window.draw(Tile->getSprite());
+#if 0
+                MapObject* object = tiles[i].getObjectOnTile();
+                if (object != nullptr && object->getLowestTile() == &tiles[i] && is_tile_visible) {
+                    sorted.emplace_back(object);
+                }
+#endif
             }
         }
-    }
-    Debug::EndPerformanceCounter();
+        Debug::EndPerformanceCounter();
+    } break;
+    case RenderMode_Batched_UseTileCache:
+    {
+        RenderData data = {};
+        data.Vertices = Vertices;
+        data.MaxVertexCount = (sizeof(Vertices) / sizeof(*Vertices));
 
+        assert(RenderCache.size() == tiles.size());
+        Debug::BeginPerformanceCounter("Render Tiles");
+        for (int i = firstIndex; i <= lastIndex; i++) {
+            TileRenderData* tile = &RenderCache[i];
+            if (IsVisible(tile->Position, viewableArea, viewableAreaSize))
+            {
+                RenderTexturedRectangle(
+                    &data,
+                    tile->Position,
+                    sf::Vector2f(tile->UV.width, tile->UV.height),
+                    tile->Color,
+                    0,
+                    tile->UV);
+            }
+        }
+        data.DispatchRenderCommands(&VertexBuffer, &window, &TextureCache.Texture);
+        Debug::EndPerformanceCounter();
+        PrevFrameVertCount = data.Count;
+    } break;
+    }
+    
     Debug::BeginPerformanceCounter("Sort");
 
     std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
@@ -734,7 +955,7 @@ void Map::render(sf::RenderTarget &window) {
         for (auto& tile : object->getTilesUnder()) {
             for (auto& human : tile->getHumans()){
 
-                sf::Image image = object->getSprite().getTexture()->copyToImage();
+                sf::Image image;// = object->getSprite().getTexture()->copyToImage();
 
                 auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
                 auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
