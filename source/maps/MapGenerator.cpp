@@ -2,8 +2,22 @@
 #include "Map.h"
 #include "../utilities/external/Noise.h"
 #include "../players/Player.h"
+#include "../utilities/utilities.h"
 
+static void PrintCompletionPercentagePeriodically(sf::Time time_threshold,
+    int32_t value, int32_t max)
+{
+    static sf::Clock Clock;
+    if (Clock.getElapsedTime() > time_threshold)
+    {
+        float T = (float)value / (float)max;
+        int32_t percentage = (int32_t)floorf(T * 100.0f);
+        Logger::info("Map::generate()" +
+            std::to_string(percentage) + "%");
 
+        Clock.restart();
+    }
+}
 
 //TODO: Refactor this method
 void Map::generate() {
@@ -12,6 +26,7 @@ void Map::generate() {
     }
 
     tiles.clear();
+    RenderCache.clear();
 
     std::string id;
     sf::Vector2f position;
@@ -112,6 +127,10 @@ void Map::generate() {
                 }
 
 #if 1
+                PrintCompletionPercentagePeriodically(
+                    sf::seconds(1.0f),
+                    (y * sizeX) + x, sizeX * sizeY);
+
                 //newHeight = 0.0f;
                 tiles.emplace_back((int)tiles.size(), id,
                     ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100);

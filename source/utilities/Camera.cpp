@@ -26,7 +26,8 @@ void Camera::handleEvent(sf::Event &event) {
             currentZoom = view.getSize().x / defaultSize.x;
         }
 
-        if (event.mouseWheel.delta == -1 && view.getSize().x < 1800 && view.getSize().y < 1050) {
+        if (event.mouseWheel.delta == -1) //&& view.getSize().x < 1800 && view.getSize().y < 1050) {
+        {
             view.zoom(1.1f);
 
             currentZoom = view.getSize().x / defaultSize.x;

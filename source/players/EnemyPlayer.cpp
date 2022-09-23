@@ -29,8 +29,7 @@ void EnemyPlayer::createBasicBuildings() {
         }
     }
 
-    unsigned int index = cityHall->getEntranceTile()->getIndex();
-    sf::Vector2i tiledPosition = mapHandle->getMapCoordsFromIndex(index);
+    sf::Vector2i tiledPosition = mapHandle->getMapCoordsFromIndex(cityHall->getEntranceTile()->getIndex());
 
     attemptsNumber = 0;
     while (Buildings.size() < 5 && attemptsNumber < 10) {
@@ -102,12 +101,20 @@ bool EnemyPlayer::createBuilding(const std::string &name, sf::Vector2i position)
         return false;
 
     //TODO: Crashes sometimes
-    if (chosenTiles.empty())
+    if (chosenTiles.empty()) 
         return false;
 
     //TODO: Add list of excluded tiles in lua scripts
-    if (name == "woodCamp" && chosenTiles.front()->getType() != "grass")
-        return false;
+    if (chosenTiles.front())
+    {
+        if (name == "woodCamp" && chosenTiles.front()->getType() != "grass")
+            return false;
 
-    return interaction.interact();
+        return interaction.interact();
+    }
+    else
+    {
+        Logger::error("EnemyPlayer::createBuilding chosenTiles.front() == NULL (Invalid position?)");
+        return false;
+    }
 }

@@ -5,6 +5,33 @@
 #include "../debugInfrastructure/Debug.h"
 #include "../utilities/TileIterator.h"
 
+struct IntBounds
+{
+    sf::Vector2i min;
+    sf::Vector2i max;
+};
+
+struct FloatBounds
+{
+    sf::Vector2f min;
+    sf::Vector2f max;
+};
+
+static IntBounds ComputeCullingBounds(Map* map, sf::Vector2f min, sf::Vector2f max)
+{
+    sf::Vector2i top_min = map->getTileIndex2D(sf::Vector2f(min.x, min.y));
+    sf::Vector2i top_max = map->getTileIndex2D(sf::Vector2f(max.x, min.y));
+
+    sf::Vector2i bottom_min = map->getTileIndex2D(sf::Vector2f(min.x, max.y));
+    sf::Vector2i bottom_max = map->getTileIndex2D(sf::Vector2f(max.x, max.y));
+
+    IntBounds result;
+    result.min = sf::Vector2i(top_min.x, top_max.y);
+    result.max = sf::Vector2i(bottom_max.x, bottom_min.y);
+
+    return result;
+}
+
 inline int32_t IsVisible(sf::Vector2f objPos, sf::Vector2f viewableArea, sf::Vector2f viewableAreaSize, sf::Vector2i objSize = sf::Vector2i(0,0))
 {
     int32_t result =
@@ -796,6 +823,7 @@ void Map::render(sf::RenderTarget &window) {
         Debug::BeginLine();
         Mode = Debug::ComboBox("Render Mode", RenderMode_Names,
             RenderMode_Count, Mode);
+
         if (PrevFrameVertCount)
         {
             Debug::Text("Vertex Count = %i", PrevFrameVertCount);
@@ -887,24 +915,29 @@ void Map::render(sf::RenderTarget &window) {
     std::vector<MapObject*> sorted = {};
     //
 
+    IntBounds bb = ComputeCullingBounds(this, viewableArea - (viewableAreaSize / 2.0f), viewableArea + (viewableAreaSize / 2.0f));
     switch (Mode)
     {
     case RenderMode_Default:
     {
         Debug::BeginPerformanceCounter("Render Tiles");
-        for (int i = firstIndex; i <= lastIndex; i++) {
-            MapTile* Tile = &tiles[i];
-            if (this->isObjectVisible(Tile->getPosition())) {
+
+        int32_t pitch = sizeX;
+        for (int32_t i = firstIndex; i <= lastIndex; i++)
+        {
+            MapTile* tile = &tiles[i];
+            if (this->isObjectVisible(tile->getPosition()))
+            {
                 //RenderTile(window, tiles.data() + i, humansAboveBuilding, 0);
-                window.draw(Tile->getSprite());
-#if 0
+                window.draw(tile->getSprite());
+#if 0       
                 MapObject* object = tiles[i].getObjectOnTile();
                 if (object != nullptr && object->getLowestTile() == &tiles[i] && is_tile_visible) {
                     sorted.emplace_back(object);
-                }
-#endif
+#endif      
             }
         }
+     
         Debug::EndPerformanceCounter();
     } break;
     case RenderMode_Batched_UseTileCache:
@@ -915,21 +948,31 @@ void Map::render(sf::RenderTarget &window) {
 
         assert(RenderCache.size() == tiles.size());
         Debug::BeginPerformanceCounter("Render Tiles");
-        for (int i = firstIndex; i <= lastIndex; i++) {
-            TileRenderData* tile = &RenderCache[i];
-            if (IsVisible(tile->Position, viewableArea, viewableAreaSize))
+
+        int32_t pitch = sizeX; 
+        for (int32_t y = bb.min.y; y < bb.max.y; y++)
+        {
+            for (int32_t x = bb.min.x; x < bb.max.x; x++)
             {
-                RenderTexturedRectangle(
-                    &data,
-                    tile->Position,
-                    sf::Vector2f(tile->UV.width, tile->UV.height),
-                    tile->Color,
-                    0,
-                    tile->UV);
+                TileRenderData* tile = &RenderCache[(y * pitch) + x];
+                if (IsVisible(tile->Position, viewableArea, viewableAreaSize))
+                {
+                    RenderTexturedRectangle(
+                        &data,
+                        tile->Position,
+                        sf::Vector2f(tile->UV.width, tile->UV.height),
+                        tile->Color,
+                        0,
+                        tile->UV);
+                }
             }
         }
+
+
         data.DispatchRenderCommands(&VertexBuffer, &window, &TextureCache.Texture);
         Debug::EndPerformanceCounter();
+
+
         PrevFrameVertCount = data.Count;
     } break;
     }
