@@ -31,14 +31,26 @@ static IntBounds ComputeCullingBounds(Map* map, sf::Vector2f min, sf::Vector2f m
 
     return result;
 }
-
-inline int32_t IsVisible(sf::Vector2f objPos, sf::Vector2f viewableArea, sf::Vector2f viewableAreaSize, sf::Vector2i objSize = sf::Vector2i(0,0))
+#if 0
+inline int32_t IsVisible(sf::Vector2f objPos, sf::Vector2f viewableArea, sf::Vector2f viewableAreaSize, sf::Vector2i objSize = sf::Vector2i(0, 0))
 {
     int32_t result =
         (objPos.x >= viewableArea.x - viewableAreaSize.x / 2 - objSize.x - 100 &&
-        objPos.x <= viewableArea.x + viewableAreaSize.x / 2 + 100 &&
-        objPos.y >= viewableArea.y - viewableAreaSize.y / 2 - objSize.y - 100 &&
-        objPos.y <= viewableArea.y + viewableAreaSize.y / 2 + 100);
+            objPos.x <= viewableArea.x + viewableAreaSize.x / 2 + 100 &&
+            objPos.y >= viewableArea.y - viewableAreaSize.y / 2 - objSize.y - 100 &&
+            objPos.y <= viewableArea.y + viewableAreaSize.y / 2 + 100);
+    return result;
+
+}
+#endif
+
+inline int32_t IsVisible(sf::Vector2f objPos, FloatBounds bb)
+{
+    int32_t result = (
+        objPos.x >= bb.min.x &&
+        objPos.x <= bb.max.x &&
+        objPos.y >= bb.min.y &&
+        objPos.y <= bb.max.y);
     return result;
 }
 
@@ -782,7 +794,7 @@ const char* RenderMode_Names[RenderMode_Count] =
     "BATCHED+USE RENDER CACHE",
 };
 
-static inline void RenderTexturedRectangle(RenderData *Data, sf::Vector2f position, sf::Vector2f size,
+static inline void RenderTexturedRectangleUnsafe(RenderData *Data, sf::Vector2f position, sf::Vector2f size,
     sf::Color color, const sf::Texture* texture, sf::IntRect UV)
 {
     sf::Vector2f min = position;
@@ -812,10 +824,98 @@ static inline void RenderTexturedRectangle(RenderData *Data, sf::Vector2f positi
     vertices[3].texCoords = sf::Vector2f(UV_min.x, UV_max.y);
 }
 
+
+static inline void RenderTexturedRectangle(RenderData* Data, sf::Vector2f position, sf::Vector2f size,
+    sf::Color color, const sf::Texture* texture, sf::IntRect UV)
+{
+    if (Data->Count + 4 < Data->MaxVertexCount)
+    {
+        RenderTexturedRectangleUnsafe(Data, position, size,
+            color, texture, UV);
+    }
+}
+
+//
+#if 0
+void Map::render(sf::RenderTarget& window) {
+float transparency = 0.5f;
+const int32_t is_tile_visible = transparency < 1.0f;
+
+std::vector<Human*>humansAboveBuilding;
+std::vector<Renderer::Tile>entries;
+for (int32_t index = firstIndex;
+    index < lastIndex;
+    index++)
+{
+    MapTile* tile = tiles.data() + index;
+    if (isObjectVisible(tile->getPosition()) && is_tile_visible)
+    {
+        RenderTile(window, tile, humansAboveBuilding);
+
+        if (Debug::GetBool("Render Tile Z Value"))
+        {
+            sf::Vector2i P = getMapCoordsFromIndex(tile->getIndex());
+            char buffer[64] = "";
+            sprintf(buffer, "%i", P.x + P.y);
+            DEBUG::RenderText(window, tile->getPosition(), buffer);
+        }
+
+        MapObject* object = tile->getObjectOnTile();
+        if (object)
+        {
+            if (object->getLowestTile() == tile)
+            {
+                Split(&entries, object, this);
+            }
+        }
+    }
+}
+
+Sort(&entries);
+
+const int32_t MakeObjectsTransparent = Debug::GetBool("Make Objects Transparent");
+const int32_t RenderBoundingBoxes = Debug::GetBool("Render Bounding Boxes For Map Objects");
+
+for (int32_t entry_index = 0;
+    entry_index < entries.size();
+    entry_index++)
+{
+    Renderer::Tile* entry = entries.data() + entry_index;
+    sf::Color color = sf::Color::White;
+#if _DEBUG
+    if (MakeObjectsTransparent)
+    {
+        color = sf::Color(255, 255, 255, 150);
+    }
+
+    if (RenderBoundingBoxes && dynamic_cast<MapBuilding*>(entry->Data))
+    {
+        RenderOutlines(window, entry->Position, sf::Vector2f(entry->UV.width,
+            entry->UV.height), sf::Color::Magenta);
+    }
+#endif
+    RenderTexturedRectangle(window, entry->Position, entry->UV, entry->Texture, color);
+
+    if (entry->Tiles)
+    {
+        for (int32_t tile_index = 0;
+            tile_index < entry->TileCount;
+            tile_index++)
+        {
+            MapTile* tile = entry->Tiles[0] + tile_index;
+        }
+    }
+}
+}
+#endif
+//
+
 void Map::render(sf::RenderTarget &window) {
-    static int32_t Mode = RenderMode_Default;
-    static int32_t PrevFrameVertCount = 0;
-    if(Debug::Begin("Renderer", 512.0f))
+    //
+    static int32_t Mode = RenderMode_Batched_UseTileCache;
+    static bool RenderObjects = false;
+
+    if (Debug::Begin("Renderer", 512.0f))
     {
         Interface::UserInterface* UI = Debug::GetCurrentContext()->UI;
         Interface::AutoLayoutCursor* Cursor = UI->GetLayoutCursor();
@@ -823,96 +923,20 @@ void Map::render(sf::RenderTarget &window) {
         Debug::BeginLine();
         Mode = Debug::ComboBox("Render Mode", RenderMode_Names,
             RenderMode_Count, Mode);
-
-        if (PrevFrameVertCount)
-        {
-            Debug::Text("Vertex Count = %i", PrevFrameVertCount);
-        }
-        else
-        {
-            Debug::Text("Vertex Count = Unknown");
-        }
+        Debug::CheckBox("Render Objects", &RenderObjects);
         Debug::EndLine();
+
         UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), 0, sf::Color::Magenta);
         UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), &TextureCache.Texture);
         Cursor->Advance(0.0f, 512.0f);
 
         Debug::End();
     }
-    PrevFrameVertCount = 0;
+    //
 
-    float transparency = 0.5f;
-    const int32_t is_tile_visible = transparency < 1.0f;
-
-    std::vector<Human*>humansAboveBuilding;
-#if 0
-    std::vector<Renderer::Tile>entries;
-    for (int32_t index = firstIndex;
-        index < lastIndex;
-        index++)
-    {
-        MapTile* tile = tiles.data() + index;
-        if (isObjectVisible(tile->getPosition()) && is_tile_visible)
-        {
-            RenderTile(window, tile, humansAboveBuilding);
-            
-            if (Debug::GetBool("Render Tile Z Value"))
-            {
-                sf::Vector2i P = getMapCoordsFromIndex(tile->getIndex());
-                char buffer[64] = "";
-                sprintf(buffer, "%i", P.x + P.y);
-                DEBUG::RenderText(window, tile->getPosition(), buffer);
-            }
-
-            MapObject* object = tile->getObjectOnTile();
-            if (object)
-            {
-                if (object->getLowestTile() == tile)
-                {
-                    Split(&entries, object, this);
-                }
-            }
-        }
-    }
-
-    Sort(&entries);
-
-    const int32_t MakeObjectsTransparent = Debug::GetBool("Make Objects Transparent");
-    const int32_t RenderBoundingBoxes = Debug::GetBool("Render Bounding Boxes For Map Objects");
-
-    for (int32_t entry_index = 0;
-        entry_index < entries.size();
-        entry_index++)
-    {
-        Renderer::Tile* entry = entries.data() + entry_index;
-        sf::Color color = sf::Color::White;
-#if _DEBUG
-        if (MakeObjectsTransparent)
-        {
-            color = sf::Color(255, 255, 255, 150);
-        }
-        
-        if (RenderBoundingBoxes && dynamic_cast<MapBuilding*>(entry->Data))
-        {
-            RenderOutlines(window, entry->Position, sf::Vector2f(entry->UV.width,
-                entry->UV.height), sf::Color::Magenta);
-        }
-#endif
-        RenderTexturedRectangle(window, entry->Position, entry->UV, entry->Texture, color);
-
-        if (entry->Tiles)
-        {
-            for (int32_t tile_index = 0;
-                tile_index < entry->TileCount;
-                tile_index++)
-            {
-                MapTile *tile = entry->Tiles[0] + tile_index;
-            }
-        }
-    }
-#else
-    
-    std::vector<MapObject*> sorted = {};
+    FloatBounds view_bounds = {
+        (viewableArea - (viewableAreaSize / 2.0f)) - sf::Vector2f(100.0f, 100.0f),
+        (viewableArea + (viewableAreaSize / 2.0f)) + sf::Vector2f(100.0f, 100.0f)};
     //
 
     IntBounds bb = ComputeCullingBounds(this, viewableArea - (viewableAreaSize / 2.0f), viewableArea + (viewableAreaSize / 2.0f));
@@ -930,11 +954,6 @@ void Map::render(sf::RenderTarget &window) {
             {
                 //RenderTile(window, tiles.data() + i, humansAboveBuilding, 0);
                 window.draw(tile->getSprite());
-#if 0       
-                MapObject* object = tiles[i].getObjectOnTile();
-                if (object != nullptr && object->getLowestTile() == &tiles[i] && is_tile_visible) {
-                    sorted.emplace_back(object);
-#endif      
             }
         }
      
@@ -942,61 +961,88 @@ void Map::render(sf::RenderTarget &window) {
     } break;
     case RenderMode_Batched_UseTileCache:
     {
-        RenderData data = {};
-        data.Vertices = Vertices;
-        data.MaxVertexCount = (sizeof(Vertices) / sizeof(*Vertices));
-
-        assert(RenderCache.size() == tiles.size());
-        Debug::BeginPerformanceCounter("Render Tiles");
-
-        int32_t pitch = sizeX; 
-        for (int32_t y = bb.min.y; y < bb.max.y; y++)
+        RenderData buffer = {};
+        const int32_t VerticesPerTile = 4;
+        buffer.MaxVertexCount = (((bb.max.x - bb.min.x) * (bb.max.y - bb.min.y))) * VerticesPerTile;
+        if (buffer.MaxVertexCount > 0)
         {
-            for (int32_t x = bb.min.x; x < bb.max.x; x++)
+            Debug::BeginPerformanceCounter("Alloc Vertex Memory");
+            buffer.Vertices = (sf::Vertex*)malloc(buffer.MaxVertexCount * sizeof(*buffer.Vertices));
+            assert(buffer.Vertices);
+            Debug::EndPerformanceCounter();
+
+
+            assert(RenderCache.size() == tiles.size());
+            Debug::BeginPerformanceCounter("Render Tiles");
+
+            int32_t pitch = sizeX;
+            for (int32_t y = bb.min.y; y < bb.max.y; y++)
             {
-                TileRenderData* tile = &RenderCache[(y * pitch) + x];
-                if (IsVisible(tile->Position, viewableArea, viewableAreaSize))
+                for (int32_t x = bb.min.x; x < bb.max.x; x++)
                 {
-                    RenderTexturedRectangle(
-                        &data,
-                        tile->Position,
-                        sf::Vector2f(tile->UV.width, tile->UV.height),
-                        tile->Color,
-                        0,
-                        tile->UV);
+                    TileRenderData* tile = &RenderCache[(y * pitch) + x];
+                    if (IsVisible(tile->Position, view_bounds))
+                    {
+                        RenderTexturedRectangleUnsafe(
+                            &buffer,
+                            tile->Position,
+                            sf::Vector2f(tile->UV.width, tile->UV.height),
+                            tile->Color,
+                            0,
+                            tile->UV);
+                    }
                 }
             }
+
+            assert(buffer.Count < buffer.MaxVertexCount);
+
+            buffer.DispatchRenderCommands(&VertexBuffer, &window, &TextureCache.Texture);
+            Debug::EndPerformanceCounter();
+
+            free(buffer.Vertices);
         }
-
-
-        data.DispatchRenderCommands(&VertexBuffer, &window, &TextureCache.Texture);
-        Debug::EndPerformanceCounter();
-
-
-        PrevFrameVertCount = data.Count;
+        Debug::Print("Render Buffer : %i/%i (%.2f)", buffer.Count, buffer.MaxVertexCount,
+            (float)buffer.Count / (float)buffer.MaxVertexCount);
     } break;
     }
     
-    Debug::BeginPerformanceCounter("Sort");
+    //
+    
 
-    std::sort(sorted.begin(), sorted.end(), [](const MapObject* a, const MapObject* b) -> bool
+    std::vector<MapObject*>objects;
+
+    if (RenderObjects)
     {
-            sf::Vector2i A = a->getMapCoords();
-            sf::Vector2i B = b->getMapCoords();
-            return A.x + A.y < B.x + B.y;
-    });
+        Debug::BeginPerformanceCounter("Sort");
+        for (auto& It : this->objects)
+        {
+            MapObject* object = It.second;
+            if (IsVisible(object->getPosition(), view_bounds))
+            {
+                objects.emplace_back(object);
+            }
+        }
 
-    Debug::EndPerformanceCounter();
+        std::sort(objects.begin(), objects.end(), [](const MapObject* a, const MapObject* b) -> bool
+            {
+                sf::Vector2i A = a->getMapCoords();
+                sf::Vector2i B = b->getMapCoords();
+                return A.x + A.y < B.x + B.y;
+            });
+        Debug::EndPerformanceCounter();
+    }
+
+    //
 
     Debug::BeginPerformanceCounter("Render Objects");
-
-    for (auto& object : sorted) {
-        // Render MapObject
-
-        humansAboveBuilding.clear();
-
-        for (auto& tile : object->getTilesUnder()) {
-            for (auto& human : tile->getHumans()){
+    for (auto& object : objects)
+    {
+        window.draw(object->getSprite());
+#if 0
+        for (auto& tile : object->getTilesUnder())
+        {
+            for (auto& human : tile->getHumans())
+            {
 
                 sf::Image image;// = object->getSprite().getTexture()->copyToImage();
 
@@ -1008,54 +1054,15 @@ void Map::render(sf::RenderTarget &window) {
                 }
 
                 else window.draw(*human);
-        /*else {
-            
-#if 0
-            //if(tile->LastKnownMapObjectState.Valid)
-            // Render LastKnownObjectState
-            {
-                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
-            }
-#endif
-            if (!object && T == 0.0f) {
-                for (auto& human : tile->getHumans()) {
-                    target.draw(*human);
-                }*/
             }
         }
-
         for (auto& human : humansAboveBuilding) {
             window.draw(*human);
-        }
-
-        FadeOut(window, object->getSprite(), transparency);
-
-#if 0
-        if (dynamic_cast<MapBuilding*>(object) && Debug::GetBool("Render Map Object Bounding Box"))
-        {
-            sf::Sprite &sprite = object->getSprite();
-            sf::FloatRect UV = (sf::FloatRect)sprite.getTextureRect();
-            RenderOutlines(window, sprite.getPosition(), sf::Vector2f(UV.width, UV.height));
         }
 #endif
     }
 
-    /*else {
-        // Render LastKnownObjectState
-
-        //if(tile->LastKnownMapObjectState.Valid)
-        {
-            FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
-        }
-
-        if (!object && T == 0.0f) {
-            for (auto& human : tile->getHumans()) {
-                target.draw(*human);
-            }
-        }
-    }*/
     Debug::EndPerformanceCounter();
-#endif
 }
 
 void Map::reset() {
