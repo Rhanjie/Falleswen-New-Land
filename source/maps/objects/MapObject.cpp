@@ -138,7 +138,7 @@ void MapObject::loadLuaValues(const ExTexture &texture) {
     movingBlock     = data.get_or("movingBlock", false);
     buildBlock      = data.get_or("buildBlock", false);
     tiledSize.x     = data.get_or("tileWidth", 1);
-    tiledSize.x     = data.get_or("tileHeight", 1);
+    tiledSize.y     = data.get_or("tileHeight", 1);
     centerPosition  = data.get_or("centerPos", false);
 
     initFunction            = data["init"];
