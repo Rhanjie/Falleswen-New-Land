@@ -16,7 +16,6 @@
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
-
 struct RenderData
 {
     int32_t Count;

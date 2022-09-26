@@ -125,6 +125,19 @@ void UserInteraction::Circural(BrushOperation op)
     }
 }
 
+static void RenderCursor(sf::RenderTarget& target, MapTile *tile)
+{
+    sf::Color color = sf::Color(255, 0, 0, 185);
+    if (tile->CanBuild())
+    {
+        color = Blink(sf::Color(150, 150, 150, 70),
+            sf::Color(200, 200, 200, 160), fmodf(GetElapsedTimeF(), 3.0f));
+    }
+
+    const sf::Texture& texture = ResourceManager::getTexture("empty_tile");
+    RenderSprite(target, texture, tile->getPosition(), color);
+}
+
 void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
 {
     assert(op != BrushOp_Flatten);
@@ -136,17 +149,7 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
         {
         case BrushOp_Render:
         {
-            sf::Color color = sf::Color(255, 0, 0, 185);
-            if (tile->CanBuild())
-            {
-                color = Blink(sf::Color(150, 150, 150, 70),
-                    sf::Color(200, 200, 200, 160), fmodf(GetElapsedTimeF(), 3.0f));
-            }
-
-            //RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
-            //RenderSpriteOnTile(tile, *BrushTexture, color);
-
-            //printf("!IMPORTANT! BrushOp_Render in UserInteraction::DoBrushOp needs to be implemeneted!!!");
+            RenderCursor(*RenderTarget, tile);
         } break;
         case BrushOp_Place:
         {
@@ -190,6 +193,7 @@ UserInteraction::UserInteraction(Player* player, Map* map, Hud* hud)
 void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
     MapObject* chosenObject = nullptr;
 
+#if 0
     for(auto &tile : *player->getChosenTiles()) {
         if (tile != nullptr) {
             chosenObject = player->getChosenObject();
@@ -214,33 +218,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
         chosenObject->setShadowAlpha(80);
     }
 
-    sf::Color color = sf::Color(255, 255, 255, 120);
-    chosenSprite.setColor(sf::Color(255, 255, 255, 120));
     canBuild = true;
-
-    for(auto &tile : *player->getChosenTiles()) {
-        if (tile != nullptr) {
-            tile->saveCurrentColor();
-
-            if (!this->checkRequiredResources()) {
-                chosenSprite.setColor(sf::Color(255, 0, 0, 120));
-            }
-
-            MapObject* object = tile->getObjectOnTile();
-            if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
-                chosenSprite.setColor(sf::Color(255, 255, 255, 0));
-                tile->getSprite().setColor(sf::Color::Red);
-
-                canBuild = false;
-            }
-
-            else tile->getSprite().setColor(sf::Color::Yellow);
-        }
-
-        else {
-            canBuild = false;
-        }
-    }
 
     auto lowestTile = player->getLowestTile();
     if (!chosenId.empty() && lowestTile != nullptr) {
@@ -261,6 +239,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
 
         chosenSprite.setPosition(sf::Vector2f(position));
     }
+#endif
 }
 
 void UserInteraction::ExecuteBrushOPs(BrushOperation OP)
@@ -637,17 +616,21 @@ void UserInteraction::renderSelectionRect(sf::RenderTarget& target) const{
 
 void UserInteraction::RenderBrush(sf::RenderTarget& target)
 {
-    TileSprites.clear();
-
-    RenderTarget = &target;
-    if (!BrushTexture)
+    if (isSelectionMode() == false)
     {
-        BrushTexture = &ResourceManager::getTexture("brush");
-    }
+        RenderTarget = &target;
+        if (Dragging)
+        {
+            ExecuteBrushOPs(BrushOp_Render);
+        }
 
-    if (Dragging)
-    {    
-        ExecuteBrushOPs(BrushOp_Render);
+        {
+            auto* tiles = player->getChosenTiles();
+            for (auto* tile : *tiles)
+            {
+                RenderCursor(*RenderTarget, tile);
+            }
+        }
     }
 }
 

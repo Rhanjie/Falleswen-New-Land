@@ -643,13 +643,9 @@ namespace Renderer
     {
         const sf::Texture* Texture;
         sf::IntRect UV;
-
         sf::Vector2f Position;
-        
-        int32_t TileCount;
-        MapTile **Tiles;
-
-        sf::Vector2i TileIndex;
+        sf::Vector2i MapPosition;
+        int32_t TileIndex;
 
         MapObject* Data;
     };
@@ -669,11 +665,12 @@ static void RenderTexturedRectangle(sf::RenderTarget& target, sf::Vector2f posit
 static Renderer::Tile* PushTile(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map, sf::Vector2i Size)
 {
     Renderer::Tile* result = &Output->emplace_back();
-    result->TileIndex = (map->getMapCoordsFromIndex(object->getLowestTile()->getIndex()) - (Size - sf::Vector2i(1, 1)));
-    result->Position = map->GetTile(result->TileIndex)->getPosition();
+    result->MapPosition = (map->getMapCoordsFromIndex(object->getLowestTile()->getIndex()) - (Size - sf::Vector2i(1, 1)));
+    result->Position = object->getPosition();
     result->Texture = object->getSprite().getTexture();
     result->UV = object->getSprite().getTextureRect();
     result->Data = object;
+    result->TileIndex = map->getIndexFromMapCoords(result->MapPosition);
     return result;
 }
 
@@ -681,9 +678,10 @@ static Renderer::Tile *PushTile(std::vector<Renderer::Tile>* Output, MapObject* 
     int32_t X, int32_t Y, Map* map, sf::Vector2i Size)
 {
     Renderer::Tile* entry = PushTile(Output, object, map, Size);
-    entry->TileIndex += sf::Vector2i(X, Y);
-    entry->Position = map->GetTile(entry->TileIndex)->getPosition();
+    entry->MapPosition += sf::Vector2i(X, Y);
+    entry->Position = map->GetTile(entry->MapPosition)->getPosition();
     entry->Texture = object->getSprite().getTexture();
+    entry->TileIndex = map->getIndexFromMapCoords(entry->MapPosition);
 
     sf::Vector2f Basis = object->getPosition();
     
@@ -706,54 +704,41 @@ static void ExtendToUpperBoundry(Renderer::Tile* tile, MapObject *object)
     tile->UV.height = max - min;
 }
 
-static void Split(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map)
+static void SplitIntoTiles(std::vector<Renderer::Tile>* Output, MapObject* object, Map *map)
 {
     sf::Vector2i Size = object->getTiledSize();
     if (Size.x == 1 && Size.y == 1)
     {
-#if 0
         PushTile(Output, object, map, Size);
-#else
-        Renderer::Tile* entry = &Output->emplace_back();
-        entry->Position = object->getPosition();
-        entry->Texture = object->getSprite().getTexture();
-        entry->UV = object->getSprite().getTextureRect();
-        entry->TileIndex = map->getMapCoordsFromIndex(object->getLowestTile()->getIndex());
-        entry->Data = object;
-#endif
     }
     else
-    {        
-        for (int32_t Y = 0; Y < Size.y; Y++)
+    {   
+        for (int32_t X = 0; X < Size.x; X++)
         {
-            Renderer::Tile* entry = PushTile(Output, object, 0, Y, map, Size);
-            entry->UV.width /= 2;
+            Renderer::Tile* entry = PushTile(Output, object, X, Size.y - 1, map, Size);
+            sf::IntRect* UV = &entry->UV;
+            UV->width /= 2;
 
             ExtendToUpperBoundry(entry, object);
         }
 
-        for (int32_t X = 0; X < Size.x; X++)
+        for (int32_t Y = 0; Y < Size.y; Y++)
         {
-            Renderer::Tile* entry = PushTile(Output, object, X, 0, map, Size);
+            Renderer::Tile* entry = PushTile(Output, object, Size.x - 1, Y, map, Size);
+
             sf::IntRect* UV = &entry->UV;
             UV->width /= 2;
             UV->left += UV->width;
             entry->Position.x += UV->width;
 
+            //
+            int32_t max = std::min(
+                (int32_t)object->getSprite().getTexture()->getSize().x,
+                UV->left + UV->width);
+            UV->width = max - UV->left;
+            //
+
             ExtendToUpperBoundry(entry, object);
-
-            if (X == 0)
-            {
-                entry->TileIndex.x++;
-            }
-        }
-
-        for (int32_t Y = 1; Y < Size.y; Y++)
-        {
-            for(int32_t X = 1; X < Size.x; X++)
-            {
-                PushTile(Output, object, X, Y, map, Size);
-            }
         }
     }
 }
@@ -762,8 +747,8 @@ static void Sort(std::vector<Renderer::Tile>* Output)
 {
     std::sort(Output->begin(), Output->end(), [](const Renderer::Tile& a, const Renderer::Tile& b) -> bool
         {
-            sf::Vector2i A = a.TileIndex;
-            sf::Vector2i B = b.TileIndex;
+            sf::Vector2i A = a.MapPosition;
+            sf::Vector2i B = b.MapPosition;
             
             int32_t Z1 = A.x + A.y;
             int32_t Z2 = B.x + B.y;
@@ -910,11 +895,77 @@ for (int32_t entry_index = 0;
 #endif
 //
 
+enum SortMode
+{
+    SortMode_Default,
+    SortMode_Tiled,
+    SortMode_Count,
+};
+
+const char* SortMode_Names[SortMode_Count] = 
+{
+    "DEFAULT",
+    "TILED",
+};
+
+static bool RenderObjects = true;
+static bool RenderBoundingBoxes = false;
+
+static void RenderObjects_Default(sf::RenderTarget &target, std::vector<MapObject*>&objects)
+{
+    std::stable_sort(objects.begin(), objects.end(), [](const MapObject* A, const MapObject* B) -> bool
+        {
+            int32_t result = A->GetLoIndex() < B->GetLoIndex();
+            return result;
+        });
+
+    for (auto& It : objects)
+    {
+        target.draw(It->getSprite());
+    }
+}
+
+static void RenderObjects_Tiled(sf::RenderTarget &target, std::vector<MapObject*>&objects, Map *map)
+{
+    using namespace Renderer;
+    std::vector<Tile>queue;
+    for (auto& object : objects)
+    {
+        SplitIntoTiles(&queue, object, map);
+    }
+
+    std::stable_sort(queue.begin(), queue.end(), [](const Tile& A, const Tile& B) -> bool
+        {
+            int32_t result =
+                A.MapPosition.x + A.MapPosition.y <
+                B.MapPosition.x + B.MapPosition.y;
+            return result;
+        });
+
+    for (auto& entry : queue)
+    {
+        RenderTexturedRectangle(
+            target,
+            entry.Position,
+            entry.UV,
+            entry.Texture,
+            sf::Color::White);
+        if (dynamic_cast<MapBuilding *>(entry.Data) && RenderBoundingBoxes)
+        {
+            RenderOutlines(
+                target,
+                entry.Position,
+                sf::Vector2f(entry.UV.width, entry.UV.height),
+                sf::Color::Magenta);
+        }
+    }
+}
+
 void Map::render(sf::RenderTarget &window) {
     //
     static int32_t Mode = RenderMode_Batched_UseTileCache;
-    static bool RenderObjects = false;
-
+    static int32_t SortMode = SortMode_Tiled;
+    
     if (Debug::Begin("Renderer", 512.0f))
     {
         Interface::UserInterface* UI = Debug::GetCurrentContext()->UI;
@@ -923,9 +974,19 @@ void Map::render(sf::RenderTarget &window) {
         Debug::BeginLine();
         Mode = Debug::ComboBox("Render Mode", RenderMode_Names,
             RenderMode_Count, Mode);
-        Debug::CheckBox("Render Objects", &RenderObjects);
+        Debug::Text(" : RENDERER");
         Debug::EndLine();
 
+        Debug::BeginLine();
+        SortMode = Debug::ComboBox("Sort Mode", SortMode_Names, SortMode_Count, SortMode);
+        Debug::Text(" : SORTER");
+        Debug::EndLine();
+
+        Debug::BeginLine();
+        Debug::CheckBox("Render Objects !!! SLOW !!!", &RenderObjects);
+        Debug::CheckBox("Render Bounding Boxes", &RenderBoundingBoxes);
+        Debug::EndLine();
+        
         UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), 0, sf::Color::Magenta);
         UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), &TextureCache.Texture);
         Cursor->Advance(0.0f, 512.0f);
@@ -1006,63 +1067,44 @@ void Map::render(sf::RenderTarget &window) {
     } break;
     }
     
-    //
-    
-
-    std::vector<MapObject*>objects;
+    { // UserInteraction
+        Owner->getInteraction().RenderBrush(window);
+    }
 
     if (RenderObjects)
     {
-        Debug::BeginPerformanceCounter("Sort");
+        using namespace Renderer;
+        std::vector<MapObject *>queue;
+
+        Debug::BeginPerformanceCounter("Render Objects : Culling");
+
         for (auto& It : this->objects)
         {
             MapObject* object = It.second;
             if (IsVisible(object->getPosition(), view_bounds))
             {
-                objects.emplace_back(object);
+                queue.emplace_back(object);
             }
         }
 
-        std::sort(objects.begin(), objects.end(), [](const MapObject* a, const MapObject* b) -> bool
-            {
-                sf::Vector2i A = a->getMapCoords();
-                sf::Vector2i B = b->getMapCoords();
-                return A.x + A.y < B.x + B.y;
-            });
         Debug::EndPerformanceCounter();
-    }
 
-    //
-
-    Debug::BeginPerformanceCounter("Render Objects");
-    for (auto& object : objects)
-    {
-        window.draw(object->getSprite());
-#if 0
-        for (auto& tile : object->getTilesUnder())
+        Debug::BeginPerformanceCounter("Render Objects");
+        switch (SortMode)
         {
-            for (auto& human : tile->getHumans())
-            {
-
-                sf::Image image;// = object->getSprite().getTexture()->copyToImage();
-
-                auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
-                    humansAboveBuilding.emplace_back(human);
-                }
-
-                else window.draw(*human);
-            }
+        case SortMode_Default:
+        {
+            RenderObjects_Default(window, queue);
+        } break;
+        case SortMode_Tiled:
+        {
+            RenderObjects_Tiled(window, queue, this);
+        } break;
         }
-        for (auto& human : humansAboveBuilding) {
-            window.draw(*human);
-        }
-#endif
+        Debug::EndPerformanceCounter();
+
+        //
     }
-
-    Debug::EndPerformanceCounter();
 }
 
 void Map::reset() {

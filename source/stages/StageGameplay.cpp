@@ -183,7 +183,7 @@ void StageGameplay::update(GameManager &gameManager) {
     Debug::BeginPerformanceCounter("Update Players");
     player.update();
 
-    //player.updateMouse(fixedMousePosition);
+    player.updateMouse(fixedMousePosition);
     Debug::EndPerformanceCounter();
 
     Debug::BeginPerformanceCounter("Update Enemies");
@@ -205,28 +205,6 @@ void StageGameplay::render() {
     window->clear(sf::Color(0, 0, 0));
 
     map.render(*window);
-
-#if 0
-    MapBuilding* target = hud.GetTarget();
-    if (target) {
-        Human* worker = target->getWorker();
-        if (worker) {
-            TileIterator it(map.getTileIndex2D(target->getCenterPosition()),
-                worker->getRange(), map.getBounds());
-
-            for (; it.Valid; it.Advance()) {
-                if (it.InsideRadius()) {
-                    MapTile* tile = map.GetTile(it.At);
-
-                    //TODO: Improve that and uncomment when will be ready
-                    //tile->setColor(sf::Color(100, 100, 100);
-                    //RenderSprite(*window, ResourceManager::getTexture("brush"),
-                    //    tile->getPosition(), sf::Color(255, 255, 255, 50));
-                }
-            }
-        }
-    }        
-#endif
 
     window->draw(player);
 

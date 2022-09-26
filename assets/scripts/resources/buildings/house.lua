@@ -8,7 +8,7 @@ house = {
     buildBlock = true,
     movingBlock = true,
     tileWidth = 2,
-    tileHeight = 2,
+    tileHeight = 3,
 
     name = "House",
     description = "House for your people. Can accommodate five men.",

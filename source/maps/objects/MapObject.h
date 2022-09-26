@@ -39,6 +39,12 @@ public:
     void changeSeason(SeasonType newSeason) override;
 
     virtual void Write(ByteStream* stream) const;
+
+    int32_t GetLoIndex(void) const;
+    int32_t GetHiIndex(void) const;
+
+    sf::Vector2i GetLoZ(void) const;
+    sf::Vector2i GetHiZ(void) const;
 protected:
 
     //TODO: Look at this

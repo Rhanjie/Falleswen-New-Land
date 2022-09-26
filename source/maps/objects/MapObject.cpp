@@ -18,7 +18,7 @@ MapObject::MapObject(const std::string &type, const std::string &uniqueId, const
         }
     }
 
-    mapCoords = mapHandle->getMapCoordsFromIndex(getLowestTile()->getIndex());
+    mapCoords = mapHandle->getMapCoordsFromIndex(tilesUnder[0]->getIndex());
     this->setCenteredPosition(sprite.getPosition(), centerPosition);
 
     maxLevel = 1;
@@ -305,4 +305,28 @@ bool MapObject::isMaxLevel() {
 void MapObject::Write(ByteStream* stream) const
 {
     stream->WriteU8(0); // Type
+}
+
+int32_t MapObject::GetLoIndex(void) const
+{
+    int32_t result = tilesUnder.back()->getIndex();
+    return result;
+}
+
+int32_t MapObject::GetHiIndex(void) const
+{
+    int32_t result = tilesUnder[0]->getIndex();
+    return result;
+}
+
+sf::Vector2i MapObject::GetLoZ(void) const
+{
+    sf::Vector2i result = mapHandle->getMapCoordsFromIndex(GetLoIndex());
+    return result;
+}
+
+sf::Vector2i MapObject::GetHiZ(void) const
+{
+    sf::Vector2i result = mapHandle->getMapCoordsFromIndex(GetHiIndex());
+    return result;
 }
