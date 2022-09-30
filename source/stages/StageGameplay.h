@@ -11,6 +11,8 @@
 #include "../gui/hud/Hud.h"
 #include "../players/EnemyPlayer.h"
 #include "../systems/SeasonsManager.h"
+#include "../systems/MouseInput.h"
+#include "../systems/MapCursor.h"
 
 struct GameplayOptions{
     Map::Size mapSize;
@@ -33,10 +35,12 @@ public:
     void Load(const char* path);
     void Save(const char* path);
 private:
+    MouseInput mouseInput;
 	Camera camera;
     Player player;
     Map map;
     Hud hud;
+    MapCursor cursor;
 
     std::vector<EnemyPlayer> enemies;
 
@@ -51,7 +55,7 @@ private:
     void update(GameManager &gameManager);
     void render();
 
-	void drawCameraRegion();
+	void DrawDebugCameraBounds();
 	void updateCamera();
     bool updatePauseMenu(GameManager &gameManager);
 

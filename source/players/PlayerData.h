@@ -94,6 +94,9 @@ public:
     std::map<std::string, Human*>& getChosenWarriors();
 
     void RecruitUnit(const std::string& type, MapBuilding *building);
+
+    bool Place(sf::Vector2i position, const char* ID);
+    bool hasSufficientResources(const char *ID);
 protected:
     Type type;
 

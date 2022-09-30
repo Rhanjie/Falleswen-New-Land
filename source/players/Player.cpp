@@ -92,6 +92,53 @@ void Player::clearChosenWarriors() {
     chosenWarriors.clear();
 }
 
+bool Player::Place(sf::Vector2i min, sf::Vector2i max, const char* ID)
+{
+    bool result = false;
+    if (hasSufficientResources(ID))
+    {
+        if (mapHandle->CanBePlaced(min, max))
+        {
+            if (mapHandle->setObjectOnTiledPosition(ID, *this, max))
+            {
+                result = true;
+                if (strcmp(ID, "cityHall") == 0)
+                {
+                    addBasicBuildings();
+                    interaction.setChosenObject("");
+                }
+            }
+            else
+            {
+
+            }
+        }
+        else
+        {
+            
+        }
+    }
+    else
+    {
+        Say("Couldn't place : Insufficient resources!");
+    }
+    return result;
+}
+
+void Player::Say(const char* Message, ...)
+{
+    std::string formatted_message;
+    formatted_message.resize(64);
+    
+    va_list Arguments;
+    va_start(Arguments, Message);
+    std::vsnprintf(&formatted_message[0], formatted_message.size(), Message, Arguments);
+    va_end(Arguments);
+    
+    const std::string full_message = "Player 1 : " + formatted_message;
+    hudHandle->PushMessage(full_message.c_str());
+}
+
 void Player::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<Player>(

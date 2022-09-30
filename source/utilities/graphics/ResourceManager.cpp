@@ -213,6 +213,28 @@ void ResourceManager::findAndLoadLuaFiles() {
 }
 
 
+MapObjectTypeInfo ResourceManager::getMapObjectType(const char* ID)
+{
+    MapObjectTypeInfo result = MapObjectTypeInfo();
+    if (ID)
+    {
+        sol::table table = getInstance().luaHandle[std::string(ID)];
+        if (table)
+        {
+            result.TileSize.x = table.get_or("tileWidth", 0);
+            result.TileSize.y = table.get_or("tileHeight", 0);
+
+            result.TextureOffset.x = table.get_or("positionDiffY", 0);
+            result.TextureOffset.y = table.get_or("positionDiffX", 0);
+
+            result.Texture = &ResourceManager::getTexture(ID);
+
+            result.Valid = true;
+        }
+    }
+    return result;
+}
+
 ExTexture &ResourceManager::getTexture(std::string id) {
     if (ResourceManager::getInstance().textures.find(id) == ResourceManager::getInstance().textures.end()) {
         Logger::warning("Cannot find texture with id: [" + id + "]");
@@ -271,6 +293,13 @@ ResourceManager &ResourceManager::getInstance() {
 
 sol::state *ResourceManager::getLuaHandle() {
     return &luaHandle;
+}
+
+sol::table ResourceManager::getTable(const char* name)
+{
+    const sol::state& State = *getInstance().getLuaHandle();
+    sol::table result = State[name];
+    return result;
 }
 
 void ResourceManager::registerForLua() {

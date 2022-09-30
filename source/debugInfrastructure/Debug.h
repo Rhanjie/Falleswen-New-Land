@@ -55,7 +55,7 @@ namespace Debug
 		bool GatherSamples = true;
 		int32_t InspectedSample = -1;
 		int32_t CurrentSample = -1;
-		int32_t Zoom = 1;
+		int32_t Zoom = 5;
 
 		sf::RenderTarget* Target;
 

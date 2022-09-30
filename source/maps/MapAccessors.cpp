@@ -38,7 +38,7 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
     return (unsigned int)index;
 }
 
-sf::Vector2i Map::getTileIndex2D(sf::Vector2f position)
+sf::Vector2i Map::GetMapPosition(sf::Vector2f position)
 {
     sf::Vector2i result = getMapCoordsFromIndex(getTileIndex(position));
     return result;

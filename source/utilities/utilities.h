@@ -2,6 +2,9 @@
 #include <inttypes.h>
 #include <SFML/Graphics.hpp>
 #include <math.h>
+#include "DeltaTime.h"
+
+#define M_PI 3.14159265358979323846
 
 static int32_t RoundToI32(float value);
 static float Dot(sf::Vector2f A, sf::Vector2f B);
@@ -54,6 +57,24 @@ static sf::Color LerpColor(sf::Color A, sf::Color B, float t)
         lerp(A.g, B.g, t),
         lerp(A.b, B.b, t),
         lerp(A.a, B.a, t));
+    return result;
+}
+
+static sf::Color Blink(sf::Color A, sf::Color B, float t)
+{
+    sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
+    return result;
+}
+
+static double GetElapsedTime()
+{
+    double result = DeltaTime::GetElapsedTime();
+    return result;
+}
+
+static float GetElapsedTimeF()
+{
+    float result = (float)GetElapsedTime();
     return result;
 }
 

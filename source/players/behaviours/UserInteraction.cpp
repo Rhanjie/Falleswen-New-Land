@@ -2,8 +2,6 @@
 #include "../../maps/Map.h"
 #include "../Player.h"
 #include "../../gui/hud/Hud.h"
-#define M_PI 3.14159265358979323846
-
 #include "../../utilities/utilities.h"
 #include "../../utilities/TileIterator.h"
 
@@ -23,24 +21,6 @@ static BrushOperation GetBrushOPTypeFromStringID(std::string& ID)
 static int32_t iSignf(float value)
 {
     int32_t result = value >= 0.0f ? 1 : -1;
-    return result;
-}
-
-static double GetElapsedTime()
-{
-    double result = DeltaTime::GetElapsedTime();
-    return result;
-}
-
-static float GetElapsedTimeF()
-{
-    float result = (float)GetElapsedTime();
-    return result;
-}
-
-static sf::Color Blink(sf::Color A, sf::Color B, float t)
-{
-    sf::Color result = LerpColor(A, B, fabsf(sinf(t * M_PI)));
     return result;
 }
 
@@ -128,12 +108,11 @@ void UserInteraction::Circural(BrushOperation op)
 static void RenderCursor(sf::RenderTarget& target, MapTile *tile)
 {
     sf::Color color = sf::Color(255, 0, 0, 185);
-    if (tile->CanBuild())
+    if (tile->IsEmpty())
     {
         color = Blink(sf::Color(150, 150, 150, 70),
             sf::Color(200, 200, 200, 160), fmodf(GetElapsedTimeF(), 3.0f));
     }
-
     const sf::Texture& texture = ResourceManager::getTexture("empty_tile");
     RenderSprite(target, texture, tile->getPosition(), color);
 }
@@ -154,7 +133,7 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
         case BrushOp_Place:
         {
             if ((object == nullptr || (object->getType() != chosenId)) &&
-                tile->CanBuild())
+                tile->IsEmpty())
             {
                 map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
             }

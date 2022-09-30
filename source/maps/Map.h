@@ -16,6 +16,18 @@
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
+struct IntBounds
+{
+    sf::Vector2i min;
+    sf::Vector2i max;
+};
+
+struct FloatBounds
+{
+    sf::Vector2f min;
+    sf::Vector2f max;
+};
+
 struct RenderData
 {
     int32_t Count;
@@ -64,12 +76,16 @@ public:
 
     void updateSeasons(SeasonType seasonType, float T);
     void update(sf::Vector2f mousePosition, sf::View& view);
-    void render(sf::RenderTarget&window);
+
+
+    //void render(sf::RenderTarget&window);
+    void renderTiles(sf::RenderTarget&target);
+    void renderObjects(sf::RenderTarget&target);
 
     bool isObjectVisible(sf::Vector2f objPos, sf::Vector2i objSize = sf::Vector2i(0, 0));
 
     unsigned int getTileIndex(sf::Vector2f position);
-    sf::Vector2i getTileIndex2D(sf::Vector2f position);
+    sf::Vector2i GetMapPosition(sf::Vector2f position);
     sf::IntRect getBounds();
 
     MapTile* getTile(sf::Vector2f position, CheckType checkType);
@@ -140,6 +156,9 @@ public:
     
     std::vector<TileRenderData>RenderCache;
     TileTextureCache TextureCache;
+
+    FloatBounds ComputeViewBounds(void);
+    bool CanBePlaced(sf::Vector2i min, sf::Vector2i max);
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
 

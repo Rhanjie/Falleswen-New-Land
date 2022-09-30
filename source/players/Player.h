@@ -22,6 +22,8 @@ public:
 
     void chooseWarriorsUnderSelection(sf::FloatRect rect);
     void clearChosenWarriors();
+    void Say(const char* Message, ...);
+    bool Place(sf::Vector2i min, sf::Vector2i max, const char* ID);
 
     UserInteraction &getInteraction();
 

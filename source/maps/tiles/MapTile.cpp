@@ -305,7 +305,7 @@ void MapTile::Write(ByteStream* stream) const
     stream->WriteI32(height);
 }
 
-int32_t MapTile::CanBuild()
+int32_t MapTile::IsEmpty()
 {
     MapObject* object = getObjectOnTile();
 

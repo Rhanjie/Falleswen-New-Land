@@ -72,7 +72,7 @@ public:
     uint32_t LastTimeVisited = 0;
     MapObjectFoWState LastKnownMapObjectState = {};
 
-    int32_t CanBuild();
+    int32_t IsEmpty();
 
     sf::Sprite DebugTempSprite;
 

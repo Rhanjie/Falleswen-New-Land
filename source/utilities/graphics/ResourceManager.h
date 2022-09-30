@@ -7,17 +7,20 @@
 #include "sol.hpp"
 #include "../Logger.h"
 #include "ExTexture.h"
+#include "MapObjectType.h"
 #include "ManySprites.h"
 #include "../SoundManager.h"
 
 class Animation;
 class ResourceManager {
 public:
+    static MapObjectTypeInfo getMapObjectType(const char* ID);
     static ExTexture &getTexture(std::string id);
     static ManySprites &getMultiSprite(std::string id);
     static Animation &getSyncAnimation(std::string id);
     static sf::SoundBuffer &getSound(std::string id);
     static sf::Music &getSong(std::string id);
+    static sol::table getTable(const char* name);
 
     ResourceManager(const ResourceManager&) = delete;
     ResourceManager& operator = (const ResourceManager&) = delete;
@@ -25,7 +28,6 @@ public:
 
     static void registerForLua();
     sol::state* getLuaHandle();
-
 
     void loadAll();
 

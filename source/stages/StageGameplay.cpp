@@ -44,6 +44,7 @@ void StageGameplay::start() {
     map.update(fixedMousePosition, camera.getView());
 
     enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
+    player.setObjectToBuild("cityHall");
 
     Logger::debug("Stage changed to gameplay!");
 
@@ -117,9 +118,12 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
             player.getInteraction().HandleDrag(event, fixedMousePosition);
 
             //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
-            if (hud.IsUserInputAllowed()) {
-                HandleMouseButtonEvent(event);
-                (debug.enableDebugCamera ? debug.camera.handleEvent(event) : camera.handleEvent(event));             
+            if (hud.IsUserInputAllowed()){
+                if (event.type == sf::Event::MouseButtonReleased &&
+                    event.mouseButton.button == sf::Mouse::Left)
+                {
+                    
+                }
             }
         }
     }
@@ -157,6 +161,8 @@ void StageGameplay::update(GameManager &gameManager) {
     Debug::CursorPosition = fixedMousePosition;
     centerTilePosition = Camera::getMapPosition(cameraCenter);
 
+    mouseInput.Update(fixedMousePosition, (hud.ShouldDiscardInput() == false));
+
     // Fog
     map.DimTileAlpha = player.getCityHall() ? 0.5f : 0.0f;
 
@@ -182,8 +188,7 @@ void StageGameplay::update(GameManager &gameManager) {
 
     Debug::BeginPerformanceCounter("Update Players");
     player.update();
-
-    player.updateMouse(fixedMousePosition);
+    
     Debug::EndPerformanceCounter();
 
     Debug::BeginPerformanceCounter("Update Enemies");
@@ -200,33 +205,21 @@ void StageGameplay::update(GameManager &gameManager) {
 }
 
 void StageGameplay::render() {
-    //Debug::BeginPerformanceCounter("Render");
-
     window->clear(sf::Color(0, 0, 0));
 
-    map.render(*window);
+    //
+    map.   renderTiles(*window);
+    cursor.Execute(*window, &map, mouseInput, player, DeltaTime::GetElapsedTime());
+    map.   renderObjects(*window);
+    //
 
-    window->draw(player);
-
-    this->drawCameraRegion();
-
-    Debug::Render(*window);
-
+    DrawDebugCameraBounds();
+    
+    //
     window->setView(normalView);
-    /*{ //TODO: Check it out
-        sf::Vector2f size = (sf::Vector2f)window->getSize();
-        sf::FloatRect visibleArea(0.0f, 0.0f, size.x, size.y);
-        window->setView(sf::View(visibleArea));
-    }*/
-
-    float deltaTime = DeltaTime::getDt();
-    sf::Vector2f screenSpaceCursorPosition = sf::Vector2f(sf::Mouse::getPosition(*window));
-
     Debug::BeginPerformanceCounter("HUD");
-    hud.DisplayHUD(deltaTime, screenSpaceCursorPosition);
+    hud.DisplayHUD(DeltaTime::getDt(), sf::Vector2f(sf::Mouse::getPosition(*window)));
     Debug::EndPerformanceCounter();
-
-    //Debug::EndPerformanceCounter();
 }
 
 void StageGameplay::resetGameState() {
@@ -261,7 +254,7 @@ void StageGameplay::updateCamera() {
     }
 }
 
-void StageGameplay::drawCameraRegion() {
+void StageGameplay::DrawDebugCameraBounds() {
     if (debug.enableDebugCamera) {
         sf::View view = camera.getView();
 

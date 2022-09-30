@@ -776,6 +776,46 @@ void PlayerData::Clear()
     warriors.clear();
 }
 
+bool PlayerData::Place(sf::Vector2i position, const char* ID)
+{
+    MapObject* result = mapHandle->setObjectOnTiledPosition(ID, *this, position);
+    if (dynamic_cast<MapBuilding*>(result))
+    {
+        registerBuilding((MapBuilding*)result);
+    }
+    return result != NULL;
+}
+
+struct Resources
+{
+    int32_t Money;
+    int32_t Stone;
+    int32_t Wood;
+
+    Resources(void);
+    Resources(const char* ID);
+};
+
+Resources::Resources(void)
+{
+
+}
+
+Resources::Resources(const char* ID)
+{
+
+}
+
+bool PlayerData::hasSufficientResources(const char* ID)
+{
+    const Resources resources(ID);
+    bool result =
+        (getMoney() - resources.Money) > 0 &&
+        (getResource("stone") - resources.Wood) > 0 &&
+        (getResource("wood") - resources.Wood) > 0;
+    return result;
+}
+
 void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
 {
     if (type == "warrior")

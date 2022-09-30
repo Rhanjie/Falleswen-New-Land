@@ -196,7 +196,7 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
         GUI.EndWindow();
     }
 
-    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 400.0f, 65.0f),
+    if (GUI.BeginWindow("BUILDINGS", sf::FloatRect(5.0f, (windowSize.y - 70.0f), 850.0f, 65.0f),
         Scrollable | HideTitleBar, sf::Keyboard::B))
     {
         for (auto item : unlocked_items)
