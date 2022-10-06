@@ -29,11 +29,13 @@ MapTile::MapTile(unsigned int index, const std::string &type, const ExTexture &t
     {
         TileRenderData* data = &mapHandle->RenderCache.emplace_back();
         data->Position = sprite.getPosition();
-        data->UV = mapHandle->TextureCache.GetUV(
-            mapHandle->TextureCache.CacheTexture(
-                sprite.getTexture(),
-                sprite.getTextureRect()));
-        data->Color = sprite.getColor();
+        data->UV = mapHandle->TextureCache.CacheTextures(sprite.getTextureRect(), seasonStates, TileType, sprite.getTexture());
+
+        data->Color = sf::Color::White;
+        if (type == "water")
+        {
+            data->Color = sf::Color::Magenta;
+        }
     }
 }
 

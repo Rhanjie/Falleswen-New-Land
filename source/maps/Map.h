@@ -36,18 +36,27 @@ struct RenderData
 
     inline void RenderTexturedRectangle(sf::Vector2f position, sf::Vector2f size,
         sf::Color color, const sf::Texture* texture, sf::IntRect UV);
-    void DispatchRenderCommands(sf::VertexBuffer* buffer, sf::RenderTarget *target, const sf::Texture *texture);
+    void DispatchRenderCommands(sf::VertexBuffer* buffer, sf::RenderTarget *target, const sf::RenderStates &states);
+};
+
+struct CachedTexture
+{
+    sf::Texture Texture;
+    sf::Image Pixels;
 };
 
 typedef uint16_t TileTexture;
 struct TileTextureCache
 {
-    sf::Image Data;
-    sf::Texture Texture;
-    uint16_t TextureCount;
-    std::map<const sf::Texture*, TileTexture>CachedTextures;
+    std::array<CachedTexture, 8>Layers;
+
+    TileTextureCache(void);
+    //sf::Image Data;
+    //sf::Texture Texture;
+    uint16_t TextureCount = 0;
+    std::map<uint8_t, TileTexture>CachedTextures;
     sf::Vector2i TileSize = sf::Vector2i(64, 32);
-    TileTexture CacheTexture(const sf::Texture* texture, sf::IntRect UV);
+    sf::IntRect CacheTextures(sf::IntRect UV, const std::map<SeasonType,SeasonState>&textures, uint8_t ID, const sf::Texture *texture);
     sf::IntRect GetUV(TileTexture texture);
 };
 
@@ -159,6 +168,11 @@ public:
 
     FloatBounds ComputeViewBounds(void);
     bool CanBePlaced(sf::Vector2i min, sf::Vector2i max);
+
+    sf::Shader *Blend;
+    sf::Clock Time;
+
+    SeasonType season = SeasonType::SPRING;
 private:
     inline void UpdateTimestampForTile(int32_t* mask, MapTile *data, int32_t x, int32_t y, int32_t offset);
 

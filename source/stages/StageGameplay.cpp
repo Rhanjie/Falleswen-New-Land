@@ -48,6 +48,8 @@ void StageGameplay::start() {
 
     Logger::debug("Stage changed to gameplay!");
 
+    map.Time.restart();
+
 }
 
 void StageGameplay::exit() {
@@ -99,6 +101,11 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
         if (event.type == sf::Event::GainedFocus)
             isActive = true;
+        if (event.type == sf::Event::KeyPressed &&
+            event.key.code == sf::Keyboard::Enter)
+        {
+            map.Time.restart();
+        }
 
         if (event.type == sf::Event::Resized) {
             unsigned int newWidth = event.size.width;
@@ -132,7 +139,6 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
 {
     UserInteraction& interaction = player.getInteraction();
-
     interaction.HandleMouseEvent(event, fixedMousePosition);
 }
 

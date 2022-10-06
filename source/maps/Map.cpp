@@ -17,6 +17,9 @@ static IntBounds ComputeTileCullingBounds(Map* map, sf::Vector2f min, sf::Vector
     result.min = sf::Vector2i(top_min.x, top_max.y);
     result.max = sf::Vector2i(bottom_max.x, bottom_min.y);
 
+    result.min.x = std::max(result.min.x, 0);
+    result.min.y = std::max(result.min.y, 0);
+
     return result;
 }
 #if 0
@@ -42,53 +45,85 @@ inline int32_t IsVisible(sf::Vector2f objPos, FloatBounds bb)
     return result;
 }
 
-TileTexture TileTextureCache::CacheTexture(const sf::Texture* texture, sf::IntRect UV)
+TileTextureCache::TileTextureCache(void)
 {
-    if (Data.getSize().x == 0)
+    for (CachedTexture& layer : Layers)
     {
         static const int32_t size = 512;
         static const uint32_t dummy[size][size] = {};
 
-        TextureCount = 0;
-        Data.create(size, size, (const sf::Uint8 *)dummy);
-
-        TileSize = sf::Vector2i(64, 128);
+        layer.Pixels.create(size, size, (const sf::Uint8*)dummy);
+        layer.Texture.create(size, size);
     }
 
-    TileTexture *result = &CachedTextures[texture];
-    if (*result == 0)
+    TileSize = sf::Vector2i(64, 128);
+}
+
+sf::IntRect TileTextureCache::CacheTextures(sf::IntRect UV, const std::map<SeasonType, SeasonState>& textures, uint8_t ID, const sf::Texture *texture)
+{
+    if (CachedTextures.find(ID) ==
+        CachedTextures.end())
     {
-        *result = (TileTexture)++TextureCount;
+        const TileTexture textureID = TextureCount;
+        CachedTextures[ID] = textureID;
 
-        sf::Image Source = texture->copyToImage();
-        sf::IntRect bounds = GetUV(*result);
+        int32_t layer_index = 0;
+        int32_t texture_count = 0;
 
-        for (int32_t y = 0; y < TileSize.y; y++)
+        for (const auto& it : textures)
         {
-            for (int32_t x = 0; x < TileSize.x; x++)
+            const SeasonState& type = it.second;
+            CachedTexture& layer = Layers[layer_index++];
+            sf::Image Source;
+
+            if (type.customTextureName.size() > 0)
             {
-                if (x < Source.getSize().x &&
-                    y < Source.getSize().y)
-                {
-                    sf::Color color = Source.getPixel(UV.left + x, UV.top + y);
-                    Data.setPixel(bounds.left + x, bounds.top + y, color);;
-                }
+                ExTexture texture = ResourceManager::getTexture(type.customTextureName);
+                Source = texture.copyToImage();
             }
+            else
+            {
+                Source = texture->copyToImage();
+            }
+
+            int32_t row_count = 0;
+            for (int32_t index = 0; index < Source.getSize().x / TileSize.x; index++)
+            {
+                sf::IntRect bounds = GetUV(textureID + index);
+                for (int32_t y = 0; y < TileSize.y; y++)
+                {
+                    for (int32_t x = 0; x < TileSize.x; x++)
+                    {
+                        if (x < Source.getSize().x &&
+                            y < Source.getSize().y)
+                        {
+                            const int32_t offset = index * TileSize.x;
+                            sf::Color color = Source.getPixel(x + offset, y) * type.color->getColor();
+                            layer.Pixels.setPixel(bounds.left + x, bounds.top + y, color);
+                        }
+                    }
+                }
+
+                row_count++;
+            }
+
+            texture_count = std::max(texture_count, row_count);
+            layer.Texture.loadFromImage(layer.Pixels);
         }
 
-        Texture.loadFromImage(Data);
-        Logger::info("A tile texture was cached (" + std::to_string(*result) + ")");
+        TextureCount += 8;
+        Logger::info("A tile texture was cached (" + std::to_string(textureID) + ")");
     }
 
-    
-    return *result;
+    sf::IntRect result = GetUV(CachedTextures[ID]);
+    return result;
 }
 
 sf::IntRect TileTextureCache::GetUV(TileTexture texture)
 {
 #if 1
-    int32_t pitch = Data.getSize().x / TileSize.x;
-    int32_t index = (texture - 1);
+    int32_t pitch = Layers[0].Texture.getSize().x / TileSize.x;
+    int32_t index = (texture);
 
     sf::Vector2i min;
     min.x = (index % pitch) * TileSize.x;
@@ -99,11 +134,14 @@ sf::IntRect TileTextureCache::GetUV(TileTexture texture)
     return result;
 }
 
+#include "../utilities/external/Noise.h"
+
 Map::Map(Player* player, Hud* hud)
-    : hud(hud),
+    : TextureCache(), hud(hud),
     seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
     Owner = player;
-
+    Blend = new sf::Shader();
+    Blend->loadFromFile("assets/Shaders/blend.vs", "assets/Shaders/blend.ps");
     VertexBuffer.create(0xffff);
 }
 
@@ -122,6 +160,12 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
 
 
 void Map::updateSeasons(SeasonType currentSeason, float T) {
+    if (season != currentSeason)
+    {
+        season = currentSeason;
+        Time.restart();
+    }
+    
     for (int i = firstIndex; i <= lastIndex; i++)
     {
         MapTile* tile = &tiles[i];        
@@ -129,7 +173,7 @@ void Map::updateSeasons(SeasonType currentSeason, float T) {
         {
             tile->changeSeason(currentSeason);
 
-            RenderCache[i].Color = tile->getSprite().getColor();
+            //RenderCache[i].Color = tile->getSprite().getColor();
 
             MapObject* object = tile->getObjectOnTile();
             if (object)
@@ -545,14 +589,11 @@ inline void RenderData::RenderTexturedRectangle(sf::Vector2f position, sf::Vecto
     vertices[3].texCoords = sf::Vector2f(UV_min.x, UV_max.y);
 }
 
-void RenderData::DispatchRenderCommands(sf::VertexBuffer *buffer, sf::RenderTarget *target, const sf::Texture *texture)
+void RenderData::DispatchRenderCommands(sf::VertexBuffer *buffer, sf::RenderTarget *target, const sf::RenderStates &states)
 {
     buffer->setPrimitiveType(sf::Quads);
     buffer->setUsage(sf::VertexBuffer::Stream);
     buffer->update(Vertices, (size_t)Count, 0);
-
-    sf::RenderStates states = sf::RenderStates::Default;
-    states.texture = texture;
     target->draw(*buffer, 0, Count, states);
 }
 
@@ -895,6 +936,48 @@ Return:
     return result;
 }
 
+static const sf::Texture& MatchTileSet(const TileTextureCache &cache, SeasonType season_type)
+{
+    const int32_t index = (int32_t)season_type - 1;
+    const sf::Texture& result = cache.Layers[index].Texture;
+    return result;
+}
+
+static SeasonType GetPrevSeason(SeasonType type) // TODO() -> SeasonsManager.h
+{
+    int32_t result = (int32_t)type - 1;
+    if (result <= (int32_t)SeasonType::NONE)
+    {
+        result = (int32_t)SeasonType::WINTER;
+    }
+    return (SeasonType)result;
+}
+
+static void SetupTransition(sf::Shader& shader, sf::RenderStates& states, const TileTextureCache &textures, SeasonsManager &seasons, float time)
+{
+    {
+        sf::Texture* texture = &ResourceManager::getTexture("noise");
+        texture->setRepeated(true);
+        shader.setUniform("Noise", *texture);
+    }
+
+    {
+        sf::Texture* texture = &ResourceManager::getTexture("clouds");
+        texture->setRepeated(true);
+        shader.setUniform("Clouds", *texture);
+    }
+
+    states.texture = &textures.Layers[0].Texture;
+
+    shader.setUniform("TextureA", MatchTileSet(textures, GetPrevSeason(seasons.getCurrentSeason())));
+    shader.setUniform("TextureB", MatchTileSet(textures, seasons.getCurrentSeason()));
+
+    shader.setUniform("TransitionTime", ((time) * 0.5f) + 0.5f);
+    shader.setUniform("Time", ((float)(DeltaTime::GetElapsedTime()) * 0.5f) + 0.5f);
+
+    states.shader = &shader;
+}
+
 void Map::renderTiles(sf::RenderTarget& target)
 {
     if (Debug::Begin("Renderer", 512.0f))
@@ -918,8 +1001,10 @@ void Map::renderTiles(sf::RenderTarget& target)
         Debug::CheckBox("Render Bounding Boxes", &RenderBoundingBoxes);
         Debug::EndLine();
 
+        static int32_t layer_index = 0;
+        Debug::I32(&layer_index, "layer_index");
         UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), 0, sf::Color::Magenta);
-        UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), &TextureCache.Texture);
+        UI->Image(sf::FloatRect(0.0f, Cursor->Position.y, 512.0f, 512.0f), &TextureCache.Layers[layer_index].Texture);
         Cursor->Advance(0.0f, 512.0f);
 
         Debug::End();
@@ -955,11 +1040,8 @@ void Map::renderTiles(sf::RenderTarget& target)
         buffer.MaxVertexCount = (((bb.max.x - bb.min.x) * (bb.max.y - bb.min.y))) * VerticesPerTile;
         if (buffer.MaxVertexCount > 0)
         {
-            Debug::BeginPerformanceCounter("Alloc Vertex Memory");
             buffer.Vertices = (sf::Vertex*)malloc(buffer.MaxVertexCount * sizeof(*buffer.Vertices));
             assert(buffer.Vertices);
-            Debug::EndPerformanceCounter();
-
 
             assert(RenderCache.size() == tiles.size());
             Debug::BeginPerformanceCounter("Render Tiles");
@@ -987,8 +1069,19 @@ void Map::renderTiles(sf::RenderTarget& target)
 
             assert(buffer.Count < buffer.MaxVertexCount);
 
-            buffer.DispatchRenderCommands(&VertexBuffer, &target, &TextureCache.Texture);
+            //
+
             Debug::EndPerformanceCounter();
+
+            sf::RenderStates states = sf::RenderStates::Default;
+            SetupTransition(*Blend, states, TextureCache, seasonsManager, Time.getElapsedTime().asSeconds());
+
+            Debug::BeginPerformanceCounter("Dispatch GPU Commands");
+            buffer.DispatchRenderCommands(&VertexBuffer, &target, states);
+            Debug::EndPerformanceCounter();
+            //
+
+            
 
             free(buffer.Vertices);
         }

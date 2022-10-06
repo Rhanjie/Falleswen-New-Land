@@ -1,0 +1,55 @@
+uniform sampler2D TextureA;
+uniform sampler2D TextureB;
+uniform sampler2D Noise;
+uniform sampler2D Clouds;
+
+uniform float TransitionTime;
+uniform float Time;
+
+varying vec2 VertexP;
+
+vec2 Project(vec2 UV)
+{
+    const mat3 M = mat3(
+    -0.75, -0.9, 0.0,
+    -0.45, 1.0, 1.0,
+    0.0, 0.0, 1.0
+    );
+
+    vec2 result = (vec3(UV.xy, 1.0) * M).xy;
+    return result.xy;
+}
+
+void main()
+{
+    {
+    float noise = texture2D(Noise, Project(VertexP.xy / vec2(1024,1024)));
+    if(noise<TransitionTime*0.65)
+    {
+        gl_FragColor = texture2D(TextureB, gl_TexCoord[0].xy);
+    }
+    else
+    {
+        gl_FragColor = texture2D(TextureA, gl_TexCoord[0].xy);
+    }
+    }
+
+    vec2 UV = Project(VertexP.xy / vec2(2056,2056));
+    UV.y -= Time * 0.05;
+    if(gl_Color != vec4(1.0f, 0.0f, 1.0f, 1.0f))
+    {
+        float noise = texture2D(Clouds, UV);
+        if(noise>0.10f)
+        {
+        gl_FragColor.xyz *= vec3(0.85);
+        }
+    }
+    else
+    {
+        int index = (int)mod(Time*5.0, 4.0);
+        vec2 ST = gl_TexCoord[0].xy;
+        ST.x += ((float)index * 64.0) / 512.0;
+        gl_FragColor = texture2D(TextureB, ST);
+    }
+    
+}

@@ -11,24 +11,15 @@ SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time 
 }
 
 void SeasonsManager::update() {
-	Debug::Print("SeasonsManager::clock=%f\n", (float)clock);
 
+	static int32_t speed = 15;
 	if (Debug::Begin("Seasons"))
 	{
-		{
-			// NONE = 0, SPRING = 1, SUMMER = 2, AUTUMN = 3, WINTER = 4
-			const char* season_names[5] =
-			{
-				"NONE", "SPRING","SUMMER","AUTUMN","WINTER"
-			};
-
-			int32_t season = (int32_t)currentSeason;
-			season = Debug::ComboBox("Season", season_names, 5, season);
-			currentSeason = (SeasonType)season;
-		}
+		Debug::I32(&speed, "Speed");
 		Debug::End();
 	}
 
+	clock += DeltaTime::getDt() * (float)speed;
 	if (clock >= timeToChange.asSeconds()) {
 		changeSeason();
 
@@ -37,7 +28,6 @@ void SeasonsManager::update() {
 
     float transitionTime = (currentSeason == SeasonType::WINTER || currentSeason == SeasonType::SPRING)
             ? 1.5f : 0.7f;
-
 	mapHandle->updateSeasons(currentSeason, (float) clock / transitionTime);
 }
 
@@ -50,18 +40,23 @@ SeasonType SeasonsManager::getCurrentSeason() {
 	return currentSeason;
 }
 
-SeasonType SeasonsManager::getNextSeason() {
-	switch (currentSeason) {
-		case SeasonType::SPRING:
-			return SeasonType::SUMMER;
-		case SeasonType::SUMMER:
-			return SeasonType::AUTUMN;
-		case SeasonType::AUTUMN:
-			return SeasonType::WINTER;
-		case SeasonType::WINTER:
-		case SeasonType::NONE: //default value set before updating the new object
-			return SeasonType::SPRING;
+SeasonType SeasonsManager::getNextSeason(SeasonType type)
+{
+	switch (type) {
+	case SeasonType::SPRING:
+		return SeasonType::SUMMER;
+	case SeasonType::SUMMER:
+		return SeasonType::AUTUMN;
+	case SeasonType::AUTUMN:
+		return SeasonType::WINTER;
+	case SeasonType::WINTER:
+	case SeasonType::NONE: //default value set before updating the new object
+		return SeasonType::SPRING;
 	}
+}
+
+SeasonType SeasonsManager::getNextSeason() {
+	return getNextSeason(currentSeason);
 }
 
 std::string SeasonsManager::getCurrentSeasonName() {
@@ -89,7 +84,7 @@ void SeasonsManager::registerForLua() {
 	lua->new_usertype<SeasonsManager>(
 		"SeasonsManager", sol::constructors<>(),
 		"currentSeason", sol::readonly_property(&SeasonsManager::getCurrentSeason),
-		"nextSeason", sol::readonly_property(&SeasonsManager::getNextSeason),
+		//"nextSeason", sol::readonly_property(&SeasonsManager::getNextSeason),
 		"currentSeasonName", sol::readonly_property(&SeasonsManager::getCurrentSeasonName),
 		"currentTime", sol::readonly_property(&SeasonsManager::getCurrentTime)
 	);

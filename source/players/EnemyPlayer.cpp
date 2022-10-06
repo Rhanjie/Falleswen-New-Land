@@ -94,27 +94,34 @@ void EnemyPlayer::updateAI() {
     //...
 }
 
-bool EnemyPlayer::createBuilding(const std::string &name, sf::Vector2i position) {
+bool EnemyPlayer::createBuilding(const std::string& name, sf::Vector2i position) {
+#if 0
     interaction.setChosenObject(name);
     bool isSelected = interaction.selectTileAndObject(position);
     if (!isSelected)
         return false;
 
     //TODO: Crashes sometimes
-    if (chosenTiles.empty()) 
+    if (chosenTiles.empty())
         return false;
 
     //TODO: Add list of excluded tiles in lua scripts
-    if (chosenTiles.front())
+    //if (chosenTiles.front())
     {
-        if (name == "woodCamp" && chosenTiles.front()->getType() != "grass")
-            return false;
+        {
+            //MapTile *tile = mapHandle->GetTile(position);
+            //if (name == "woodCamp" && chosenTiles.front()->getType() != "grass")
+            //    return false;
 
-        return interaction.interact();
-    }
-    else
-    {
-        Logger::error("EnemyPlayer::createBuilding chosenTiles.front() == NULL (Invalid position?)");
-        return false;
-    }
+            //return interaction.interact();
+        }
+        //else
+        //{
+        //    Logger::error("EnemyPlayer::createBuilding chosenTiles.front() == NULL (Invalid position?)");
+        //    return false;
+        //}
+#endif
+    bool result = Place(position, name.c_str());
+    return result;
+
 }

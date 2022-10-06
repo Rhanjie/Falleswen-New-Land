@@ -57,6 +57,7 @@ void PlayerData::setInitialResources() {
     //Building resources
     resources["wood"] = 10000;
     resources["stone"] = 10000;
+    money = 10000;
 
     //Other resources
     resources["wheat"] = 10000;

@@ -3,72 +3,60 @@
 
 void MouseInput::Update(sf::Vector2f position, const bool allow_inputs)
 {
-	Position = position;
+	this->position = position;
+
+	const bool accept_inputs = allow_inputs && !updateDrag;
 	for (int32_t index = 0; index < Buttons.size(); index++)
 	{
 		Button* button = &Buttons[index];
 		const int32_t new_state = sf::Mouse::isButtonPressed((sf::Mouse::Button)index);
-
-		button->WasPressed = (((new_state && !button->State)) && allow_inputs);
-		button->WasReleased = (((!new_state && button->State)) && allow_inputs);
-
-		if (button->DiscardNextInput && (button->State != new_state))
-		{
-			button->WasReleased = button->WasPressed = false;
-			button->DiscardNextInput = false;
-		}
-
-		button->State = new_state;
+		button->wasPressed = (((new_state && !button->state)) && accept_inputs);
+		button->wasReleased = (((!new_state && button->state)) && accept_inputs);
+		button->state = new_state;
 	}
-	//
-	if (DragEnded)
-	{
-		Dragging = false;
-	}
-	DragEnded = false;
-	switch(allow_inputs)
-	{
-	case true:
-	{
-		if (WasPressed(sf::Mouse::Left))
-		{
-			DragSource = Position;
-			_RequestDrag = true;
-		}
-		if (IsDown(sf::Mouse::Left) && _RequestDrag)
-		{
-			if (Distance(DragSource, Position) >= 15.0f)
-			{
-				_RequestDrag = false;
-				Dragging = true;
-			}
-		}
-		if (Dragging && IsDown(sf::Mouse::Right))
-		{
-			Dragging = false;
 
-			Buttons[sf::Mouse::Left].DiscardNextInput = true;
-			Buttons[sf::Mouse::Right].WasPressed = false;
-		}
-		if (Dragging && IsUp(sf::Mouse::Left))
-		{
-			DragEnded = true;
-		}
-	} break;
-	case false:
+	if (allow_inputs == false)
 	{
-		_RequestDrag = false;
+		requestDrag = false;
 		if (IsUp(sf::Mouse::Left) || IsDown(sf::Mouse::Right))
 		{
-			Dragging = false;
+			cancelDrag = true;
+		}
+	}
+	else
+	{
+		if (dragEnded)
+		{
+			updateDrag = false;
 		}
 
-		if (IsDown(sf::Mouse::Left)) // @TODO for(Buttons...)
+		dragEnded = false;
+
+		if (wasPressed(sf::Mouse::Left))
 		{
-			Buttons[sf::Mouse::Left].DiscardNextInput = true;
+			requestDrag = true;
+			dragSource = position;
 		}
-	} break;
+		if (IsDown(sf::Mouse::Left) && requestDrag)
+		{
+			if (Distance(dragSource, position) >= 15.0f)
+			{
+				cancelDrag = requestDrag = false;
+				updateDrag = true;
+			}
+		}
+		if (IsDown(sf::Mouse::Right))
+		{
+			cancelDrag = true;
+		}
+		if (updateDrag && IsUp(sf::Mouse::Left))
+		{
+			dragEnded = true;
+		}
 	}
+
+	dragging = (updateDrag && (cancelDrag == false));
+
 }
 
 int32_t MouseInput::IsUp(sf::Mouse::Button button) const
@@ -79,18 +67,18 @@ int32_t MouseInput::IsUp(sf::Mouse::Button button) const
 
 int32_t MouseInput::IsDown(sf::Mouse::Button button) const
 {
-	int32_t result = Buttons[button].State;
+	int32_t result = Buttons[button].state;
 	return result;
 }
 
-int32_t MouseInput::WasPressed(sf::Mouse::Button button) const
+int32_t MouseInput::wasPressed(sf::Mouse::Button button) const
 {
-	int32_t result = Buttons[button].WasPressed;
+	int32_t result = Buttons[button].wasPressed;
 	return result;
 }
 
-int32_t MouseInput::WasReleased(sf::Mouse::Button button) const
+int32_t MouseInput::wasReleased(sf::Mouse::Button button) const
 {
-	int32_t result = Buttons[button].WasReleased;
+	int32_t result = Buttons[button].wasReleased;
 	return result;
 }

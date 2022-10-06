@@ -131,7 +131,7 @@ void Map::generate() {
                     sf::seconds(1.0f),
                     (y * sizeX) + x, sizeX * sizeY);
 
-                newHeight = 0.0f;
+                //newHeight = 0.0f;
                 tiles.emplace_back((int)tiles.size(), id,
                     ResourceManager::getTexture(id), position, this, newHeight, heightMultipler / 100);
                 if (id == "water") {
