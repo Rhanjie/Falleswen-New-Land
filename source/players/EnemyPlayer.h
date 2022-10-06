@@ -4,7 +4,6 @@
 #include "PlayerData.h"
 #include "../maps/Map.h"
 #include "../gui/hud/Hud.h"
-#include "behaviours/BasicPlayerInteraction.h"
 
 class EnemyPlayer final: public PlayerData {
 public:
@@ -13,8 +12,6 @@ public:
     void updateAI();
 
 private:
-    BasicPlayerInteraction interaction;
-
     void init();
     void createBasicBuildings();
 

@@ -2,7 +2,6 @@
 #include <time.h>
 #include "../../debugInfrastructure/Debug.h"
 
-#include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
 #include "../../shared.h"
 
@@ -328,7 +327,6 @@ void Hud::DisplayHUD(float deltaTime, sf::Vector2f mousePosition) {
         y += adv;
         GUI.Checkbox("disable fog of war", x, y, h, &player->getMapHandle()->DEBUG_DisableFogOfWar);
         y += adv;
-        GUI.Checkbox("check for required resources", x, y, h, &player->getInteraction().CheckForRequiredResources);
 
         y += adv;
         

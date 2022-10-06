@@ -120,26 +120,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
 
             hud.updateSize(sf::Vector2u(newSize));
         }
-
-        if (isActive) {
-            player.getInteraction().HandleDrag(event, fixedMousePosition);
-
-            //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
-            if (hud.IsUserInputAllowed()){
-                if (event.type == sf::Event::MouseButtonReleased &&
-                    event.mouseButton.button == sf::Mouse::Left)
-                {
-                    
-                }
-            }
-        }
     }
-}
-
-void StageGameplay::HandleMouseButtonEvent(const sf::Event& event)
-{
-    UserInteraction& interaction = player.getInteraction();
-    interaction.HandleMouseEvent(event, fixedMousePosition);
 }
 
 void StageGameplay::serve(GameManager &gameManager) {
@@ -172,7 +153,7 @@ void StageGameplay::update(GameManager &gameManager) {
     // Fog
     map.DimTileAlpha = player.getCityHall() ? 0.5f : 0.0f;
 
-    if (player.getInteraction().getChosenID() == "cityHall")
+    if (player.objectToPlace == "cityHall")
     {
         map.RevealFog(fixedMousePosition, 5);
     }
@@ -183,11 +164,6 @@ void StageGameplay::update(GameManager &gameManager) {
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4f) * 600, cameraCenter.y);
 
     hud.getMinimap().moveMinimap(centerTilePosition.x, centerTilePosition.y);
-
-    UserInteraction& interaction = player.getInteraction();
-    if (interaction.isSelectionMode()) {
-        interaction.setSecondMousePosition(fixedMousePosition);
-    }
 
     this->updateCamera();
     Debug::EndPerformanceCounter();

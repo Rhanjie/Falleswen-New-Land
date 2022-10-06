@@ -3,27 +3,12 @@
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle, Type type)
     : PlayerData(color, money, mapHandle, hudHandle, type)
-    , interaction(this, mapHandle, hudHandle)
     , hudHandle(hudHandle) {
 
 }
 
-void Player::interact() {
-    PlayerData::interact();
-
-    interaction.interact();
-}
-
 void Player::update() {
     PlayerData::update();
-
-    if (interaction.isSelectionMode()) {
-        interaction.updateSelectionRect();
-    }
-}
-
-void Player::updateMouse(sf::Vector2f mousePosition) {
-    interaction.selectTileAndObjectUnderMouse(mousePosition);
 }
 
 void Player::reset() {
@@ -31,17 +16,11 @@ void Player::reset() {
 }
 
 void Player::setObjectToBuild(const std::string &name) {
-    interaction.setChosenObject(name);
+    objectToPlace = name;
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     PlayerData::draw(target, states);
-
-    target.draw(interaction.getChosenSprite());
-
-    if (interaction.isSelectionMode()) {
-        interaction.renderSelectionRect(target);
-    }
 }
 
 void Player::addBasicBuildings() {
@@ -105,7 +84,7 @@ bool Player::Place(sf::Vector2i min, sf::Vector2i max, const char* ID)
                 if (strcmp(ID, "cityHall") == 0)
                 {
                     addBasicBuildings();
-                    interaction.setChosenObject("");
+                    setObjectToBuild("");
                 }
             }
             else
@@ -142,13 +121,9 @@ void Player::Say(const char* Message, ...)
 void Player::registerForLua() {
     sol::state& lua = *ResourceManager::getInstance().getLuaHandle();
     lua.new_usertype<Player>(
-            "Player", sol::constructors<Player(sf::Color, int, Map*, Hud*, Type type)>()
-            //"money", sol::readonly_property(&PlayerData::getMoney),
+        "Player", sol::constructors<Player(sf::Color, int, Map*, Hud*, Type type)>()
+        //"money", sol::readonly_property(&PlayerData::getMoney),
 
-            //TODO: Register all properties and methods
-    );
-}
-
-UserInteraction &Player::getInteraction() {
-    return interaction;
+        //TODO: Register all properties and methods
+        );
 }

@@ -257,7 +257,7 @@ static TileSet select(const sf::Vector2i min, const sf::Vector2i max, Map* map, 
 void MapCursor::Execute(sf::RenderTarget& target, Map *map, const MouseInput& Input, Player& Player, double time)
 {
 	Debug::BeginPerformanceCounter("Cursor");
-	const std::string ID = Player.getInteraction().getChosenID();
+	const std::string ID = Player.objectToPlace;
 	const Mode mode = ID.size() > 0 ? MODE_PLACE : MODE_SELECT;
 	switch (mode)
 	{

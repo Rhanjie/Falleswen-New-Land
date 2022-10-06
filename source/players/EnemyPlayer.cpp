@@ -1,8 +1,7 @@
 #include "EnemyPlayer.h"
 
 EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type)
-        : PlayerData(color, money, mapHandle, hudHandle, type)
-        , interaction(this, mapHandle) {
+        : PlayerData(color, money, mapHandle, hudHandle, type) {
 
     this->init();
 }
