@@ -34,7 +34,7 @@ void CommandBuffer::Destroy() {
     assert(Commands);
     
     free(Commands);
-    Commands = 0;
+    Commands = nullptr;
 }
 
 inline static void DrawQuad(sf::RenderTarget &target, const RenCommandQuad *command) {

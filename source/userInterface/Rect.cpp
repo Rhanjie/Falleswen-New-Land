@@ -21,16 +21,16 @@ sf::Vector2f Rect::Max() {
 }
 
 sf::FloatRect Rect::GetRectangle() {
-    return sf::FloatRect(x, y, w, h);
+    return {x, y, w, h};
 }
 
 
 sf::Vector2f Rect::GetPosition() {
-    return sf::Vector2f(x, y);
+    return {x, y};
 }
 
 sf::Vector2f Rect::GetSize() {
-    return sf::Vector2f(w, h);
+    return {w, h};
 }
 
 void Rect::SetSize(sf::Vector2f size) {

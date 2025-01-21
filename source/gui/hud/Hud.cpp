@@ -23,7 +23,7 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     this->player = player;
     this->target = nullptr;
 
-    researchTree.initialize();//this->researchTree = neww ResearchTree();
+    researchTree.initialize();
     this->researchTree.setPointersForLua(this->playerData);
 
     unlocked_items.clear();

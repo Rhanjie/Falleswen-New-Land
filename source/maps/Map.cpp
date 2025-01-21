@@ -24,7 +24,7 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
 }
 
 
-void Map::updateSeasons(SeasonType currentSeason, float T) {
+void Map::updateSeasons(SeasonType currentSeason, float time) {
     for (int i = getFirstVisibleTileIndex(); i <= getLastVisibleTileIndex(); i++) {
         MapTile* tile = getTile(i);
 
@@ -37,16 +37,14 @@ void Map::updateSeasons(SeasonType currentSeason, float T) {
             noise = SnowDistributionMap[tile->getIndex()];
         }
 
-        float rounded_T = T;
-        if (rounded_T >= noise || tile->getType() == "water")
+        float roundedTime = time;
+        if (roundedTime >= noise || tile->getType() == "water")
         {
             tile->changeSeason(currentSeason);
 
             MapObject* object = tile->getObjectOnTile();
-            if (object)
-            {
+            if (object != nullptr)
                 object->changeSeason(currentSeason);
-            }
         }
     }
 }
@@ -63,7 +61,6 @@ void Map::update(sf::Vector2f mousePosition, sf::View &view) {
     float height = tiles[firstIndex].getHeight();
     rightUpperCorner.y -= height;
     firstIndex = this->getTileIndex(rightUpperCorner);
-
 
     sf::Vector2 leftDownCorner = sf::Vector2f(
             view.getCenter().x - view.getSize().x / 2 + TILE_WIDTH,

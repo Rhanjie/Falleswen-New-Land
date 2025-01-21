@@ -1,26 +1,15 @@
 #include "Minimap.h"
 
 void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
-    sf::Vector2u mapSize = sf::Vector2u(map.getMapSize());
+    mapSize = sf::Vector2u(map.getMapSize());
     MapTile* tile = nullptr;
 
     image.create(mapSize.x, mapSize.y, sf::Color::White);
     for (unsigned int y = 0; y < mapSize.y; y++) {
         for (unsigned int x = 0; x < mapSize.x; x++) {
             image.setPixel(x, y, sf::Color(0, 0, 0, alpha));
-
-            /*tile = map.getTile(y * mapSize.x + x);
-
-            if (tile != nullptr) {
-                this->clearPixel(x, y, tile);
-
-                if (tile->getObjectOnTile() != nullptr)
-                    image.setPixel(x, y, sf::Color(0, 150, 0, alpha));
-            }*/
         }
     }
-
-    this->mapSize = mapSize;
 
     texture = sf::Texture();
     texture.loadFromImage(image);
@@ -48,7 +37,7 @@ void Minimap::clearPixel(unsigned int x, unsigned int y, MapTile *tile) {
 
     MapObject* object = tile->getObjectOnTile();
     if (object != nullptr) {
-        MapBuilding* building = dynamic_cast<MapBuilding*>(object);
+        auto building = dynamic_cast<MapBuilding*>(object);
 
         color = (building != nullptr)
             ? building->getOwner()->getColor()
@@ -81,23 +70,23 @@ void Minimap::scale(float scale) {
 
     sprite.scale(scale, scale);
 
-    auto mWidth  = (unsigned int)(round((double)hudSize.x / sprite.getScale().x));
-    auto mHeight = (unsigned int)(round((double)hudSize.y / sprite.getScale().y));
+    auto width  = (unsigned int)(round((double)hudSize.x / sprite.getScale().x));
+    auto height = (unsigned int)(round((double)hudSize.y / sprite.getScale().y));
 
-    if (mWidth > mapSize.x || mHeight > mapSize.y) {
-        if (mWidth > mapSize.x)
-            mWidth = mapSize.x;
+    if (width > mapSize.x || height > mapSize.y) {
+        if (width > mapSize.x)
+            width = mapSize.x;
 
-        if (mHeight > mapSize.y)
-            mHeight = mapSize.y;
+        if (height > mapSize.y)
+            height = mapSize.y;
 
-        sprite.setScale((float)hudSize.x / mWidth, (float)hudSize.y / mHeight);
+        sprite.setScale((float)hudSize.x / (float)width, (float)hudSize.y / (float)height);
     }
 
-    sprite.setTextureRect(sf::IntRect(0, 0, mWidth, mHeight));
-    textureRect = (sf::FloatRect)sf::IntRect(0, 0, mWidth, mHeight);
+    sprite.setTextureRect(sf::IntRect(0, 0, (int)width, (int)height));
+    textureRect = (sf::FloatRect)sf::IntRect(0, 0, (int)width, (int)height);
 
-    this->setMinimapSize(sf::Vector2u(mWidth, mHeight));
+    this->setMinimapSize(sf::Vector2u(width, height));
 }
 
 void Minimap::setWindowSize(sf::Vector2u windowSize) {

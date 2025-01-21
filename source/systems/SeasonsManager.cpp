@@ -18,8 +18,8 @@ void SeasonsManager::update() {
 		clock = 0.0f;
 	}
 
-    float transitionTime = (currentSeason == SeasonType::WINTER || currentSeason == SeasonType::SPRING)
-            ? 1.5f : 0.7f;
+    bool isLongerSeasonForDebug = (currentSeason == SeasonType::SUMMER || currentSeason == SeasonType::AUTUMN);
+    float transitionTime = isLongerSeasonForDebug ? 0.7f : 1.5f;
 
 	mapHandle->updateSeasons(currentSeason, (float) clock / transitionTime);
 }

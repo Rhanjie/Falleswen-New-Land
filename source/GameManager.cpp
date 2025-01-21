@@ -9,22 +9,12 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
 
     ResourceManager::getInstance().loadAll();
 
-    settings.antialiasingLevel = 8;
+    settings.antialiasingLevel = 4;
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
-    window.setFramerateLimit(120);
+    //window.setFramerateLimit(120);
 
-#ifdef _DEBUG
-	{
-		GameplayOptions options = {};
-		options.mapSize = Map::SMALL;
-		options.terrainType = Map::LAKES;
-		options.resourcesNum = Map::LITTLE;
-
-		this->switchToGameplay(options);
-	}
-#else
 	this->switchToMenu();
-#endif
+
     Logger::info("Window was created!");
 }
 
