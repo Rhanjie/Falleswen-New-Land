@@ -3,7 +3,6 @@
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
 
-
 Map::Map(Player* player, Hud* hud)
     : hud(hud),
     seasonsManager(this, SeasonType::SPRING, sf::seconds(60)) {
@@ -15,10 +14,10 @@ void Map::setOptions(Size size, Type type, ResourcesNum resourcesNum) {
     this->type = type;
     this->resourcesNum = resourcesNum;
 
-    if      (this->size == SMALL)   sizeX = sizeY = 70;
-    else if (this->size == MEDIUM)  sizeX = sizeY = 160;
-    else if (this->size == BIG)     sizeX = sizeY = 220;
-    else if (this->size == VAST)    sizeX = sizeY = 300;
+    if      (this->size == SMALL)   sizeX = sizeY = 100;
+    else if (this->size == MEDIUM)  sizeX = sizeY = 200;
+    else if (this->size == BIG)     sizeX = sizeY = 300;
+    else if (this->size == VAST)    sizeX = sizeY = 400;
 
     this->generate();
 }
@@ -97,73 +96,60 @@ void Map::UpdateTimestamp() {
 }
 
 void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*>&humans_above_the_building) {
-    float T = tile->LastTimeVisited != 0 ?  lerp(0.0f, 1.0f - DimTileAlpha,
-        ((float)(Timestamp - tile->LastTimeVisited)) / (float)TileFadeOutFrameDuration)
-        : 1.0f; // was never visited
+    float timeSinceLastVisit = Timestamp - tile->LastTimeVisited;
+    float fadeFactor = 1.0f;
 
-    if (tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
-        T = 0.0f;
+    if (DEBUG_DisableFogOfWar || tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT) {
+        fadeFactor = 0.0f;
     }
 
-    if (DEBUG_DisableFogOfWar) {
+    else if (tile->LastTimeVisited != 0)
+        fadeFactor = lerp(0.0f, 1.0f - DimTileAlpha, timeSinceLastVisit / (float)TileFadeOutFrameDuration);
 
-        T = 0.0f;
-    }
+    FadeOut(target, tile->getSprite(), fadeFactor);
 
-    FadeOut(target, tile->getSprite(), T);
-
+    sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
+    if (sprite)
     {
-        // Sprite
-        {
-            sf::Sprite* sprite = Owner->getInteraction().GetTileSprite(tile);
-            if (sprite)
-            {
-                FadeOut(target, *sprite, T);
+        FadeOut(target, *sprite, fadeFactor);
+    }
+
+    MapObject* object = tile->getObjectOnTile();
+    bool isNotObscuredByFogOfWar = fadeFactor < 1.0f;
+
+    if (object == nullptr)
+        return;
+
+    if (object->getLowestTile() == tile && isNotObscuredByFogOfWar) {
+        // Render MapObject
+
+        humans_above_the_building.clear();
+
+        for (auto& tile : object->getTilesUnder()) {
+            for (auto& human : tile->getHumans()){
+                sf::Image image = object->getSprite().getTexture()->copyToImage();
+
+                auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
+                auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
+
+                if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
+                    humans_above_the_building.emplace_back(human);
+                }
+
+                else target.draw(*human);
             }
         }
 
-        MapObject* object = tile->getObjectOnTile();
-        if (object != nullptr && object->getLowestTile() == tile && T < 1.0f /* isn't obscured by fog of war */) {
-            // Render MapObject
-
-            humans_above_the_building.clear();
-
-            for (auto& tile : object->getTilesUnder()) {
-                for (auto& human : tile->getHumans()){
-                    sf::Image image = object->getSprite().getTexture()->copyToImage();
-
-                    auto legPoint = sf::Vector2f(human->getPosition() - object->getPosition());
-                    auto rect = Rect(0, 0, image.getSize().x, image.getSize().y);
-
-                    if (!rect.contains(legPoint) || image.getPixel(legPoint.x, legPoint.y).a < 40){
-                        humans_above_the_building.emplace_back(human);
-                    }
-
-                    else target.draw(*human);
-                }
-            }
-
-            for (auto& human : humans_above_the_building) {
-                target.draw(*human);
-            }
-
-            FadeOut(target, object->getSprite(), T);
+        for (auto& human : humans_above_the_building) {
+            target.draw(*human);
         }
 
-        else {
-            
-#if 0
-            //if(tile->LastKnownMapObjectState.Valid)
-            // Render LastKnownObjectState
-            {
-                FadeOut(target, tile->LastKnownMapObjectState.Sprite, T);
-            }
-#endif
-            if (!object && T == 0.0f) {
-                for (auto& human : tile->getHumans()) {
-                    target.draw(*human);
-                }
-            }
+        FadeOut(target, object->getSprite(), fadeFactor);
+    }
+
+    else if (fadeFactor == 0.0f) {
+        for (auto& human : tile->getHumans()) {
+            target.draw(*human);
         }
     }
 }

@@ -88,14 +88,14 @@ public:
 
     // FOW
     void RevealFog(const sf::Vector2f& position, float range);
+    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+
     void ClearFog(int32_t color = 0);
     void ClearPermanentFog(int32_t color = 0);
-    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+
     void UpdateVisibilityGrid();
 
     float DimTileAlpha = 0.5f;
-
-    //
 
     void FlattenTerrain(sf::Vector2i at, int32_t range);
     int32_t DEBUG_DisableFogOfWar = false;
