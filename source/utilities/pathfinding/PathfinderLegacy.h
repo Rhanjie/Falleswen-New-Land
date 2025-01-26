@@ -1,18 +1,17 @@
 #ifndef ASTARALGORITHM_PATHFINDER_H
 #define ASTARALGORITHM_PATHFINDER_H
 
-//#include "../maps/Map.h"
 #include "../../maps/tiles/MapTile.h"
 #include <cmath>
 #include <iostream>
-#include <limits.h>
+#include <climits>
 
 class Map;
-class Pathfinder {
+class PathfinderLegacy {
 public:
     enum Status {Working, FoundPath, NoPath};
 
-    explicit Pathfinder(const std::string &id, Map& map);
+    explicit PathfinderLegacy(const std::string &id, Map& map);
 
     void setStart(MapTile &newStart);
     void setTarget(MapTile &newTarget);
@@ -31,9 +30,7 @@ public:
 private:
     std::vector<MapTile*> openList;
     std::vector<MapTile*> closedList;
-    //std::priority_queue<MapTile*> openList;
-    //std::priority_queue<MapTile*> closedList;
-    std::vector<MapTile*>path;
+    std::vector<MapTile*> path;
 
     Status status = Status::Working;
 

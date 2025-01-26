@@ -3,7 +3,7 @@
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
-#include "../../../../utilities/pathfinding/Pathfinder.h"
+#include "../../../../utilities/pathfinding/PathfinderLegacy.h"
 #include <thread>
 
 class Human;
@@ -38,7 +38,7 @@ private:
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
-    Pathfinder *pathfinder = nullptr;
+    PathfinderLegacy *pathfinder = nullptr;
     MapTile *currentTile = nullptr;
 
     MapObject *previousObject = nullptr;

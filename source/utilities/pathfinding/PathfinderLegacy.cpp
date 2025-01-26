@@ -1,12 +1,12 @@
-#include "Pathfinder.h"
+#include "PathfinderLegacy.h"
 #include "../../maps/Map.h"
 
-Pathfinder::Pathfinder(const std::string &id, Map &map) {
+PathfinderLegacy::PathfinderLegacy(const std::string &id, Map &map) {
     this->id = id;
     this->map = &map;
 }
 
-void Pathfinder::setStart(MapTile& newStart) {
+void PathfinderLegacy::setStart(MapTile& newStart) {
     start = &newStart;
 
     if (start != nullptr) {
@@ -15,7 +15,7 @@ void Pathfinder::setStart(MapTile& newStart) {
     }
 }
 
-void Pathfinder::setTarget(MapTile& newTarget) {
+void PathfinderLegacy::setTarget(MapTile& newTarget) {
     target = &newTarget;
 
     if (target != nullptr) {
@@ -24,30 +24,30 @@ void Pathfinder::setTarget(MapTile& newTarget) {
     }
 }
 
-void Pathfinder::setRange(unsigned int range) {
+void PathfinderLegacy::setRange(unsigned int range) {
     maxCost = range;
 }
 
-void Pathfinder::clearStart() {
+void PathfinderLegacy::clearStart() {
     start = nullptr;
 }
 
-void Pathfinder::clearTarget() {
+void PathfinderLegacy::clearTarget() {
     target = nullptr;
 }
 
-void Pathfinder::execute() {
-    if (start == nullptr || target == nullptr || status != Pathfinder::Working)
+void PathfinderLegacy::execute() {
+    if (start == nullptr || target == nullptr || status != PathfinderLegacy::Working)
         return;
 
     if (openList.empty() && closedList.empty()) {
         openList.emplace_back(start);
     }
 
-    while (status == Pathfinder::Working) {
+    while (status == PathfinderLegacy::Working) {
         int index = this->findLowestScoreIndex();
         if (index == -1 || openList.empty()){
-            status = Pathfinder::NoPath;
+            status = PathfinderLegacy::NoPath;
             break;
         }
 
@@ -55,12 +55,12 @@ void Pathfinder::execute() {
 
         if (!closedList.empty()) {
             if (countTotalCost(closedList.back()) >= maxCost) {
-                status = Pathfinder::NoPath;
+                status = PathfinderLegacy::NoPath;
                 break;
             }
 
             if (closedList.back() == target) {
-                status = Pathfinder::FoundPath;
+                status = PathfinderLegacy::FoundPath;
 
                 return;
             }
@@ -68,7 +68,7 @@ void Pathfinder::execute() {
     }
 }
 
-void Pathfinder::exploreNeighbors(int index) {
+void PathfinderLegacy::exploreNeighbors(int index) {
     MapTile* tile = *(openList.begin() + index);
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
@@ -142,7 +142,7 @@ void Pathfinder::exploreNeighbors(int index) {
     }
 }
 
-int Pathfinder::countTotalCost(MapTile* tile) {
+int PathfinderLegacy::countTotalCost(MapTile* tile) {
     sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
     difference.x = abs(difference.x) * cost;
     difference.y = abs(difference.y) * cost;
@@ -168,7 +168,7 @@ int Pathfinder::countTotalCost(MapTile* tile) {
     return heuristic + node->getMovementCost();
 }
 
-int Pathfinder::findLowestScoreIndex() {
+int PathfinderLegacy::findLowestScoreIndex() {
     int lowestF = maxCost;
     int index = -1;
 
@@ -185,11 +185,11 @@ int Pathfinder::findLowestScoreIndex() {
     return index;
 }
 
-Pathfinder::Status Pathfinder::getStatus() {
+PathfinderLegacy::Status PathfinderLegacy::getStatus() {
     return status;
 }
 
-int Pathfinder::countHeuristic(MapTile *tile) {
+int PathfinderLegacy::countHeuristic(MapTile *tile) {
     sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
     difference.x = abs(difference.x) * cost;
     difference.y = abs(difference.y) * cost;
@@ -197,10 +197,10 @@ int Pathfinder::countHeuristic(MapTile *tile) {
     return difference.x + difference.y;
 }
 
-std::vector<MapTile*> &Pathfinder::getFoundPath() {
+std::vector<MapTile*> &PathfinderLegacy::getFoundPath() {
     path.clear();
 
-    if (status == Pathfinder::FoundPath) {
+    if (status == PathfinderLegacy::FoundPath) {
         MapTile *tile = closedList.back();
 
         while (tile->getNode(id)->getParent() != nullptr) {
@@ -216,7 +216,7 @@ std::vector<MapTile*> &Pathfinder::getFoundPath() {
     return path;
 }
 
-void Pathfinder::clearAll() {
+void PathfinderLegacy::clearAll() {
     this->clearStart();
     this->clearTarget();
 
@@ -226,6 +226,6 @@ void Pathfinder::clearAll() {
     status = Status::Working;
 }
 
-std::string Pathfinder::getId() {
+std::string PathfinderLegacy::getId() {
     return id;
 }

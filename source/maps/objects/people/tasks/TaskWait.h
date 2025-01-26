@@ -3,7 +3,7 @@
 
 #include "Task.h"
 //#include "../../utilities/Camera.h"
-#include "../../../../utilities/pathfinding/Pathfinder.h"
+#include "../../../../utilities/pathfinding/PathfinderLegacy.h"
 
 class Human;
 class TaskWait: public Task {

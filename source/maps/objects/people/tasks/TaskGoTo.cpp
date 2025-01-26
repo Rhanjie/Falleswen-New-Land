@@ -52,7 +52,7 @@ void TaskGoTo::start() {
     if (pathfinder == nullptr) {
         this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
 
-        std::thread findPathThread(&Pathfinder::execute, pathfinder);
+        std::thread findPathThread(&PathfinderLegacy::execute, pathfinder);
         findPathThread.detach();
 
         executor->setAnimation("idle");
@@ -124,7 +124,7 @@ void TaskGoTo::executeTask() {
         return;
     }
 
-    if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
+    if (pathfinder->getStatus() == PathfinderLegacy::FoundPath || found) {
         if (!found) {
             found = true;
 
@@ -212,14 +212,14 @@ void TaskGoTo::executeTask() {
                     && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
                     this->findNewPath(executor->getTileIndex(), index);
 
-                    std::thread findPathThread(&Pathfinder::execute, pathfinder);
+                    std::thread findPathThread(&PathfinderLegacy::execute, pathfinder);
                     findPathThread.detach();
                 }
             }
         }
     }
 
-    else if (pathfinder->getStatus() == Pathfinder::NoPath)
+    else if (pathfinder->getStatus() == PathfinderLegacy::NoPath)
         status = BROKEN;
 
     //else pathfinder->update();
@@ -308,7 +308,7 @@ void TaskGoTo::findNewPath(int start, int target) {
     std::string uniqueId = executor->getName() + std::to_string(start) +
                            std::to_string(randInt(1000)) + std::to_string(target);
 
-    pathfinder = new Pathfinder(uniqueId, *map);
+    pathfinder = new PathfinderLegacy(uniqueId, *map);
 
     tile = map->getTile(start);
     pathfinder->setStart(*tile);
