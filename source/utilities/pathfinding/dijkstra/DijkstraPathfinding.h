@@ -1,0 +1,26 @@
+#ifndef FALLESWEN_DIJKSTRAPATHFINDING_H
+#define FALLESWEN_DIJKSTRAPATHFINDING_H
+
+#include "../IPathfinding.h"
+
+class DijkstraPathfinding : IPathfinding {
+    ~DijkstraPathfinding() override;
+
+    void Initialize(MapTile &newStart, MapTile &newTarget) override;
+    void setStart(MapTile &newStart) override;
+    void setTarget(MapTile &newTarget) override;
+    void setRange(unsigned int range) override;
+    void execute() override;
+
+    std::vector<MapTile*>& getFoundPath() override;
+
+    void clearAll() override;
+    void clearStart() override;
+    void clearTarget() override;
+
+    Status getStatus() override;
+    std::string getId() override;
+    std::string getAlgorithmName() const override;
+};
+
+#endif //FALLESWEN_DIJKSTRAPATHFINDING_H

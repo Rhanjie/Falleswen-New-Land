@@ -30,7 +30,6 @@ public:
     void resetState();
     void resetParent();
 
-
 private:
     sf::Vector2f position = sf::Vector2f(0, 0);
     Node* parent = nullptr;
@@ -38,7 +37,6 @@ private:
 
     int movementCost = 0;
     int heuristicCost = 0;
-
 };
 
 #endif //ASTARALGORITHM_NODE_H
