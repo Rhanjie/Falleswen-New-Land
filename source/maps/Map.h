@@ -46,6 +46,8 @@ public:
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
 
+    std::vector<MapTile*> getNeighbors(MapTile* tile);
+
     //void setChosenTile(std::string newId);
     //void setTile(const std::string newId, unsigned int index);
 

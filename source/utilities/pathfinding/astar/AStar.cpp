@@ -85,48 +85,35 @@ void AStar::exploreNeighbors(int index) {
 
     int i = 0;
     int currentCost = 0;
-    for (auto& neighboringPosition : neighboringPositions) {
-        if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
-                neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
+    for (MapTile* neighbor : map->getNeighbors(currentTile)) {
+        currentCost = cost;
+        if (i >= 4) {
+            currentCost = diagonalCost;
 
-            unsigned int neighborIndex = map->getIndexFromMapCoords(neighboringPosition);
-            MapTile *neighbor = map->getTile(neighborIndex);
+            //TODO: check if obstacle has no side gaps (like walls)
+        }
 
-            currentCost = cost;
-            if (i >= 4) {
-                currentCost = diagonalCost;
+        if (neighbor != nullptr) {
+            bool isTheSameObstacle = (
+                neighbor->getObjectOnTile() == start->getObjectOnTile() ||
+                neighbor->getObjectOnTile() == target->getObjectOnTile()
+            );
 
-                //TODO: check if obstacle has no side gaps (like walls)
-            }
+            if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
+                float difference = tile->getHeight() - neighbor->getHeight();
 
-            if (neighbor != nullptr) {
-                bool isTheSameObstacle = (
-                    neighbor->getObjectOnTile() == start->getObjectOnTile() ||
-                    neighbor->getObjectOnTile() == target->getObjectOnTile()
-                );
+                if (difference > -15 && difference < 15) {
+                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                            openList.push_back(neighbor);
 
-                if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
-                    float difference = tile->getHeight() - neighbor->getHeight();
+                            Node* neighborNode = neighbor->getNode(id);
+                            neighborNode->setNodeState(Node::OpenList);
+                            neighborNode->setMovementCost(currentCost);
+                            neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
+                            neighborNode->setParent(closedList.back()->getNode(id));
 
-                    if (difference > -15 && difference < 15) {
-                        if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                            if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                                openList.push_back(neighbor);
-                                neighbor->addNewPathfind(id);
-                                openList.back()->setNodeState(id, Node::OpenList);
-
-                                // NOTE(Arc) IMPORTANT The game sometimes crashes here while trying to access the node
-                                // returned by openList.back()->getNode(id). Not sure how much of it is an expected behaviour that
-                                // can be dealt with an if check, or if it's caused by a bug in an other part of the codebase.
-
-                                Node* node = openList.back()->getNode(id);
-                                assert(node != nullptr);
-
-                                openList.back()->getNode(id)->setMovementCost(currentCost);
-                                openList.back()->getNode(id)->setHeuristicCost(this->countHeuristic(openList.back()));
-                                openList.back()->getNode(id)->setParent(closedList.back()->getNode(id));
-                                openList.back()->setParent(id, closedList.back());
-                            }
+                            neighbor->setParent(id, closedList.back());
                         }
                     }
                 }

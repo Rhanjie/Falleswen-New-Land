@@ -113,6 +113,29 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
     return false;
 }
 
+std::vector<MapTile*> Map::getNeighbors(MapTile* tile) {
+    std::vector<MapTile*> neighbors;
+
+    std::vector<sf::Vector2i> neighboringPositions {
+        sf::Vector2i(position.x + 1, position.y),
+        sf::Vector2i(position.x - 1, position.y),
+        sf::Vector2i(position.x, position.y + 1),
+        sf::Vector2i(position.x, position.y - 1),
+    };
+
+    for (auto& neighboringPosition : neighboringPositions) {
+        if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
+                neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
+
+            unsigned int neighborIndex = map->getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = map->getTile(neighborIndex);
+            neighbors.push_back(neighbor);
+        }
+    }
+
+    return neighbors;
+}
+
 /**
  * Change selected map tile
  * @param const std::string newId
