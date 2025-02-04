@@ -8,15 +8,15 @@ DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
 
-void DijkstraPathfinding::initialize(Map &map, MapTile &newStart, MapTile& newTarget) {
+void DijkstraPathfinding::initialize(Map& map, MapTile& newStart, MapTile& newTarget) {
 
 }
 
-void DijkstraPathfinding::setStart(MapTile &newStart) {
+void DijkstraPathfinding::setStart(MapTile& newStart) {
 
 }
 
-void DijkstraPathfinding::setTarget(MapTile &newTarget) {
+void DijkstraPathfinding::setTarget(MapTile& newTarget) {
 
 }
 
@@ -28,7 +28,7 @@ void DijkstraPathfinding::execute() {
 
 }
 
-std::vector<MapTile *> &DijkstraPathfinding::getFoundPath() {
+std::vector<MapTile *>& DijkstraPathfinding::getFoundPath() {
     return <#initializer#>;
 }
 

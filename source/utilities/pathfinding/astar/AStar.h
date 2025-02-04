@@ -3,8 +3,33 @@
 
 #include "../IPathfinding.h"
 
-class AStar : IPathfinding {
+class AStar : public IPathfinding {
 public:
+    AStar();
+    ~AStar() override;
+
+    void initialize(Map& map, MapTile& newStart, MapTile& newTarget) override;
+    void setStart(MapTile& newStart) override;
+    void setTarget(MapTile& newTarget) override;
+    void setRange(unsigned int range) override;
+    void execute() override;
+
+    std::vector<MapTile*>& getFoundPath() override;
+
+    void clearAll() override;
+    void clearStart() override;
+    void clearTarget() override;
+
+    Status getStatus() override;
+    std::string getId() override;
+    std::string getAlgorithmName() const override;
+
+private:
+    void exploreNeighbors(int index);
+
+    int countHeuristic(MapTile* tile);
+    int countTotalCost(MapTile* tile);
+    int findLowestScoreIndex();
 };
 
 
