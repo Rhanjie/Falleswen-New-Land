@@ -13,6 +13,7 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../players/PlayerData.h"
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 

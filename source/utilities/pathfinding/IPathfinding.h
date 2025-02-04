@@ -1,8 +1,11 @@
 #ifndef FALLESWEN_IPATHFINDING_H
 #define FALLESWEN_IPATHFINDING_H
 
-#include "../../maps/tiles/MapTile.h"
+#include <string>
+#include <vector>
 
+class Map;
+class MapTile;
 class IPathfinding {
 public:
     enum Status {Working, FoundPath, NoPath};

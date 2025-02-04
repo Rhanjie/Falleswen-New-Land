@@ -2,8 +2,9 @@
 #define FALLESWEN_ASTAR_H
 
 #include "../IPathfinding.h"
-#include "../../../maps/Map.h"
 
+class Map;
+class MapTile;
 class AStar : public IPathfinding {
 public:
     ~AStar() override;

@@ -2,10 +2,11 @@
 #define FALLESWEN_DIJKSTRAPATHFINDING_H
 
 #include "../IPathfinding.h"
-#include "../../../maps/Map.h"
 #include <climits>
 #include <queue>
 
+class Map;
+class MapTile;
 class DijkstraPathfinding : public IPathfinding {
 public:
     ~DijkstraPathfinding() override;

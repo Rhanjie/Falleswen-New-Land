@@ -66,8 +66,6 @@ private:
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::vector<std::string>& ids);
 
     MapObject* GetTargetObjectPointer();
-
-    PathRequest &
 };
 
 #endif //FALLESWEN_TASKGOTO_H

@@ -1,10 +1,88 @@
 ﻿#include "PathfindingMediator.h"
 
-PathfindingMediator* PathfindingMediator::instance = nullptr;
+PathfindingMediator* PathfindingMediator::PathfindingMediator::instance = nullptr;
 
-PathfindingMediator* PathfindingMediator::getInstance() {
+PathfindingMediator* PathfindingMediator::PathfindingMediator::getInstance() {
     if (instance == nullptr)
         instance = new PathfindingMediator();
 
     return instance;
+}
+
+PathfindingMediator::PathfindingMediator()
+{
+    registerAlgorithm("Dijkstra", []() { return std::make_unique<DijkstraPathfinding>(); });
+    registerAlgorithm("A*", []() { return std::make_unique<AStar>(); });
+    //...
+}
+
+void PathfindingMediator::registerAlgorithm(const std::string& name, PathfindingFactory pathfindingFactory) {
+    algorithmFactories[name] = std::move(pathfindingFactory);
+}
+
+IPathfinding* PathfindingMediator::selectBestAlgorithm(const PathRequest& request, Map& map, std::string& outGuid) {
+    // TODO: Wymagana implementacja. Przykladowe kryteria wyboru:
+
+    if (request.unitCount > 50) {
+        //return selectAlgorithmByName("FlowField", outGuid);
+    }
+
+    sf::Vector2i size = map.getMapSize();
+    if (size.x * size.y > 1000) {
+        //return selectAlgorithmByName("HPAStar", outGuid);
+    }
+
+    return selectAlgorithmByName("A*", outGuid);
+    //return selectAlgorithmByName("Dijkstra", outGuid);
+}
+
+IPathfinding* PathfindingMediator::selectAlgorithmByName(const std::string& name, std::string& outGuid) {
+    auto it = algorithmFactories.find(name);
+    if (it == algorithmFactories.end())
+        return nullptr;
+
+    outGuid = generateGuid();
+
+    std::unique_ptr<IPathfinding> newAlgorithm = it->second();
+    activeAlgorithmInstances[outGuid] = std::move(newAlgorithm);
+
+    return activeAlgorithmInstances[outGuid].get();
+}
+
+std::string PathfindingMediator::handlePathRequest(const PathRequest& request, Map& map) {
+    IPathfinding* algorithm = nullptr;
+
+    std::string requestGUID;
+
+    if (request.forceAlgorithm && !request.algorithm.empty())
+        algorithm = selectAlgorithmByName(request.algorithm, requestGUID);
+
+    else algorithm = selectBestAlgorithm(request, map, requestGUID);
+
+    algorithm->initialize(requestGUID, map, *request.startNode, *request.endNode);
+
+    std::thread findPathThread(&IPathfinding::execute, algorithm);
+    findPathThread.detach();
+
+    return requestGUID;
+}
+
+IPathfinding::Status PathfindingMediator::getRequestStatus(const std::string& guid) {
+    return activeAlgorithmInstances[guid].get()->getStatus();
+}
+
+std::vector<MapTile*>* PathfindingMediator::getRequestResult(const std::string& guid) {
+    auto algorithmInstance = activeAlgorithmInstances[guid].get();
+    if (algorithmInstance->getStatus() != IPathfinding::FoundPath)
+        return {};
+
+    return &algorithmInstance->getFoundPath();
+}
+
+void PathfindingMediator::disposeRequest(const std::string& guid) {
+    auto algorithmInstance = activeAlgorithmInstances[guid].get();
+    if (algorithmInstance == nullptr)
+        return;
+
+    activeAlgorithmInstances.erase(guid);
 }
