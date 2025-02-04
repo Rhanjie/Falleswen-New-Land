@@ -1,11 +1,20 @@
 #include "DijkstraPathfinding.h"
+#include "../../maps/Map.h"
+#include <limits.h>
 
 DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
 
 void DijkstraPathfinding::initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) {
+    this->id = id;
+    this->map = &map;
 
+    this->setStart(newStart);
+    this->setTarget(newTarget);
+
+    start->addNewPathfind(id);
+    target->addNewPathfind(id);
 }
 
 void DijkstraPathfinding::execute() {
@@ -14,35 +23,44 @@ void DijkstraPathfinding::execute() {
         return;
     }
 
-    using Pair = std::pair<int, MapTile*>;
-    std::priority_queue<Pair, std::vector<Pair>, std::greater<Pair>> pq;
-    std::unordered_map<MapTile*, int> costMap;
-    std::unordered_map<MapTile*, MapTile*> cameFrom;
+    std::queue<Node*> priorityQueue;
+    int currentCost = 0;
 
-    pq.emplace(0, start);
-    costMap[start] = 0;
+    Node* targetNode = target->getNode(id);
+    Node* startNode = start->getNode(id);
+    startNode->setMovementCost(0);
+    startNode->setState(Node::OpenList);
 
-    while (!pq.empty()) {
-        auto [currentCost, currentTile] = pq.top();
-        pq.pop();
+    priorityQueue.emplace(0, startNode);
 
-        if (currentTile == target) {
-            reconstructPath(cameFrom);
+    while (!priorityQueue.empty()) {
+        Node* currentNode = priorityQueue.front();
+        priorityQueue.pop();
+
+        currentCost = cost;
+
+        if (currentNode == targetNode) {
+            reconstructPath();
             status = Status::FoundPath;
             return;
         }
 
+        currentNode->setState(Node::ClosedList);
+
+        unsigned int tileIndex = map->getIndexFromMapCoords(currentNode->getPosition());
+        MapTile* currentTile = map->getTile(tileIndex);
+
         for (MapTile* neighbor : map->getNeighbors(currentTile)) {
-            int newCost = currentCost + cost;
-            if (costMap.find(neighbor) == costMap.end() || newCost < costMap[neighbor]) {
-                costMap[neighbor] = newCost;
-                pq.emplace(newCost, neighbor);
-                cameFrom[neighbor] = currentTile;
+            if (currentCost < neighbor->getNode()->getMovementCost()) {
+                Node* neighborNode = neighbor->getNode(id);
+
+                neighborNode->setMovementCost(currentCost);
+                priorityQueue.emplace(neighborNode);
+                neighborNode->setParent(currentTile);
+                neighborNode->setState(Node::OpenList);
             }
         }
     }
-
-    status = Status::NoPath;
 }
 
 std::vector<MapTile *>& DijkstraPathfinding::getFoundPath() {
@@ -53,17 +71,24 @@ std::string DijkstraPathfinding::getAlgorithmName() const {
     return "Dijkstra";
 }
 
-void reconstructPath(std::unordered_map<MapTile*, MapTile*>& cameFrom) {
+void DijkstraPathfinding::reconstructPath() {
     path.clear();
     MapTile* current = target;
-    while (current != nullptr && current != start) {
+
+    while (current && current != start) {
         path.push_back(current);
-        current = cameFrom[current];
+        current->getNode()->setState(Node::GoodPath);
+        current = current->getNode()->getParent();
     }
-    if (current == start) {
-        path.push_back(start);
-        std::reverse(path.begin(), path.end());
-    } else {
+
+    if (current != start) {
         path.clear();
+        status = Status::NoPath;
+
+        return;
     }
+
+    path.push_back(start);
+    start->getNode()->setState(Node::GoodPath);
+    std::reverse(path.begin(), path.end());
 }

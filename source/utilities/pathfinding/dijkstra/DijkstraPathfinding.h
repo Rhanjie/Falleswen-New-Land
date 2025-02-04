@@ -2,6 +2,7 @@
 #define FALLESWEN_DIJKSTRAPATHFINDING_H
 
 #include "../IPathfinding.h"
+#include "../../maps/Map.h"
 
 class DijkstraPathfinding : public IPathfinding {
 public:
