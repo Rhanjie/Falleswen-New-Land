@@ -1,7 +1,12 @@
-﻿#ifndef PATHFINDINGMEDIATOR_H
-#define PATHFINDINGMEDIATOR_H
+﻿#ifndef FALLESWEN_PATHFINDINGMEDIATOR_H
+#define FALLESWEN_PATHFINDINGMEDIATOR_H
 
+#include <thread>
 #include "Node.h"
+#include "../../maps/Map.h"
+#include "IPathfinding.h"
+#include "dijkstra/DijkstraPathfinding.h"
+#include "../../utilities/utilities.h"
 
 struct PathRequest {
     MapTile* startNode;
@@ -11,44 +16,43 @@ struct PathRequest {
     std::string algorithm;
 };
 
+using PathfindingFactory = std::function<std::unique_ptr<IPathfinding>()>;
+
 class PathfindingMediator {
 public:
-    static PathfindingMediator* getInstance(const std::string& value);
+    static PathfindingMediator* getInstance();
 
     PathfindingMediator(PathfindingMediator &other) = delete;
     void operator=(const PathfindingMediator &) = delete;
 
-    std::string handlePathRequest(const PathRequest& request, const Map& map) {
-        IPathfindingAlgorithm* algorithm = nullptr;
-        std::string guid; // GUID utworzonego algorytmu
+    std::string handlePathRequest(const PathRequest& request, Map& map) {
+        IPathfinding* algorithm = nullptr;
+
+        std::string requestGUID;
 
         if (request.forceAlgorithm && !request.algorithm.empty())
-            algorithm = SelectAlgorithmByName(request.algorithm);
+            algorithm = selectAlgorithmByName(request.algorithm, requestGUID);
 
-        else algorithm = SelectBestAlgorithm(request, graph);
+        else algorithm = selectBestAlgorithm(request, map, requestGUID);
 
-        f (!algorithm)
-            return {};
+        algorithm->initialize(map, *request.startNode, *request.endNode);
 
-        algorithm->Initialize(map, request.startNode, request.endNode);
-
-        std::thread findPathThread(&PathfinderLegacy::execute, pathfinder);
+        std::thread findPathThread(&IPathfinding::execute, algorithm);
         findPathThread.detach();
 
-        return guid;
+        return requestGUID;
     }
 
-    void getRequestStatus(const std::string& guid) {
-        return activeAlgorithmInstances[outGuid].getStatus();
+    IPathfinding::Status getRequestStatus(const std::string& guid) {
+        return activeAlgorithmInstances[guid].get()->getStatus();
     }
 
-    std::vector<MapTile*>& getRequestResult(const std::string& guid) {
-        auto algorithmInstance = activeAlgorithmInstances[outGuid];
-        if (algorithmInstance.getStatus() != FoundPath)
+    std::vector<MapTile*>* getRequestResult(const std::string& guid) {
+        auto algorithmInstance = activeAlgorithmInstances[guid].get();
+        if (algorithmInstance->getStatus() != IPathfinding::FoundPath)
             return {};
 
-        return algorithmInstance.getFoundPath();
-
+        return &algorithmInstance->getFoundPath();
     }
 
 protected:
@@ -56,46 +60,45 @@ protected:
 
     PathfindingMediator()
     {
-        RegisterAlgorithm("Dijkstra", std::make_unique<DijkstraAlgorithm>());
+        registerAlgorithm("Dijkstra", []() { return std::make_unique<DijkstraPathfinding>(); });
         //...
     }
 
     // Słownik fabryk algorytmów – klucz: nazwa algorytmu
-    std::unordered_map<std::string, std::function<std::unique_ptr<IPathfindingAlgorithm>()>> algorithmFactories;
+    std::unordered_map<std::string, std::function<std::unique_ptr<IPathfinding>()>> algorithmFactories;
     // Słownik aktywnych instancji algorytmów – klucz: wygenerowany GUID
-    std::unordered_map<std::string, std::unique_ptr<IPathfindingAlgorithm>> activeAlgorithmInstances;
+    std::unordered_map<std::string, std::unique_ptr<IPathfinding>> activeAlgorithmInstances;
 
-    void registerAlgorithm(const std::string& name, std::unique_ptr<IPathfindingAlgorithm> algorithm) {
-        algorithms[name] = std::move(algorithm);
+    void registerAlgorithm(const std::string& name, PathfindingFactory pathfindingFactory) {
+        algorithmFactories[name] = std::move(pathfindingFactory);
     }
 
-    IPathfindingAlgorithm* selectBestAlgorithm(const PathRequest& request, const Map& map, std::string& outGuid) {
+    IPathfinding* selectBestAlgorithm(const PathRequest& request, Map& map, std::string& outGuid) {
         // TODO: Wymagana implementacja. Przykladowe kryteria wyboru:
 
         if (request.unitCount > 50) {
-            return selectAlgorithmByName("FlowField");
+            return selectAlgorithmByName("FlowField", outGuid);
         }
 
-        if (map.getSize().x > 1000) {
-            return selectAlgorithmByName("HPAStar");
+        if (map.getMapSize().x * map.getMapSize().y > 1000) {
+            return selectAlgorithmByName("HPAStar", outGuid);
         }
 
-        return selectAlgorithmByName("Dijkstra");
+        return selectAlgorithmByName("Dijkstra", outGuid);
     }
 
-    IPathfindingAlgorithm* selectAlgorithmByName(const std::string& name, std::string& outGuid) {
-        auto it = algorithms.find(name);
+    IPathfinding* selectAlgorithmByName(const std::string& name, std::string& outGuid) {
+        auto it = algorithmFactories.find(name);
+        if (it == algorithmFactories.end())
+            return nullptr;
 
-        if (it != algorithms.end()) {
-            std::unique_ptr<IPathfindingAlgorithm> newAlgorithm = it->second();
+        outGuid = generateGuid();
 
-            outGuid = generateGuid();
-            // Przechowujemy instancję w słowniku aktywnych algorytmów
-            activeAlgorithmInstances[outGuid] = std::move(newAlgorithm);
-            // Zwracamy wskaźnik do nowo utworzonego obiektu
-            return activeAlgorithmInstances[outGuid].get();
-        }
+        std::unique_ptr<IPathfinding> newAlgorithm = it->second();
+        activeAlgorithmInstances[outGuid] = std::move(newAlgorithm);
 
-        return nullptr;
+        return activeAlgorithmInstances[outGuid].get();
     }
 };
+
+#endif //FALLESWEN_PATHFINDINGMEDIATOR_H

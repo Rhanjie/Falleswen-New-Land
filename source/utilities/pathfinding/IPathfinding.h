@@ -7,9 +7,10 @@ class IPathfinding {
 public:
     enum Status {Working, FoundPath, NoPath};
 
+    IPathfinding() = default;
     virtual ~IPathfinding() = default;
 
-    virtual void initialize(Map &map, MapTile &newStart, const Map& newTarget) = 0;
+    virtual void initialize(Map &map, MapTile &newStart, MapTile& newTarget) = 0;
     virtual void setStart(MapTile &newStart) = 0;
     virtual void setTarget(MapTile &newTarget) = 0;
     virtual void setRange(unsigned int range) = 0;
@@ -25,6 +26,5 @@ public:
     virtual std::string getId() = 0;
     virtual std::string getAlgorithmName() const = 0;
 };
-
 
 #endif //FALLESWEN_IPATHFINDING_H

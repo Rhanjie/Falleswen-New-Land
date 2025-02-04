@@ -1,10 +1,14 @@
 #include "DijkstraPathfinding.h"
 
+DijkstraPathfinding::DijkstraPathfinding() {
+
+}
+
 DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
 
-void DijkstraPathfinding::initialize(MapTile &newStart, MapTile &newTarget) {
+void DijkstraPathfinding::initialize(Map &map, MapTile &newStart, MapTile& newTarget) {
 
 }
 

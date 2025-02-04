@@ -2,7 +2,7 @@
 
 PathfindingMediator* PathfindingMediator::instance = nullptr;
 
-static PathfindingMediator* PathfindingMediator::getInstance() {
+PathfindingMediator* PathfindingMediator::getInstance() {
     if (instance == nullptr)
         instance = new PathfindingMediator();
 
