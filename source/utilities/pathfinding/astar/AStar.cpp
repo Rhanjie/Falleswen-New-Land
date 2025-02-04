@@ -12,28 +12,6 @@ void AStar::initialize(const std::string &id, Map& map, MapTile& newStart, MapTi
     this->setTarget(newTarget);
 }
 
-void AStar::setStart(MapTile& newStart) {
-    start =& newStart;
-
-    if (start != nullptr) {
-        start->addNewPathfind(id);
-        start->setNodeState(id, Node::Start);
-    }
-}
-
-void AStar::setTarget(MapTile& newTarget) {
-    target =& newTarget;
-
-    if (target != nullptr) {
-        target->addNewPathfind(id);
-        target->setNodeState(id, Node::Target);
-    }
-}
-
-void AStar::setRange(unsigned int range) {
-    maxCost = range;
-}
-
 void AStar::execute() {
     if (start == nullptr || target == nullptr || status != IPathfinding::Working)
         return;
@@ -66,7 +44,7 @@ void AStar::execute() {
     }
 }
 
-std::vector<MapTile *>& AStar::getFoundPath() {
+std::vector<MapTile*>& AStar::getFoundPath() {
     path.clear();
 
     if (status == IPathfinding::FoundPath) {
@@ -85,30 +63,8 @@ std::vector<MapTile *>& AStar::getFoundPath() {
     return path;
 }
 
-void AStar::clearAll() {
-    this->clearStart();
-    this->clearTarget();
-
-    openList.clear();
-    closedList.clear();
-
-    status = Status::Working;
-}
-
-void AStar::clearStart() {
-    start = nullptr;
-}
-
-void AStar::clearTarget() {
-    target = nullptr;
-}
-
-IPathfinding::Status AStar::getStatus() {
-    return status;
-}
-
-std::string AStar::getId() {
-    return id;
+std::string DijkstraPathfinding::getAlgorithmName() const {
+    return "A*";
 }
 
 void AStar::exploreNeighbors(int index) {

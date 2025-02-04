@@ -9,10 +9,11 @@ public:
     ~DijkstraPathfinding() override;
 
     void initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) override;
+    void execute() override;
+
     void setStart(MapTile& newStart) override;
     void setTarget(MapTile& newTarget) override;
     void setRange(unsigned int range) override;
-    void execute() override;
 
     std::vector<MapTile*>& getFoundPath() override;
 

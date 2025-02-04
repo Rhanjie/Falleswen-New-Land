@@ -11,19 +11,20 @@ public:
     virtual ~IPathfinding() = default;
 
     virtual void initialize(Map& map, MapTile& newStart, MapTile& newTarget) = 0;
-    virtual void setStart(MapTile& newStart) = 0;
-    virtual void setTarget(MapTile& newTarget) = 0;
-    virtual void setRange(unsigned int range) = 0;
     virtual void execute() = 0;
 
+    virtual void setStart(MapTile& newStart);
+    virtual void setTarget(MapTile& newTarget);
+    virtual void setRange(unsigned int range);
+
+    virtual void clearAll();
+    virtual void clearStart();
+    virtual void clearTarget();
+
+    virtual std::string getId();
+    virtual Status getStatus();
     virtual std::vector<MapTile*>& getFoundPath() = 0;
 
-    virtual void clearAll() = 0;
-    virtual void clearStart() = 0;
-    virtual void clearTarget() = 0;
-
-    virtual Status getStatus() = 0;
-    virtual std::string getId() = 0;
     virtual std::string getAlgorithmName() const = 0;
 
 protected:

@@ -1,9 +1,5 @@
 #include "DijkstraPathfinding.h"
 
-DijkstraPathfinding::DijkstraPathfinding() {
-
-}
-
 DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
@@ -12,46 +8,16 @@ void DijkstraPathfinding::initialize(const std::string &id, Map& map, MapTile& n
 
 }
 
-void DijkstraPathfinding::setStart(MapTile& newStart) {
-
-}
-
-void DijkstraPathfinding::setTarget(MapTile& newTarget) {
-
-}
-
-void DijkstraPathfinding::setRange(unsigned int range) {
-
-}
-
 void DijkstraPathfinding::execute() {
-
+    //TODO: Not implemented yet
 }
 
 std::vector<MapTile *>& DijkstraPathfinding::getFoundPath() {
+    //TODO: Not implemented yet
+
     return <#initializer#>;
 }
 
-void DijkstraPathfinding::clearAll() {
-
-}
-
-void DijkstraPathfinding::clearStart() {
-
-}
-
-void DijkstraPathfinding::clearTarget() {
-
-}
-
-IPathfinding::Status DijkstraPathfinding::getStatus() {
-    return IPathfinding::FoundPath;
-}
-
-std::string DijkstraPathfinding::getId() {
-    return std::string();
-}
-
 std::string DijkstraPathfinding::getAlgorithmName() const {
-    return std::string();
+    return "Dijkstra";
 }
