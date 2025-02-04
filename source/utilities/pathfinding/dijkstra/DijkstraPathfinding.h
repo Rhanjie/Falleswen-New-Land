@@ -8,7 +8,7 @@ public:
     DijkstraPathfinding();
     ~DijkstraPathfinding() override;
 
-    void initialize(Map& map, MapTile& newStart, MapTile& newTarget) override;
+    void initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) override;
     void setStart(MapTile& newStart) override;
     void setTarget(MapTile& newTarget) override;
     void setRange(unsigned int range) override;

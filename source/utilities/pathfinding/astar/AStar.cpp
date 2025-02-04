@@ -4,8 +4,12 @@ AStar::~AStar() {
 
 }
 
-void AStar::initialize(MapTile& newStart, MapTile& newTarget) {
-
+void AStar::initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) {
+    this->id = id;
+    this->map = &map;
+    
+    this->setStart(newStart);
+    this->setTarget(newTarget);
 }
 
 void AStar::setStart(MapTile& newStart) {
@@ -34,7 +38,7 @@ void AStar::execute() {
     if (start == nullptr || target == nullptr || status != IPathfinding::Working)
         return;
 
-    if (openList.empty()& & closedList.empty()) {
+    if (openList.empty() && closedList.empty()) {
         openList.emplace_back(start);
     }
 
@@ -126,8 +130,8 @@ void AStar::exploreNeighbors(int index) {
     int i = 0;
     int currentCost = 0;
     for (auto& neighboringPosition : neighboringPositions) {
-        if (neighboringPosition.x >= 0& & neighboringPosition.x < map->getMapSize().x& &
-                neighboringPosition.y >= 0& & neighboringPosition.y < map->getMapSize().y) {
+        if (neighboringPosition.x >= 0 && neighboringPosition.x < map->getMapSize().x &&
+                neighboringPosition.y >= 0 && neighboringPosition.y < map->getMapSize().y) {
 
             unsigned int neighborIndex = map->getIndexFromMapCoords(neighboringPosition);
             MapTile *neighbor = map->getTile(neighborIndex);
@@ -148,7 +152,7 @@ void AStar::exploreNeighbors(int index) {
                 if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
                     float difference = tile->getHeight() - neighbor->getHeight();
 
-                    if (difference > -15& & difference < 15) {
+                    if (difference > -15 && difference < 15) {
                         if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
                             if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
                                 openList.push_back(neighbor);

@@ -8,7 +8,7 @@ DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
 
-void DijkstraPathfinding::initialize(Map& map, MapTile& newStart, MapTile& newTarget) {
+void DijkstraPathfinding::initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) {
 
 }
 
