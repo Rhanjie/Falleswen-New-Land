@@ -10,7 +10,7 @@ public:
     IPathfinding() = default;
     virtual ~IPathfinding() = default;
 
-    virtual void initialize(Map& map, MapTile& newStart, MapTile& newTarget) = 0;
+    virtual void initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) = 0;
     virtual void execute() = 0;
 
     virtual void setStart(MapTile& newStart);
