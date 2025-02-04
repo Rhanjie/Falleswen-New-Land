@@ -1,6 +1,7 @@
 #include "TaskGoTo.h"
 #include "../Human.h"
 #include "../../../../utilities/Camera.h"
+#include "../../../../utilities/pathfinding/PathfindingMediator.h"
 
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
@@ -117,19 +118,19 @@ void TaskGoTo::setRange(unsigned int range) {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (requestGUID == "" || status != UNFINISHED) {
+    if (requestGUID.empty() || status != UNFINISHED) {
         return;
     }
 
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    var status = mediator.getRequestStatus(requestGUID);
+    auto requestStatus = mediator->getRequestStatus(requestGUID);
 
-    if (status == PathfinderLegacy::FoundPath || found) {
+    if (requestStatus == IPathfinding::FoundPath || found) {
         if (!found) {
             found = true;
 
             executor->setAnimation(animationId);
-            path = mediator->getRequestResult(requestGUID);
+            path = *mediator->getRequestResult(requestGUID);
 
             if (!path.empty()) {
                 currentTile = path.back();
@@ -217,7 +218,7 @@ void TaskGoTo::executeTask() {
         }
     }
 
-    else if (status == PathfinderLegacy::NoPath)
+    else if (requestStatus == IPathfinding::NoPath)
         status = BROKEN;
 }
 
@@ -297,25 +298,30 @@ MapObject* TaskGoTo::GetTargetObjectPointer()
     return result;
 }
 
+PathRequest TaskGoTo::generatePathRequest(int start, int target, int unitCount, bool forceAlgorithm, const std::string& algorithmName) {
+    Map *map = executor->getMapHandle();
+
+    PathRequest pathRequest;
+    pathRequest.startNode = map->getTile(start);
+    pathRequest.endNode   = map->getTile(target);
+    pathRequest.unitCount = 1;
+    pathRequest.forceAlgorithm = false;
+    pathRequest.algorithm = algorithmName;
+
+    return pathRequest;
+}
+
 void TaskGoTo::findNewPath(int start, int target) {
     MapTile* tile = nullptr;
 
     Map *map = executor->getMapHandle();
 
-    //TODO: Use pathfinding mediator
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    PathRequest pathRequest = generatePathRequest(start, target, 1, false, "");
+    //PathRequest& pathRequest = generatePathRequest(start, target, 100, true, "Dijkstra");
 
-    PathRequest pathRequest;
-
-    pathRequest.startNode = map->getTile(start);
-    pathRequest.endNode   = map->getTile(target);
-
-    pathRequest.unitCount = 1;
-    pathRequest.forceAlgorithm = false;
-    //pathRequest.algorithm = "Dijkstra";
-
-    requestGUID = mediator.handlePathRequest(pathRequest, map);
-    pathfinder->setRange(10000);
+    requestGUID = mediator->handlePathRequest(pathRequest, *map);
+    //pathfinder->setRange(10000);
 
     tile = map->getTile(start);
     previousObject = tile->getObjectOnTile();

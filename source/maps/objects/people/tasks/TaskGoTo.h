@@ -4,6 +4,7 @@
 #include "Task.h"
 //#include "../../utilities/Camera.h"
 #include "../../../../utilities/pathfinding/PathfinderLegacy.h"
+#include "../../../../utilities/pathfinding/PathfindingMediator.h"
 #include <thread>
 
 class Human;
@@ -57,6 +58,7 @@ private:
     void eliminateSpeedInccuracy(sf::Vector2f position);
 
     unsigned int findClosestObject(const std::vector<std::string>& ids, int steps);
+    PathRequest generatePathRequest(int start, int target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
     void findNewPath(int start, int target);
 
     void updateDirection();
@@ -64,6 +66,8 @@ private:
     MapTile *checkObject(sf::Vector2i tiledPosition, const std::vector<std::string>& ids);
 
     MapObject* GetTargetObjectPointer();
+
+    PathRequest &
 };
 
 #endif //FALLESWEN_TASKGOTO_H

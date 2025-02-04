@@ -22,8 +22,8 @@ class PathfindingMediator {
 public:
     static PathfindingMediator* getInstance();
 
-    PathfindingMediator(PathfindingMediator &other) = delete;
-    void operator=(const PathfindingMediator &) = delete;
+    PathfindingMediator(PathfindingMediator& other) = delete;
+    void operator=(const PathfindingMediator&) = delete;
 
     std::string handlePathRequest(const PathRequest& request, Map& map) {
         IPathfinding* algorithm = nullptr;
@@ -53,6 +53,14 @@ public:
             return {};
 
         return &algorithmInstance->getFoundPath();
+    }
+
+    void disposeRequest(const std::string& guid) {
+        auto algorithmInstance = activeAlgorithmInstances[guid].get();
+        if (algorithmInstance == nullptr)
+            return;
+
+        activeAlgorithmInstances.erase(guid);
     }
 
 protected:
