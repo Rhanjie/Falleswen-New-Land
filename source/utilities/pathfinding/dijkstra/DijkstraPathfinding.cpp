@@ -1,6 +1,4 @@
 #include "DijkstraPathfinding.h"
-#include "../../maps/Map.h"
-#include <limits.h>
 
 DijkstraPathfinding::~DijkstraPathfinding() {
 
@@ -12,9 +10,6 @@ void DijkstraPathfinding::initialize(const std::string &id, Map& map, MapTile& n
 
     this->setStart(newStart);
     this->setTarget(newTarget);
-
-    start->addNewPathfind(id);
-    target->addNewPathfind(id);
 }
 
 void DijkstraPathfinding::execute() {

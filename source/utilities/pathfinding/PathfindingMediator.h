@@ -35,7 +35,7 @@ public:
 
         else algorithm = selectBestAlgorithm(request, map, requestGUID);
 
-        algorithm->initialize(map, *request.startNode, *request.endNode);
+        algorithm->initialize(requestGUID, map, *request.startNode, *request.endNode);
 
         std::thread findPathThread(&IPathfinding::execute, algorithm);
         findPathThread.detach();

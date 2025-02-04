@@ -4,8 +4,7 @@ void IPathfinding::setStart(MapTile& newStart) {
     start = &newStart;
 
     if (start != nullptr) {
-        start->addNewPathfind(id);
-        start->setNodeState(id, Node::Start);
+        start->getNode(id)->setState(Node::Start);
     }
 }
 
@@ -13,8 +12,7 @@ void IPathfinding::setTarget(MapTile& newTarget) {
     target = &newTarget;
 
     if (target != nullptr) {
-        target->addNewPathfind(id);
-        target->setNodeState(id, Node::Target);
+        target->getNode(id)->setState(Node::Target);
     }
 }
 
@@ -40,10 +38,10 @@ void IPathfinding::clearTarget() {
     target = nullptr;
 }
 
-std::string AStar::getId() {
+std::string IPathfinding::getId() {
     return id;
 }
 
-IPathfinding::Status AStar::getStatus() {
+IPathfinding::Status IPathfinding::getStatus() {
     return status;
 }

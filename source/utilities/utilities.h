@@ -2,6 +2,7 @@
 #include <inttypes.h>
 #include <SFML/Graphics.hpp>
 #include <math.h>
+#include <random>
 
 static int32_t RoundToI32(float value);
 static float Dot(sf::Vector2f A, sf::Vector2f B);

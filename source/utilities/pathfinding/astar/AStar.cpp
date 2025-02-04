@@ -63,7 +63,7 @@ std::vector<MapTile*>& AStar::getFoundPath() {
     return path;
 }
 
-std::string DijkstraPathfinding::getAlgorithmName() const {
+std::string AStar::getAlgorithmName() const {
     return "A*";
 }
 
@@ -72,49 +72,36 @@ void AStar::exploreNeighbors(int index) {
     openList.erase(openList.begin() + index);
     closedList.emplace_back(tile);
 
-    tile->addNewPathfind(id);
-    tile->setNodeState(id, Node::ClosedList);
-
-    sf::Vector2i position = map->getMapCoordsFromIndex(tile->getIndex());
-    std::vector<sf::Vector2i> neighboringPositions {
-            sf::Vector2i(position.x + 1, position.y),
-            sf::Vector2i(position.x - 1, position.y),
-            sf::Vector2i(position.x, position.y + 1),
-            sf::Vector2i(position.x, position.y - 1),
-    };
+    tile->getNode(id)->setState(Node::ClosedList);
 
     int i = 0;
     int currentCost = 0;
-    for (MapTile* neighbor : map->getNeighbors(currentTile)) {
+    for (MapTile* neighbor : map->getNeighbors(tile)) {
         currentCost = cost;
-        if (i >= 4) {
-            currentCost = diagonalCost;
 
-            //TODO: check if obstacle has no side gaps (like walls)
-        }
+        if (neighbor == nullptr)
+            continue;
 
-        if (neighbor != nullptr) {
-            bool isTheSameObstacle = (
-                neighbor->getObjectOnTile() == start->getObjectOnTile() ||
-                neighbor->getObjectOnTile() == target->getObjectOnTile()
-            );
+        bool isTheSameObstacle = (
+            neighbor->getObjectOnTile() == start->getObjectOnTile() ||
+            neighbor->getObjectOnTile() == target->getObjectOnTile()
+        );
 
-            if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
-                float difference = tile->getHeight() - neighbor->getHeight();
+        if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
+            float difference = tile->getHeight() - neighbor->getHeight();
 
-                if (difference > -15 && difference < 15) {
-                    if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                        if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                            openList.push_back(neighbor);
+            if (difference > -15 && difference < 15) {
+                if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                    if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                        openList.push_back(neighbor);
 
-                            Node* neighborNode = neighbor->getNode(id);
-                            neighborNode->setNodeState(Node::OpenList);
-                            neighborNode->setMovementCost(currentCost);
-                            neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
-                            neighborNode->setParent(closedList.back()->getNode(id));
+                        Node* neighborNode = neighbor->getNode(id);
+                        neighborNode->setState(Node::OpenList);
+                        neighborNode->setMovementCost(currentCost);
+                        neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
+                        neighborNode->setParent(closedList.back()->getNode(id));
 
-                            neighbor->setParent(id, closedList.back());
-                        }
+                        neighbor->setParent(id, closedList.back());
                     }
                 }
             }
@@ -123,7 +110,10 @@ void AStar::exploreNeighbors(int index) {
 }
 
 int AStar::countTotalCost(MapTile* tile) {
-    sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
+    sf::Vector2i targetMapPosition = Camera::getMapPosition(target->getCenterPosition());
+    sf::Vector2i tileMapPosition = Camera::getMapPosition(tile->getCenterPosition());
+    sf::Vector2i difference = targetMapPosition - tileMapPosition;
+
     difference.x = abs(difference.x) * cost;
     difference.y = abs(difference.y) * cost;
 
@@ -132,7 +122,6 @@ int AStar::countTotalCost(MapTile* tile) {
     Node* node = tile->getNode(id);
     if (node == nullptr) {
         Logger::debug("The node is not found");
-
         this->status = Status::NoPath;
 
         return heuristic;
