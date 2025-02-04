@@ -49,11 +49,8 @@ void TaskGoTo::start() {
         return;
     }
 
-    if (pathfinder == nullptr) {
+    if (requestGUID == "") {
         this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
-
-        std::thread findPathThread(&PathfinderLegacy::execute, pathfinder);
-        findPathThread.detach();
 
         executor->setAnimation("idle");
     }
@@ -120,16 +117,19 @@ void TaskGoTo::setRange(unsigned int range) {
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (pathfinder == nullptr || status != UNFINISHED) {
+    if (requestGUID == "" || status != UNFINISHED) {
         return;
     }
 
-    if (pathfinder->getStatus() == PathfinderLegacy::FoundPath || found) {
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    var status = mediator.getRequestStatus(requestGUID);
+
+    if (status == PathfinderLegacy::FoundPath || found) {
         if (!found) {
             found = true;
 
             executor->setAnimation(animationId);
-            path = pathfinder->getFoundPath();
+            path = mediator->getRequestResult(requestGUID);
 
             if (!path.empty()) {
                 currentTile = path.back();
@@ -211,18 +211,14 @@ void TaskGoTo::executeTask() {
                 if (objectOnTile != nullptr && objectOnTile != previousObject
                     && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
                     this->findNewPath(executor->getTileIndex(), index);
-
-                    std::thread findPathThread(&PathfinderLegacy::execute, pathfinder);
-                    findPathThread.detach();
+                    //TODO: Update request or remove the old one
                 }
             }
         }
     }
 
-    else if (pathfinder->getStatus() == PathfinderLegacy::NoPath)
+    else if (status == PathfinderLegacy::NoPath)
         status = BROKEN;
-
-    //else pathfinder->update();
 }
 
 void TaskGoTo::moveToPosition(sf::Vector2f newPosition) {
@@ -305,18 +301,24 @@ void TaskGoTo::findNewPath(int start, int target) {
     MapTile* tile = nullptr;
 
     Map *map = executor->getMapHandle();
-    std::string uniqueId = executor->getName() + std::to_string(start) +
-                           std::to_string(randInt(1000)) + std::to_string(target);
 
-    pathfinder = new PathfinderLegacy(uniqueId, *map);
+    //TODO: Use pathfinding mediator
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+
+    PathRequest pathRequest;
+
+    pathRequest.startNode = map->getTile(start);
+    pathRequest.endNode   = map->getTile(target);
+
+    pathRequest.unitCount = 1;
+    pathRequest.forceAlgorithm = false;
+    //pathRequest.algorithm = "Dijkstra";
+
+    requestGUID = mediator.handlePathRequest(pathRequest, map);
+    pathfinder->setRange(10000);
 
     tile = map->getTile(start);
-    pathfinder->setStart(*tile);
     previousObject = tile->getObjectOnTile();
-
-    tile = map->getTile(target);
-    pathfinder->setTarget(*tile);
-    pathfinder->setRange(10000);
 
     MapObject* targetObject = GetTargetObjectPointer();
     if (targetObject == nullptr)
@@ -391,7 +393,7 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::vector<std
 void TaskGoTo::reset() {
     path.clear();
 
-    pathfinder = nullptr;
+    requestGUID = "";
     currentTile = nullptr;
 
     executorSpeed = 0.0f;
@@ -404,7 +406,7 @@ void TaskGoTo::reset() {
 void TaskGoTo::forceFinish() {
     path.clear();
 
-    pathfinder = nullptr;
+    requestGUID = "";
     currentTile = nullptr;
 
     executorSpeed = 0.0f;

@@ -9,7 +9,7 @@ public:
 
     virtual ~IPathfinding() = default;
 
-    virtual void Initialize(MapTile &newStart, MapTile &newTarget) = 0;
+    virtual void initialize(Map &map, MapTile &newStart, const Map& newTarget) = 0;
     virtual void setStart(MapTile &newStart) = 0;
     virtual void setTarget(MapTile &newTarget) = 0;
     virtual void setRange(unsigned int range) = 0;

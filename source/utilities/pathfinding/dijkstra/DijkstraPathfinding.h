@@ -6,7 +6,7 @@
 class DijkstraPathfinding : IPathfinding {
     ~DijkstraPathfinding() override;
 
-    void Initialize(MapTile &newStart, MapTile &newTarget) override;
+    void initialize(MapTile &newStart, MapTile &newTarget) override;
     void setStart(MapTile &newStart) override;
     void setTarget(MapTile &newTarget) override;
     void setRange(unsigned int range) override;

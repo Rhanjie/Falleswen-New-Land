@@ -74,3 +74,17 @@ static void RenderSprite(sf::RenderTarget& target, const sf::Texture& texture, s
     sprite.setTexture(texture);
     target.draw(sprite);
 }
+
+static std::string generateGuid() {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dis(0, 15);
+    std::stringstream ss;
+    ss << std::hex;
+
+    for (int i = 0; i < 32; ++i) {
+        ss << dis(gen);
+    }
+
+    return ss.str();
+}

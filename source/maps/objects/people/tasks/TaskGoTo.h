@@ -38,7 +38,7 @@ private:
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
-    PathfinderLegacy *pathfinder = nullptr;
+    std::string requestGUID;
     MapTile *currentTile = nullptr;
 
     MapObject *previousObject = nullptr;

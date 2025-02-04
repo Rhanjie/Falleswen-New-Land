@@ -4,7 +4,7 @@ DijkstraPathfinding::~DijkstraPathfinding() {
 
 }
 
-void DijkstraPathfinding::Initialize(MapTile &newStart, MapTile &newTarget) {
+void DijkstraPathfinding::initialize(MapTile &newStart, MapTile &newTarget) {
 
 }
 
