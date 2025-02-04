@@ -58,8 +58,6 @@ public:
 
     void setDefaultColor();
 
-    void addNewPathfind(const std::string &id);
-    void setNodeState(const std::string &id, Node::State newState);
     void setState(State newState);
     State getState();
     Node* getNode(const std::string &id);
@@ -100,6 +98,7 @@ protected:
 
     SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
+    void createNode(const std::string &id);
 };
 
 #endif //FALLESWEN_MAPTILE_H

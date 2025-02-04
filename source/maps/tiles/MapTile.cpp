@@ -256,28 +256,20 @@ Animation *MapTile::getAnimation() {
     return animation;
 }
 
-void MapTile::addNewPathfind(const std::string &id) {
+Node* MapTile::createNode(const std::string &id) {
     if (nodes.find(id) == nodes.end()) {
         nodes.insert(std::make_pair(id, Node(this->getPosition())));
-
-        this->setState(state);
     }
+
+    return nodes.find(id);
 }
 
 Node* MapTile::getNode(const std::string &id) {
     auto foundNode = nodes.find(id);
-
     if (foundNode != nodes.end())
         return &foundNode->second;
 
-    else return nullptr;
-}
-
-void MapTile::setNodeState(const std::string &id, Node::State newState) {
-    auto foundNode = nodes.find(id);
-
-    if (foundNode != nodes.end())
-        foundNode->second.setState(newState);
+    else return createNode(id);
 }
 
 void MapTile::setState(MapTile::State newState) {
