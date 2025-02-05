@@ -117,10 +117,7 @@ void Map::RenderTile(sf::RenderTarget &target, MapTile* tile, std::vector<Human*
     MapObject* object = tile->getObjectOnTile();
     bool isNotObscuredByFogOfWar = fadeFactor < 1.0f;
 
-    if (object == nullptr)
-        return;
-
-    if (object->getLowestTile() == tile && isNotObscuredByFogOfWar) {
+    if (object != nullptr && object->getLowestTile() == tile && isNotObscuredByFogOfWar) {
         // Render MapObject
 
         humans_above_the_building.clear();

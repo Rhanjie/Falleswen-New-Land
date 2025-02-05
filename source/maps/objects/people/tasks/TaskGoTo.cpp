@@ -50,7 +50,7 @@ void TaskGoTo::start() {
         return;
     }
 
-    if (requestGUID == "") {
+    if (requestGUID.empty()) {
         this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
 
         executor->setAnimation("idle");
@@ -321,7 +321,6 @@ void TaskGoTo::findNewPath(int start, int target) {
     //PathRequest& pathRequest = generatePathRequest(start, target, 100, true, "Dijkstra");
 
     requestGUID = mediator->handlePathRequest(pathRequest, *map);
-    //pathfinder->setRange(10000);
 
     tile = map->getTile(start);
     previousObject = tile->getObjectOnTile();
