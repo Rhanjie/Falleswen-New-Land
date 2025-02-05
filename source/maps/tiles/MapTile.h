@@ -62,9 +62,6 @@ public:
     State getState();
     Node* getNode(const std::string &id);
 
-    void setParent(const std::string &id, MapTile* newParent);
-    MapTile* getParent(const std::string &id);
-
     std::vector<Human*>& getHumans();
 
     void Write(ByteStream* stream) const;
@@ -76,7 +73,6 @@ public:
     int32_t CanBuild();
 protected:
     std::map<std::string, Node>nodes;
-    std::map<std::string, MapTile*>parents;
 
     //MapObject* object = nullptr;
     std::string ObjectStr;
@@ -98,7 +94,7 @@ protected:
 
     SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
-    void createNode(const std::string &id);
+    Node* createNode(const std::string &id);
 };
 
 #endif //FALLESWEN_MAPTILE_H

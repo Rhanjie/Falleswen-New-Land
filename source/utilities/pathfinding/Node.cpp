@@ -1,22 +1,19 @@
 #include "Node.h"
+#include "../../maps/tiles/MapTile.h"
 
-Node::Node(sf::Vector2f position) {
-    this->position = position;
+Node::Node(MapTile* tileHandler) {
+    this->tileHandler = tileHandler;
 }
 
-void Node::handleEvent(sf::Event &event) {
-    //TODO: Implement
-}
-
-void Node::update(sf::RenderWindow &window) {
-    //TODO: Implement
+MapTile* Node::getTile() const {
+    return tileHandler;
 }
 
 void Node::setParent(Node* newParent) {
     parent = newParent;
 }
 
-Node* Node::getParent() {
+Node* Node::getParent() const {
     return parent;
 }
 
@@ -32,7 +29,7 @@ void Node::setMovementCost(int newCost) {
     movementCost = newCost;
 }
 
-int Node::getMovementCost() {
+int Node::getMovementCost() const {
     return movementCost;
 }
 
@@ -40,13 +37,13 @@ void Node::setHeuristicCost(int newCost) {
     heuristicCost = newCost;
 }
 
-int Node::getHeuristicCost() {
+int Node::getHeuristicCost() const {
     return heuristicCost;
 }
 
-sf::Vector2f Node::getPosition() {
-    return position;
-}
+//sf::Vector2f Node::getPosition() const {
+//    return position;
+//}
 
 void Node::resetCosts() {
     movementCost = 0;

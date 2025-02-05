@@ -1,7 +1,10 @@
-#pragma once
-#include <inttypes.h>
+#ifndef FALLESWEN_UTILITIES_H
+#define FALLESWEN_UTILITIES_H
+
 #include <SFML/Graphics.hpp>
-#include <math.h>
+#include <cinttypes>
+#include <cmath>
+#include <sstream>
 #include <random>
 
 static int32_t RoundToI32(float value);
@@ -89,3 +92,5 @@ static std::string generateGuid() {
 
     return ss.str();
 }
+
+#endif //FALLESWEN_UTILITIES_H

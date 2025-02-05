@@ -56,7 +56,7 @@ std::vector<MapTile*>& AStar::getFoundPath() {
             path.emplace_back(tile);
 
             //tile->setColorLua(255, 0, 0);
-            tile = tile->getParent(id);
+            tile = tile->getNode(id)->getParent()->getTile();
         }
 
         this->clearAll();
@@ -102,8 +102,6 @@ void AStar::exploreNeighbors(int index) {
                         neighborNode->setMovementCost(currentCost);
                         neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
                         neighborNode->setParent(closedList.back()->getNode(id));
-
-                        neighbor->setParent(id, closedList.back());
                     }
                 }
             }

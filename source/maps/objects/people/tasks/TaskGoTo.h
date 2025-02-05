@@ -2,9 +2,8 @@
 #define FALLESWEN_TASKGOTO_H
 
 #include "Task.h"
-//#include "../../utilities/Camera.h"
-#include "../../../../utilities/pathfinding/PathfinderLegacy.h"
 #include "../../../../utilities/pathfinding/PathfindingMediator.h"
+#include "../../MapObject.h"
 #include <thread>
 
 class Human;

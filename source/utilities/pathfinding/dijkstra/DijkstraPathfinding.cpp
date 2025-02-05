@@ -28,7 +28,7 @@ void DijkstraPathfinding::execute() {
     startNode->setMovementCost(0);
     startNode->setState(Node::OpenList);
 
-    priorityQueue.emplace(0, startNode);
+    priorityQueue.emplace(startNode);
 
     while (!priorityQueue.empty()) {
         Node* currentNode = priorityQueue.front();
@@ -44,16 +44,14 @@ void DijkstraPathfinding::execute() {
 
         currentNode->setState(Node::ClosedList);
 
-        unsigned int tileIndex = map->getIndexFromMapCoords(currentNode->getPosition());
-        MapTile* currentTile = map->getTile(tileIndex);
-
+        MapTile* currentTile = currentNode->getTile();
         for (MapTile* neighbor : map->getNeighbors(currentTile)) {
-            if (currentCost < neighbor->getNode()->getMovementCost()) {
+            if (currentCost < neighbor->getNode(id)->getMovementCost()) {
                 Node* neighborNode = neighbor->getNode(id);
 
                 neighborNode->setMovementCost(currentCost);
                 priorityQueue.emplace(neighborNode);
-                neighborNode->setParent(currentTile);
+                neighborNode->setParent(currentNode);
                 neighborNode->setState(Node::OpenList);
             }
         }
@@ -70,12 +68,14 @@ std::string DijkstraPathfinding::getAlgorithmName() const {
 
 void DijkstraPathfinding::reconstructPath() {
     path.clear();
-    MapTile* current = target;
 
-    while (current && current != start) {
+    MapTile* current = target;
+    while (current != start) {
         path.push_back(current);
-        current->getNode()->setState(Node::GoodPath);
-        current = current->getNode()->getParent();
+
+        Node* currentNode = current->getNode(id);
+        currentNode->setState(Node::GoodPath);
+        current = currentNode->getParent()->getTile();
     }
 
     if (current != start) {
@@ -86,6 +86,6 @@ void DijkstraPathfinding::reconstructPath() {
     }
 
     path.push_back(start);
-    start->getNode()->setState(Node::GoodPath);
+    start->getNode(id)->setState(Node::GoodPath);
     std::reverse(path.begin(), path.end());
 }

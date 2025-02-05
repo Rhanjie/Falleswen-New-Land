@@ -1,4 +1,5 @@
 ﻿#include "PathfindingMediator.h"
+#include "../../maps/Map.h"
 
 PathfindingMediator* PathfindingMediator::PathfindingMediator::instance = nullptr;
 

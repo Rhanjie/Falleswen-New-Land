@@ -258,10 +258,10 @@ Animation *MapTile::getAnimation() {
 
 Node* MapTile::createNode(const std::string &id) {
     if (nodes.find(id) == nodes.end()) {
-        nodes.insert(std::make_pair(id, Node(this->getPosition())));
+        nodes.insert(std::make_pair(id, Node(this)));
     }
 
-    return nodes.find(id);
+    return &nodes.find(id)->second;
 }
 
 Node* MapTile::getNode(const std::string &id) {
@@ -278,17 +278,6 @@ void MapTile::setState(MapTile::State newState) {
 
 MapTile::State MapTile::getState() {
     return (this->getObjectOnTile() != nullptr && this->getObjectOnTile()->getMovingBlock()) ? State::Collision : state;
-}
-
-void MapTile::setParent(const std::string &id, MapTile *newParent) {
-    parents[id] = newParent;
-}
-
-MapTile* MapTile::getParent(const std::string &id) {
-    if (nodes.find(id) != nodes.end())
-        return parents[id];
-
-    else return nullptr;
 }
 
 void MapTile::setDefaultColor() {
