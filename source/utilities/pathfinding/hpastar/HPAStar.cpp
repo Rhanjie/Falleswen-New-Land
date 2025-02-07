@@ -14,111 +14,48 @@ void HPAStar::initialize(const std::string &id, Map& map, MapTile& newStart, Map
     this->setStart(newStart);
     this->setTarget(newTarget);
 
-    buildClusters(10);
-    computeClusterEntrances();
+    generateClusters();
+    buildAbstractGraph(); // Budowanie grafu abstrakcyjnego na podstawie klastrów
 }
 
+// --------------------------------------------------------------------------
+// Metoda execute – główna metoda wykonania algorytmu HPA*.
+// 1. Znajdujemy klaster, do którego należy punkt startowy oraz cel.
+// 2. Obliczamy abstrakcyjną ścieżkę między tymi klastrami.
+// 3. Uszczegóławiamy (refine) abstrakcyjną ścieżkę, wykorzystując A* dla poszczególnych segmentów.
+// --------------------------------------------------------------------------
 void HPAStar::execute() {
     if (!map || !start || !target) {
         status = Status::NoPath;
         return;
     }
 
-    int startClusterId = getClusterIdForTile(start);
-    int targetClusterId = getClusterIdForTile(target);
+    // Znajdź klaster, w którym znajduje się punkt startowy
+    Cluster* startCluster = getClusterContainingTile(*start);
+    // Znajdź klaster, w którym znajduje się punkt docelowy
+    Cluster* targetCluster = getClusterContainingTile(*target);
 
-    if (startClusterId == targetClusterId) {
-        path = executeAStarInCluster(start, target);
+    // Jeśli nie udało się odnaleźć klastra dla któregokolwiek z punktów, nie można wyznaczyć ścieżki
+    if (!startCluster || !targetCluster) {
+        status = NoPath;
         return;
     }
 
-    Cluster& startCluster = clusters[startClusterId];
-    Cluster& targetCluster = clusters[targetClusterId];
-
-    buildAbstractGraph();
-
-    // 2. Dla klastra startowego – zbieramy węzły abstrakcyjne (wejścia) oraz ścieżki lokalne od startu do wejścia
-    std::vector<AbstractNode*> startAbstractNodes;
-    std::vector<float> startAbstractCosts;
-    std::vector<std::vector<MapTile*>> startLocalPaths;
-    for (AbstractNode* node : abstractNodes) {
-        if (node->clusterIds.count(startClusterId) > 0) {
-            std::vector<MapTile*> localPath = executeAStarInCluster(start, node->tile);
-            if (!localPath.empty()) {
-                startAbstractNodes.push_back(node);
-                startAbstractCosts.push_back(computePathCost(localPath));
-                startLocalPaths.push_back(localPath);
-            }
-        }
-    }
-
-    // 3. Dla klastra docelowego – zbieramy węzły abstrakcyjne oraz ścieżki lokalne od wejścia do celu
-    std::vector<AbstractNode*> targetAbstractNodes;
-    std::vector<std::vector<MapTile*>> targetLocalPaths;
-    for (AbstractNode* node : abstractNodes) {
-        if (node->clusterIds.count(targetClusterId) > 0) {
-            std::vector<MapTile*> localPath = executeAStarInCluster(node->tile, target);
-            if (!localPath.empty()) {
-                targetAbstractNodes.push_back(node);
-                targetLocalPaths.push_back(localPath);
-            }
-        }
-    }
-
-    // Jeśli nie znaleziono żadnych wejść – nie da się wyznaczyć ścieżki
-    if (startAbstractNodes.empty() || targetAbstractNodes.empty()) {
-        status = Status::NoPath;
-        return;
-    }
-
-    // 4. Wyszukiwanie A* w grafie abstrakcyjnym – łączymy wejścia startowe z docelowymi
-    std::vector<AbstractNode*> abstractPath = abstractAStar(startAbstractNodes, startAbstractCosts, targetAbstractNodes);
+    // Obliczamy abstrakcyjną ścieżkę między klastrem startowym a docelowym.
+    std::vector<AbstractNode> abstractPath = computeAbstractPath(startCluster, targetCluster);
     if (abstractPath.empty()) {
-        status = Status::NoPath;
+        status = NoPath;
         return;
     }
 
-    // 5. Rekonstrukcja pełnej ścieżki:
-    //    a) Ścieżka lokalna od punktu startowego do pierwszego węzła grafu abstrakcyjnego
-    std::vector<MapTile*> fullPath;
-    for (size_t i = 0; i < startAbstractNodes.size(); ++i) {
-        if (startAbstractNodes[i] == abstractPath.front()) {
-            fullPath.insert(fullPath.end(), startLocalPaths[i].begin(), startLocalPaths[i].end());
-            break;
-        }
-    }
-    //    b) Kolejne węzły – ponieważ węzły grafu abstrakcyjnego sąsiadują (mają bezpośrednie połączenie), wystarczy dodać ich kafelki
-    for (size_t i = 1; i < abstractPath.size(); ++i) {
-        // Unikamy duplikacji – jeśli ostatni kafelek pełnej ścieżki jest równy kafelkowi bieżącego węzła, pomijamy go
-        if (fullPath.empty() || fullPath.back() != abstractPath[i]->tile)
-            fullPath.push_back(abstractPath[i]->tile);
-    }
-    //    c) Ścieżka lokalna od ostatniego węzła do punktu docelowego
-    for (size_t i = 0; i < targetAbstractNodes.size(); ++i) {
-        if (targetAbstractNodes[i] == abstractPath.back()) {
-            std::vector<MapTile*>& localPath = targetLocalPaths[i];
-            // Pomijamy pierwszy element, jeśli jest taki sam jak ostatni węzeł z grafu
-            if (!localPath.empty() && localPath.front() == abstractPath.back()->tile)
-                fullPath.insert(fullPath.end(), localPath.begin() + 1, localPath.end());
-            else
-                fullPath.insert(fullPath.end(), localPath.begin(), localPath.end());
-            break;
-        }
+    // Uszczegóławiamy abstrakcyjną ścieżkę do ścieżki szczegółowej.
+    if (!refinePath(abstractPath)) {
+        status = NoPath;
+        return;
     }
 
-    path = fullPath;
-}
-
-std::vector<MapTile*>& HPAStar::executeAStarInCluster(MapTile* localStart, MapTile* localTarget) {
-    PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    PathRequest pathRequest = generatePathRequest(localStart, localTarget, 1, true, "A*");
-
-    requestGUID = mediator->handlePathRequest(pathRequest, *map, true);
-
-    if (pathRequest.getStatus() == Status::NoPath)
-        return std::vector<MapTile*>();
-
-    return pathRequest.getFoundPath();
+    // Jeśli wszystko się powiodło, ustawiamy status na FoundPath.
+    status = FoundPath;
 }
 
 std::vector<MapTile *>& HPAStar::getFoundPath() {
@@ -129,194 +66,223 @@ std::string HPAStar::getAlgorithmName() const {
     return "HPA*";
 }
 
-void HPAStar::buildClusters(int clusterSize) {
-    clusters.clear();
-
+// --------------------------------------------------------------------------
+// Metoda generateClusters – dzieli mapę na klastery o stałym rozmiarze.
+// Dla każdego klastra zbierane są wszystkie kafelki, a następnie określane
+// są kafelki graniczne (na obrzeżach klastra).
+// --------------------------------------------------------------------------
+void HPAStarPathfinding::generateClusters() {
+    // Zakładamy, że mapa posiada metody getWidth() i getHeight()
     int mapWidth = map->getWidth();
     int mapHeight = map->getHeight();
-    int clusterId = 0;
 
+    // Iterujemy po mapie, przesuwając się co clusterSize pikseli/kafelków
     for (int y = 0; y < mapHeight; y += clusterSize) {
         for (int x = 0; x < mapWidth; x += clusterSize) {
             Cluster cluster;
-            cluster.id = clusterId++;
-            cluster.startX = x;
-            cluster.startY = y;
-            cluster.endX = std::min(x + clusterSize - 1, mapWidth - 1);
-            cluster.endY = std::min(y + clusterSize - 1, mapHeight - 1);
-            clusters.push_back(cl);
-        }
-    }
-}
+            cluster.clusterX = x / clusterSize;
+            cluster.clusterY = y / clusterSize;
 
-void HPAStar::computeClusterEntrances() {
-    for (Cluster& cl : clusters) {
-        // Górna krawędź:
-        if (cl.startY > 0) {
-            addEdgeTiles(cl, true, cl.startY, cl.startY - 1, cl.startX, cl.endX);
-        }
-        // Dolna krawędź:
-        if (cl.endY < map->getHeight() - 1) {
-            addEdgeTiles(cl, true, cl.endY, cl.endY + 1, cl.startX, cl.endX);
-        }
-        // Lewa krawędź:
-        if (cl.startX > 0) {
-            addEdgeTiles(cl, false, cl.startX, cl.startX - 1, cl.startY, cl.endY);
-        }
-        // Prawa krawędź:
-        if (cl.endX < map->getWidth() - 1) {
-            addEdgeTiles(cl, false, cl.endX, cl.endX + 1, cl.startY, cl.endY);
-        }
-    }
-}
-
-// Funkcja pomocnicza – sprawdza daną krawędź klastra i dodaje kafelki wejściowe, jeśli są przechodzalne.
-void HPAStar::addEdgeTiles(Cluster &cluster, bool horizontal, int fixed, int neighborFixed, int startPos, int endPos) {
-    for (int pos = startPos; pos <= endPos; ++pos) {
-        // Dla krawędzi poziomych iterujemy po x, dla pionowych po y.
-        MapTile* tile = horizontal
-            ? map->getTileAt(pos, fixed)
-            : map->getTileAt(fixed, pos);
-
-        bool isTileWalkable = tile->isWalkable() && (tile->object == nullptr || tile->object->isWalkable())
-
-        if (tile && tile->walkable) {
-            MapTile* neighbor = horizontal
-                ? map->getTileAt(pos, neighborFixed)
-                : map->getTileAt(neighborFixed, pos);
-
-            if (neighbor == nullptr)
-                continue;
-
-            bool isNeighborWalkable = neighbor->isWalkable() && (neighbor->object == nullptr || neighbor->object->isWalkable())
-            if (isNeighborWalkable) {
-                cluster.entrances.push_back(tile);
-            }
-        }
-    }
-}
-
-void HPAStar::buildAbstractGraph() {
-    for (AbstractNode* node : abstractNodes) {
-        delete node;
-    }
-
-    // Mapowanie kafelek -> AbstractNode, aby uniknąć duplikatów (ten sam kafelek, jeśli pojawi się jako wejście w kilku klastrach)
-    std::unordered_map<MapTile*, AbstractNode*> nodeMap;
-
-    // Dla każdego klastra – dodaj każde wejście do grafu
-    for (const Cluster& cl : clusters) {
-        for (MapTile* tile : cl.entrances) {
-            if (nodeMap.find(tile) == nodeMap.end()) {
-                AbstractNode* node = new AbstractNode();
-                node->tile = tile;
-                node->clusterIds.insert(cl.id);
-                nodeMap[tile] = node;
-                abstractNodes.push_back(node);
-            } else {
-                nodeMap[tile]->clusterIds.insert(cl.id);
-            }
-        }
-    }
-
-    // Dla każdego utworzonego węzła sprawdzamy sąsiednie kafelki (4 kierunki)
-    std::vector<std::pair<int, int>> directions = { {0,-1}, {0,1}, {-1,0}, {1,0} };
-    for (AbstractNode* node : abstractNodes) {
-        int x = node->tile->x; //tile position on map
-        int y = node->tile->y;
-
-        for (const auto& d : directions) {
-            int nx = x + d.first;
-            int ny = y + d.second;
-
-            MapTile* neighborTile = map->getTileAt(nx, ny);
-            if (neighborTile == nullptr)
-                continue;
-
-            bool foundNeighborTile = nodeMap.find(neighborTile) != nodeMap.end();
-            if (foundNeighborTile) {
-                AbstractNode* neighborNode = nodeMap[neighborTile];
-                // Zakładamy koszt 1 dla sąsiednich kafelków
-                float cost = 1.0f;
-                // Dodajemy krawędź, jeśli jeszcze nie została dodana
-                bool exists = false;
-                for (const auto& p : node->neighbors) {
-                    if (p.first == neighborNode) {
-                        exists = true;
-                        break;
+            // Zbieramy wszystkie kafelki należące do danego klastra
+            for (int j = y; j < y + clusterSize && j < mapHeight; ++j) {
+                for (int i = x; i < x + clusterSize && i < mapWidth; ++i) {
+                    MapTile* tile = map->getTile(i, j);
+                    if (tile) {
+                        cluster.tiles.push_back(tile);
                     }
                 }
-                if (!exists) {
-                    node->neighbors.push_back(neighborNode);
+            }
+
+            // Określamy, które kafelki są na granicy klastra
+            for (MapTile* tile : cluster.tiles) {
+                if (isBorderTile(*tile, cluster, clusterSize)) {
+                    cluster.borderTiles.push_back(tile);
                 }
             }
+
+            clusters.push_back(cluster);
         }
     }
- }
+}
 
- std::vector<AbstractNode*> HPAStar::abstractAStar(const std::vector<AbstractNode*>& startNodes,
-                                                  const std::vector<float>& startCosts,
-                                                  const std::vector<AbstractNode*>& goalNodes) {
-    // Struktura zapisu rekordu dla węzła w kolejce
-    struct NodeRecord {
-        AbstractNode* node;
-        float costSoFar;
-        float estimatedTotalCost;
-        AbstractNode* parent;
-    };
-    auto cmp = [](const NodeRecord& a, const NodeRecord& b) {
-        return a.estimatedTotalCost > b.estimatedTotalCost;
-    };
-    std::priority_queue<NodeRecord, std::vector<NodeRecord>, decltype(cmp)> open(cmp);
-    std::unordered_map<AbstractNode*, float> costSoFar;
-    std::unordered_map<AbstractNode*, AbstractNode*> cameFrom;
+// --------------------------------------------------------------------------
+// Metoda isBorderTile – sprawdza, czy dany kafelek należy do granicy klastra.
+// Przyjmuje pozycję kafelka (metody getX() i getY() muszą być dostępne w MapTile)
+// oraz oblicza, czy kafelek leży na obrzeżu (tj. w pierwszym lub ostatnim wierszu/kolumnie klastra).
+// --------------------------------------------------------------------------
+bool HPAStarPathfinding::isBorderTile(MapTile& tile, const Cluster& cluster, int clusterSize) {
+    int tileX = tile.getX();
+    int tileY = tile.getY();
 
-    // Inicjalizacja – dodajemy wszystkie węzły startowe
-    for (size_t i = 0; i < startNodes.size(); ++i) {
-        AbstractNode* s = startNodes[i];
-        float cost = startCosts[i];
-        // Używamy heurystyki – tutaj przyjmujemy pierwszy węzeł docelowy jako reprezentanta (można też uśrednić)
-        float h = heuristic(s->tile, goalNodes.front()->tile);
-        open.push({ s, cost, cost + h, nullptr });
-        costSoFar[s] = cost;
-    }
+    // Wyznaczamy lewy-górny róg klastra
+    int startX = cluster.clusterX * clusterSize;
+    int startY = cluster.clusterY * clusterSize;
 
-    AbstractNode* goalFound = nullptr;
-    while (!open.empty()) {
-        NodeRecord current = open.top();
-        open.pop();
-
-        // Jeśli bieżący węzeł należy do zbioru węzłów docelowych – zakończ wyszukiwanie
-        if (std::find(goalNodes.begin(), goalNodes.end(), current.node) != goalNodes.end()) {
-            goalFound = current.node;
-            cameFrom[current.node] = current.parent;
-            break;
+    // Kafelek jest na granicy, gdy jego współrzędne odpowiadają krawędziom klastra
+    if (tileX == startX || tileY == startY ||
+        tileX == startX + clusterSize - 1 || tileY == startY + clusterSize - 1) {
+        return true;
         }
+    return false;
+}
 
-        // Przegląd sąsiadów
-        for (auto& neighborPair : current.node->neighbors) {
-            AbstractNode* neighbor = neighborPair.first;
-            float newCost = current.costSoFar + neighborPair.second;
-            if (!costSoFar.count(neighbor) || newCost < costSoFar[neighbor]) {
-                costSoFar[neighbor] = newCost;
-                float h = heuristic(neighbor->tile, goalNodes.front()->tile);
-                float priority = newCost + h;
-                open.push({ neighbor, newCost, priority, current.node });
-                cameFrom[neighbor] = current.node;
+//TODO: Implement
+// --------------------------------------------------------------------------
+// Metoda buildAbstractGraph – buduje graf abstrakcyjny łączący klastry.
+// Dla uproszczenia przyjmujemy, że klastry łączą się z sąsiadującymi (lewo, prawo, góra, dół).
+// W rzeczywistej implementacji należałoby dodatkowo sprawdzić, czy między klastrami istnieje
+// rzeczywiste połączenie (np. brak przeszkód).
+// --------------------------------------------------------------------------
+void HPAStarPathfinding::buildAbstractGraph() {
+    // Obliczamy liczbę klastrów w poziomie – potrzebne do wyliczenia indeksu klastra
+    int numClustersX = map->getWidth() / clusterSize + (map->getWidth() % clusterSize ? 1 : 0);
+    int numClustersY = map->getHeight() / clusterSize + (map->getHeight() % clusterSize ? 1 : 0);
+
+    // Iterujemy po wszystkich klastrach
+    for (Cluster& cluster : clusters) {
+        // Obliczamy indeks klastra w wektorze (przyjmujemy, że klastry są ułożone wierszami)
+        int clusterIndex = cluster.clusterY * numClustersX + cluster.clusterX;
+
+        // Łączenie z lewym sąsiadem (jeśli istnieje)
+        if (cluster.clusterX > 0) {
+            int neighborIndex = clusterIndex - 1;
+            Cluster& neighbor = clusters[neighborIndex];
+            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+                ClusterConnection connection;
+                connection.from = &cluster;
+                connection.to = &neighbor;
+                connection.fromTile = cluster.borderTiles.front();  // dla uproszczenia wybieramy pierwszy dostępny kafelek
+                connection.toTile = neighbor.borderTiles.front();
+                clusterConnections.push_back(connection);
+            }
+        }
+        // Łączenie z prawym sąsiadem
+        if (cluster.clusterX < numClustersX - 1) {
+            int neighborIndex = clusterIndex + 1;
+            Cluster& neighbor = clusters[neighborIndex];
+            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+                ClusterConnection connection;
+                connection.from = &cluster;
+                connection.to = &neighbor;
+                connection.fromTile = cluster.borderTiles.front();
+                connection.toTile = neighbor.borderTiles.front();
+                clusterConnections.push_back(connection);
+            }
+        }
+        // Łączenie z górnym sąsiadem
+        if (cluster.clusterY > 0) {
+            int neighborIndex = clusterIndex - numClustersX;
+            Cluster& neighbor = clusters[neighborIndex];
+            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+                ClusterConnection connection;
+                connection.from = &cluster;
+                connection.to = &neighbor;
+                connection.fromTile = cluster.borderTiles.front();
+                connection.toTile = neighbor.borderTiles.front();
+                clusterConnections.push_back(connection);
+            }
+        }
+        // Łączenie z dolnym sąsiadem
+        if (cluster.clusterY < numClustersY - 1) {
+            int neighborIndex = clusterIndex + numClustersX;
+            Cluster& neighbor = clusters[neighborIndex];
+            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+                ClusterConnection connection;
+                connection.from = &cluster;
+                connection.to = &neighbor;
+                connection.fromTile = cluster.borderTiles.front();
+                connection.toTile = neighbor.borderTiles.front();
+                clusterConnections.push_back(connection);
             }
         }
     }
+}
 
-    if (!goalFound)
-        return std::vector<AbstractNode*>();
+// --------------------------------------------------------------------------
+// Metoda getClusterContainingTile – wyszukuje klaster, do którego należy dany kafelek.
+// Na podstawie pozycji kafelka oblicza się, w którym klastrze powinien się on znajdować.
+// --------------------------------------------------------------------------
+HPAStarPathfinding::Cluster* HPAStarPathfinding::getClusterContainingTile(MapTile& tile) {
+    int tileX = tile.getX();
+    int tileY = tile.getY();
+    int clusterX = tileX / clusterSize;
+    int clusterY = tileY / clusterSize;
 
-    // Rekonstrukcja ścieżki – od celu do startu
-    std::vector<AbstractNode*> abstractPath;
-    AbstractNode* current = goalFound;
-    while (current) {
-        abstractPath.push_back(current);
-        current = cameFrom[current];
+    // Przeszukujemy utworzone klastery i zwracamy ten o pasujących indeksach
+    for (Cluster& cluster : clusters) {
+        if (cluster.clusterX == clusterX && cluster.clusterY == clusterY) {
+            return &cluster;
+        }
     }
-    std::reverse(abstractPath.begin(), abstractPath.end());
+    return nullptr;
+}
+
+// --------------------------------------------------------------------------
+// Metoda computeAbstractPath – oblicza abstrakcyjną ścieżkę między klastrem startowym
+// a docelowym. W tej uproszczonej wersji, jeśli punkty należą do tego samego klastra,
+// zwracamy jeden węzeł; w przeciwnym przypadku tworzymy ścieżkę z dwóch węzłów.
+// W rzeczywistej implementacji należałoby wykonać A* na grafie klastrów.
+// --------------------------------------------------------------------------
+std::vector<HPAStarPathfinding::AbstractNode> HPAStarPathfinding::computeAbstractPath(Cluster* startCluster, Cluster* targetCluster) {
+    std::vector<AbstractNode> abstractPath;
+    if (startCluster == targetCluster) {
+        AbstractNode node;
+        node.cluster = startCluster;
+        node.connectionTile = start; // punkt startowy
+        abstractPath.push_back(node);
+    } else {
+        // Uproszczona wersja: ścieżka składa się tylko z węzła startowego i docelowego
+        AbstractNode nodeStart;
+        nodeStart.cluster = startCluster;
+        nodeStart.connectionTile = start;
+        abstractPath.push_back(nodeStart);
+
+        AbstractNode nodeTarget;
+        nodeTarget.cluster = targetCluster;
+        nodeTarget.connectionTile = target;
+        abstractPath.push_back(nodeTarget);
+    }
     return abstractPath;
+}
+
+// --------------------------------------------------------------------------
+// Metoda refinePath – uszczegóławia abstrakcyjną ścieżkę do pełnej, szczegółowej ścieżki.
+// Dla każdego segmentu (pomiędzy kolejnymi węzłami abstrakcyjnymi) wywołujemy gotowy
+// algorytm A* (przez mediator), aby uzyskać dokładną ścieżkę pomiędzy punktami połączenia.
+// Jeśli którykolwiek segment nie może zostać obliczony, zwracamy false.
+// --------------------------------------------------------------------------
+bool HPAStarPathfinding::refinePath(const std::vector<AbstractNode>& abstractPath) {
+    if (abstractPath.size() < 2)
+        return false;
+
+    std::vector<MapTile*> refinedPath;
+    // Pobieramy instancję mediator’a odpowiedzialnego za wywołanie A*.
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+
+    // Dla każdego segmentu ścieżki (kolejne pary punktów) wykonujemy:
+    for (size_t i = 0; i < abstractPath.size() - 1; ++i) {
+        MapTile* segmentStart = abstractPath[i].connectionTile;
+        MapTile* segmentTarget = abstractPath[i+1].connectionTile;
+
+        // Generujemy żądanie wyznaczenia ścieżki przy użyciu A*
+        PathRequest pathRequest = generatePathRequest(segmentStart, segmentTarget, cost, true, "A*");
+        mediator->handlePathRequest(pathRequest, *map, true);
+
+        // Jeśli A* nie znalazł ścieżki, przerywamy refinement
+        if (pathRequest.getStatus() == Status::NoPath) {
+            return false;
+        }
+
+        std::vector<MapTile*> segmentPath = pathRequest.getFoundPath();
+
+        // Łączymy kolejne segmenty ścieżki – unikamy duplikacji kafelka łączącego (ostatni kafelek poprzedniego segmentu = pierwszy bieżącego)
+        if (!refinedPath.empty() && !segmentPath.empty() && refinedPath.back() == segmentPath.front()) {
+            segmentPath.erase(segmentPath.begin());
+        }
+        refinedPath.insert(refinedPath.end(), segmentPath.begin(), segmentPath.end());
+    }
+
+    // Zapisujemy wyznaczoną ścieżkę do zmiennej członkowskiej path
+    path = refinedPath;
+    return true;
 }
