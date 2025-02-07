@@ -38,7 +38,9 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/players/behaviours/*"
 )
 
-add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
+add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES}
+        source/utilities/pathfinding/hpastar/HPAStar.cpp
+        source/utilities/pathfinding/hpastar/HPAStar.h)
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)
