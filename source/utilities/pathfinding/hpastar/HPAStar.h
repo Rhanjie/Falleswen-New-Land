@@ -18,7 +18,7 @@ struct Cluster {
 struct AbstractNode {
     MapTile* tile;                         // Kafelek reprezentujący wejście
     std::unordered_set<int> clusterIds;    // Zbiór identyfikatorów klastrów, do których należy to wejście
-    std::vector<std::pair<AbstractNode*, float>> neighbors; // Sąsiedzi w grafie – para: wskaźnik i koszt przejścia
+    std::vector<AbstractNode*> neighbors; // Sąsiedzi w grafie – para: wskaźnik i koszt przejścia
 };
 
 class HPAStar : public IPathfinding {

@@ -171,7 +171,7 @@ void HPAStar::computeClusterEntrances() {
 }
 
 // Funkcja pomocnicza – sprawdza daną krawędź klastra i dodaje kafelki wejściowe, jeśli są przechodzalne.
-void HPAStar::addEdgeTiles(Cluster &cl, bool horizontal, int fixed, int neighborFixed, int startPos, int endPos) {
+void HPAStar::addEdgeTiles(Cluster &cluster, bool horizontal, int fixed, int neighborFixed, int startPos, int endPos) {
     for (int pos = startPos; pos <= endPos; ++pos) {
         // Dla krawędzi poziomych iterujemy po x, dla pionowych po y.
         MapTile* tile = horizontal
@@ -190,7 +190,7 @@ void HPAStar::addEdgeTiles(Cluster &cl, bool horizontal, int fixed, int neighbor
 
             bool isNeighborWalkable = neighbor->isWalkable() && (neighbor->object == nullptr || neighbor->object->isWalkable())
             if (isNeighborWalkable) {
-                cl.entrances.push_back(tile);
+                cluster.entrances.push_back(tile);
             }
         }
     }
@@ -222,15 +222,19 @@ void HPAStar::buildAbstractGraph() {
     // Dla każdego utworzonego węzła sprawdzamy sąsiednie kafelki (4 kierunki)
     std::vector<std::pair<int, int>> directions = { {0,-1}, {0,1}, {-1,0}, {1,0} };
     for (AbstractNode* node : abstractNodes) {
-        int x = node->tile->x;
+        int x = node->tile->x; //tile position on map
         int y = node->tile->y;
+
         for (const auto& d : directions) {
             int nx = x + d.first;
             int ny = y + d.second;
+
             MapTile* neighborTile = map->getTileAt(nx, ny);
-            if (!neighborTile)
+            if (neighborTile == nullptr)
                 continue;
-            if (nodeMap.find(neighborTile) != nodeMap.end()) {
+
+            bool foundNeighborTile = nodeMap.find(neighborTile) != nodeMap.end();
+            if (foundNeighborTile) {
                 AbstractNode* neighborNode = nodeMap[neighborTile];
                 // Zakładamy koszt 1 dla sąsiednich kafelków
                 float cost = 1.0f;
@@ -243,7 +247,7 @@ void HPAStar::buildAbstractGraph() {
                     }
                 }
                 if (!exists) {
-                    node->neighbors.push_back({ neighborNode, cost });
+                    node->neighbors.push_back(neighborNode);
                 }
             }
         }
