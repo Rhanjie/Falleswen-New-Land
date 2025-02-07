@@ -12,7 +12,13 @@ struct Cluster {
     int id;
     int startX, startY; // współrzędne lewego-górnego rogu klastra
     int endX, endY;     // współrzędne prawego-dolnego rogu klastra
-    // Można dodać: std::vector<MapTile*> entrances;
+    std::vector<MapTile*> entrances;
+};
+
+struct AbstractNode {
+    MapTile* tile;                         // Kafelek reprezentujący wejście
+    std::unordered_set<int> clusterIds;    // Zbiór identyfikatorów klastrów, do których należy to wejście
+    std::vector<std::pair<AbstractNode*, float>> neighbors; // Sąsiedzi w grafie – para: wskaźnik i koszt przejścia
 };
 
 class HPAStar : public IPathfinding {
@@ -28,14 +34,16 @@ public:
 private:
     int clusterSize = 10;
     std::vector<Cluster> clusters;
-
-
+    std::vector<AbstractNode*> abstractNodes;
 
     void buildClusters(int clusterSize);
     void computeClusterEntrances();
     void buildAbstractGraph();
 
-
+    std::vector<AbstractNode*> abstractAStar(
+        const std::vector<AbstractNode*>& startNodes,
+        const std::vector<float>& startCosts,
+        const std::vector<AbstractNode*>& goalNodes);
 };
 
 

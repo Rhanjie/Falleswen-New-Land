@@ -320,7 +320,7 @@ void TaskGoTo::findNewPath(int start, int target) {
     PathRequest pathRequest = generatePathRequest(start, target, 1, false, "");
     //PathRequest& pathRequest = generatePathRequest(start, target, 100, true, "Dijkstra");
 
-    requestGUID = mediator->handlePathRequest(pathRequest, *map);
+    requestGUID = mediator->handlePathRequest(pathRequest, *map, false);
 
     tile = map->getTile(start);
     previousObject = tile->getObjectOnTile();
