@@ -272,6 +272,11 @@ Node* MapTile::getNode(const std::string &id) {
     else return createNode(id);
 }
 
+bool MapTile::isNodeExist(const std::string &id) {
+    auto foundNode = nodes.find(id);
+    return foundNode != nodes.end();
+}
+
 void MapTile::setState(MapTile::State newState) {
     state = newState;
 }

@@ -1078,7 +1078,7 @@ void Map::UpdateVisibilityGrid()
 
 void Map::ChangeSnowDistributionSeed(int32_t seed)
 {
-    srand(seed);
+    //srand(seed);
     SnowDistributionMap.resize(sizeX * sizeY);
     for (int32_t index = 0;
         index < SnowDistributionMap.size();

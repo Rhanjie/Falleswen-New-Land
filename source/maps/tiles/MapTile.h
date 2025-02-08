@@ -61,6 +61,7 @@ public:
     void setState(State newState);
     State getState();
     Node* getNode(const std::string &id);
+    bool isNodeExist(const std::string &id);
 
     std::vector<Human*>& getHumans();
 
