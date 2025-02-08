@@ -15,13 +15,12 @@ void DijkstraPathfinding::initialize(const std::string &id, Map& map, MapTile& n
 }
 
 void DijkstraPathfinding::execute() {
-    if (!map || !start || !target) {
+    if (start == nullptr || target == nullptr || status != IPathfinding::Working) {
         status = Status::NoPath;
         return;
     }
 
     std::queue<Node*> priorityQueue;
-    int currentCost = 0;
 
     Node* targetNode = target->getNode(id);
     Node* startNode = start->getNode(id);
@@ -34,11 +33,16 @@ void DijkstraPathfinding::execute() {
         Node* currentNode = priorityQueue.front();
         priorityQueue.pop();
 
-        currentCost = cost;
+        int currentCost = currentNode->getMovementCost();
 
         if (currentNode == targetNode) {
-            reconstructPath();
-            status = Status::FoundPath;
+            if (currentNode->getMovementCost() < maxCost) {
+                reconstructPath();
+                status = Status::FoundPath;
+            }
+
+            else status = Status::NoPath;
+
             return;
         }
 
@@ -46,10 +50,26 @@ void DijkstraPathfinding::execute() {
 
         MapTile* currentTile = currentNode->getTile();
         for (MapTile* neighbor : map->getNeighbors(currentTile)) {
-            if (currentCost < neighbor->getNode(id)->getMovementCost()) {
-                Node* neighborNode = neighbor->getNode(id);
+            //Neighbor is already visited. Skip
+            if (neighbor->isNodeExist(id) && neighbor != target)
+                continue;
 
-                neighborNode->setMovementCost(currentCost);
+            Node* neighborNode = neighbor->getNode(id);
+            int newCost = currentCost + cost;
+            if (newCost >= maxCost) {
+                status = Status::NoPath;
+                return;
+            }
+
+            float difference = currentTile->getHeight() - neighbor->getHeight();
+            bool isTheSameObstacle = (
+                    neighbor->getObjectOnTile() == start->getObjectOnTile() ||
+                    neighbor->getObjectOnTile() == target->getObjectOnTile()
+            );
+
+            bool isWalkable = abs(difference) < 15 && isTheSameObstacle || neighbor->getState() != MapTile::Collision;
+            if (isWalkable) {
+                neighborNode->setMovementCost(newCost);
                 priorityQueue.emplace(neighborNode);
                 neighborNode->setParent(currentNode);
                 neighborNode->setState(Node::OpenList);
@@ -72,6 +92,7 @@ void DijkstraPathfinding::reconstructPath() {
     MapTile* current = target;
     while (current != start) {
         path.push_back(current);
+        current->setColorLua(0, 0, 255);
 
         Node* currentNode = current->getNode(id);
         currentNode->setState(Node::GoodPath);
@@ -85,7 +106,7 @@ void DijkstraPathfinding::reconstructPath() {
         return;
     }
 
+    current->setColorLua(0, 0, 255);
     path.push_back(start);
     start->getNode(id)->setState(Node::GoodPath);
-    std::reverse(path.begin(), path.end());
 }
