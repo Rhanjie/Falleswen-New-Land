@@ -126,72 +126,167 @@ bool HPAStarPathfinding::isBorderTile(MapTile& tile, const Cluster& cluster, int
     return false;
 }
 
-//TODO: Implement
 // --------------------------------------------------------------------------
 // Metoda buildAbstractGraph – buduje graf abstrakcyjny łączący klastry.
-// Dla uproszczenia przyjmujemy, że klastry łączą się z sąsiadującymi (lewo, prawo, góra, dół).
-// W rzeczywistej implementacji należałoby dodatkowo sprawdzić, czy między klastrami istnieje
-// rzeczywiste połączenie (np. brak przeszkód).
+// Tym razem przy próbie utworzenia połączenia między dwoma klastrami sprawdzamy:
+// 1. Czy na odpowiedniej krawędzi danego klastra istnieje kafelek, który jest przechodni.
+// 2. Czy w sąsiadującym klastrze na odpowiadającej krawędzi również istnieje przechodni kafelek,
+//    przy czym obie pozycje muszą być sąsiadujące (różnica współrzędnych mniejsza lub równa 1).
+// Dzięki temu mamy pewność, że między klastrami istnieje rzeczywiste przejście.
 // --------------------------------------------------------------------------
 void HPAStarPathfinding::buildAbstractGraph() {
-    // Obliczamy liczbę klastrów w poziomie – potrzebne do wyliczenia indeksu klastra
+    // Obliczamy liczbę klastrów w poziomie i pionie
     int numClustersX = map->getWidth() / clusterSize + (map->getWidth() % clusterSize ? 1 : 0);
     int numClustersY = map->getHeight() / clusterSize + (map->getHeight() % clusterSize ? 1 : 0);
 
     // Iterujemy po wszystkich klastrach
     for (Cluster& cluster : clusters) {
-        // Obliczamy indeks klastra w wektorze (przyjmujemy, że klastry są ułożone wierszami)
+        // Wyznaczamy indeks klastra (przyjmujemy, że klastry są ułożone wierszami)
         int clusterIndex = cluster.clusterY * numClustersX + cluster.clusterX;
 
-        // Łączenie z lewym sąsiadem (jeśli istnieje)
+        // -----------------------------
+        // Połączenie z lewym sąsiadem
         if (cluster.clusterX > 0) {
             int neighborIndex = clusterIndex - 1;
             Cluster& neighbor = clusters[neighborIndex];
-            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+            bool connectionFound = false;
+            MapTile* fromTile = nullptr;
+            MapTile* toTile = nullptr;
+            // Szukamy w bieżącym klastrze kafelka po lewej krawędzi
+            for (MapTile* tile : cluster.borderTiles) {
+                if (tile->getX() == cluster.clusterX * clusterSize && tile->IsWalkable()) {
+                    // W sąsiadującym klastrze szukamy kafelka na prawej krawędzi
+                    for (MapTile* neighborTile : neighbor.borderTiles) {
+                        if (neighborTile->getX() == neighbor.clusterX * clusterSize + clusterSize - 1 &&
+                            neighborTile->IsWalkable()) {
+                            // Sprawdzamy, czy kafelki są sąsiadujące (różnica współrzędnych <= 1)
+                            if (std::abs(tile->getY() - neighborTile->getY()) <= 1) {
+                                fromTile = tile;
+                                toTile = neighborTile;
+                                connectionFound = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (connectionFound)
+                    break;
+            }
+            if (connectionFound) {
                 ClusterConnection connection;
                 connection.from = &cluster;
                 connection.to = &neighbor;
-                connection.fromTile = cluster.borderTiles.front();  // dla uproszczenia wybieramy pierwszy dostępny kafelek
-                connection.toTile = neighbor.borderTiles.front();
+                connection.fromTile = fromTile;
+                connection.toTile = toTile;
                 clusterConnections.push_back(connection);
             }
         }
-        // Łączenie z prawym sąsiadem
+
+        // -----------------------------
+        // Połączenie z prawym sąsiadem
         if (cluster.clusterX < numClustersX - 1) {
             int neighborIndex = clusterIndex + 1;
             Cluster& neighbor = clusters[neighborIndex];
-            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+            bool connectionFound = false;
+            MapTile* fromTile = nullptr;
+            MapTile* toTile = nullptr;
+            // Szukamy kafelka na prawej krawędzi bieżącego klastra
+            for (MapTile* tile : cluster.borderTiles) {
+                if (tile->getX() == cluster.clusterX * clusterSize + clusterSize - 1 && tile->IsWalkable()) {
+                    // W sąsiadującym klastrze szukamy kafelka na lewej krawędzi
+                    for (MapTile* neighborTile : neighbor.borderTiles) {
+                        if (neighborTile->getX() == neighbor.clusterX * clusterSize && neighborTile->IsWalkable()) {
+                            if (std::abs(tile->getY() - neighborTile->getY()) <= 1) {
+                                fromTile = tile;
+                                toTile = neighborTile;
+                                connectionFound = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (connectionFound)
+                    break;
+            }
+            if (connectionFound) {
                 ClusterConnection connection;
                 connection.from = &cluster;
                 connection.to = &neighbor;
-                connection.fromTile = cluster.borderTiles.front();
-                connection.toTile = neighbor.borderTiles.front();
+                connection.fromTile = fromTile;
+                connection.toTile = toTile;
                 clusterConnections.push_back(connection);
             }
         }
-        // Łączenie z górnym sąsiadem
+
+        // -----------------------------
+        // Połączenie z górnym sąsiadem
         if (cluster.clusterY > 0) {
             int neighborIndex = clusterIndex - numClustersX;
             Cluster& neighbor = clusters[neighborIndex];
-            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+            bool connectionFound = false;
+            MapTile* fromTile = nullptr;
+            MapTile* toTile = nullptr;
+            // Szukamy kafelka na górnej krawędzi bieżącego klastra
+            for (MapTile* tile : cluster.borderTiles) {
+                if (tile->getY() == cluster.clusterY * clusterSize && tile->IsWalkable()) {
+                    // W sąsiadującym klastrze szukamy kafelka na dolnej krawędzi
+                    for (MapTile* neighborTile : neighbor.borderTiles) {
+                        if (neighborTile->getY() == neighbor.clusterY * clusterSize + clusterSize - 1 &&
+                            neighborTile->IsWalkable()) {
+                            if (std::abs(tile->getX() - neighborTile->getX()) <= 1) {
+                                fromTile = tile;
+                                toTile = neighborTile;
+                                connectionFound = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (connectionFound)
+                    break;
+            }
+            if (connectionFound) {
                 ClusterConnection connection;
                 connection.from = &cluster;
                 connection.to = &neighbor;
-                connection.fromTile = cluster.borderTiles.front();
-                connection.toTile = neighbor.borderTiles.front();
+                connection.fromTile = fromTile;
+                connection.toTile = toTile;
                 clusterConnections.push_back(connection);
             }
         }
-        // Łączenie z dolnym sąsiadem
+
+        // -----------------------------
+        // Połączenie z dolnym sąsiadem
         if (cluster.clusterY < numClustersY - 1) {
             int neighborIndex = clusterIndex + numClustersX;
             Cluster& neighbor = clusters[neighborIndex];
-            if (!cluster.borderTiles.empty() && !neighbor.borderTiles.empty()) {
+            bool connectionFound = false;
+            MapTile* fromTile = nullptr;
+            MapTile* toTile = nullptr;
+            // Szukamy kafelka na dolnej krawędzi bieżącego klastra
+            for (MapTile* tile : cluster.borderTiles) {
+                if (tile->getY() == cluster.clusterY * clusterSize + clusterSize - 1 && tile->IsWalkable()) {
+                    // W sąsiadującym klastrze szukamy kafelka na górnej krawędzi
+                    for (MapTile* neighborTile : neighbor.borderTiles) {
+                        if (neighborTile->getY() == neighbor.clusterY * clusterSize && neighborTile->IsWalkable()) {
+                            if (std::abs(tile->getX() - neighborTile->getX()) <= 1) {
+                                fromTile = tile;
+                                toTile = neighborTile;
+                                connectionFound = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (connectionFound)
+                    break;
+            }
+            if (connectionFound) {
                 ClusterConnection connection;
                 connection.from = &cluster;
                 connection.to = &neighbor;
-                connection.fromTile = cluster.borderTiles.front();
-                connection.toTile = neighbor.borderTiles.front();
+                connection.fromTile = fromTile;
+                connection.toTile = toTile;
                 clusterConnections.push_back(connection);
             }
         }
@@ -218,30 +313,165 @@ HPAStarPathfinding::Cluster* HPAStarPathfinding::getClusterContainingTile(MapTil
 }
 
 // --------------------------------------------------------------------------
-// Metoda computeAbstractPath – oblicza abstrakcyjną ścieżkę między klastrem startowym
-// a docelowym. W tej uproszczonej wersji, jeśli punkty należą do tego samego klastra,
-// zwracamy jeden węzeł; w przeciwnym przypadku tworzymy ścieżkę z dwóch węzłów.
-// W rzeczywistej implementacji należałoby wykonać A* na grafie klastrów.
+// Metoda computeAbstractPath – wyznacza abstrakcyjną ścieżkę między klastrem
+// startowym a docelowym przy użyciu algorytmu A* działającego na grafie
+// utworzonym z klastrów i ich połączeń.
+// Tym razem nie ograniczamy się do "start- cel", tylko wykonujemy pełne wyszukiwanie
+// w grafie abstrakcyjnym.
 // --------------------------------------------------------------------------
 std::vector<HPAStarPathfinding::AbstractNode> HPAStarPathfinding::computeAbstractPath(Cluster* startCluster, Cluster* targetCluster) {
-    std::vector<AbstractNode> abstractPath;
-    if (startCluster == targetCluster) {
-        AbstractNode node;
-        node.cluster = startCluster;
-        node.connectionTile = start; // punkt startowy
-        abstractPath.push_back(node);
-    } else {
-        // Uproszczona wersja: ścieżka składa się tylko z węzła startowego i docelowego
-        AbstractNode nodeStart;
-        nodeStart.cluster = startCluster;
-        nodeStart.connectionTile = start;
-        abstractPath.push_back(nodeStart);
+    // Struktura pomocnicza wykorzystywana przez algorytm A* w abstrakcyjnym grafie
+    struct SearchNode {
+        Cluster* cluster;          // Wskaźnik do klastra
+        MapTile* connectionTile;   // Wybrany kafelek wejścia/dołączenia do klastra
+        int gCost;                 // Koszt od startu do tego węzła
+        int hCost;                 // Heurystyka (szacowany koszt do celu)
+        int fCost;                 // Suma gCost + hCost
+        SearchNode* parent;        // Wskaźnik do rodzica, służący do rekonstrukcji ścieżki
+    };
 
-        AbstractNode nodeTarget;
-        nodeTarget.cluster = targetCluster;
-        nodeTarget.connectionTile = target;
-        abstractPath.push_back(nodeTarget);
+    // Heurystyka – używamy tutaj Manhattan distance między indeksami klastrów
+    auto heuristic = [=](Cluster* a, Cluster* b) -> int {
+        int dx = std::abs(a->clusterX - b->clusterX);
+        int dy = std::abs(a->clusterY - b->clusterY);
+        return dx + dy;
+    };
+
+    std::vector<SearchNode*> openList;
+    std::vector<SearchNode*> closedList;
+
+    // Tworzymy węzeł początkowy
+    SearchNode* startNode = new SearchNode();
+    startNode->cluster = startCluster;
+    // Dla pierwszego klastra jako punkt wejścia używamy kafelka startowego
+    startNode->connectionTile = start;
+    startNode->gCost = 0;
+    startNode->hCost = heuristic(startCluster, targetCluster);
+    startNode->fCost = startNode->gCost + startNode->hCost;
+    startNode->parent = nullptr;
+    openList.push_back(startNode);
+
+    SearchNode* targetNode = nullptr;
+
+    // Pętla A*
+    while (!openList.empty()) {
+        // Wybieramy węzeł z najniższym fCost
+        auto currentIt = openList.begin();
+        SearchNode* current = *currentIt;
+        for (auto it = openList.begin(); it != openList.end(); ++it) {
+            if ((*it)->fCost < current->fCost ||
+                ((*it)->fCost == current->fCost && (*it)->hCost < current->hCost)) {
+                current = *it;
+                currentIt = it;
+            }
+        }
+
+        // Usuwamy bieżący węzeł z openList i dodajemy do closedList
+        openList.erase(currentIt);
+        closedList.push_back(current);
+
+        // Jeśli dotarliśmy do klastra docelowego, kończymy wyszukiwanie
+        if (current->cluster == targetCluster) {
+            targetNode = current;
+            break;
+        }
+
+        // Dla danego klastra przeglądamy wszystkie połączenia (w obie strony)
+        for (const auto& connection : clusterConnections) {
+            Cluster* neighborCluster = nullptr;
+            MapTile* candidateTile = nullptr;
+            if (connection.from == current->cluster) {
+                neighborCluster = connection.to;
+                candidateTile = connection.toTile;
+            }
+            else if (connection.to == current->cluster) {
+                neighborCluster = connection.from;
+                candidateTile = connection.fromTile;
+            }
+            else {
+                continue; // Połączenie nie dotyczy bieżącego klastra
+            }
+
+            // Jeśli sąsiad został już odwiedzony, pomijamy go
+            bool inClosed = false;
+            for (auto node : closedList) {
+                if (node->cluster == neighborCluster) {
+                    inClosed = true;
+                    break;
+                }
+            }
+            if (inClosed)
+                continue;
+
+            // Załóżmy koszt przejścia równy 1 – (można rozszerzyć o rzeczywistą odległość)
+            int tentativeGCost = current->gCost + 1;
+
+            // Sprawdzamy, czy sąsiad jest już w openList
+            SearchNode* neighborNode = nullptr;
+            for (auto node : openList) {
+                if (node->cluster == neighborCluster) {
+                    neighborNode = node;
+                    break;
+                }
+            }
+            if (neighborNode == nullptr) {
+                // Jeśli nie ma – tworzymy nowy węzeł
+                neighborNode = new SearchNode();
+                neighborNode->cluster = neighborCluster;
+                neighborNode->connectionTile = candidateTile;
+                neighborNode->gCost = tentativeGCost;
+                neighborNode->hCost = heuristic(neighborCluster, targetCluster);
+                neighborNode->fCost = neighborNode->gCost + neighborNode->hCost;
+                neighborNode->parent = current;
+                openList.push_back(neighborNode);
+            }
+            else if (tentativeGCost < neighborNode->gCost) {
+                // Jeśli znaleziono lepszą ścieżkę – aktualizujemy węzeł
+                neighborNode->gCost = tentativeGCost;
+                neighborNode->fCost = neighborNode->gCost + neighborNode->hCost;
+                neighborNode->parent = current;
+                neighborNode->connectionTile = candidateTile;
+            }
+        }
     }
+
+    // Rekonstrukcja ścieżki (jeśli znaleziono rozwiązanie)
+    std::vector<AbstractNode> abstractPath;
+    if (targetNode == nullptr) {
+        // Nie znaleziono ścieżki – sprzątamy i zwracamy pusty wektor
+        for (auto node : openList) delete node;
+        for (auto node : closedList) delete node;
+        return abstractPath;
+    }
+
+    // Odtwarzamy ścieżkę, cofając się od węzła docelowego do startowego
+    std::vector<SearchNode*> reversedPath;
+    SearchNode* current = targetNode;
+    while (current != nullptr) {
+        reversedPath.push_back(current);
+        current = current->parent;
+    }
+    // Odwracamy – mamy ścieżkę od startu do celu
+    std::vector<SearchNode*> pathNodes(reversedPath.rbegin(), reversedPath.rend());
+
+    // Tworzymy wektor abstrakcyjnych węzłów na podstawie znalezionej ścieżki
+    for (auto node : pathNodes) {
+        AbstractNode abstractNode;
+        abstractNode.cluster = node->cluster;
+        // Dla pierwszego i ostatniego węzła ustalamy dokładne kafelki start i target
+        if (node == pathNodes.front())
+            abstractNode.connectionTile = start;
+        else if (node == pathNodes.back())
+            abstractNode.connectionTile = target;
+        else
+            abstractNode.connectionTile = node->connectionTile;
+        abstractPath.push_back(abstractNode);
+    }
+
+    // Sprzątamy pamięć – usuwamy wszystkie tymczasowe węzły
+    for (auto node : openList) delete node;
+    for (auto node : closedList) delete node;
+
     return abstractPath;
 }
 
