@@ -34,9 +34,9 @@ IPathfinding* PathfindingMediator::selectBestAlgorithm(const PathRequest& reques
         //return selectAlgorithmByName("HPAStar", outGuid);
     }
 
-    //return selectAlgorithmByName("HPA*", outGuid);
+    return selectAlgorithmByName("HPA*", outGuid);
     //return selectAlgorithmByName("A*", outGuid);
-    return selectAlgorithmByName("Dijkstra", outGuid);
+    //return selectAlgorithmByName("Dijkstra", outGuid);
 }
 
 IPathfinding* PathfindingMediator::selectAlgorithmByName(const std::string& name, std::string& outGuid) {

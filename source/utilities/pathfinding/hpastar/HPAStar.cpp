@@ -443,7 +443,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 // --------------------------------------------------------------------------
 bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     if (abstractPath.size() < 2) {
-        return true; //To nie powinno sie wydarzyc!
+        return false; //To nie powinno sie wydarzyc!
     }
 
     std::vector<MapTile*> refinedPath;
@@ -467,6 +467,11 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
 
     // Zapisujemy wyznaczoną ścieżkę do zmiennej członkowskiej path
     path = refinedPath;
+
+    for (size_t i = 0; i < path.size() - 1; ++i) {
+        path[i]->setColorLua(0, 255, 0);
+    }
+
     return true;
 }
 
