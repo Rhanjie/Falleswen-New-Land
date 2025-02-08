@@ -39,7 +39,7 @@ void StageGameplay::start() {
 
     map.update(fixedMousePosition, camera.getView());
 
-    enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
+    //enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
 
     Logger::debug("Stage changed to gameplay!");
 }
@@ -234,12 +234,10 @@ void StageGameplay::updateCamera() {
     if (debug.enableDebugCamera) {
         window->setView(debug.camera.getView());
 
-        if (true) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
-                camera.handleInput(fixedMousePosition);
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
+            camera.handleInput(fixedMousePosition);
 
-            else debug.camera.handleInput(fixedMousePosition);
-        }
+        else debug.camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getCenter()));
