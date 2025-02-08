@@ -1,5 +1,6 @@
 ﻿#include "PathfindingMediator.h"
 #include "../../maps/Map.h"
+#include "hpastar/HPAStar.h"
 
 PathfindingMediator* PathfindingMediator::PathfindingMediator::instance = nullptr;
 
@@ -10,10 +11,10 @@ PathfindingMediator* PathfindingMediator::PathfindingMediator::getInstance() {
     return instance;
 }
 
-PathfindingMediator::PathfindingMediator()
-{
+PathfindingMediator::PathfindingMediator() {
     registerAlgorithm("Dijkstra", []() { return std::make_unique<DijkstraPathfinding>(); });
     registerAlgorithm("A*", []() { return std::make_unique<AStar>(); });
+    registerAlgorithm("HPA*", []() { return std::make_unique<HPAStar>(); });
     //...
 }
 
@@ -33,8 +34,9 @@ IPathfinding* PathfindingMediator::selectBestAlgorithm(const PathRequest& reques
         //return selectAlgorithmByName("HPAStar", outGuid);
     }
 
-    return selectAlgorithmByName("A*", outGuid);
-    //return selectAlgorithmByName("Dijkstra", outGuid);
+    return selectAlgorithmByName("HPA*", outGuid);
+    //return selectAlgorithmByName("A*", outGuid);
+    //return selectAlgorithmByName("Dijkstra", outGu id);
 }
 
 IPathfinding* PathfindingMediator::selectAlgorithmByName(const std::string& name, std::string& outGuid) {
@@ -67,7 +69,7 @@ std::string PathfindingMediator::handlePathRequest(const PathRequest& request, M
         findPathThread.detach();
     }
 
-    else algorithm.execute();
+    else algorithm->execute();
 
     return requestGUID;
 }

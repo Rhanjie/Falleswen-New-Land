@@ -303,7 +303,7 @@ PathRequest TaskGoTo::generatePathRequest(int start, int target, int unitCount, 
 
     PathRequest pathRequest;
     pathRequest.startNode = map->getTile(start);
-    pathRequest.endNode   = map->getTile(target);
+    pathRequest.endNode = map->getTile(target);
     pathRequest.unitCount = 1;
     pathRequest.forceAlgorithm = false;
     pathRequest.algorithm = algorithmName;

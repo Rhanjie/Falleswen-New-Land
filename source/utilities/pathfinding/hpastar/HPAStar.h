@@ -2,23 +2,34 @@
 #define HPASTAR_H
 
 #include "../IPathfinding.h"
+#include "../PathfindingMediator.h"
 #include <climits>
 #include <queue>
+#include <unordered_set>
 
 class Map;
 class MapTile;
 
+// Struktura reprezentująca klaster (obszar) w hierarchii HPA*
 struct Cluster {
-    int id;
-    int startX, startY; // współrzędne lewego-górnego rogu klastra
-    int endX, endY;     // współrzędne prawego-dolnego rogu klastra
-    std::vector<MapTile*> entrances;
+    int clusterX;                    // indeks klastra w poziomie
+    int clusterY;                    // indeks klastra w pionie
+    std::vector<MapTile*> tiles;     // wszystkie kafelki należące do tego klastra
+    std::vector<MapTile*> borderTiles; // kafelki położone na granicy klastra – potencjalne punkty łączenia z innymi klastrami
 };
 
+// Struktura reprezentująca węzeł w abstrakcyjnym grafie, odpowiadający klastrowi
 struct AbstractNode {
-    MapTile* tile;                         // Kafelek reprezentujący wejście
-    std::unordered_set<int> clusterIds;    // Zbiór identyfikatorów klastrów, do których należy to wejście
-    std::vector<AbstractNode*> neighbors; // Sąsiedzi w grafie – para: wskaźnik i koszt przejścia
+    Cluster* cluster;       // wskaźnik na klaster
+    MapTile* connectionTile; // kafelek, który reprezentuje punkt wejścia/wyjścia z klastra
+};
+
+// Struktura reprezentująca połączenie między klastrami w grafie abstrakcyjnym
+struct ClusterConnection {
+    Cluster* from;
+    Cluster* to;
+    MapTile* fromTile; // kafelek w klastrze "from", będący punktem przejścia
+    MapTile* toTile;   // kafelek w klastrze "to", będący punktem przejścia
 };
 
 class HPAStar : public IPathfinding {
@@ -34,16 +45,21 @@ public:
 private:
     int clusterSize = 10;
     std::vector<Cluster> clusters;
-    std::vector<AbstractNode*> abstractNodes;
+    std::vector<ClusterConnection> clusterConnections;
 
-    void buildClusters(int clusterSize);
-    void computeClusterEntrances();
+    void generateClusters();
     void buildAbstractGraph();
 
-    std::vector<AbstractNode*> abstractAStar(
-        const std::vector<AbstractNode*>& startNodes,
-        const std::vector<float>& startCosts,
-        const std::vector<AbstractNode*>& goalNodes);
+    std::vector<AbstractNode> computeAbstractPath(Cluster *startCluster, Cluster *targetCluster);
+    bool refinePath(const std::vector<AbstractNode> &abstractPath);
+
+    bool isBorderTile(MapTile &tile, const Cluster &cluster, int clusterSize);
+    Cluster *getClusterContainingTile(MapTile &tile);
+
+    PathRequest generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
+
+    bool
+    createClusterConnection(Cluster &cluster, Cluster &neighbor, int clusterIndex, bool isHorizontal);
 };
 
 
