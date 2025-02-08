@@ -16,6 +16,7 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
+    window->setFramerateLimit(0);
     sf::Listener::setGlobalVolume(50);
 
     std::vector<std::string> titles = {"shades_of_orange", "dawn"};
