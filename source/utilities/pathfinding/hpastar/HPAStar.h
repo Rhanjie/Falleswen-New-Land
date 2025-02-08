@@ -51,17 +51,14 @@ private:
     void buildAbstractGraph();
 
     std::vector<AbstractNode> computeAbstractPath(Cluster *startCluster, Cluster *targetCluster);
+    bool createClusterConnection(Cluster &cluster, Cluster &neighbor, int clusterIndex, bool isHorizontal);
     bool refinePath(const std::vector<AbstractNode> &abstractPath);
 
     bool isBorderTile(MapTile &tile, const Cluster &cluster, int clusterSize);
     Cluster *getClusterContainingTile(MapTile &tile);
 
-    PathRequest generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
-
-    bool
-    createClusterConnection(Cluster &cluster, Cluster &neighbor, int clusterIndex, bool isHorizontal);
+    std::vector<MapTile*>* FindAStarPathBetweenTiles(MapTile* start,  MapTile* target);
+    PathRequest generateAStarPathRequest(MapTile* start, MapTile* target);
 };
-
-
 
 #endif //HPASTAR_H

@@ -41,6 +41,11 @@ void HPAStar::execute() {
         return;
     }
 
+    if (startCluster == targetCluster) {
+        path = *FindAStarPathBetweenTiles(start, target);
+        return;
+    }
+
     // Obliczamy abstrakcyjną ścieżkę między klastrem startowym a docelowym.
     std::vector<AbstractNode> abstractPath = computeAbstractPath(startCluster, targetCluster);
     if (abstractPath.empty()) {
@@ -311,7 +316,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 
     // Pętla A*
     while (!openList.empty()) {
-        // Wybieramy węzeł z najniższym fCost
+        // Wybieramy węzeł z najniższym totalCost
         auto currentIt = openList.begin();
         SearchNode* current = *currentIt;
         for (auto it = openList.begin(); it != openList.end(); ++it) {
@@ -359,8 +364,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
             if (inClosed)
                 continue;
 
-            // Załóżmy koszt przejścia równy 1 – (można rozszerzyć o rzeczywistą odległość)
-            int tentativeGCost = current->gCost + 1;
+            int tentativeGCost = current->gCost + cost;
 
             // Sprawdzamy, czy sąsiad jest już w openList
             SearchNode* neighborNode = nullptr;
@@ -412,7 +416,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 
     // Tworzymy wektor abstrakcyjnych węzłów na podstawie znalezionej ścieżki
     for (auto node : pathNodes) {
-        AbstractNode abstractNode;
+        AbstractNode abstractNode{};
         abstractNode.cluster = node->cluster;
         // Dla pierwszego i ostatniego węzła ustalamy dokładne kafelki start i target
         if (node == pathNodes.front())
@@ -438,8 +442,9 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 // Jeśli którykolwiek segment nie może zostać obliczony, zwracamy false.
 // --------------------------------------------------------------------------
 bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
-    if (abstractPath.size() < 2)
-        return false;
+    if (abstractPath.size() < 2) {
+        return true; //To nie powinno sie wydarzyc!
+    }
 
     std::vector<MapTile*> refinedPath;
     // Pobieramy instancję mediator’a odpowiedzialnego za wywołanie A*.
@@ -451,15 +456,7 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
         MapTile* segmentTarget = abstractPath[i+1].connectionTile;
 
         // Generujemy żądanie wyznaczenia ścieżki przy użyciu A*
-        PathRequest pathRequest = generatePathRequest(segmentStart, segmentTarget, cost, true, "A*");
-        std::string guid = mediator->handlePathRequest(pathRequest, *map, true);
-
-        // Jeśli A* nie znalazł ścieżki, przerywamy refinement
-        if (mediator->getRequestStatus(guid) == Status::NoPath) {
-            return false;
-        }
-
-        std::vector<MapTile*>* segmentPath = mediator->getRequestResult(guid);
+        std::vector<MapTile*>* segmentPath = FindAStarPathBetweenTiles(segmentStart, segmentTarget);
 
         // Łączymy kolejne segmenty ścieżki – unikamy duplikacji kafelka łączącego (ostatni kafelek poprzedniego segmentu = pierwszy bieżącego)
         if (!refinedPath.empty() && !segmentPath->empty() && refinedPath.back() == segmentPath->front()) {
@@ -473,13 +470,24 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     return true;
 }
 
-PathRequest HPAStar::generatePathRequest(MapTile* start,  MapTile* target, int unitCount, bool forceAlgorithm, const std::string& algorithmName) {
+std::vector<MapTile*>* HPAStar::FindAStarPathBetweenTiles(MapTile* start,  MapTile* target) {
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    PathRequest pathRequest = generateAStarPathRequest(start, target);
+    std::string guid = mediator->handlePathRequest(pathRequest, *map, true);
+
+    if (mediator->getRequestStatus(guid) == Status::NoPath)
+        return nullptr;
+
+    return mediator->getRequestResult(guid);
+}
+
+PathRequest HPAStar::generateAStarPathRequest(MapTile* start,  MapTile* target) {
     PathRequest pathRequest;
     pathRequest.startNode = start;
     pathRequest.endNode = target;
     pathRequest.unitCount = 1;
-    pathRequest.forceAlgorithm = false;
-    pathRequest.algorithm = algorithmName;
+    pathRequest.forceAlgorithm = true;
+    pathRequest.algorithm = "A*";
 
     return pathRequest;
 }
