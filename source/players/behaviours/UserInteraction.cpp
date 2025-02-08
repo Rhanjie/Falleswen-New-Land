@@ -146,7 +146,7 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             //RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
             //RenderSpriteOnTile(tile, *BrushTexture, color);
 
-            printf("!IMPORTANT! BrushOp_Render in UserInteraction::DoBrushOp needs to be implemeneted!!!");
+            //printf("!IMPORTANT! BrushOp_Render in UserInteraction::DoBrushOp needs to be implemeneted!!!");
         } break;
         case BrushOp_Place:
         {

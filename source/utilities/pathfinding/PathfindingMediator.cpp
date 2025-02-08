@@ -52,7 +52,7 @@ IPathfinding* PathfindingMediator::selectAlgorithmByName(const std::string& name
     return activeAlgorithmInstances[outGuid].get();
 }
 
-std::string PathfindingMediator::handlePathRequest(const PathRequest& request, Map& map, bool mainThread) {
+std::string PathfindingMediator::handlePathRequest(const PathRequest& request, Map& map, bool forceMainThread) {
     IPathfinding* algorithm = nullptr;
 
     std::string requestGUID;
@@ -64,7 +64,7 @@ std::string PathfindingMediator::handlePathRequest(const PathRequest& request, M
 
     algorithm->initialize(requestGUID, map, *request.startNode, *request.endNode);
 
-    if (mainThread) {
+    if (!forceMainThread) {
         std::thread findPathThread(&IPathfinding::execute, algorithm);
         findPathThread.detach();
     }

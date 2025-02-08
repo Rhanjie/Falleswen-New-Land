@@ -26,7 +26,7 @@ public:
     PathfindingMediator(PathfindingMediator& other) = delete;
     void operator=(const PathfindingMediator&) = delete;
 
-    std::string handlePathRequest(const PathRequest& request, Map& map, bool mainThread);
+    std::string handlePathRequest(const PathRequest& request, Map& map, bool forceMainThread);
     IPathfinding::Status getRequestStatus(const std::string& guid);
     std::vector<MapTile*>* getRequestResult(const std::string& guid);
 
