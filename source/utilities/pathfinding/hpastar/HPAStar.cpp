@@ -97,7 +97,7 @@ void HPAStar::generateClusters() {
                     MapTile* tile = map->getTile(index);
                     if (tile != nullptr) {
                         cluster.tiles.push_back(tile);
-                        tile->setColor(color);
+                        //tile->setColor(color);
                     }
                 }
             }
@@ -204,7 +204,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                     bool isNeighborWalkable = neighborTile->getState() == MapTile::NotCollision;
 
                     //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
-                    bool isNearestConnection = std::abs(tileCoords.y - neighborCoords.y) == 0;
+                    bool isNearestConnection = std::abs(tileCoords.y - neighborCoords.y) == 0 && std::abs(tileCoords.x - neighborCoords.x) == 1;
                     if (isNearestConnection && isNeighborWalkable) {
                         ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
                         clusterConnections.push_back(connection);
@@ -223,7 +223,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                     bool isNeighborWalkable = neighborTile->getState() == MapTile::NotCollision;
 
                     //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
-                    bool isNearestConnection = std::abs(tileCoords.x - neighborCoords.x) == 0;
+                    bool isNearestConnection = std::abs(tileCoords.x - neighborCoords.x) == 0 && std::abs(tileCoords.y - neighborCoords.y) == 1;
                     if (isNearestConnection && isNeighborWalkable) {
                         ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
                         clusterConnections.push_back(connection);
@@ -244,6 +244,10 @@ ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* ne
     connection.to = neighbor;
     connection.fromTile = tile;
     connection.toTile = neighborTile;
+
+    sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
+    tile->setColor(color);
+    neighborTile->setColor(color);
 
     return connection;
 }
@@ -467,7 +471,7 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     path = refinedPath;
 
     for (size_t i = 0; i < path.size() - 1; ++i) {
-        path[i]->setColorLua(0, 255, 0);
+        //path[i]->setColorLua(0, 255, 0);
     }
 
     return true;
