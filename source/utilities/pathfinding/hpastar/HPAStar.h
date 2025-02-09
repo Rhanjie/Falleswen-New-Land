@@ -59,6 +59,8 @@ private:
 
     std::vector<MapTile*>* FindAStarPathBetweenTiles(MapTile* start,  MapTile* target);
     PathRequest generateAStarPathRequest(MapTile* start, MapTile* target);
+
+    ClusterConnection CreateClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile);
 };
 
 #endif //HPASTAR_H

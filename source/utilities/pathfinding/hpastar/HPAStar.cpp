@@ -87,14 +87,18 @@ void HPAStar::generateClusters() {
             cluster.clusterX = x / clusterSize;
             cluster.clusterY = y / clusterSize;
 
+            sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
+
             // Zbieramy wszystkie kafelki należące do danego klastra
             for (int j = y; j < y + clusterSize && j < mapHeight; ++j) {
                 for (int i = x; i < x + clusterSize && i < mapWidth; ++i) {
                     int index = map->getIndexFromMapCoords(sf::Vector2i(i, j));
 
                     MapTile* tile = map->getTile(index);
-                    if (tile != nullptr)
+                    if (tile != nullptr) {
                         cluster.tiles.push_back(tile);
+                        tile->setColor(color);
+                    }
                 }
             }
 
@@ -112,7 +116,6 @@ void HPAStar::generateClusters() {
 
 // --------------------------------------------------------------------------
 // Metoda isBorderTile – sprawdza, czy dany kafelek należy do granicy klastra.
-// Przyjmuje pozycję kafelka (metody getX() i getY() muszą być dostępne w MapTile)
 // oraz oblicza, czy kafelek leży na obrzeżu (tj. w pierwszym lub ostatnim wierszu/kolumnie klastra).
 // --------------------------------------------------------------------------
 bool HPAStar::isBorderTile(MapTile& tile, const Cluster& cluster, int clusterSize) {
@@ -185,8 +188,6 @@ void HPAStar::buildAbstractGraph() {
 // Metoda pomocnicza do tworzenia połączenia między dwoma sąsiadującymi klastrami
 bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int clusterIndex, bool isHorizontal) {
     bool connectionFound = false;
-    MapTile* fromTile = nullptr;
-    MapTile* toTile = nullptr;
 
     // Określamy, czy połączenie ma być poziome (lewo-prawo) czy pionowe (góra-dół)
     for (MapTile* tile : cluster.borderTiles) {
@@ -196,24 +197,22 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
 
         if (isHorizontal) {
             // Szukamy kafelka na krawędzi poziomej
-            if (tileCoords.x == cluster.clusterX * clusterSize + (clusterSize - 1) && isTileWalkable) {
+            if (isTileWalkable) {
                 for (MapTile* neighborTile : neighbor.borderTiles) {
                     int neighborIndex = neighborTile->getIndex();
                     sf::Vector2i neighborCoords = map->getMapCoordsFromIndex(neighborIndex);
                     bool isNeighborWalkable = neighborTile->getState() == MapTile::NotCollision;
 
-                    if (neighborCoords.x == neighbor.clusterX * clusterSize && isNeighborWalkable) {
-                        if (std::abs(tileCoords.y - neighborCoords.y) <= 1) {
-                            fromTile = tile;
-                            toTile = neighborTile;
-                            connectionFound = true;
-                            break;
-                        }
+                    //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
+                    bool isNearestConnection = std::abs(tileCoords.y - neighborCoords.y) == 0;
+                    if (isNearestConnection && isNeighborWalkable) {
+                        ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
+                        clusterConnections.push_back(connection);
+                        connectionFound = true;
+                        break;
                     }
                 }
             }
-            if (connectionFound)
-                break;
 
         } else {
             // Szukamy kafelka na krawędzi pionowej
@@ -223,32 +222,30 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                     sf::Vector2i neighborCoords = map->getMapCoordsFromIndex(neighborIndex);
                     bool isNeighborWalkable = neighborTile->getState() == MapTile::NotCollision;
 
-                    if (neighborCoords.y == neighbor.clusterY * clusterSize + (clusterSize - 1) && isNeighborWalkable) {
-                        if (std::abs(tileCoords.x - neighborCoords.x) <= 1) {
-                            fromTile = tile;
-                            toTile = neighborTile;
-                            connectionFound = true;
-                            break;
-                        }
+                    //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
+                    bool isNearestConnection = std::abs(tileCoords.x - neighborCoords.x) == 0;
+                    if (isNearestConnection && isNeighborWalkable) {
+                        ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
+                        clusterConnections.push_back(connection);
+                        connectionFound = true;
+                        break;
                     }
                 }
             }
-            if (connectionFound)
-                break;
         }
     }
 
-    if (connectionFound) {
-        // Dodajemy połączenie do listy
-        ClusterConnection connection{};
-        connection.from = &cluster;
-        connection.to = &neighbor;
-        connection.fromTile = fromTile;
-        connection.toTile = toTile;
-        clusterConnections.push_back(connection);
-    }
-
     return connectionFound;
+}
+
+ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile) {
+    ClusterConnection connection{};
+    connection.from = cluster;
+    connection.to = neighbor;
+    connection.fromTile = tile;
+    connection.toTile = neighborTile;
+
+    return connection;
 }
 
 // --------------------------------------------------------------------------
@@ -425,6 +422,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
             abstractNode.connectionTile = target;
         else
             abstractNode.connectionTile = node->connectionTile;
+
         abstractPath.push_back(abstractNode);
     }
 
