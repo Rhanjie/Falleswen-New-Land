@@ -42,7 +42,14 @@ void HPAStar::execute() {
     }
 
     if (startCluster == targetCluster) {
-        path = *FindAStarPathBetweenTiles(start, target);
+        auto foundPath = FindAStarPathBetweenTiles(start, target);
+        if (foundPath != nullptr) {
+            path = *foundPath;
+            status = Status::FoundPath;
+        }
+
+        else status = Status::NoPath;
+
         return;
     }
 
