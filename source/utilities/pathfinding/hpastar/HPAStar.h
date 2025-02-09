@@ -32,6 +32,16 @@ struct ClusterConnection {
     MapTile* toTile;   // kafelek w klastrze "to", będący punktem przejścia
 };
 
+// Struktura pomocnicza wykorzystywana przez algorytm A* w abstrakcyjnym grafie
+struct SearchNode {
+    Cluster* cluster;          // Wskaźnik do klastra
+    MapTile* connectionTile;   // Wybrany kafelek wejścia/dołączenia do klastra
+    int gCost;                 // Koszt od startu do tego węzła
+    int hCost;                 // Heurystyka (szacowany koszt do celu)
+    int totalCost;             // Suma gCost + hCost
+    SearchNode* parent;        // Wskaźnik do rodzica, służący do rekonstrukcji ścieżki
+};
+
 class HPAStar : public IPathfinding {
 public:
     ~HPAStar() override;

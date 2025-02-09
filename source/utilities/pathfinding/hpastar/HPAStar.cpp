@@ -30,13 +30,10 @@ void HPAStar::execute() {
         return;
     }
 
-    // Znajdź klaster, w którym znajduje się punkt startowy
     Cluster* startCluster = getClusterContainingTile(*start);
-    // Znajdź klaster, w którym znajduje się punkt docelowy
     Cluster* targetCluster = getClusterContainingTile(*target);
 
-    // Jeśli nie udało się odnaleźć klastra dla któregokolwiek z punktów, nie można wyznaczyć ścieżki
-    if (!startCluster || !targetCluster) {
+    if (startCluster == nullptr || targetCluster == nullptr) {
         status = NoPath;
         return;
     }
@@ -78,38 +75,26 @@ std::string HPAStar::getAlgorithmName() const {
     return "HPA*";
 }
 
-// --------------------------------------------------------------------------
-// Metoda generateClusters – dzieli mapę na klastery o stałym rozmiarze.
-// Dla każdego klastra zbierane są wszystkie kafelki, a następnie określane
-// są kafelki graniczne (na obrzeżach klastra).
-// --------------------------------------------------------------------------
 void HPAStar::generateClusters() {
     int mapWidth = map->getMapSize().x;
     int mapHeight = map->getMapSize().y;
 
-    // Iterujemy po mapie, przesuwając się co clusterSize pikseli/kafelków
     for (int y = 0; y < mapHeight; y += clusterSize) {
         for (int x = 0; x < mapWidth; x += clusterSize) {
             Cluster cluster;
             cluster.clusterX = x / clusterSize;
             cluster.clusterY = y / clusterSize;
 
-            sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
-
-            // Zbieramy wszystkie kafelki należące do danego klastra
             for (int j = y; j < y + clusterSize && j < mapHeight; ++j) {
                 for (int i = x; i < x + clusterSize && i < mapWidth; ++i) {
                     int index = map->getIndexFromMapCoords(sf::Vector2i(i, j));
 
                     MapTile* tile = map->getTile(index);
-                    if (tile != nullptr) {
+                    if (tile != nullptr)
                         cluster.tiles.push_back(tile);
-                        //tile->setColor(color);
-                    }
                 }
             }
 
-            // Określamy, które kafelki są na granicy klastra
             for (MapTile* tile : cluster.tiles) {
                 if (isBorderTile(*tile, cluster, clusterSize)) {
                     cluster.borderTiles.push_back(tile);
@@ -121,20 +106,14 @@ void HPAStar::generateClusters() {
     }
 }
 
-// --------------------------------------------------------------------------
-// Metoda isBorderTile – sprawdza, czy dany kafelek należy do granicy klastra.
-// oraz oblicza, czy kafelek leży na obrzeżu (tj. w pierwszym lub ostatnim wierszu/kolumnie klastra).
-// --------------------------------------------------------------------------
 bool HPAStar::isBorderTile(MapTile& tile, const Cluster& cluster, int clusterSize) {
     int index = tile.getIndex();
     int tileX = map->getMapCoordsFromIndex(index).x;
     int tileY = map->getMapCoordsFromIndex(index).y;
 
-    // Wyznaczamy lewy-górny róg klastra
     int startX = cluster.clusterX * clusterSize;
     int startY = cluster.clusterY * clusterSize;
 
-    // Kafelek jest na granicy, gdy jego współrzędne odpowiadają krawędziom klastra
     return (tileX == startX ||
             tileY == startY ||
             tileX == startX + clusterSize - 1 ||
@@ -289,20 +268,12 @@ Cluster* HPAStar::getClusterContainingTile(MapTile& tile) {
 // w grafie abstrakcyjnym.
 // --------------------------------------------------------------------------
 std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cluster* targetCluster) {
-    // Struktura pomocnicza wykorzystywana przez algorytm A* w abstrakcyjnym grafie
-    struct SearchNode {
-        Cluster* cluster;          // Wskaźnik do klastra
-        MapTile* connectionTile;   // Wybrany kafelek wejścia/dołączenia do klastra
-        int gCost;                 // Koszt od startu do tego węzła
-        int hCost;                 // Heurystyka (szacowany koszt do celu)
-        int totalCost;             // Suma gCost + hCost
-        SearchNode* parent;        // Wskaźnik do rodzica, służący do rekonstrukcji ścieżki
-    };
+
 
     // Heurystyka – używamy tutaj Manhattan distance między indeksami klastrów
     auto heuristic = [=](Cluster* a, Cluster* b) -> int {
-        int dx = std::abs(a->clusterX - b->clusterX);
-        int dy = std::abs(a->clusterY - b->clusterY);
+        int dx = std::abs(a->clusterX - b->clusterX) * cost;
+        int dy = std::abs(a->clusterY - b->clusterY) * cost;
         return dx + dy;
     };
 
@@ -393,7 +364,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
                 neighborNode->parent = current;
                 openList.push_back(neighborNode);
             }
-            else if (tentativeGCost < neighborNode->gCost) {
+            else if (tentativeGCost + neighborNode->hCost < neighborNode->totalCost) {
                 // Jeśli znaleziono lepszą ścieżkę – aktualizujemy węzeł
                 neighborNode->gCost = tentativeGCost;
                 neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
