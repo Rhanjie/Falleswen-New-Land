@@ -245,9 +245,9 @@ ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* ne
     connection.fromTile = tile;
     connection.toTile = neighborTile;
 
-    sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
-    tile->setColor(color);
-    neighborTile->setColor(color);
+    //sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
+    //tile->setColor(color);
+    //neighborTile->setColor(color);
 
     return connection;
 }
@@ -471,7 +471,7 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     path = refinedPath;
 
     for (size_t i = 0; i < path.size() - 1; ++i) {
-        //path[i]->setColorLua(0, 255, 0);
+        path[i]->setColorLua(0, 255, 0);
     }
 
     return true;
