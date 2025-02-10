@@ -140,7 +140,6 @@ void HPAStar::buildAbstractGraph() {
     int numClustersX = mapWidth / clusterSize + (mapWidth % clusterSize ? 1 : 0);
     int numClustersY = mapHeight / clusterSize + (mapHeight % clusterSize ? 1 : 0);
 
-    // Iterujemy po wszystkich klastrach
     for (Cluster& cluster : clusters) {
         // Wyznaczamy indeks klastra (przyjmujemy, że klastry są ułożone wierszami)
         int clusterIndex = cluster.clusterY * numClustersX + cluster.clusterX;
@@ -191,7 +190,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                 for (MapTile* neighborTile : neighbor.borderTiles) {
                     int neighborIndex = neighborTile->getIndex();
                     sf::Vector2i neighborCoords = map->getMapCoordsFromIndex(neighborIndex);
-                    bool isNeighborWalkable = neighborTile->getState() == MapTile::NotCollision;
+                    bool isNeighborWalkable = map->isPassageBetweenTiles(tile, neighborTile);
 
                     //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
                     bool isNearestConnection = std::abs(tileCoords.y - neighborCoords.y) == 0 && std::abs(tileCoords.x - neighborCoords.x) == 1;

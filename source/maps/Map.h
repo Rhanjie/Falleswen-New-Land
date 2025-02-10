@@ -57,6 +57,8 @@ public:
     MapObject* getObject(sf::Vector2f position);
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
+    static bool isTheSameObjectAbove(MapTile* first, MapTile* second);
+    bool isPassageBetweenTiles(MapTile *source, MapTile *destination) const;
 
     sf::Vector2i GetMapIndex2i(sf::Vector2f position);
     MapTile* GetTile(sf::Vector2i position);
@@ -133,6 +135,7 @@ private:
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
+    const int maxHeightToWalk = 15;
 
     std::vector<float>SnowDistributionMap;
 

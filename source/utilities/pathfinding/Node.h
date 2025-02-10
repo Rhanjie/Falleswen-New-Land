@@ -11,7 +11,6 @@ public:
     explicit Node(MapTile* tileHandler);
 
     MapTile* getTile() const;
-
     void setParent(Node* newParent);
     Node* getParent() const;
 
@@ -23,8 +22,6 @@ public:
 
     void setHeuristicCost(int newCost);
     int getHeuristicCost() const;
-
-    //sf::Vector2f getPosition() const;
 
     void resetCosts();
     void resetState();

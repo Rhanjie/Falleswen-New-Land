@@ -86,27 +86,20 @@ void AStar::exploreNeighbors(int index) {
         if (neighbor == nullptr)
             continue;
 
-        bool isTheSameObstacle = neighbor->getObjectOnTile() != nullptr && (
-            neighbor->getObjectOnTile() == start->getObjectOnTile() ||
-            neighbor->getObjectOnTile() == target->getObjectOnTile()
-        );
+        bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
+        bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(tile, neighbor);
+        if (isWalkable) {
+            if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
+                if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
+                    openList.push_back(neighbor);
 
-        if (isTheSameObstacle || neighbor->getState() != MapTile::Collision) {
-            float difference = tile->getHeight() - neighbor->getHeight();
-
-            //if (difference > -15 && difference < 15) {
-                if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                    if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                        openList.push_back(neighbor);
-
-                        Node* neighborNode = neighbor->getNode(id);
-                        neighborNode->setState(Node::OpenList);
-                        neighborNode->setMovementCost(currentCost);
-                        neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
-                        neighborNode->setParent(closedList.back()->getNode(id));
-                    }
+                    Node* neighborNode = neighbor->getNode(id);
+                    neighborNode->setState(Node::OpenList);
+                    neighborNode->setMovementCost(currentCost);
+                    neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
+                    neighborNode->setParent(closedList.back()->getNode(id));
                 }
-            //}
+            }
         }
     }
 }

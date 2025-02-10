@@ -44,7 +44,7 @@ protected:
     int cost = 10;
     int diagonalCost = 14;
     int maxCost = 10000;
-    std::string id = "";
+    std::string id;
 };
 
 #endif //FALLESWEN_IPATHFINDING_H

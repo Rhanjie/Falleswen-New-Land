@@ -388,6 +388,19 @@ MapObject *Map::getObject(const std::string &id) {
     return (foundObject != objects.end()) ? foundObject->second : nullptr;
 }
 
+bool Map::isTheSameObjectAbove(MapTile* first, MapTile* second) {
+    return first->getObjectOnTile() != nullptr
+        && second->getObjectOnTile() != nullptr
+        && first->getObjectOnTile() == second->getObjectOnTile();
+}
+
+bool Map::isPassageBetweenTiles(MapTile* source, MapTile* destination) const {
+    float difference = source->getHeight() - destination->getHeight();
+    bool isWalkable = abs(difference) <= maxHeightToWalk && destination->getState() == MapTile::NotCollision;
+
+    return isWalkable;
+}
+
 /**
  * Set the new map object on chosen tile
  * @param const std::string &id

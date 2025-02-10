@@ -61,13 +61,8 @@ void DijkstraPathfinding::execute() {
                 return;
             }
 
-            float difference = currentTile->getHeight() - neighbor->getHeight();
-            bool isTheSameObstacle = (
-                    neighbor->getObjectOnTile() == start->getObjectOnTile() ||
-                    neighbor->getObjectOnTile() == target->getObjectOnTile()
-            );
-
-            bool isWalkable = abs(difference) < 15 && isTheSameObstacle || neighbor->getState() != MapTile::Collision;
+            bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
+            bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(currentTile, neighbor);
             if (isWalkable) {
                 neighborNode->setMovementCost(newCost);
                 priorityQueue.emplace(neighborNode);
