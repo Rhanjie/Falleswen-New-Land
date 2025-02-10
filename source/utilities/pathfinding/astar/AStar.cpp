@@ -57,7 +57,7 @@ std::vector<MapTile*>& AStar::getFoundPath() {
         while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
 
-            tile->setColorLua(255, 0, 0);
+            tile->setColor(sf::Color(0, 255, 0));
             tile = tile->getNode(id)->getParent()->getTile();
         }
 
