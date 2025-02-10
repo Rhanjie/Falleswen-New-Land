@@ -68,6 +68,10 @@ void HPAStar::execute() {
 }
 
 std::vector<MapTile *>& HPAStar::getFoundPath() {
+    for (auto tile : path) {
+        tile->setColor(sf::Color(255, 255, 0));
+    }
+
     return path;
 }
 
@@ -231,10 +235,6 @@ ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* ne
     connection.fromTile = tile;
     connection.toTile = neighborTile;
 
-    //sf::Color color = sf::Color(rand() % 255, rand() % 255, rand() % 255);
-    //tile->setColor(color);
-    //neighborTile->setColor(color);
-
     return connection;
 }
 
@@ -268,8 +268,6 @@ Cluster* HPAStar::getClusterContainingTile(MapTile& tile) {
 // w grafie abstrakcyjnym.
 // --------------------------------------------------------------------------
 std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cluster* targetCluster) {
-
-
     // Heurystyka – używamy tutaj Manhattan distance między indeksami klastrów
     auto heuristic = [=](Cluster* a, Cluster* b) -> int {
         int dx = std::abs(a->clusterX - b->clusterX) * cost;
@@ -411,15 +409,16 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
         return abstractPath;
     }
 
+    int i = 0;
     // Odtwarzamy ścieżkę, cofając się od węzła docelowego do startowego
-    std::vector<SearchNode*> reversedPath;
+    std::vector<SearchNode*> pathNodes;
     SearchNode* current = targetNode;
     while (current != nullptr) {
-        reversedPath.push_back(current);
+        pathNodes.push_back(current);
         current = current->parent;
     }
     // Odwracamy – mamy ścieżkę od startu do celu
-    std::vector<SearchNode*> pathNodes(reversedPath.rbegin(), reversedPath.rend());
+    //std::vector<SearchNode*> pathNodes(reversedPath.rbegin(), reversedPath.rend());
 
     // Tworzymy wektor abstrakcyjnych węzłów na podstawie znalezionej ścieżki
     for (auto node : pathNodes) {
@@ -427,13 +426,23 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
         abstractNode.cluster = node->cluster;
         // Dla pierwszego i ostatniego węzła ustalamy dokładne kafelki start i target
         if (node == pathNodes.front())
-            abstractNode.connectionTile = start;
-        else if (node == pathNodes.back())
             abstractNode.connectionTile = target;
+        else if (node == pathNodes.back())
+            abstractNode.connectionTile = start;
         else
             abstractNode.connectionTile = node->connectionTile;
 
         abstractPath.push_back(abstractNode);
+    }
+
+    for (auto& pathNode : abstractPath) {
+        sf::Color color = sf::Color(0, i * 30 + 40, 0);
+        for (auto tile : pathNode.cluster->tiles) {
+            if (tile != nullptr)
+                tile->setColor(color);
+        }
+
+        i += 1;
     }
 
     // Sprzątamy pamięć – usuwamy wszystkie tymczasowe węzły
@@ -463,8 +472,8 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
         MapTile* segmentStart = abstractPath[i].connectionTile;
         MapTile* segmentTarget = abstractPath[i+1].connectionTile;
 
-        // Generujemy żądanie wyznaczenia ścieżki przy użyciu A*
-        std::vector<MapTile*>* segmentPath = FindAStarPathBetweenTiles(segmentStart, segmentTarget);
+        // Generujemy żądanie wyznaczenia odwroconej ścieżki przy użyciu A*
+        std::vector<MapTile*>* segmentPath = FindAStarPathBetweenTiles(segmentTarget, segmentStart);
 
         // Łączymy kolejne segmenty ścieżki – unikamy duplikacji kafelka łączącego (ostatni kafelek poprzedniego segmentu = pierwszy bieżącego)
         if (!refinedPath.empty() && !segmentPath->empty() && refinedPath.back() == segmentPath->front()) {
@@ -477,7 +486,8 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     path = refinedPath;
 
     for (size_t i = 0; i < path.size() - 1; ++i) {
-        //path[i]->setColorLua(0, 255, 0);
+        sf::Color color = sf::Color(0, 255, 0);
+        path[i]->setColor(color);
     }
 
     return true;
