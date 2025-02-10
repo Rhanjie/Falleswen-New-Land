@@ -64,14 +64,15 @@ private:
     bool createClusterConnection(Cluster &cluster, Cluster &neighbor, int clusterIndex, bool isHorizontal);
     bool refinePath(const std::vector<AbstractNode> &abstractPath);
 
-    bool isBorderTile(MapTile &tile, const Cluster &cluster, int clusterSize);
+    bool isBorderTile(MapTile &tile, const Cluster &cluster);
     Cluster *getClusterContainingTile(MapTile &tile);
 
-    std::vector<MapTile*>* FindAStarPathBetweenTiles(MapTile* start,  MapTile* target);
+    std::vector<MapTile*>* findAStarPathBetweenTiles(MapTile* start,  MapTile* target);
     PathRequest generateAStarPathRequest(MapTile* start, MapTile* target);
 
-    ClusterConnection CreateClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile);
+    ClusterConnection createClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile);
 
+    int countClusterHeuristic(Cluster *a, Cluster *b);
     int countHeuristic(MapTile* start, MapTile* target);
 };
 

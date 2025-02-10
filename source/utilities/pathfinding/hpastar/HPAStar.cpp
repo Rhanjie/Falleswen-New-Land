@@ -15,17 +15,11 @@ void HPAStar::initialize(const std::string &id, Map& map, MapTile& newStart, Map
     this->setTarget(newTarget);
 
     generateClusters();
-    buildAbstractGraph(); // Budowanie grafu abstrakcyjnego na podstawie klastrów
+    buildAbstractGraph();
 }
 
-// --------------------------------------------------------------------------
-// Metoda execute – główna metoda wykonania algorytmu HPA*.
-// 1. Znajdujemy klaster, do którego należy punkt startowy oraz cel.
-// 2. Obliczamy abstrakcyjną ścieżkę między tymi klastrami.
-// 3. Uszczegóławiamy (refine) abstrakcyjną ścieżkę, wykorzystując A* dla poszczególnych segmentów.
-// --------------------------------------------------------------------------
 void HPAStar::execute() {
-    if (!map || !start || !target) {
+    if (start == nullptr || target == nullptr || status != IPathfinding::Working) {
         status = Status::NoPath;
         return;
     }
@@ -39,7 +33,7 @@ void HPAStar::execute() {
     }
 
     if (startCluster == targetCluster) {
-        auto foundPath = FindAStarPathBetweenTiles(start, target);
+        auto foundPath = findAStarPathBetweenTiles(start, target);
         if (foundPath != nullptr) {
             path = *foundPath;
             status = Status::FoundPath;
@@ -50,20 +44,17 @@ void HPAStar::execute() {
         return;
     }
 
-    // Obliczamy abstrakcyjną ścieżkę między klastrem startowym a docelowym.
     std::vector<AbstractNode> abstractPath = computeAbstractPath(startCluster, targetCluster);
     if (abstractPath.empty()) {
         status = NoPath;
         return;
     }
 
-    // Uszczegóławiamy abstrakcyjną ścieżkę do ścieżki szczegółowej.
     if (!refinePath(abstractPath)) {
         status = NoPath;
         return;
     }
 
-    // Jeśli wszystko się powiodło, ustawiamy status na FoundPath.
     status = FoundPath;
 }
 
@@ -100,7 +91,7 @@ void HPAStar::generateClusters() {
             }
 
             for (MapTile* tile : cluster.tiles) {
-                if (isBorderTile(*tile, cluster, clusterSize)) {
+                if (isBorderTile(*tile, cluster)) {
                     cluster.borderTiles.push_back(tile);
                 }
             }
@@ -110,7 +101,7 @@ void HPAStar::generateClusters() {
     }
 }
 
-bool HPAStar::isBorderTile(MapTile& tile, const Cluster& cluster, int clusterSize) {
+bool HPAStar::isBorderTile(MapTile& tile, const Cluster& cluster) {
     int index = tile.getIndex();
     int tileX = map->getMapCoordsFromIndex(index).x;
     int tileY = map->getMapCoordsFromIndex(index).y;
@@ -124,16 +115,7 @@ bool HPAStar::isBorderTile(MapTile& tile, const Cluster& cluster, int clusterSiz
             tileY == startY + clusterSize - 1);
 }
 
-// --------------------------------------------------------------------------
-// Metoda buildAbstractGraph – buduje graf abstrakcyjny łączący klastry.
-// Tym razem przy próbie utworzenia połączenia między dwoma klastrami sprawdzamy:
-// 1. Czy na odpowiedniej krawędzi danego klastra istnieje kafelek, który jest przechodni.
-// 2. Czy w sąsiadującym klastrze na odpowiadającej krawędzi również istnieje przechodni kafelek,
-//    przy czym obie pozycje muszą być sąsiadujące (różnica współrzędnych mniejsza lub równa 1).
-// Dzięki temu mamy pewność, że między klastrami istnieje rzeczywiste przejście.
-// --------------------------------------------------------------------------
 void HPAStar::buildAbstractGraph() {
-    // Obliczamy liczbę klastrów w poziomie i pionie
     int mapWidth = map->getMapSize().x;
     int mapHeight = map->getMapSize().y;
 
@@ -141,7 +123,6 @@ void HPAStar::buildAbstractGraph() {
     int numClustersY = mapHeight / clusterSize + (mapHeight % clusterSize ? 1 : 0);
 
     for (Cluster& cluster : clusters) {
-        // Wyznaczamy indeks klastra (przyjmujemy, że klastry są ułożone wierszami)
         int clusterIndex = cluster.clusterY * numClustersX + cluster.clusterX;
 
         // Połączenie z lewym sąsiadem
@@ -174,18 +155,15 @@ void HPAStar::buildAbstractGraph() {
     }
 }
 
-// Metoda pomocnicza do tworzenia połączenia między dwoma sąsiadującymi klastrami
 bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int clusterIndex, bool isHorizontal) {
     bool connectionFound = false;
 
-    // Określamy, czy połączenie ma być poziome (lewo-prawo) czy pionowe (góra-dół)
     for (MapTile* tile : cluster.borderTiles) {
         int tileIndex = tile->getIndex();
         sf::Vector2i tileCoords = map->getMapCoordsFromIndex(tileIndex);
         bool isTileWalkable = tile->getState() == MapTile::NotCollision;
 
         if (isHorizontal) {
-            // Szukamy kafelka na krawędzi poziomej
             if (isTileWalkable) {
                 for (MapTile* neighborTile : neighbor.borderTiles) {
                     int neighborIndex = neighborTile->getIndex();
@@ -195,7 +173,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                     //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
                     bool isNearestConnection = std::abs(tileCoords.y - neighborCoords.y) == 0 && std::abs(tileCoords.x - neighborCoords.x) == 1;
                     if (isNearestConnection && isNeighborWalkable) {
-                        ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
+                        ClusterConnection connection = createClusterConnection(&cluster, &neighbor, tile, neighborTile);
                         clusterConnections.push_back(connection);
                         connectionFound = true;
                         break;
@@ -204,7 +182,6 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
             }
 
         } else {
-            // Szukamy kafelka na krawędzi pionowej
             if (tileCoords.y == cluster.clusterY * clusterSize && isTileWalkable) {
                 for (MapTile* neighborTile : neighbor.borderTiles) {
                     int neighborIndex = neighborTile->getIndex();
@@ -214,7 +191,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
                     //TODO: Optimize it! Use only the same index in borderTiles as borderTiles' index
                     bool isNearestConnection = std::abs(tileCoords.x - neighborCoords.x) == 0 && std::abs(tileCoords.y - neighborCoords.y) == 1;
                     if (isNearestConnection && isNeighborWalkable) {
-                        ClusterConnection connection = CreateClusterConnection(&cluster, &neighbor, tile, neighborTile);
+                        ClusterConnection connection = createClusterConnection(&cluster, &neighbor, tile, neighborTile);
                         clusterConnections.push_back(connection);
                         connectionFound = true;
                         break;
@@ -227,7 +204,7 @@ bool HPAStar::createClusterConnection(Cluster& cluster, Cluster& neighbor, int c
     return connectionFound;
 }
 
-ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile) {
+ClusterConnection HPAStar::createClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile) {
     ClusterConnection connection{};
     connection.from = cluster;
     connection.to = neighbor;
@@ -237,10 +214,6 @@ ClusterConnection HPAStar::CreateClusterConnection(Cluster* cluster, Cluster* ne
     return connection;
 }
 
-// --------------------------------------------------------------------------
-// Metoda getClusterContainingTile – wyszukuje klaster, do którego należy dany kafelek.
-// Na podstawie pozycji kafelka oblicza się, w którym klastrze powinien się on znajdować.
-// --------------------------------------------------------------------------
 Cluster* HPAStar::getClusterContainingTile(MapTile& tile) {
     int index = tile.getIndex();
     int tileX = map->getMapCoordsFromIndex(index).x;
@@ -259,42 +232,23 @@ Cluster* HPAStar::getClusterContainingTile(MapTile& tile) {
     return nullptr;
 }
 
-// --------------------------------------------------------------------------
-// Metoda computeAbstractPath – wyznacza abstrakcyjną ścieżkę między klastrem
-// startowym a docelowym przy użyciu algorytmu A* działającego na grafie
-// utworzonym z klastrów i ich połączeń.
-// Tym razem nie ograniczamy się do "start- cel", tylko wykonujemy pełne wyszukiwanie
-// w grafie abstrakcyjnym.
-// --------------------------------------------------------------------------
 std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cluster* targetCluster) {
-    // Heurystyka – używamy tutaj Manhattan distance między indeksami klastrów
-    auto heuristic = [=](Cluster* a, Cluster* b) -> int {
-        int dx = std::abs(a->clusterX - b->clusterX) * cost;
-        int dy = std::abs(a->clusterY - b->clusterY) * cost;
-        return dx + dy;
-    };
-
     std::vector<SearchNode*> openList;
     std::vector<SearchNode*> closedList;
 
-    // Tworzymy węzeł początkowy
-    SearchNode* startNode = new SearchNode();
+    auto* startNode = new SearchNode();
     startNode->cluster = startCluster;
-    // Dla pierwszego klastra jako punkt wejścia używamy kafelka startowego
     startNode->connectionTile = start;
     startNode->gCost = 0;
-    startNode->hCost = heuristic(startCluster, targetCluster);
+    startNode->hCost = countClusterHeuristic(startCluster, targetCluster);
     startNode->totalCost = startNode->gCost + startNode->hCost;
     startNode->parent = nullptr;
     openList.push_back(startNode);
 
     SearchNode* targetNode = nullptr;
-
     int connectionLowestHeuristic = 0;
 
-    // Pętla A*
     while (!openList.empty()) {
-        // Wybieramy węzeł z najniższym totalCost
         auto currentIt = openList.begin();
         SearchNode* current = *currentIt;
         for (auto it = openList.begin(); it != openList.end(); ++it) {
@@ -305,55 +259,43 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
             }
         }
 
-        // Usuwamy bieżący węzeł z openList i dodajemy do closedList
         openList.erase(currentIt);
         closedList.push_back(current);
 
-        // Jeśli dotarliśmy do klastra docelowego, kończymy wyszukiwanie
         if (current->cluster == targetCluster) {
             targetNode = current;
             break;
         }
 
-        // Dla danego klastra przeglądamy wszystkie połączenia (w obie strony)
         for (const auto& connection : clusterConnections) {
             Cluster* neighborCluster = nullptr;
             MapTile* candidateTile = nullptr;
 
-            MapTile* internalPointA = current->connectionTile;
-            MapTile* internalPointB;
-
             if (connection.from == current->cluster) {
                 neighborCluster = connection.to;
                 candidateTile = connection.toTile;
-                internalPointB = connection.fromTile;
             }
             else if (connection.to == current->cluster) {
                 neighborCluster = connection.from;
                 candidateTile = connection.fromTile;
-                internalPointB = connection.toTile;
             }
-            else {
-                continue; // Połączenie nie dotyczy bieżącego klastra
-            }
+            else continue;
 
-            // Jeśli sąsiad został już odwiedzony, pomijamy go
-            bool inClosed = false;
+            bool isNodeInClosedList = false;
             for (auto node : closedList) {
                 if (node->cluster == neighborCluster) {
-                    inClosed = true;
+                    isNodeInClosedList = true;
                     break;
                 }
             }
-            if (inClosed)
+            if (isNodeInClosedList)
                 continue;
 
             int tentativeGCost = current->gCost + cost;
 
+            //TODO: Use DFS/BFS to check if there is passage between cluster
             //https://gamedev.stackexchange.com/questions/200052/how-to-identify-if-entrace-to-hpa-cluster-is-faulty
-            //sprawdzamy connectionTile z parent oraz obecne candidateTile. Jesli nie ma przejscia, to ignore.
 
-            // Sprawdzamy, czy sąsiad jest już w openList
             SearchNode* neighborNode = nullptr;
             for (auto node : openList) {
                 if (node->cluster == neighborCluster) {
@@ -362,15 +304,16 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
                 }
             }
 
+            //TODO: Check if need to recalculate nearest cluster if previous ones in closed list are less effective
+
             int currentHeuristic = countHeuristic(candidateTile, target);
 
             if (neighborNode == nullptr) {
-                // Jeśli nie ma – tworzymy nowy węzeł
                 neighborNode = new SearchNode();
                 neighborNode->cluster = neighborCluster;
                 neighborNode->connectionTile = candidateTile;
                 neighborNode->gCost = tentativeGCost;
-                neighborNode->hCost = heuristic(neighborCluster, targetCluster);
+                neighborNode->hCost = countClusterHeuristic(neighborCluster, targetCluster);
                 neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
                 neighborNode->parent = current;
                 openList.push_back(neighborNode);
@@ -378,7 +321,6 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
                 connectionLowestHeuristic = currentHeuristic;
             }
             else {
-                // Jeśli znaleziono lepszą ścieżkę – aktualizujemy węzeł
                 if (neighborNode->parent != current) {
                     connectionLowestHeuristic = currentHeuristic;
                     neighborNode->parent = current;
@@ -399,31 +341,24 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
         }
     }
 
-    // Rekonstrukcja ścieżki (jeśli znaleziono rozwiązanie)
     std::vector<AbstractNode> abstractPath;
     if (targetNode == nullptr) {
-        // Nie znaleziono ścieżki – sprzątamy i zwracamy pusty wektor
         for (auto node : openList) delete node;
         for (auto node : closedList) delete node;
         return abstractPath;
     }
 
-    int i = 0;
-    // Odtwarzamy ścieżkę, cofając się od węzła docelowego do startowego
     std::vector<SearchNode*> pathNodes;
     SearchNode* current = targetNode;
     while (current != nullptr) {
         pathNodes.push_back(current);
         current = current->parent;
     }
-    // Odwracamy – mamy ścieżkę od startu do celu
-    //std::vector<SearchNode*> pathNodes(reversedPath.rbegin(), reversedPath.rend());
 
-    // Tworzymy wektor abstrakcyjnych węzłów na podstawie znalezionej ścieżki
     for (auto node : pathNodes) {
         AbstractNode abstractNode{};
         abstractNode.cluster = node->cluster;
-        // Dla pierwszego i ostatniego węzła ustalamy dokładne kafelki start i target
+
         if (node == pathNodes.front())
             abstractNode.connectionTile = target;
         else if (node == pathNodes.back())
@@ -434,60 +369,38 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
         abstractPath.push_back(abstractNode);
     }
 
-    for (auto& pathNode : abstractPath) {
-        sf::Color color = sf::Color(0, i * 30 + 40, 0);
-        for (auto tile : pathNode.cluster->tiles) {
-            //if (tile != nullptr)
-                //tile->setColor(color);
-        }
-
-        i += 1;
-    }
-
-    // Sprzątamy pamięć – usuwamy wszystkie tymczasowe węzły
     for (auto node : openList) delete node;
     for (auto node : closedList) delete node;
 
     return abstractPath;
 }
 
-// --------------------------------------------------------------------------
-// Metoda refinePath – uszczegóławia abstrakcyjną ścieżkę do pełnej, szczegółowej ścieżki.
-// Dla każdego segmentu (pomiędzy kolejnymi węzłami abstrakcyjnymi) wywołujemy gotowy
-// algorytm A* (przez mediator), aby uzyskać dokładną ścieżkę pomiędzy punktami połączenia.
-// Jeśli którykolwiek segment nie może zostać obliczony, zwracamy false.
-// --------------------------------------------------------------------------
 bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     if (abstractPath.size() < 2) {
-        return false; //To nie powinno sie wydarzyc!
+        throw std::invalid_argument("AbstractPath has less than 2 used clusters!");
     }
 
     std::vector<MapTile*> refinedPath;
-    // Pobieramy instancję mediator’a odpowiedzialnego za wywołanie A*.
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
 
-    // Dla każdego segmentu ścieżki (kolejne pary punktów) wykonujemy:
     for (size_t i = 0; i < abstractPath.size() - 1; ++i) {
         MapTile* segmentStart = abstractPath[i].connectionTile;
         MapTile* segmentTarget = abstractPath[i+1].connectionTile;
+        std::vector<MapTile*>* segmentPath = findAStarPathBetweenTiles(segmentTarget, segmentStart);
 
-        // Generujemy żądanie wyznaczenia odwroconej ścieżki przy użyciu A*
-        std::vector<MapTile*>* segmentPath = FindAStarPathBetweenTiles(segmentTarget, segmentStart);
-
-        // Łączymy kolejne segmenty ścieżki – unikamy duplikacji kafelka łączącego (ostatni kafelek poprzedniego segmentu = pierwszy bieżącego)
-        if (!refinedPath.empty() && !segmentPath->empty() && refinedPath.back() == segmentPath->front()) {
-            segmentPath->erase(segmentPath->begin());
+        if (!refinedPath.empty() && !segmentPath->empty()) {
+            if (refinedPath.back() == segmentPath->front()) {
+                segmentPath->erase(segmentPath->begin());
+            }
         }
         refinedPath.insert(refinedPath.end(), segmentPath->begin(), segmentPath->end());
     }
 
-    // Zapisujemy wyznaczoną ścieżkę do zmiennej członkowskiej path
     path = refinedPath;
-
     return true;
 }
 
-std::vector<MapTile*>* HPAStar::FindAStarPathBetweenTiles(MapTile* start,  MapTile* target) {
+std::vector<MapTile*>* HPAStar::findAStarPathBetweenTiles(MapTile* start,  MapTile* target) {
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
     PathRequest pathRequest = generateAStarPathRequest(start, target);
     std::string guid = mediator->handlePathRequest(pathRequest, *map, true);
@@ -499,7 +412,7 @@ std::vector<MapTile*>* HPAStar::FindAStarPathBetweenTiles(MapTile* start,  MapTi
 }
 
 PathRequest HPAStar::generateAStarPathRequest(MapTile* start,  MapTile* target) {
-    PathRequest pathRequest;
+    PathRequest pathRequest{};
     pathRequest.startNode = start;
     pathRequest.endNode = target;
     pathRequest.unitCount = 1;
@@ -508,6 +421,12 @@ PathRequest HPAStar::generateAStarPathRequest(MapTile* start,  MapTile* target) 
 
     return pathRequest;
 }
+
+int HPAStar::countClusterHeuristic(Cluster* a, Cluster* b) {
+    int dx = std::abs(a->clusterX - b->clusterX) * cost;
+    int dy = std::abs(a->clusterY - b->clusterY) * cost;
+    return dx + dy;
+};
 
 int HPAStar::countHeuristic(MapTile* start, MapTile* target) {
     sf::Vector2i startCoords = map->getMapCoordsFromIndex(start->getIndex());;

@@ -36,12 +36,11 @@ void AStar::execute() {
         if (!closedList.empty()) {
             if (countTotalCost(closedList.back()) >= maxCost) {
                 status = IPathfinding::NoPath;
-                break;
+                return;
             }
 
             if (closedList.back() == target) {
                 status = IPathfinding::FoundPath;
-
                 return;
             }
         }
