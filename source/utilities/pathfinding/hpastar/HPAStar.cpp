@@ -293,6 +293,8 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 
     SearchNode* targetNode = nullptr;
 
+    int connectionLowestHeuristic = 0;
+
     // Pętla A*
     while (!openList.empty()) {
         // Wybieramy węzeł z najniższym totalCost
@@ -320,13 +322,19 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
         for (const auto& connection : clusterConnections) {
             Cluster* neighborCluster = nullptr;
             MapTile* candidateTile = nullptr;
+
+            MapTile* internalPointA = current->connectionTile;
+            MapTile* internalPointB;
+
             if (connection.from == current->cluster) {
                 neighborCluster = connection.to;
                 candidateTile = connection.toTile;
+                internalPointB = connection.fromTile;
             }
             else if (connection.to == current->cluster) {
                 neighborCluster = connection.from;
                 candidateTile = connection.fromTile;
+                internalPointB = connection.toTile;
             }
             else {
                 continue; // Połączenie nie dotyczy bieżącego klastra
@@ -345,6 +353,9 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
 
             int tentativeGCost = current->gCost + cost;
 
+            //https://gamedev.stackexchange.com/questions/200052/how-to-identify-if-entrace-to-hpa-cluster-is-faulty
+            //sprawdzamy connectionTile z parent oraz obecne candidateTile. Jesli nie ma przejscia, to ignore.
+
             // Sprawdzamy, czy sąsiad jest już w openList
             SearchNode* neighborNode = nullptr;
             for (auto node : openList) {
@@ -353,6 +364,9 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
                     break;
                 }
             }
+
+            int currentHeuristic = countHeuristic(candidateTile, target);
+
             if (neighborNode == nullptr) {
                 // Jeśli nie ma – tworzymy nowy węzeł
                 neighborNode = new SearchNode();
@@ -363,13 +377,27 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
                 neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
                 neighborNode->parent = current;
                 openList.push_back(neighborNode);
+
+                connectionLowestHeuristic = currentHeuristic;
             }
-            else if (tentativeGCost + neighborNode->hCost < neighborNode->totalCost) {
+            else {
                 // Jeśli znaleziono lepszą ścieżkę – aktualizujemy węzeł
-                neighborNode->gCost = tentativeGCost;
-                neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
-                neighborNode->parent = current;
-                neighborNode->connectionTile = candidateTile;
+                if (neighborNode->parent != current) {
+                    connectionLowestHeuristic = currentHeuristic;
+                    neighborNode->parent = current;
+                    neighborNode->connectionTile = candidateTile;
+
+                    neighborNode->gCost = tentativeGCost;
+                    neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
+                }
+
+                else if (connectionLowestHeuristic > currentHeuristic) {
+                    connectionLowestHeuristic = currentHeuristic;
+                    neighborNode->connectionTile = candidateTile;
+
+                    neighborNode->gCost = tentativeGCost;
+                    neighborNode->totalCost = neighborNode->gCost + neighborNode->hCost;
+                }
             }
         }
     }
@@ -449,7 +477,7 @@ bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     path = refinedPath;
 
     for (size_t i = 0; i < path.size() - 1; ++i) {
-        path[i]->setColorLua(0, 255, 0);
+        //path[i]->setColorLua(0, 255, 0);
     }
 
     return true;
@@ -475,4 +503,15 @@ PathRequest HPAStar::generateAStarPathRequest(MapTile* start,  MapTile* target) 
     pathRequest.algorithm = "A*";
 
     return pathRequest;
+}
+
+int HPAStar::countHeuristic(MapTile* start, MapTile* target) {
+    sf::Vector2i startCoords = map->getMapCoordsFromIndex(start->getIndex());;
+    sf::Vector2i targetCoords = map->getMapCoordsFromIndex(target->getIndex());;
+    sf::Vector2i difference = targetCoords - startCoords;
+
+    difference.x = abs(difference.x) * cost;
+    difference.y = abs(difference.y) * cost;
+
+    return difference.x + difference.y;
 }

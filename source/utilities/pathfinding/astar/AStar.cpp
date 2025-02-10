@@ -157,7 +157,10 @@ int AStar::findLowestScoreIndex() {
 }
 
 int AStar::countHeuristic(MapTile *tile) {
-    sf::Vector2i difference = Camera::getMapPosition(target->getCenterPosition()) - Camera::getMapPosition(tile->getCenterPosition());
+    sf::Vector2i startCoords = map->getMapCoordsFromIndex(tile->getIndex());;
+    sf::Vector2i targetCoords = map->getMapCoordsFromIndex(target->getIndex());;
+    sf::Vector2i difference = targetCoords - startCoords;
+
     difference.x = abs(difference.x) * cost;
     difference.y = abs(difference.y) * cost;
 

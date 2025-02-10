@@ -71,6 +71,8 @@ private:
     PathRequest generateAStarPathRequest(MapTile* start, MapTile* target);
 
     ClusterConnection CreateClusterConnection(Cluster* cluster, Cluster* neighbor, MapTile* tile, MapTile* neighborTile);
+
+    int countHeuristic(MapTile* start, MapTile* target);
 };
 
 #endif //HPASTAR_H
