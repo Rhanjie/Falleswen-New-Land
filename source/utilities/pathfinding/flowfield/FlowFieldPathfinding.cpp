@@ -2,9 +2,8 @@
 #include "../../../maps/Map.h"
 
 FlowFieldPathfinding::~FlowFieldPathfinding() {
-    openList.clear();
-    closedList.clear();
     path.clear();
+    cachedPaths.clear();
 }
 
 
@@ -15,9 +14,8 @@ void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile
     this->setStart(newStart);
     this->setTarget(newTarget);
 
-    openList.clear();
-    closedList.clear();
     path.clear();
+    cachedPaths.clear();
 }
 
 void FlowFieldPathfinding::execute() {
@@ -33,9 +31,11 @@ void FlowFieldPathfinding::execute() {
 std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     path = std::vector<MapTile*>();
 
-    //TODO: Find in cache paths
+    //Find in cache paths
+    if (cachedPaths.find(startTile) != cachedPaths.end())
+        return cachedPaths[startTile];
 
-    //TODO: Get another path for every start point
+    //Get another path for every start point
     MapTile* current = startTile;
     size_t maxSteps = map->getMapSize().x * map->getMapSize().y;
 
@@ -51,7 +51,6 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
         Node* currentNode = current->getNode(id);
         Node* parentNode = currentNode->getParent();
 
-        // Jeśli nie znaleziono sąsiada z niższym kosztem lub nastąpiła pętla
         if (parentNode == nullptr || parentNode == currentNode) {
             status = NoPath;
             return path;
@@ -64,7 +63,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
         path.push_back(target);
         status = FoundPath;
 
-        //TODO: Cache paths
+        cachedPaths[startTile] = path;
     }
 
     else status = NoPath;
