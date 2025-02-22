@@ -51,7 +51,7 @@ void TaskGoTo::start() {
     }
 
     if (requestGUID.empty()) {
-        this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
+        this->findNewPath(executor->getLowestTile()->getIndex(), index);
 
         executor->setAnimation("idle");
     }
@@ -129,7 +129,7 @@ void TaskGoTo::executeTask() {
         if (!found) {
             found = true;
 
-            //TODO
+            //TODO: Reimplement TaskGoTo to serve more than one executors
 
             executor->setAnimation(animationId);
             path = *mediator->getRequestResultFromAnotherSource(requestGUID); //executor->getLowestTile()
