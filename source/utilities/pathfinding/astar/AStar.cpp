@@ -2,12 +2,16 @@
 #include "../../../maps/Map.h"
 
 AStar::~AStar() {
-
+	path.clear();
 }
 
 void AStar::initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) {
     this->id = id;
     this->map = &map;
+
+    path.clear();
+    openList.clear();
+    closedList.clear();
     
     this->setStart(newStart);
     this->setTarget(newTarget);
@@ -19,9 +23,11 @@ void AStar::execute() {
         return;
     }
 
-    if (openList.empty() && closedList.empty()) {
-        openList.emplace_back(start);
-    }
+    path.clear();
+    openList.clear();
+    closedList.clear();
+
+    openList.emplace_back(start);
 
     while (status == IPathfinding::Working) {
         int index = this->findLowestScoreIndex();
@@ -35,24 +41,16 @@ void AStar::execute() {
         if (!closedList.empty()) {
             if (countTotalCost(closedList.back()) >= maxCost) {
                 status = IPathfinding::NoPath;
-                return;
+                break;
             }
 
             if (closedList.back() == target) {
                 status = IPathfinding::FoundPath;
-                return;
+                break;
             }
         }
     }
 
-    //TODO: Cache path
-}
-
-std::vector<MapTile*>& AStar::getFoundPath(MapTile* startTile) {
-    if (startTile != start)
-        throw std::runtime_error("Wrong source point! Path was generated for another source. This is not supported");
-
-    path.clear();
     if (status == IPathfinding::FoundPath) {
         MapTile *tile = closedList.back();
 
@@ -65,6 +63,11 @@ std::vector<MapTile*>& AStar::getFoundPath(MapTile* startTile) {
 
         this->clearAll();
     }
+}
+
+std::vector<MapTile*>& AStar::getFoundPath(MapTile* startTile) {
+    if (startTile != start)
+        throw std::runtime_error("Wrong source point! Path was generated for another source. This is not supported");
 
     return path;
 }
