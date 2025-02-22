@@ -26,7 +26,7 @@ public:
 
     virtual std::string getId();
     virtual Status getStatus();
-    virtual std::vector<MapTile*>& getFoundPath() = 0;
+    virtual std::vector<MapTile*>& getFoundPath(MapTile* startTile) = 0;
 
     virtual std::string getAlgorithmName() const = 0;
 

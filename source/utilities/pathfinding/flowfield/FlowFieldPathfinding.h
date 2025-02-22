@@ -9,18 +9,15 @@ class MapTile;
 class FlowFieldPathfinding : public IPathfinding {
 public:
     FlowFieldPathfinding() = default;
-    virtual ~FlowFieldPathfinding();
+    ~FlowFieldPathfinding() override;
 
-    virtual void initialize(const std::string &guid, Map& map, MapTile& newStart, MapTile& newTarget) override;
-    virtual void execute() override;
+    void initialize(const std::string &guid, Map& map, MapTile& newStart, MapTile& newTarget) override;
+    void execute() override;
 
-    virtual std::vector<MapTile*>& getFoundPath() override;
-    virtual std::string getAlgorithmName() const override;
+    std::vector<MapTile*>& getFoundPath(MapTile* startTile) override;
+    std::string getAlgorithmName() const override;
 
 private:
-    // Mapy pomocnicze przechowujące koszt integracyjny i wybrany sąsiad dla danego kafelka
-    //std::unordered_map<MapTile*, MapTile*> flowField;
-
     // Oblicza pole integracyjne metodą BFS (lub Dijkstry dla różnic kosztów ruchu)
     void computeIntegrationField();
     // Oblicza dla każdego kafelka kierunek przepływu – wybiera sąsiada z najniższym kosztem integracyjnym

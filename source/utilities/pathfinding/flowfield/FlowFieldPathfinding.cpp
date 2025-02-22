@@ -1,13 +1,10 @@
 ﻿#include "FlowFieldPathfinding.h"
 #include "../../../maps/Map.h"
-#include "../../../maps/tiles/MapTile.h"
 
 FlowFieldPathfinding::~FlowFieldPathfinding() {
     openList.clear();
     closedList.clear();
     path.clear();
-    integrationField.clear();
-    flowField.clear();
 }
 
 
@@ -21,17 +18,6 @@ void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile
     openList.clear();
     closedList.clear();
     path.clear();
-    integrationField.clear();
-    flowField.clear();
-
-    // Inicjalizacja kosztów integracyjnych we wszystkich kafelkach
-    auto allTiles = map.getTile();
-    for (auto tile : allTiles) {
-        Node* grid = tile->getGrid(guid);
-        if (grid) {
-            grid->setIntegrationCost(maxCost);
-        }
-    }
 }
 
 void FlowFieldPathfinding::execute() {
@@ -42,9 +28,15 @@ void FlowFieldPathfinding::execute() {
 
     computeIntegrationField();
     computeFlowField();
+}
 
-    // Krok 3: Wyznaczenie ścieżki, zaczynając od kafelka startowego
-    MapTile* current = start;
+std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
+    path = std::vector<MapTile*>();
+
+    //TODO: Find in cache paths
+
+    //TODO: Get another path for every start point
+    MapTile* current = startTile;
     size_t maxSteps = map->getMapSize().x * map->getMapSize().y;
 
     while (current != target && path.size() < maxSteps) {
@@ -53,7 +45,7 @@ void FlowFieldPathfinding::execute() {
         // Node nie zostal utworzony, czyli nie ma polaczenia z punktem docelowym
         if (!current->isNodeExist(id)) {
             status = NoPath;
-            return;
+            return path;
         }
 
         Node* currentNode = current->getNode(id);
@@ -62,7 +54,7 @@ void FlowFieldPathfinding::execute() {
         // Jeśli nie znaleziono sąsiada z niższym kosztem lub nastąpiła pętla
         if (parentNode == nullptr || parentNode == currentNode) {
             status = NoPath;
-            return;
+            return path;
         }
 
         current = parentNode->getTile();
@@ -71,14 +63,11 @@ void FlowFieldPathfinding::execute() {
     if (current == target) {
         path.push_back(target);
         status = FoundPath;
+
+        //TODO: Cache paths
     }
 
     else status = NoPath;
-}
-
-std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath() {
-    //TODO: Get another path for every start point
-    //TODO: Cache paths
 
     return path;
 }
