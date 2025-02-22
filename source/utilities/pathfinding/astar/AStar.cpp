@@ -109,16 +109,25 @@ void AStar::exploreNeighbors(int index) {
     }
 }
 
+int AStar::findLowestScoreIndex() {
+    int lowestF = maxCost;
+    int index = -1;
+
+    for (int i = 0; i < openList.size(); i++) {
+        int countedTotalCost = this->countTotalCost(openList[i]);
+
+        if (lowestF > countedTotalCost) {
+            lowestF = countedTotalCost;
+
+            index = i;
+        }
+    }
+
+    return index;
+}
+
 int AStar::countTotalCost(MapTile* tile) {
-    sf::Vector2i targetMapPosition = Camera::getMapPosition(target->getCenterPosition());
-    sf::Vector2i tileMapPosition = Camera::getMapPosition(tile->getCenterPosition());
-    sf::Vector2i difference = targetMapPosition - tileMapPosition;
-
-    difference.x = abs(difference.x) * cost;
-    difference.y = abs(difference.y) * cost;
-
-    int heuristic = difference.x + difference.y;
-
+    int heuristic = countTotalCost(tile);
     Node* node = tile->getNode(id);
     if (node == nullptr) {
         Logger::debug("The node is not found");
@@ -135,23 +144,6 @@ int AStar::countTotalCost(MapTile* tile) {
     node->setHeuristicCost(heuristic);
 
     return heuristic + node->getMovementCost();
-}
-
-int AStar::findLowestScoreIndex() {
-    int lowestF = maxCost;
-    int index = -1;
-
-    for (int i = 0; i < openList.size(); i++) {
-        int countedTotalCost = this->countTotalCost(openList[i]);
-
-        if (lowestF > countedTotalCost) {
-            lowestF = countedTotalCost;
-
-            index = i;
-        }
-    }
-
-    return index;
 }
 
 int AStar::countHeuristic(MapTile *tile) {
