@@ -1,6 +1,5 @@
 #include "AStar.h"
 #include "../../../maps/Map.h"
-#include "../../../maps/tiles/MapTile.h"
 
 AStar::~AStar() {
 

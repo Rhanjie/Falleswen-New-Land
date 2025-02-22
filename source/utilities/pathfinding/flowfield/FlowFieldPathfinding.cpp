@@ -1,12 +1,23 @@
 ﻿#include "FlowFieldPathfinding.h"
+#include "../../../maps/Map.h"
+#include "../../../maps/tiles/MapTile.h"
 
-void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile& newStart, MapTile& newTarget) override {
+FlowFieldPathfinding::~FlowFieldPathfinding() {
+    openList.clear();
+    closedList.clear();
+    path.clear();
+    integrationField.clear();
+    flowField.clear();
+}
+
+
+void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile& newStart, MapTile& newTarget) {
     this->id = guid;
     this->map = &map;
-    this->start = &newStart;
-    this->target = &newTarget;
 
-    // Czyszczenie list i map pomocniczych
+    this->setStart(newStart);
+    this->setTarget(newTarget);
+
     openList.clear();
     closedList.clear();
     path.clear();
@@ -14,9 +25,9 @@ void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile
     flowField.clear();
 
     // Inicjalizacja kosztów integracyjnych we wszystkich kafelkach
-    auto allTiles = map.getTiles();
+    auto allTiles = map.getTile();
     for (auto tile : allTiles) {
-        Grid* grid = tile->getGrid(guid);
+        Node* grid = tile->getGrid(guid);
         if (grid) {
             grid->setIntegrationCost(maxCost);
         }
@@ -29,34 +40,46 @@ void FlowFieldPathfinding::execute() {
         return;
     }
 
-    // Krok 1: Obliczenie pola integracyjnego
     computeIntegrationField();
-
-    // Krok 2: Obliczenie pola przepływu
     computeFlowField();
 
     // Krok 3: Wyznaczenie ścieżki, zaczynając od kafelka startowego
     MapTile* current = start;
-    // Dla bezpieczeństwa – ścieżka nie może być dłuższa niż liczba kafelków na mapie
-    size_t maxSteps = map->getTiles().size();
+    size_t maxSteps = map->getMapSize().x * map->getMapSize().y;
+
     while (current != target && path.size() < maxSteps) {
         path.push_back(current);
-        MapTile* next = flowField[current];
-        // Jeśli nie znaleziono sąsiada z niższym kosztem lub nastąpiła pętla
-        if (next == nullptr || next == current) {
+
+        // Node nie zostal utworzony, czyli nie ma polaczenia z punktem docelowym
+        if (!current->isNodeExist(id)) {
             status = NoPath;
             return;
         }
-        current = next;
-    }
-    // Dodajemy kafelek docelowy
-    if (current == target)
-        path.push_back(target);
 
-    status = (current == target) ? FoundPath : NoPath;
+        Node* currentNode = current->getNode(id);
+        Node* parentNode = currentNode->getParent();
+
+        // Jeśli nie znaleziono sąsiada z niższym kosztem lub nastąpiła pętla
+        if (parentNode == nullptr || parentNode == currentNode) {
+            status = NoPath;
+            return;
+        }
+
+        current = parentNode->getTile();
+    }
+
+    if (current == target) {
+        path.push_back(target);
+        status = FoundPath;
+    }
+
+    else status = NoPath;
 }
 
 std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath() {
+    //TODO: Get another path for every start point
+    //TODO: Cache paths
+
     return path;
 }
 
@@ -64,40 +87,36 @@ std::string FlowFieldPathfinding::getAlgorithmName() const {
     return "Flow Field Pathfinding";
 }
 
+// Oblicza pole integracyjne metodą Dijkstry
 void FlowFieldPathfinding::computeIntegrationField() {
     std::queue<MapTile*> tileQueue;
 
     // Ustawiamy koszt dla kafelka docelowego na 0
-    integrationField[target] = 0;
-    Grid* targetGrid = target->getGrid(id);
-    if (targetGrid) {
-        targetGrid->setIntegrationCost(0);
-    }
+    Node* targetNode = target->getNode(id);
+    targetNode->setMovementCost(0);
     tileQueue.push(target);
 
     // Przechodzimy przez kafelki, propagując koszty do sąsiadów
     while (!tileQueue.empty()) {
         MapTile* current = tileQueue.front();
         tileQueue.pop();
-        int currentCost = integrationField[current];
 
-        // Pobieramy sąsiadów – zakładamy, że metoda getNeighbors() zwraca zarówno ruch ortogonalny, jak i przekątny
-        std::vector<MapTile*> neighbors = current->getNeighbors();
-        for (auto neighbor : neighbors) {
-            // Ustalanie kosztu ruchu – domyślnie ruch ortogonalny
-            int moveCost = cost;
-            if (current->isDiagonalNeighbor(neighbor)) {
-                moveCost = diagonalCost;
-            }
+        Node* currentNode = current->getNode(id);
+        int currentCost = currentNode->getMovementCost();
 
-            int newCost = currentCost + moveCost;
-            int neighborCost = integrationField.count(neighbor) ? integrationField[neighbor] : maxCost;
+        for (MapTile* neighbor : map->getNeighbors(current)) {
+            int newCost = currentCost + cost;
+            if (newCost >= maxCost)
+                continue;
+
+            int isNodeExist = neighbor->isNodeExist(id);
+            Node* neighborNode = neighbor->getNode(id);
+            int neighborCost = isNodeExist
+                ? neighborNode->getMovementCost()
+                : costForUnvisited;
+
             if (newCost < neighborCost) {
-                integrationField[neighbor] = newCost;
-                Grid* neighborGrid = neighbor->getGrid(id);
-                if (neighborGrid) {
-                    neighborGrid->setIntegrationCost(newCost);
-                }
+                neighborNode->setMovementCost(newCost);
                 tileQueue.push(neighbor);
             }
         }
@@ -106,28 +125,27 @@ void FlowFieldPathfinding::computeIntegrationField() {
 
 // Oblicza dla każdego kafelka kierunek przepływu – wybiera sąsiada z najniższym kosztem integracyjnym
 void FlowFieldPathfinding::computeFlowField() {
-    auto allTiles = map->getTiles();
-    for (auto tile : allTiles) {
-        int lowestCost = integrationField[tile];
-        MapTile* bestNeighbor = tile; // domyślnie przypisujemy siebie – gdy nie ma lepszego kierunku
+    for (int y = 0; y < map->getMapSize().y; y++) {
+        for (int x = 0; x < map->getMapSize().x; x++) {
+            int index = map->getIndexFromMapCoords(sf::Vector2i(x, y));
+            MapTile* tile = map->getTile(index);
+            Node* tileNode = tile->getNode(id);
 
-        std::vector<MapTile*> neighbors = tile->getNeighbors();
-        for (auto neighbor : neighbors) {
-            if (integrationField.find(neighbor) != integrationField.end()) {
-                int neighborCost = integrationField[neighbor];
-                if (neighborCost < lowestCost) {
-                    lowestCost = neighborCost;
-                    bestNeighbor = neighbor;
+            int lowestCost = tileNode->getMovementCost();
+            Node* bestNeighbor = tileNode; // domyślnie przypisujemy siebie – gdy nie ma lepszego kierunku
+
+            for (auto neighbor : map->getNeighbors(tile)) {
+                if (neighbor->isNodeExist(id)) {
+                    Node* neighborNode = neighbor->getNode(id);
+                    int neighborCost = neighborNode->getMovementCost();
+                    if (neighborCost < lowestCost) {
+                        lowestCost = neighborCost;
+                        bestNeighbor = neighborNode;
+                    }
                 }
             }
-        }
-        flowField[tile] = bestNeighbor;
 
-        // Ustawienie kierunku przepływu w obiekcie Grid – przyjmujemy, że metoda getPosition() zwraca Vector2
-        Grid* grid = tile->getGrid(id);
-        if (grid) {
-            Vector2 direction = bestNeighbor->getPosition() - tile->getPosition();
-            grid->setFlowDirection(direction);
+            tile->getNode(id)->setParent(bestNeighbor);
         }
     }
 }
