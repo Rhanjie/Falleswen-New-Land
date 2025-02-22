@@ -129,8 +129,10 @@ void TaskGoTo::executeTask() {
         if (!found) {
             found = true;
 
+            //TODO
+
             executor->setAnimation(animationId);
-            path = *mediator->getRequestResult(requestGUID);
+            path = *mediator->getRequestResultFromAnotherSource(requestGUID); //executor->getLowestTile()
 
             if (!path.empty()) {
                 currentTile = path.back();

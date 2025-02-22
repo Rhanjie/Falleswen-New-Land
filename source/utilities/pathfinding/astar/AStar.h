@@ -12,7 +12,7 @@ public:
     void initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) override;
     void execute() override;
 
-    std::vector<MapTile*>& getFoundPath() override;
+    std::vector<MapTile*>& getFoundPath(MapTile* startTile) override;
     std::string getAlgorithmName() const override;
 
 private:

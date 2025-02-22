@@ -1,6 +1,14 @@
 #include "IPathfinding.h"
 #include "../../maps/tiles/MapTile.h"
 
+MapTile* IPathfinding::getStart() {
+    return start;
+}
+
+MapTile* IPathfinding::getTarget() {
+    return target;
+}
+
 void IPathfinding::setStart(MapTile& newStart) {
     start = &newStart;
 

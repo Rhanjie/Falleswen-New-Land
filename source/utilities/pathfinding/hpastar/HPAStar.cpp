@@ -58,7 +58,11 @@ void HPAStar::execute() {
     status = FoundPath;
 }
 
-std::vector<MapTile *>& HPAStar::getFoundPath() {
+std::vector<MapTile *>& HPAStar::getFoundPath(MapTile* startTile) {
+    //TODO: Allow to use another source point if they are in the same cluster
+    if (startTile != start)
+        throw std::runtime_error("Wrong source point! Path was generated for another source. This is not supported");
+
     for (auto tile : path) {
         tile->setColor(sf::Color(255, 255, 0));
     }

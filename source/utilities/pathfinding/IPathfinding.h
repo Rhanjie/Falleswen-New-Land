@@ -16,6 +16,9 @@ public:
     virtual void initialize(const std::string &id, Map& map, MapTile& newStart, MapTile& newTarget) = 0;
     virtual void execute() = 0;
 
+    MapTile* getStart();
+    MapTile* getTarget();
+
     virtual void setStart(MapTile& newStart);
     virtual void setTarget(MapTile& newTarget);
     virtual void setRange(unsigned int range);

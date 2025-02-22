@@ -44,11 +44,15 @@ void AStar::execute() {
             }
         }
     }
+
+    //TODO: Cache path
 }
 
-std::vector<MapTile*>& AStar::getFoundPath() {
-    path.clear();
+std::vector<MapTile*>& AStar::getFoundPath(MapTile* startTile) {
+    if (startTile != start)
+        throw std::runtime_error("Wrong source point! Path was generated for another source. This is not supported");
 
+    path.clear();
     if (status == IPathfinding::FoundPath) {
         MapTile *tile = closedList.back();
 

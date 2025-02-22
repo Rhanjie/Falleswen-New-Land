@@ -29,6 +29,7 @@ public:
     std::string handlePathRequest(const PathRequest& request, Map& map, bool forceMainThread);
     IPathfinding::Status getRequestStatus(const std::string& guid);
     std::vector<MapTile*>* getRequestResult(const std::string& guid);
+    std::vector<MapTile*>* getRequestResultFromAnotherSource(const std::string& guid, MapTile* sourcePoint);
 
     void disposeRequest(const std::string& guid);
 
