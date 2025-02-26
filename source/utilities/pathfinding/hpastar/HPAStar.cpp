@@ -396,7 +396,6 @@ void HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     }
 
     path = refinedPath;
-    return true;
 }
 
 std::vector<MapTile*>* HPAStar::findAStarPathBetweenTiles(MapTile* start,  MapTile* target) {

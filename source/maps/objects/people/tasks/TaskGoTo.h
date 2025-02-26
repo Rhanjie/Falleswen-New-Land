@@ -12,7 +12,6 @@ public:
     TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, MapObject* target, bool ignoreOperatingRange, const std::string& animationId = "walk");
-    TaskGoTo(const std::string& id, Human* executor, const std::string& existingRequestGUID, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;
@@ -24,9 +23,12 @@ public:
     void setPosition(sf::Vector2f position, bool ignoreOperatingRange);
     void setTargetIds(const std::vector<std::string>& targetIds, bool ignoreOperatingRange);
     void setRange(unsigned int range);
+    void setExistingPathRequest(const std::string& existingRequestGUID, bool ignoreOperatingRange);
 
     void reset() override;
     void forceFinish() override;
+
+    static PathRequest generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
 
 private:
     std::vector<std::string> targetIds;
@@ -58,7 +60,6 @@ private:
     void eliminateSpeedInccuracy(sf::Vector2f position);
 
     unsigned int findClosestObject(const std::vector<std::string>& ids, int steps);
-    PathRequest generatePathRequest(int start, int target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
     void findNewPath(int start, int target);
 
     void updateDirection();

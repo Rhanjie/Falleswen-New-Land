@@ -368,6 +368,11 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
     const int maxSounds = 5;
     int currentSounds = 0;
 
+    //TODO: Add singleton with path request options for tests
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto pathRequest = TaskGoTo::generatePathRequest(tile, tile, chosenWarriors.size(), false, "");
+    auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, false);
+
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
         auto marchTask = std::static_pointer_cast<TaskGoTo>(task);
@@ -392,15 +397,13 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
             }
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
-        int index = newTile->getIndex();
-
         if (marchTask == nullptr) {
             std::cout << "Match task is null!\n";
 
             return false;
         }
 
-        marchTask->setIndex(index, true);
+        marchTask->setExistingPathRequest(requestGUID, true);
         marchTask->setPosition(randomizePosition, true);
 
         auto executor = warrior;

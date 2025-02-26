@@ -25,20 +25,6 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, MapObject* target, bo
     operatingRange = executor->getRange();
 }
 
-TaskGoTo::TaskGoTo(const std::string& id, Human* executor, const std::string& existingRequestGUID, const std::string& animationId)
-        : Task(id, executor, animationId) {
-
-    operatingRange = executor->getRange();
-    requestGUID = existingRequestGUID;
-
-    PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    auto requestInstance = mediator->getRequest(requestGUID);
-    if (requestInstance == nullptr)
-        throw std::invalid_argument("Request with given GUID do not exist!");
-
-    this->setIndex(requestInstance->getTarget()->getIndex(), ignoreOperatingRange);
-}
-
 void TaskGoTo::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGoTo>(
@@ -129,6 +115,18 @@ void TaskGoTo::setRange(unsigned int range) {
     this->range = range;
 }
 
+void TaskGoTo::setExistingPathRequest(const std::string& existingRequestGUID, bool ignoreRange) {
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto requestInstance = mediator->getRequest(requestGUID);
+    if (requestInstance == nullptr)
+        throw std::invalid_argument("Request with given GUID do not exist!");
+
+    requestGUID = existingRequestGUID;
+    ignoreOperatingRange = ignoreRange;
+
+    this->setIndex(requestInstance->getTarget()->getIndex(), ignoreOperatingRange);
+}
+
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
@@ -170,12 +168,6 @@ void TaskGoTo::executeTask() {
         if (!ignoreOperatingRange) {
             sf::Vector2 difference = executor->getPosition() - targetPosition;
             float distance = sqrt(pow(difference.x, 2.0f) + pow(difference.y, 2.0f));
-
-            //TODO: For debug purposes
-            if (executor->getType() == "warrior") {
-                std::cout << "Difference: " << difference.x << " , " << difference.y << std::endl;
-                std::cout << "Distance: " << distance << std::endl;
-            }
 
             if (distance <= operatingRange) {
                 status = FINISHED;
@@ -312,14 +304,12 @@ MapObject* TaskGoTo::GetTargetObjectPointer()
     return result;
 }
 
-PathRequest TaskGoTo::generatePathRequest(int start, int target, int unitCount, bool forceAlgorithm, const std::string& algorithmName) {
-    Map *map = executor->getMapHandle();
-
+PathRequest TaskGoTo::generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string& algorithmName) {
     PathRequest pathRequest;
-    pathRequest.startNode = map->getTile(start);
-    pathRequest.endNode = map->getTile(target);
-    pathRequest.unitCount = 1;
-    pathRequest.forceAlgorithm = false;
+    pathRequest.startNode = start;
+    pathRequest.endNode = target;
+    pathRequest.unitCount = unitCount;
+    pathRequest.forceAlgorithm = forceAlgorithm;
     pathRequest.algorithm = algorithmName;
 
     return pathRequest;
@@ -331,8 +321,10 @@ void TaskGoTo::findNewPath(int start, int target) {
     Map *map = executor->getMapHandle();
 
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    PathRequest pathRequest = generatePathRequest(start, target, 1, false, "");
-    //PathRequest& pathRequest = generatePathRequest(start, target, 100, true, "Dijkstra");
+    MapTile* startTile = map->getTile(start);
+    MapTile* targetTile = map->getTile(target);
+
+    PathRequest pathRequest = generatePathRequest(startTile, targetTile, 1, false, "");
 
     requestGUID = mediator->handlePathRequest(pathRequest, *map, false);
 
