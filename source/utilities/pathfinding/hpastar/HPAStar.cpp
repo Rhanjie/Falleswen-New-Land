@@ -389,8 +389,9 @@ void HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
             if (refinedPath.back() == segmentPath->front()) {
                 segmentPath->erase(segmentPath->begin());
             }
+
+            refinedPath.insert(refinedPath.end(), segmentPath->begin(), segmentPath->end());
         }
-        refinedPath.insert(refinedPath.end(), segmentPath->begin(), segmentPath->end());
     }
 
     path = refinedPath;
