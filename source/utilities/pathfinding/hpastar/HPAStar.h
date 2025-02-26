@@ -10,36 +10,32 @@
 class Map;
 class MapTile;
 
-// Struktura reprezentująca klaster (obszar) w hierarchii HPA*
 struct Cluster {
-    int clusterX;                    // indeks klastra w poziomie
-    int clusterY;                    // indeks klastra w pionie
-    std::vector<MapTile*> tiles;     // wszystkie kafelki należące do tego klastra
-    std::vector<MapTile*> borderTiles; // kafelki położone na granicy klastra – potencjalne punkty łączenia z innymi klastrami
+    int clusterX;
+    int clusterY;
+    std::vector<MapTile*> tiles;
+    std::vector<MapTile*> borderTiles;
 };
 
-// Struktura reprezentująca węzeł w abstrakcyjnym grafie, odpowiadający klastrowi
 struct AbstractNode {
-    Cluster* cluster;       // wskaźnik na klaster
-    MapTile* connectionTile; // kafelek, który reprezentuje punkt wejścia/wyjścia z klastra
+    Cluster* cluster;
+    MapTile* connectionTile;
 };
 
-// Struktura reprezentująca połączenie między klastrami w grafie abstrakcyjnym
 struct ClusterConnection {
     Cluster* from;
     Cluster* to;
-    MapTile* fromTile; // kafelek w klastrze "from", będący punktem przejścia
-    MapTile* toTile;   // kafelek w klastrze "to", będący punktem przejścia
+    MapTile* fromTile;
+    MapTile* toTile;
 };
 
-// Struktura pomocnicza wykorzystywana przez algorytm A* w abstrakcyjnym grafie
 struct SearchNode {
-    Cluster* cluster;          // Wskaźnik do klastra
-    MapTile* connectionTile;   // Wybrany kafelek wejścia/dołączenia do klastra
-    int gCost;                 // Koszt od startu do tego węzła
-    int hCost;                 // Heurystyka (szacowany koszt do celu)
-    int totalCost;             // Suma gCost + hCost
-    SearchNode* parent;        // Wskaźnik do rodzica, służący do rekonstrukcji ścieżki
+    Cluster* cluster;
+    MapTile* connectionTile;
+    int gCost;
+    int hCost;
+    int totalCost;
+    SearchNode* parent;
 };
 
 class HPAStar : public IPathfinding {
@@ -62,7 +58,7 @@ private:
 
     std::vector<AbstractNode> computeAbstractPath(Cluster *startCluster, Cluster *targetCluster);
     bool createClusterConnection(Cluster &cluster, Cluster &neighbor, int clusterIndex, bool isHorizontal);
-    bool refinePath(const std::vector<AbstractNode> &abstractPath);
+    void refinePath(const std::vector<AbstractNode> &abstractPath);
 
     bool isBorderTile(MapTile &tile, const Cluster &cluster);
     Cluster *getClusterContainingTile(MapTile &tile);

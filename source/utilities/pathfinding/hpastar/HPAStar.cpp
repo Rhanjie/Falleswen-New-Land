@@ -40,7 +40,6 @@ void HPAStar::execute() {
         }
 
         else status = Status::NoPath;
-
         return;
     }
 
@@ -50,11 +49,7 @@ void HPAStar::execute() {
         return;
     }
 
-    if (!refinePath(abstractPath)) {
-        status = NoPath;
-        return;
-    }
-
+    refinePath(abstractPath);
     status = FoundPath;
 }
 
@@ -379,7 +374,7 @@ std::vector<AbstractNode> HPAStar::computeAbstractPath(Cluster* startCluster, Cl
     return abstractPath;
 }
 
-bool HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
+void HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     if (abstractPath.size() < 2) {
         throw std::invalid_argument("AbstractPath has less than 2 used clusters!");
     }
