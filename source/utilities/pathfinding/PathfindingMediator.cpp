@@ -1,6 +1,9 @@
 ﻿#include "PathfindingMediator.h"
 #include "../../maps/Map.h"
+#include "dijkstra/DijkstraPathfinding.h"
+#include "astar/AStar.h"
 #include "hpastar/HPAStar.h"
+#include "flowfield/FlowFieldPathfinding.h"
 
 PathfindingMediator* PathfindingMediator::PathfindingMediator::instance = nullptr;
 
@@ -15,7 +18,7 @@ PathfindingMediator::PathfindingMediator() {
     registerAlgorithm("Dijkstra", []() { return std::make_unique<DijkstraPathfinding>(); });
     registerAlgorithm("A*", []() { return std::make_unique<AStar>(); });
     registerAlgorithm("HPA*", []() { return std::make_unique<HPAStar>(); });
-    //...
+    registerAlgorithm("FlowField", []() { return std::make_unique<FlowFieldPathfinding>(); });
 }
 
 void PathfindingMediator::registerAlgorithm(const std::string& name, PathfindingFactory pathfindingFactory) {

@@ -3,11 +3,9 @@
 
 #include <thread>
 #include <functional>
+#include "../../utilities/utilities.h"
 #include "Node.h"
 #include "IPathfinding.h"
-#include "dijkstra/DijkstraPathfinding.h"
-#include "astar/AStar.h"
-#include "../../utilities/utilities.h"
 
 struct PathRequest {
     MapTile* startNode;

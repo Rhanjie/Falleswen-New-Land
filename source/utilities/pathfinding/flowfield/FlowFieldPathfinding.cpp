@@ -1,4 +1,5 @@
-﻿#include "FlowFieldPathfinding.h"
+﻿#include <queue>
+#include "FlowFieldPathfinding.h"
 #include "../../../maps/Map.h"
 
 FlowFieldPathfinding::~FlowFieldPathfinding() {

@@ -380,8 +380,6 @@ void HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
     }
 
     std::vector<MapTile*> refinedPath;
-    PathfindingMediator* mediator = PathfindingMediator::getInstance();
-
     for (size_t i = 0; i < abstractPath.size() - 1; ++i) {
         MapTile* segmentStart = abstractPath[i].connectionTile;
         MapTile* segmentTarget = abstractPath[i+1].connectionTile;
