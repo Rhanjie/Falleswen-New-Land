@@ -35,8 +35,6 @@ void IPathfinding::clearAll() {
 
     openList.clear();
     closedList.clear();
-
-    status = Status::Working;
 }
 
 void IPathfinding::clearStart() {
