@@ -25,6 +25,20 @@ TaskGoTo::TaskGoTo(const std::string& id, Human* executor, MapObject* target, bo
     operatingRange = executor->getRange();
 }
 
+TaskGoTo::TaskGoTo(const std::string& id, Human* executor, const std::string& existingRequestGUID, const std::string& animationId)
+        : Task(id, executor, animationId) {
+
+    operatingRange = executor->getRange();
+    requestGUID = existingRequestGUID;
+
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto requestInstance = mediator->getRequest(requestGUID);
+    if (requestInstance == nullptr)
+        throw std::invalid_argument("Request with given GUID do not exist!");
+
+    this->setIndex(requestInstance->getTarget()->getIndex(), ignoreOperatingRange);
+}
+
 void TaskGoTo::registerForLua() {
     sol::state* lua = ResourceManager::getInstance().getLuaHandle();
     lua->new_usertype<TaskGoTo>(
@@ -132,7 +146,7 @@ void TaskGoTo::executeTask() {
             //TODO: Reimplement TaskGoTo to serve more than one executors
 
             executor->setAnimation(animationId);
-            path = *mediator->getRequestResultFromAnotherSource(requestGUID); //executor->getLowestTile()
+            path = *mediator->getRequestResultFromAnotherSource(requestGUID, executor->getLowestTile());
 
             if (!path.empty()) {
                 currentTile = path.back();
@@ -154,8 +168,6 @@ void TaskGoTo::executeTask() {
         this->moveToPosition(tilePoint);
 
         if (!ignoreOperatingRange) {
-            Map* map = executor->getMapHandle();
-
             sf::Vector2 difference = executor->getPosition() - targetPosition;
             float distance = sqrt(pow(difference.x, 2.0f) + pow(difference.y, 2.0f));
 

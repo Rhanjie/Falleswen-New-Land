@@ -12,6 +12,7 @@ public:
     TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, std::vector<std::string>& targetIds, unsigned int range, bool ignoreOperatingRange, const std::string& animationId = "walk");
     TaskGoTo(const std::string& id, Human* executor, MapObject* target, bool ignoreOperatingRange, const std::string& animationId = "walk");
+    TaskGoTo(const std::string& id, Human* executor, const std::string& existingRequestGUID, const std::string& animationId = "walk");
 
     void start() override;
     void executeTask() override;
