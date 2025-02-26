@@ -127,7 +127,7 @@ int AStar::findLowestScoreIndex() {
 }
 
 int AStar::countTotalCost(MapTile* tile) {
-    int heuristic = countTotalCost(tile);
+    int heuristic = countHeuristic(tile);
     Node* node = tile->getNode(id);
     if (node == nullptr) {
         Logger::debug("The node is not found");
