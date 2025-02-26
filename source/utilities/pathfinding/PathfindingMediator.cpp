@@ -78,8 +78,16 @@ std::string PathfindingMediator::handlePathRequest(const PathRequest& request, M
     return requestGUID;
 }
 
+IPathfinding* PathfindingMediator::getRequest(const std::string& guid) {
+    return activeAlgorithmInstances[guid].get();
+}
+
 IPathfinding::Status PathfindingMediator::getRequestStatus(const std::string& guid) {
-    return activeAlgorithmInstances[guid].get()->getStatus();
+    auto algorithmInstance = getRequest(guid);
+    if (algorithmInstance == nullptr)
+        return IPathfinding::NoPath;
+
+    return getRequest(guid)->getStatus();
 }
 
 std::vector<MapTile*>* PathfindingMediator::getRequestResult(const std::string& guid) {
@@ -87,8 +95,8 @@ std::vector<MapTile*>* PathfindingMediator::getRequestResult(const std::string& 
 }
 
 std::vector<MapTile*>* PathfindingMediator::getRequestResultFromAnotherSource(const std::string& guid, MapTile* sourcePoint) {
-    auto algorithmInstance = activeAlgorithmInstances[guid].get();
-    if (algorithmInstance->getStatus() != IPathfinding::FoundPath)
+    auto algorithmInstance = getRequest(guid);
+    if (algorithmInstance == nullptr || algorithmInstance->getStatus() != IPathfinding::FoundPath)
         return {};
 
     if (sourcePoint == nullptr)
@@ -98,7 +106,7 @@ std::vector<MapTile*>* PathfindingMediator::getRequestResultFromAnotherSource(co
 }
 
 void PathfindingMediator::disposeRequest(const std::string& guid) {
-    auto algorithmInstance = activeAlgorithmInstances[guid].get();
+    auto algorithmInstance = getRequest(guid);
     if (algorithmInstance == nullptr)
         return;
 
