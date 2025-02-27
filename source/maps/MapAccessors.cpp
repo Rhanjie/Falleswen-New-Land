@@ -69,7 +69,7 @@ MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) { //TODO: Depr
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(unsigned int index) {
-    if (index < tiles.size() - 1)
+    if (index < tiles.size())
         return &tiles[index];
 
     return nullptr;
