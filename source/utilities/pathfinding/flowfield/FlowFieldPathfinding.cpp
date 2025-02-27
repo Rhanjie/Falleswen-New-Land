@@ -27,6 +27,7 @@ void FlowFieldPathfinding::execute() {
 
     computeIntegrationField();
     computeFlowField();
+    status = FoundPath;
 }
 
 std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
@@ -45,7 +46,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
 
         // Node nie zostal utworzony, czyli nie ma polaczenia z punktem docelowym
         if (!current->isNodeExist(id)) {
-            status = NoPath;
+            //status = NoPath;
             return path;
         }
 
@@ -53,7 +54,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
         Node* parentNode = currentNode->getParent();
 
         if (parentNode == nullptr || parentNode == currentNode) {
-            status = NoPath;
+            //status = NoPath;
             return path;
         }
 
@@ -62,12 +63,16 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
 
     if (current == target) {
         path.push_back(target);
-        status = FoundPath;
+        //status = FoundPath;
 
         cachedPaths[startTile] = path;
+
+        for (auto tile : path) {
+            tile->setColor(sf::Color(255, 0, 255));
+        }
     }
 
-    else status = NoPath;
+    //else status = NoPath;
 
     return path;
 }
@@ -95,7 +100,7 @@ void FlowFieldPathfinding::computeIntegrationField() {
 
         for (MapTile* neighbor : map->getNeighbors(current)) {
             int newCost = currentCost + cost;
-            if (newCost >= maxCost)
+            if (newCost >= maxCost || neighbor == nullptr)
                 continue;
 
             int isNodeExist = neighbor->isNodeExist(id);
@@ -121,13 +126,16 @@ void FlowFieldPathfinding::computeFlowField() {
             Node* tileNode = tile->getNode(id);
 
             int lowestCost = tileNode->getMovementCost();
-            Node* bestNeighbor = tileNode; // domyślnie przypisujemy siebie – gdy nie ma lepszego kierunku
+            Node* bestNeighbor = nullptr; // domyślnie przypisujemy siebie – gdy nie ma lepszego kierunku
 
             for (auto neighbor : map->getNeighbors(tile)) {
-                if (neighbor->isNodeExist(id)) {
+                if (neighbor != nullptr && neighbor->isNodeExist(id)) {
                     Node* neighborNode = neighbor->getNode(id);
                     int neighborCost = neighborNode->getMovementCost();
-                    if (neighborCost < lowestCost) {
+
+                    bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
+                    bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(tile, neighbor);
+                    if (isWalkable && neighborCost < lowestCost) {
                         lowestCost = neighborCost;
                         bestNeighbor = neighborNode;
                     }

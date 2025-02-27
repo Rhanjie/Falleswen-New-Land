@@ -37,6 +37,8 @@ IPathfinding* PathfindingMediator::selectBestAlgorithm(const PathRequest& reques
         //return selectAlgorithmByName("HPAStar", outGuid);
     }
 
+    return selectAlgorithmByName("FlowField", outGuid);
+
     std::string algorithmNames[] = {"HPA*", "A*", "Dijkstra"};
     int pathfindingIndex = rand() % 3;
     return selectAlgorithmByName(algorithmNames[pathfindingIndex], outGuid);
