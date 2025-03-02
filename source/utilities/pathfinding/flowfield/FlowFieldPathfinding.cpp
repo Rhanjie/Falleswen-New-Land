@@ -7,7 +7,6 @@ FlowFieldPathfinding::~FlowFieldPathfinding() {
     cachedPaths.clear();
 }
 
-
 void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile& newStart, MapTile& newTarget) {
     this->id = guid;
     this->map = &map;
@@ -19,21 +18,26 @@ void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile
     cachedPaths.clear();
 }
 
+void FlowFieldPathfinding::setStart(MapTile& newStart) {
+    start = &newStart;
+}
+
 void FlowFieldPathfinding::execute() {
     if (!map || !start || !target) {
         status = NoPath;
         return;
     }
 
-    computeIntegrationField();
-    computeFlowField();
-    status = FoundPath;
+    if (computeIntegrationField())
+        computeFlowField();
 }
 
 std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     path = std::vector<MapTile*>();
 
-    //Find in cache paths
+    if (status == NoPath)
+        return path;
+
     if (cachedPaths.find(startTile) != cachedPaths.end())
         return cachedPaths[startTile];
 
@@ -44,9 +48,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     while (current != target && path.size() < maxSteps) {
         path.push_back(current);
 
-        // Node nie zostal utworzony, czyli nie ma polaczenia z punktem docelowym
         if (!current->isNodeExist(id)) {
-            //status = NoPath;
             return path;
         }
 
@@ -54,7 +56,6 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
         Node* parentNode = currentNode->getParent();
 
         if (parentNode == nullptr || parentNode == currentNode) {
-            //status = NoPath;
             return path;
         }
 
@@ -63,16 +64,12 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
 
     if (current == target) {
         path.push_back(target);
-        //status = FoundPath;
-
         cachedPaths[startTile] = path;
 
         for (auto tile : path) {
             tile->setColor(sf::Color(255, 0, 255));
         }
     }
-
-    //else status = NoPath;
 
     return path;
 }
@@ -82,7 +79,7 @@ std::string FlowFieldPathfinding::getAlgorithmName() const {
 }
 
 // Oblicza pole integracyjne metodą Dijkstry
-void FlowFieldPathfinding::computeIntegrationField() {
+bool FlowFieldPathfinding::computeIntegrationField() {
     std::queue<MapTile*> tileQueue;
 
     // Ustawiamy koszt dla kafelka docelowego na 0
@@ -103,6 +100,11 @@ void FlowFieldPathfinding::computeIntegrationField() {
             if (newCost >= maxCost || neighbor == nullptr)
                 continue;
 
+            bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
+            bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(current, neighbor);
+            if (!isWalkable)
+                continue;
+
             int isNodeExist = neighbor->isNodeExist(id);
             Node* neighborNode = neighbor->getNode(id);
             int neighborCost = isNodeExist
@@ -110,11 +112,25 @@ void FlowFieldPathfinding::computeIntegrationField() {
                 : costForUnvisited;
 
             if (newCost < neighborCost) {
+                neighborNode->setParent(currentNode);
                 neighborNode->setMovementCost(newCost);
+                tileQueue.push(neighbor);
+            }
+
+            else {
+                currentNode->setParent(neighborNode);
+                currentNode->setMovementCost(newCost);
                 tileQueue.push(neighbor);
             }
         }
     }
+
+    bool pathFound = start->isNodeExist(id);
+    status = pathFound
+        ? FoundPath
+        : NoPath;
+
+    return pathFound;
 }
 
 // Oblicza dla każdego kafelka kierunek przepływu – wybiera sąsiada z najniższym kosztem integracyjnym
@@ -126,7 +142,7 @@ void FlowFieldPathfinding::computeFlowField() {
             Node* tileNode = tile->getNode(id);
 
             int lowestCost = tileNode->getMovementCost();
-            Node* bestNeighbor = nullptr; // domyślnie przypisujemy siebie – gdy nie ma lepszego kierunku
+            Node* bestNeighbor = nullptr;
 
             for (auto neighbor : map->getNeighbors(tile)) {
                 if (neighbor != nullptr && neighbor->isNodeExist(id)) {
