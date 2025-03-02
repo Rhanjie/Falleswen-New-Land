@@ -134,6 +134,7 @@ float Noise::getValue(float xPos, float yPos) {
 void Noise::randomizeSeed() {
     std::random_device randomDevice;
     std::mt19937 randomEngine(randomDevice());
+    randomEngine.seed(10000);
 
     std::shuffle(std::begin(permTab), std::end(permTab), randomEngine);
 }
