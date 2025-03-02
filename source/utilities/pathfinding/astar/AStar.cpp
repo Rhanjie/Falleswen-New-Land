@@ -61,6 +61,8 @@ void AStar::execute() {
             tile = tile->getNode(id)->getParent()->getTile();
         }
 
+        path.erase(path.end() - 1);
+
         this->clearAll();
     }
 }
@@ -83,7 +85,6 @@ void AStar::exploreNeighbors(int index) {
 
     tile->getNode(id)->setState(Node::ClosedList);
 
-    int i = 0;
     int currentCost = 0;
     for (MapTile* neighbor : map->getNeighbors(tile)) {
         currentCost = cost;

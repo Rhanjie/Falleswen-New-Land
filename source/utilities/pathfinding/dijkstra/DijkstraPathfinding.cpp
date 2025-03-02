@@ -108,7 +108,5 @@ void DijkstraPathfinding::reconstructPath() {
         return;
     }
 
-    current->setColorLua(0, 0, 255);
-    path.push_back(start);
     start->getNode(id)->setState(Node::GoodPath);
 }

@@ -44,8 +44,6 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     size_t maxSteps = map->getMapSize().x * map->getMapSize().y;
 
     while (current != target && path.size() < maxSteps) {
-        path.emplace(path.begin(), current);
-
         if (!current->isNodeExist(id)) {
             return path;
         }
@@ -58,6 +56,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
         }
 
         current = parentNode->getTile();
+        path.emplace(path.begin(), current);
     }
 
     if (current == target) {
