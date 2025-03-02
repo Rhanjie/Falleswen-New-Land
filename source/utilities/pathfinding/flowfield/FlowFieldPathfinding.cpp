@@ -28,8 +28,7 @@ void FlowFieldPathfinding::execute() {
         return;
     }
 
-    if (computeIntegrationField())
-        computeFlowField();
+    computeIntegrationField();
 }
 
 std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
@@ -41,12 +40,11 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     if (cachedPaths.find(startTile) != cachedPaths.end())
         return cachedPaths[startTile];
 
-    //Get another path for every start point
     MapTile* current = startTile;
     size_t maxSteps = map->getMapSize().x * map->getMapSize().y;
 
     while (current != target && path.size() < maxSteps) {
-        path.push_back(current);
+        path.emplace(path.begin(), current);
 
         if (!current->isNodeExist(id)) {
             return path;
@@ -63,11 +61,13 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     }
 
     if (current == target) {
-        path.push_back(target);
+        path.emplace(path.begin(), target);
         cachedPaths[startTile] = path;
 
+        int i = 0;
         for (auto tile : path) {
-            tile->setColor(sf::Color(255, 0, 255));
+            tile->setColor(sf::Color(i * 10, 0, i * 10));
+            i++;
         }
     }
 
@@ -82,12 +82,10 @@ std::string FlowFieldPathfinding::getAlgorithmName() const {
 bool FlowFieldPathfinding::computeIntegrationField() {
     std::queue<MapTile*> tileQueue;
 
-    // Ustawiamy koszt dla kafelka docelowego na 0
     Node* targetNode = target->getNode(id);
     targetNode->setMovementCost(0);
     tileQueue.push(target);
 
-    // Przechodzimy przez kafelki, propagując koszty do sąsiadów
     while (!tileQueue.empty()) {
         MapTile* current = tileQueue.front();
         tileQueue.pop();
@@ -116,12 +114,6 @@ bool FlowFieldPathfinding::computeIntegrationField() {
                 neighborNode->setMovementCost(newCost);
                 tileQueue.push(neighbor);
             }
-
-            else {
-                currentNode->setParent(neighborNode);
-                currentNode->setMovementCost(newCost);
-                tileQueue.push(neighbor);
-            }
         }
     }
 
@@ -131,34 +123,4 @@ bool FlowFieldPathfinding::computeIntegrationField() {
         : NoPath;
 
     return pathFound;
-}
-
-// Oblicza dla każdego kafelka kierunek przepływu – wybiera sąsiada z najniższym kosztem integracyjnym
-void FlowFieldPathfinding::computeFlowField() {
-    for (int y = 0; y < map->getMapSize().y; y++) {
-        for (int x = 0; x < map->getMapSize().x; x++) {
-            int index = map->getIndexFromMapCoords(sf::Vector2i(x, y));
-            MapTile* tile = map->getTile(index);
-            Node* tileNode = tile->getNode(id);
-
-            int lowestCost = tileNode->getMovementCost();
-            Node* bestNeighbor = nullptr;
-
-            for (auto neighbor : map->getNeighbors(tile)) {
-                if (neighbor != nullptr && neighbor->isNodeExist(id)) {
-                    Node* neighborNode = neighbor->getNode(id);
-                    int neighborCost = neighborNode->getMovementCost();
-
-                    bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
-                    bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(tile, neighbor);
-                    if (isWalkable && neighborCost < lowestCost) {
-                        lowestCost = neighborCost;
-                        bestNeighbor = neighborNode;
-                    }
-                }
-            }
-
-            tile->getNode(id)->setParent(bestNeighbor);
-        }
-    }
 }

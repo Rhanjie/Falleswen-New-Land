@@ -22,10 +22,7 @@ public:
 private:
     std::unordered_map<MapTile*, std::vector<MapTile*>> cachedPaths;
 
-    // Oblicza pole integracyjne metodą BFS (lub Dijkstry dla różnic kosztów ruchu)
     bool computeIntegrationField();
-    // Oblicza dla każdego kafelka kierunek przepływu – wybiera sąsiada z najniższym kosztem integracyjnym
-    void computeFlowField();
 
     const int costForUnvisited = 999999;
 };
