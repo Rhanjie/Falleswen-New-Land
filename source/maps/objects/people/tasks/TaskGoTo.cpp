@@ -117,7 +117,7 @@ void TaskGoTo::setRange(unsigned int range) {
 
 void TaskGoTo::setExistingPathRequest(const std::string& existingRequestGUID, bool ignoreRange) {
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    auto requestInstance = mediator->getRequest(requestGUID);
+    auto requestInstance = mediator->getRequest(existingRequestGUID);
     if (requestInstance == nullptr)
         throw std::invalid_argument("Request with given GUID do not exist!");
 
@@ -140,8 +140,6 @@ void TaskGoTo::executeTask() {
     if (requestStatus == IPathfinding::FoundPath || found) {
         if (!found) {
             found = true;
-
-            //TODO: Reimplement TaskGoTo to serve more than one executors
 
             executor->setAnimation(animationId);
             path = *mediator->getRequestResultFromAnotherSource(requestGUID, executor->getLowestTile());

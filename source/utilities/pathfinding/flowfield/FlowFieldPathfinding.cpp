@@ -78,7 +78,6 @@ std::string FlowFieldPathfinding::getAlgorithmName() const {
     return "Flow Field Pathfinding";
 }
 
-// Oblicza pole integracyjne metodą Dijkstry
 bool FlowFieldPathfinding::computeIntegrationField() {
     std::queue<MapTile*> tileQueue;
 
