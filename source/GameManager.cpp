@@ -13,7 +13,9 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
     //window.setFramerateLimit(120);
 
-	this->switchToMenu();
+	//this->switchToMenu();
+    auto temporary = GameplayOptions();
+    this->switchToGameplay(temporary);
 
     Logger::info("Window was created!");
 }
@@ -44,7 +46,7 @@ void GameManager::switchToMenu() {
 }
 
 void GameManager::switchToGameplay(GameplayOptions &options) {
-    gameplay.setMapSettings(options);
+    //gameplay.setMapSettings(options);
 
 	this->setStage(&gameplay);
 }

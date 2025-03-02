@@ -227,7 +227,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
             }
 
             MapObject* object = tile->getObjectOnTile();
-            if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
+            if (tile->getBuildBlock()) {
                 chosenSprite.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);
 

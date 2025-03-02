@@ -166,16 +166,16 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
 
             marchOrder->setBehaviourIfSuccess([executor]() {
                 executor->finishCurrentTask();
-                });
+            });
 
             marchOrder->setBehaviourIfFail([executor]() {
                 executor->finishCurrentTask();
 
                 executor->changeTask("marchOrder");
-                });
+            });
 
             executor->defineTaskGoTo("marchOrder", *marchOrder);
-            executor->changeTask("marchOrder");
+            //executor->changeTask("marchOrder");
 
             //TODO: Add attack task
             std::vector<std::string> targets;
@@ -184,13 +184,13 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
 
             marchOrder->setBehaviourIfSuccess([executor]() {
                 executor->finishCurrentTask();
-                });
+            });
 
             marchOrder->setBehaviourIfFail([executor]() {
                 executor->finishCurrentTask();
 
                 executor->changeTask("marchOrder");
-                });
+            });
 
             executor->defineTaskGather("attackOrder", *attackOrder);
         }
@@ -361,14 +361,15 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         return false;
     }
 
-    if (chosenWarriors.empty()) {
+    if (warriors.empty()) {
         return false;
     }
+
+    chosenWarriors = warriors;
 
     const int maxSounds = 5;
     int currentSounds = 0;
 
-    //TODO: Add singleton with path request options for tests
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
     auto pathRequest = TaskGoTo::generatePathRequest(tile, tile, chosenWarriors.size(), false, "");
     auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, false);

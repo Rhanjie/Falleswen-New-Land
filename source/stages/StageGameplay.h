@@ -32,6 +32,8 @@ public:
 
     void Load(const char* path);
     void Save(const char* path);
+
+    void callPathtracingTest();
 private:
 	Camera camera;
     Player player;
