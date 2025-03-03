@@ -16,6 +16,7 @@ void FlowFieldPathfinding::initialize(const std::string &guid, Map& map, MapTile
 
     path.clear();
     cachedPaths.clear();
+    maxCost = 999999;
 }
 
 void FlowFieldPathfinding::setStart(MapTile& newStart) {
@@ -65,7 +66,7 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
 
         int i = 0;
         for (auto tile : path) {
-            tile->setColor(sf::Color(i * 10, 0, i * 10));
+            tile->setColor(sf::Color(255, 0, 255));
             i++;
         }
     }
@@ -110,12 +111,13 @@ bool FlowFieldPathfinding::computeIntegrationField() {
             if (newCost < neighborCost) {
                 neighborNode->setParent(currentNode);
                 neighborNode->setMovementCost(newCost);
+                neighbor->setColor(sf::Color(255 - (newCost / 2), 0, 0));
                 tileQueue.push(neighbor);
             }
         }
     }
 
-    bool pathFound = start->isNodeExist(id);
+    bool pathFound = start->getNode(id)->getParent() != nullptr;
     status = pathFound
         ? FoundPath
         : NoPath;

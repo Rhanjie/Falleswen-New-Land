@@ -402,7 +402,6 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::vector<std
 void TaskGoTo::reset() {
     path.clear();
 
-    requestGUID = "";
     currentTile = nullptr;
 
     executorSpeed = 0.0f;
@@ -415,7 +414,6 @@ void TaskGoTo::reset() {
 void TaskGoTo::forceFinish() {
     path.clear();
 
-    requestGUID = "";
     currentTile = nullptr;
 
     executorSpeed = 0.0f;

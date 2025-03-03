@@ -351,12 +351,12 @@ void PlayerData::reset() {
     chosenObject = nullptr;
 }
 
-bool PlayerData::giveGoToOrder(MapTile *tile) {
-    if (tile == nullptr) {
+bool PlayerData::giveGoToOrder(MapTile *targetTile) {
+    if (targetTile == nullptr) {
         return false;
     }
 
-    MapObject* object = tile->getObjectOnTile();
+    MapObject* object = targetTile->getObjectOnTile();
     if (object != nullptr && object->getMovingBlock()) {
         return false;
     }
@@ -370,8 +370,13 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
     const int maxSounds = 5;
     int currentSounds = 0;
 
+    auto firstWarrior = chosenWarriors.begin();
+    std::advance(firstWarrior, 0);
+
+    auto startTile = firstWarrior->second->getLowestTile();
+
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    auto pathRequest = TaskGoTo::generatePathRequest(tile, tile, chosenWarriors.size(), false, "");
+    auto pathRequest = TaskGoTo::generatePathRequest(startTile, targetTile, chosenWarriors.size(), false, "");
     auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, false);
 
     for (auto const& [id, warrior] : chosenWarriors) {
@@ -382,7 +387,7 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         sf::Vector2f randomizePosition;
 
         do {
-            randomizePosition = tile->getCenterPosition();
+            randomizePosition = targetTile->getCenterPosition();
             float power = 500.0f + chosenWarriors.size() * 100.0f;
             float offset = (float)randInt(-power, power) / 100.0f;
 
