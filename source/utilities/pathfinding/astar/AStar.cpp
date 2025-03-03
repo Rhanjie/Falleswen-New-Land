@@ -52,13 +52,15 @@ void AStar::execute() {
     }
 
     if (status == IPathfinding::FoundPath) {
-        MapTile *tile = closedList.back();
+        MapTile* tile = closedList.back();
+        Node* parent = tile->getNode(id)->getParent();
 
-        while (tile->getNode(id)->getParent() != nullptr) {
+        while (parent != nullptr) {
             path.emplace_back(tile);
 
             //tile->setColor(sf::Color(255, 0, 0));
-            tile = tile->getNode(id)->getParent()->getTile();
+            tile = parent->getTile();
+            parent = tile->getNode(id)->getParent();
         }
 
         path.erase(path.end() - 1);
@@ -119,23 +121,8 @@ int AStar::findLowestScoreIndex() {
 }
 
 int AStar::countTotalCost(MapTile* tile) {
-    int heuristic = countHeuristic(tile);
-    Node* node = tile->getNode(id);
-    if (node == nullptr) {
-        Logger::debug("The node is not found");
-        this->status = Status::NoPath;
-
-        return heuristic;
-    }
-
-    Node* parent = node->getParent();
-    if (parent != nullptr)
-        node->setMovementCost(parent->getMovementCost() + cost);
-    else node->setMovementCost(cost);
-
-    node->setHeuristicCost(heuristic);
-
-    return heuristic + node->getMovementCost();
+    auto node = tile->getNode(id);
+    return node->getMovementCost() + node->getHeuristicCost();
 }
 
 int AStar::countHeuristic(MapTile *tile) {
