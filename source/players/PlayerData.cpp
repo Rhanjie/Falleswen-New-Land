@@ -841,9 +841,10 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
         float durationMilliseconds = durationMicroseconds / 1000.0f;
         float durationSeconds = durationMilliseconds / 1000.0f;
 
-        std::cout << "1): " << durationMicroseconds << " microseconds" << std::endl;
-        std::cout << "2): " << durationMilliseconds << " milliseconds" << std::endl;
-        std::cout << "3): " << durationSeconds << " seconds" << std::endl;
+        std::cout << "1): " << durationMilliseconds << " milliseconds" << std::endl;
+        std::cout << "2): " << durationSeconds << " seconds" << std::endl;
+
+        //PathfindingMediator* mediator = PathfindingMediator::getInstance();
 
         result = true;
     //}

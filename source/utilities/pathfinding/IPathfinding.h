@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 class Map;
 class MapTile;
@@ -39,6 +40,8 @@ protected:
     std::vector<MapTile*> path;
 
     Status status = Status::Working;
+
+    std::unordered_map<MapTile*, std::vector<MapTile*>> cachedPaths;
 
     Map* map        = nullptr;
     MapTile* start  = nullptr;

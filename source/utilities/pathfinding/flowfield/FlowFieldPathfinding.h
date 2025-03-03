@@ -20,7 +20,7 @@ public:
     std::string getAlgorithmName() const override;
 
 private:
-    std::unordered_map<MapTile*, std::vector<MapTile*>> cachedPaths;
+    //std::unordered_map<MapTile*, std::vector<MapTile*>> cachedPaths;
 
     bool computeIntegrationField();
 

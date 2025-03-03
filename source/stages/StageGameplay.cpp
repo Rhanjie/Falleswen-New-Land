@@ -46,7 +46,7 @@ void StageGameplay::callPathtracingTest() {
     GameplayOptions options = GameplayOptions();
     options.mapSize = Map::Size::MEDIUM;
     options.terrainType = Map::Type::CONTINENTS;
-    options.resourcesNum = Map::ResourcesNum::LITTLE;
+    options.resourcesNum = Map::ResourcesNum::RICH;
     setMapSettings(options);
 
     map.update(fixedMousePosition, camera.getView());

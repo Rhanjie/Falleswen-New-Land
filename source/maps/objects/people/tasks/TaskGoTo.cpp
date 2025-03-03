@@ -142,14 +142,20 @@ void TaskGoTo::executeTask() {
             found = true;
 
             executor->setAnimation(animationId);
-            path = *mediator->getRequestResultFromAnotherSource(requestGUID, executor->getLowestTile());
+            auto foundPath = mediator->getRequestResultFromAnotherSource(requestGUID, executor->getLowestTile());
+
+            if (foundPath == nullptr) {
+                status = BROKEN;
+                return;
+            }
+
+            path = *foundPath;
 
             if (!path.empty()) {
                 currentTile = path.back();
 
                 if (currentTile == nullptr) {
                     status = BROKEN;
-
                     return;
                 }
             }
@@ -196,14 +202,12 @@ void TaskGoTo::executeTask() {
 
             if (path.empty()) {
                 status = FINISHED;
-
                 return;
             }
 
             currentTile = path.back();
             if (currentTile == nullptr) {
                 status = FINISHED;
-
                 return;
             }
 

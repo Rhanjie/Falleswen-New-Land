@@ -56,13 +56,20 @@ IPathfinding::Status IPathfinding::getStatus() {
 }
 
 std::vector<MapTile*>& IPathfinding::getFoundPath(MapTile* startTile) {
-    if (startTile != start) {
-        PathfindingMediator* mediator = PathfindingMediator::getInstance();
-        auto pathRequest = TaskGoTo::generatePathRequest(startTile, target,1, true, getAlgorithmName());
-        auto guid = mediator->handlePathRequest(pathRequest, *map, true);
+    if (startTile == start)
+        return path;
 
-        return *mediator->getRequestResult(guid);
-    }
+    if (cachedPaths.find(startTile) != cachedPaths.end())
+        return cachedPaths[startTile];
 
-    return path;
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto pathRequest = TaskGoTo::generatePathRequest(startTile, target, 1, true, getAlgorithmName());
+    auto guid = mediator->handlePathRequest(pathRequest, *map, true);
+
+    auto foundPath = mediator->getRequestResult(guid);
+    if (foundPath != nullptr)
+        cachedPaths[startTile] = *foundPath;
+    else cachedPaths[startTile] = {};
+
+    return cachedPaths[startTile];
 }
