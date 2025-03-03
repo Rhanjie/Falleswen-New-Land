@@ -29,7 +29,7 @@ void AStar::execute() {
 
     openList.emplace_back(start);
 
-    while (status == IPathfinding::Working) {
+    while (true) {
         int index = this->findLowestScoreIndex();
         if (index == -1 || openList.empty()){
             status = IPathfinding::NoPath;
@@ -52,13 +52,14 @@ void AStar::execute() {
     }
 
     if (status == IPathfinding::FoundPath) {
-        MapTile *tile = closedList.back();
+        MapTile* tile = closedList.back();
+        Node* parentNode = tile->getNode(id)->getParent();
 
-        while (tile->getNode(id)->getParent() != nullptr) {
+        while (parentNode != nullptr) {
             path.emplace_back(tile);
 
-            tile->setColor(sf::Color(255, 0, 0));
-            tile = tile->getNode(id)->getParent()->getTile();
+            tile = parentNode->getTile();
+            parentNode = tile->getNode(id)->getParent();
         }
 
         path.erase(path.end() - 1);
@@ -86,16 +87,15 @@ void AStar::exploreNeighbors(int index) {
         bool isTheSameObstacle = Map::isTheSameObjectAbove(neighbor, start) || Map::isTheSameObjectAbove(neighbor, target);
         bool isWalkable = isTheSameObstacle || map->isPassageBetweenTiles(tile, neighbor);
         if (isWalkable) {
-            if (std::find(closedList.begin(), closedList.end(), neighbor) == closedList.end()) {
-                if (std::find(openList.begin(), openList.end(), neighbor) == openList.end()) {
-                    openList.push_back(neighbor);
+            Node* neighborNode = neighbor->getNode(id);
+            if (neighborNode->getState() != Node::State::OpenList && neighborNode->getState() != Node::State::ClosedList)
+            {
+                openList.push_back(neighbor);
 
-                    Node* neighborNode = neighbor->getNode(id);
-                    neighborNode->setState(Node::OpenList);
-                    neighborNode->setMovementCost(currentCost);
-                    neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
-                    neighborNode->setParent(closedList.back()->getNode(id));
-                }
+                neighborNode->setState(Node::OpenList);
+                neighborNode->setMovementCost(currentCost);
+                neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
+                neighborNode->setParent(closedList.back()->getNode(id));
             }
         }
     }
@@ -120,15 +120,16 @@ int AStar::findLowestScoreIndex() {
 
 int AStar::countTotalCost(MapTile* tile) {
     int heuristic = countHeuristic(tile);
-    Node* node = tile->getNode(id);
-    if (node == nullptr) {
+    if (!tile->isNodeExist(id)) {
         Logger::debug("The node is not found");
         this->status = Status::NoPath;
 
         return heuristic;
     }
 
+    Node* node = tile->getNode(id);
     Node* parent = node->getParent();
+
     if (parent != nullptr)
         node->setMovementCost(parent->getMovementCost() + cost);
     else node->setMovementCost(cost);
