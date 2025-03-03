@@ -62,8 +62,6 @@ void AStar::execute() {
         }
 
         path.erase(path.end() - 1);
-
-        this->clearAll();
     }
 }
 
