@@ -52,14 +52,13 @@ void AStar::execute() {
     }
 
     if (status == IPathfinding::FoundPath) {
-        MapTile* tile = closedList.back();
-        Node* parentNode = tile->getNode(id)->getParent();
+        MapTile *tile = closedList.back();
 
-        while (parentNode != nullptr) {
+        while (tile->getNode(id)->getParent() != nullptr) {
             path.emplace_back(tile);
 
-            tile = parentNode->getTile();
-            parentNode = tile->getNode(id)->getParent();
+            //tile->setColor(sf::Color(255, 0, 0));
+            tile = tile->getNode(id)->getParent()->getTile();
         }
 
         path.erase(path.end() - 1);
@@ -96,6 +95,7 @@ void AStar::exploreNeighbors(int index) {
                 neighborNode->setMovementCost(currentCost);
                 neighborNode->setHeuristicCost(this->countHeuristic(openList.back()));
                 neighborNode->setParent(closedList.back()->getNode(id));
+
             }
         }
     }
@@ -120,16 +120,15 @@ int AStar::findLowestScoreIndex() {
 
 int AStar::countTotalCost(MapTile* tile) {
     int heuristic = countHeuristic(tile);
-    if (!tile->isNodeExist(id)) {
+    Node* node = tile->getNode(id);
+    if (node == nullptr) {
         Logger::debug("The node is not found");
         this->status = Status::NoPath;
 
         return heuristic;
     }
 
-    Node* node = tile->getNode(id);
     Node* parent = node->getParent();
-
     if (parent != nullptr)
         node->setMovementCost(parent->getMovementCost() + cost);
     else node->setMovementCost(cost);
