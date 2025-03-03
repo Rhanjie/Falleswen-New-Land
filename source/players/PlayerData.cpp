@@ -383,7 +383,8 @@ bool PlayerData::giveGoToOrder(MapTile *targetTile) {
     auto startTile = firstWarrior->second->getLowestTile();
 
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
-    auto pathRequest = TaskGoTo::generatePathRequest(startTile, targetTile, chosenWarriors.size(), false, "");
+    auto pathRequest = TaskGoTo::generatePathRequest(startTile, targetTile,
+                                                     chosenWarriors.size(), true, "Dijkstra");
     auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, true);
 
     for (auto const& [id, warrior] : chosenWarriors) {

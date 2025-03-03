@@ -1,5 +1,7 @@
 #include "IPathfinding.h"
+#include "PathfindingMediator.h"
 #include "../../maps/tiles/MapTile.h"
+#include "../../maps/objects/people/tasks/TaskGoTo.h"
 
 MapTile* IPathfinding::getStart() {
     return start;
@@ -51,4 +53,16 @@ std::string IPathfinding::getId() {
 
 IPathfinding::Status IPathfinding::getStatus() {
     return status;
+}
+
+std::vector<MapTile*>& IPathfinding::getFoundPath(MapTile* startTile) {
+    if (startTile != start) {
+        PathfindingMediator* mediator = PathfindingMediator::getInstance();
+        auto pathRequest = TaskGoTo::generatePathRequest(startTile, target,1, true, getAlgorithmName());
+        auto guid = mediator->handlePathRequest(pathRequest, *map, true);
+
+        return *mediator->getRequestResult(guid);
+    }
+
+    return path;
 }

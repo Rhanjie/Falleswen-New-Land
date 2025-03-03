@@ -74,9 +74,7 @@ void DijkstraPathfinding::execute() {
 }
 
 std::vector<MapTile *>& DijkstraPathfinding::getFoundPath(MapTile* startTile) {
-    if (startTile != start)
-        throw std::runtime_error("Wrong source point! Path was generated for another source. This is not supported");
-
+    path = IPathfinding::getFoundPath(startTile);
     for (auto tile : path) {
         tile->setColor(sf::Color(0, 0, 255));
     }
