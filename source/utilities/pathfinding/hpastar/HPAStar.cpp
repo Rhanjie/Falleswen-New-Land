@@ -381,6 +381,10 @@ void HPAStar::refinePath(const std::vector<AbstractNode>& abstractPath) {
         MapTile* segmentStart = abstractPath[i].connectionTile;
         MapTile* segmentTarget = abstractPath[i+1].connectionTile;
         std::vector<MapTile*>* segmentPath = findAStarPathBetweenTiles(segmentTarget, segmentStart);
+        if (segmentPath == nullptr) {
+            status = NoPath;
+            return;
+        }
 
         if (!refinedPath.empty() && !segmentPath->empty()) {
             if (refinedPath.back() == segmentPath->front()) {
