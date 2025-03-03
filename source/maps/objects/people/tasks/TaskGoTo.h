@@ -54,7 +54,7 @@ private:
 
     sf::Vector2f targetPosition;
     bool ignoreOperatingRange = false;
-    float operatingRange = 10.0f;
+    float operatingRange = 15.0f;
 
     void moveToPosition(sf::Vector2f position);
     void eliminateSpeedInccuracy(sf::Vector2f position);

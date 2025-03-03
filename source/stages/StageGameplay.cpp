@@ -60,11 +60,12 @@ void StageGameplay::callPathtracingTest() {
     interaction.interact();
     interaction.setChosenObject("");
 
-    for (int i = 0; i < 10; i++) {
+    for (int i = 0; i < 100; i++) {
         player.RecruitUnit("warrior", player.getCityHall());
     }
 
-    auto target = map.getTile(10000);
+    auto index = map.getIndexFromMapCoords(sf::Vector2i(190, 180));
+    auto target = map.getTile(index);
     //player.giveGoToOrder(target);
 }
 

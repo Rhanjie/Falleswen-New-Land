@@ -155,7 +155,14 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
         if (cityHall == nullptr)
             return;
 
-        MapTile* spawnTile = cityHall->getTilesUnder().front();
+        MapTile* cityHallTile = cityHall->getTilesUnder().front();
+
+        auto coords = mapHandle->getMapCoordsFromIndex(cityHallTile->getIndex());
+        coords.x += (rand() & 30) - 15;
+        coords.y += (rand() & 30) - 5;
+
+        auto spawnTile = mapHandle->getTile(mapHandle->getIndexFromMapCoords(coords));
+
         tilesUnderSpawn.emplace_back(spawnTile);
 
         auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
@@ -808,8 +815,8 @@ void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
 bool PlayerData::GiveOrders(sf::Vector2f target_position)
 {
     bool result = false;
-    if (!getChosenWarriors().empty())
-    {
+    //if (!getChosenWarriors().empty())
+    //{
         {
             // @NOTE send out an attack order if the player
             // clicked on an enemy building
@@ -822,11 +829,11 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
                 }
             }
         }
-
+        
         giveGoToOrder(mapHandle->getTile(target_position, Map::CheckType::WHOLE));
 
         result = true;
-    }
+    //}
     return result;
 }
 
