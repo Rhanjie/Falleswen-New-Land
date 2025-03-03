@@ -426,6 +426,7 @@ bool PlayerData::giveGoToOrder(MapTile *targetTile) {
         });
 
         warrior->changeTask("marchOrder");
+        warrior->update(false);
 
         if (currentSounds < maxSounds) {
             float delay = (float) (randInt(0, 2)) / 10.0f;

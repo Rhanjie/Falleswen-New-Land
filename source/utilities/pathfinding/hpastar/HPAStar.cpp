@@ -54,7 +54,7 @@ void HPAStar::execute() {
 }
 
 std::vector<MapTile *>& HPAStar::getFoundPath(MapTile* startTile) {
-    path = IPathfinding::getFoundPath(startTile);
+    return IPathfinding::getFoundPath(startTile);
     for (auto tile : path) {
         tile->setColor(sf::Color(0, 0, 255));
     }

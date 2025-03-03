@@ -74,7 +74,7 @@ void DijkstraPathfinding::execute() {
 }
 
 std::vector<MapTile *>& DijkstraPathfinding::getFoundPath(MapTile* startTile) {
-    path = IPathfinding::getFoundPath(startTile);
+    return IPathfinding::getFoundPath(startTile);
     for (auto tile : path) {
         tile->setColor(sf::Color(0, 0, 255));
     }
