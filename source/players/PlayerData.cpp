@@ -384,7 +384,7 @@ bool PlayerData::giveGoToOrder(MapTile *targetTile) {
 
     PathfindingMediator* mediator = PathfindingMediator::getInstance();
     auto pathRequest = TaskGoTo::generatePathRequest(startTile, targetTile, chosenWarriors.size(), false, "");
-    auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, false);
+    auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, true);
 
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
@@ -829,8 +829,19 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
                 }
             }
         }
-        
+
+        auto start = std::chrono::high_resolution_clock::now();
         giveGoToOrder(mapHandle->getTile(target_position, Map::CheckType::WHOLE));
+        auto end = std::chrono::high_resolution_clock::now();
+
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+        float durationMicroseconds = duration.count();
+        float durationMilliseconds = durationMicroseconds / 1000.0f;
+        float durationSeconds = durationMilliseconds / 1000.0f;
+
+        std::cout << "1): " << durationMicroseconds << " microseconds" << std::endl;
+        std::cout << "2): " << durationMilliseconds << " milliseconds" << std::endl;
+        std::cout << "3): " << durationSeconds << " seconds" << std::endl;
 
         result = true;
     //}
