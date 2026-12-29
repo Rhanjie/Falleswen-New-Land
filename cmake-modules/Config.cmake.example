@@ -1,7 +1,0 @@
-# Optional. Set the path if 'FindSFML' module has failed
-set(SFML_ROOT /usr/include/SFML)
-# Optional. Set the path if 'FindLua' module has failed
-set(LUA_ROOT /usr/include/lua5.3)
-
-# Mandatory. Download from https://github.com/ThePhD/sol2/, recommended v2.20.6
-set(SOL2_ROOT ~/Downloads/sol2/include)
