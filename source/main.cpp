@@ -1,8 +1,9 @@
 #include "GameManager.h"
+#include "utilities/GameDirectory.h"
 
-int main() {
+int main(int argc, char* argv[]) {
     const auto exeDirectory = std::filesystem::absolute(argv[0]).parent_path();
-    const auto gameDirectory = std::filesystem::absolute(exeDirectory);
+    const auto gameDirectory = findGameDirectory(exeDirectory);
 
     if (!gameDirectory)
     {
