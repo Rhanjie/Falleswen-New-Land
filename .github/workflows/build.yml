@@ -15,6 +15,8 @@ jobs:
   windows:
     runs-on: windows-2025
     timeout-minutes: 60
+    outputs:
+      build-url: ${{ steps.upload.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,6 +42,24 @@ jobs:
           cmake --preset windows-release || exit /b 1
           cmake --build --preset windows-release || exit /b 1
           ctest --test-dir build/windows-release --output-on-failure
+
+      - name: Package game
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory package
+          Copy-Item build/windows-release/Falleswen.exe, build/windows-release/*.dll package
+          Copy-Item assets package -Recurse
+
+      - name: Upload package
+        id: upload
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Falleswen-windows
+          path: package
+          retention-days: 14
+
 
   linux:
     runs-on: ubuntu-24.04
