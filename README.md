@@ -5,9 +5,9 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 
 ### Technology
 - C++17
-- Lua 5.3
-- SFML 2.5.1 (https://www.sfml-dev.org/)
-- Sol2 3.2.2 (https://github.com/ThePhD/sol2/)
+- Lua 5.4
+- SFML 2.6.2 (https://www.sfml-dev.org/)
+- Sol2 3.5.0 (https://github.com/ThePhD/sol2/)
 
 ### How to start (Linux) (Deprecated for now)
 1. Install Git:<br>
