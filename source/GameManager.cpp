@@ -2,6 +2,8 @@
 
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
+#include "utilities/Logger.h"
+#include "utilities/graphics/ResourceManager.h"
 
 GameManager::GameManager(unsigned int w, unsigned int h, const std::string& title) :
 	menu(&window), gameplay(&window) {

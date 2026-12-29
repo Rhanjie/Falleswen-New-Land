@@ -2,6 +2,8 @@
 #include "../Human.h"
 #include "../../../../players/PlayerData.h"
 #include "../../../Map.h"
+#include "../../../../utilities/DeltaTime.h"
+#include "../../../../utilities/graphics/ResourceManager.h"
 
 TaskGather::TaskGather(const std::string& id, Human* executor, std::vector<std::string>& targetTypes, float seconds, bool remove, const std::string& animationId)
         : Task(id, executor, animationId) {

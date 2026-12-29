@@ -2,8 +2,6 @@
 #define FALLESWEN_BACKGROUNDLAYER_H
 
 #include <SFML/Graphics.hpp>
-#include "../Logger.h"
-#include "ResourceManager.h"
 
 class BackgroundLayer : public sf::Drawable{
 public:

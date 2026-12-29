@@ -3,6 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 #include "../maps/objects/people/Human.h"
+#include <cstdint>
+#include <map>
 
 class MapBuilding;
 class MapCityHall;

@@ -1,11 +1,11 @@
 #ifndef FALLESWEN_MAP_BUILDING_H
 #define FALLESWEN_MAP_BUILDING_H
 
-#include "cmath"
 #include <SFML/Graphics.hpp>
 #include "../MapObject.h"
 #include "../../../players/PlayerData.h"
 #include "../../../userInterface/UserInterface.h"
+#include <cstdint>
 
 class MapBuilding: public MapObject {
 public:

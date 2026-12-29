@@ -1,6 +1,11 @@
 #include "StageMenu.h"
 
 #include "../GameManager.h"
+#include "../utilities/DeltaTime.h"
+#include "../utilities/Logger.h"
+#include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/SoundManager.h"
+#include <cmath>
 
 StageMenu::StageMenu(sf::RenderWindow *window) :
 	Stage(window), GUI(*window, interfaceFont) {

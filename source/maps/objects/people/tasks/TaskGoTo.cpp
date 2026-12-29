@@ -2,6 +2,10 @@
 #include "../Human.h"
 #include "../../../../utilities/Camera.h"
 #include "../../../../utilities/pathfinding/PathfindingMediator.h"
+#include "../../../../utilities/DeltaTime.h"
+#include "../../../../utilities/graphics/ResourceManager.h"
+#include "../../../Map.h"
+#include <cmath>
 
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {

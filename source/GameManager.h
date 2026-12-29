@@ -2,8 +2,6 @@
 #define FALLESWEN_GAMEMANAGER_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
-#include "utilities/Logger.h"
-#include "utilities/graphics/ResourceManager.h"
 #include "stages/Stage.h"
 
 #include "stages/StageMenu.h"

@@ -6,6 +6,8 @@
 #include "../../utilities/utilities.h"
 #include "Node.h"
 #include "IPathfinding.h"
+#include <unordered_map>
+#include <memory>
 
 struct PathRequest {
     MapTile* startNode;

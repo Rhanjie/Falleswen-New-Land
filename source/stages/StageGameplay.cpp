@@ -1,8 +1,12 @@
 #include "StageGameplay.h"
 #include "../GameManager.h"
 
-#include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
+#include "../utilities/DeltaTime.h"
+#include "../utilities/Logger.h"
+#include "../utilities/SoundManager.h"
+#include "../players/PlayerData.h"
+#include "../utilities/ByteStream.h"
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
     : Stage(window)

@@ -5,6 +5,8 @@
 #include "../../utilities/pathfinding/Node.h"
 #include "../../utilities/graphics/Animation.h"
 #include "../../utilities/ByteStream.h"
+#include <cstdint>
+#include <map>
 
 #define FOG_TIMESTAMP_PERMANENT 0xffffffff
 #define FOG_TIMESTAMP_OBSCURED 0

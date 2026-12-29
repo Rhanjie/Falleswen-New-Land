@@ -1,7 +1,6 @@
 ﻿#ifndef FLOWFIELDPATHFINDING_H
 #define FLOWFIELDPATHFINDING_H
 
-#include <unordered_map>
 #include "../IPathfinding.h"
 
 class Map;

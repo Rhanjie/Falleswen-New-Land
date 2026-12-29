@@ -5,6 +5,7 @@
 #include "../maps/Map.h"
 #include "../userInterface/UserInterface.h"
 #include "../utilities/graphics/BackgroundLayer.h"
+#include <cstdint>
 
 class StageMenu: public Stage {
 public:

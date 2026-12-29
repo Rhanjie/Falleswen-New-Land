@@ -3,6 +3,7 @@
 
 #include "BasicPlayerInteraction.h"
 #include <unordered_map>
+#include <cstdint>
 
 struct BrushPosition
 {

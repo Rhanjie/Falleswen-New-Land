@@ -1,6 +1,7 @@
 #include "MapRenderedObject.h"
 #include "Map.h"
 #include "../systems/SeasonsManager.h"
+#include "../utilities/graphics/ResourceManager.h"
 
 MapRenderedObject::MapRenderedObject(RenderObjectProperties* properties, sf::Vector2f position, Map* map)
 {

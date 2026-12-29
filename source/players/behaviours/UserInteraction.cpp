@@ -6,6 +6,13 @@
 
 #include "../../utilities/utilities.h"
 #include "../../utilities/TileIterator.h"
+#include "../../utilities/DeltaTime.h"
+#include "../../utilities/Logger.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include "../../utilities/SoundManager.h"
+#include <algorithm>
+#include <cmath>
+#include <iostream>
 
 static BrushOperation GetBrushOPTypeFromStringID(std::string& ID)
 {
@@ -625,8 +632,6 @@ void UserInteraction::updateSelectionRect() {
 void UserInteraction::renderSelectionRect(sf::RenderTarget& target) const{
     target.draw(selectionShape);
 }
-
-#include <algorithm> // min, max
 
 void UserInteraction::RenderBrush(sf::RenderTarget& target)
 {

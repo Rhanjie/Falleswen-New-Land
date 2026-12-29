@@ -1,16 +1,14 @@
 #ifndef FALLESWEN_STAGEGAMEPLAY_H
 #define FALLESWEN_STAGEGAMEPLAY_H
 
-#include "sol.hpp"
+#include <sol/sol.hpp>
 
 #include "Stage.h"
-#include "StageMenu.h"
 #include "../utilities/Camera.h"
 #include "../maps/Map.h"
 #include "../players/Player.h"
 #include "../gui/hud/Hud.h"
 #include "../players/EnemyPlayer.h"
-#include "../systems/SeasonsManager.h"
 
 struct GameplayOptions{
     Map::Size mapSize;

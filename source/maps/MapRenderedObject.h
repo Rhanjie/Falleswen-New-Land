@@ -1,14 +1,15 @@
 #ifndef FALLESWEN_MAPRENDEREDOBJECT_H
 #define FALLESWEN_MAPRENDEREDOBJECT_H
 
-#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
 #include "../utilities/graphics/ExTexture.h"
 #include "../utilities/graphics/ManySprites.h"
-#include "../utilities/graphics/ResourceManager.h"
 #include "../utilities/graphics/ExColor.h"
 #include "../systems/SeasonType.h"
+#include <cstdint>
+#include <map>
 
+class Animation;
 struct RenderObjectProperties
 {
     const ExTexture* Texture = 0;

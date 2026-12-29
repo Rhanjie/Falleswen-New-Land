@@ -1,11 +1,11 @@
 #ifndef FALLESWEN_ANIMATION_H
 #define FALLESWEN_ANIMATION_H
 
-#include <iostream>
 #include <SFML/Graphics.hpp>
 #include "ResourceManager.h"
 #include "../Logger.h"
 #include "ExTexture.h"
+#include <map>
 
 struct AnimationData {
     int row = 1;

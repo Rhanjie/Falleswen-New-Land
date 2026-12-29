@@ -3,8 +3,20 @@
 #include "../../maps/Map.h"
 #include "Animation.h"
 #include <string>
+#include "../Logger.h"
+#include "../SoundManager.h"
+#include "../../maps/objects/buildings/MapBuilding.h"
+#include "../../systems/SeasonsManager.h"
+#include "../../systems/SeasonType.h"
+#include "../../maps/objects/people/Human.h"
+#include "../../players/PlayerData.h"
+#include "../../maps/tiles/MapTile.h"
+#include "../../maps/objects/MapObject.h"
+#include "../../maps/objects/people/tasks/TaskGoTo.h"
+#include "../../maps/objects/people/tasks/TaskGather.h"
+#include "../../maps/objects/people/tasks/Task.h"
 
-namespace fs = std::experimental::filesystem;
+namespace fs = std::filesystem;
 
 void ResourceManager::loadAll() {
     this->registerAllParametersForLua();
@@ -199,7 +211,7 @@ void ResourceManager::findAndLoadLuaFiles() {
                 textures[id] = auxiliaryTexture;
 
                 if (type == "animation") {
-                    bool temp = luaHandle[file]["synchronizedAnim"];
+                    bool temp = table.get_or("synchronizedAnim", false);
                     if (temp && luaHandle[file]["animations"] != sol::nil) {
                         syncAnimations[id] = new Animation(*textures[id]);
                         Logger::debug("SyncAnimation [" + id + "] loaded!");

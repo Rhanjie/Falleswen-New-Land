@@ -1,8 +1,9 @@
 #ifndef FALLESWEN_TILEITERATOR_H
 #define FALLESWEN_TILEITERATOR_H
 
-#include <SFML/Graphics.hpp>
-#include <climits>
+#include <cstdint>
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Graphics/Rect.hpp>
 
 struct TileIterator
 {

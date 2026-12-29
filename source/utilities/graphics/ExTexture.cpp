@@ -1,6 +1,6 @@
 #include "ExTexture.h"
 #include "ResourceManager.h"
-#include "sol.hpp"
+#include <sol/sol.hpp>
 
 void ExTexture::init() {
     wFrame = this->getSize().x;

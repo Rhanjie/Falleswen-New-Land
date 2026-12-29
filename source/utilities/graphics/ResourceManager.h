@@ -3,12 +3,11 @@
 
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
-#include <experimental/filesystem>
-#include "sol.hpp"
-#include "../Logger.h"
+#include <filesystem>
+#include <sol/sol.hpp>
 #include "ExTexture.h"
 #include "ManySprites.h"
-#include "../SoundManager.h"
+#include <map>
 
 class Animation;
 class ResourceManager {

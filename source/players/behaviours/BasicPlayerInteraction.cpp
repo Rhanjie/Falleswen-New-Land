@@ -1,6 +1,8 @@
 #include "BasicPlayerInteraction.h"
 #include "../../maps/Map.h"
 #include "../../gui/hud/Hud.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include <cmath>
 
 BasicPlayerInteraction::BasicPlayerInteraction(PlayerData* owner, Map* map)
     : owner(owner)

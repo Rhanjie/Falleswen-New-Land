@@ -2,7 +2,6 @@
 #define FALLESWEN_DIJKSTRAPATHFINDING_H
 
 #include "../IPathfinding.h"
-#include <climits>
 #include <queue>
 
 class Map;

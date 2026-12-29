@@ -1,7 +1,6 @@
 #ifndef FALLESWEN_MANYSPRITES_H
 #define FALLESWEN_MANYSPRITES_H
 
-#include <iostream>
 #include <SFML/Graphics.hpp>
 #include "../Logger.h"
 #include "ExTexture.h"

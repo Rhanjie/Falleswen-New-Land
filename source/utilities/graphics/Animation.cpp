@@ -1,4 +1,5 @@
 #include "Animation.h"
+#include "../SoundManager.h"
 
 Animation::Animation(const ExTexture &texture)
         : texture(texture) {

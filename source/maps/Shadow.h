@@ -2,7 +2,6 @@
 #define FALLESWEN_SHADOW_H
 
 
-#include "../utilities/graphics/ExTexture.h"
 #include "MapRenderedObject.h"
 
 class Shadow : public MapRenderedObject {

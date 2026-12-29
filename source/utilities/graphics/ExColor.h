@@ -1,9 +1,7 @@
 #ifndef FALLESWEN_EXCOLOR_H
 #define FALLESWEN_EXCOLOR_H
 
-#include <iostream>
 #include <SFML/Graphics.hpp>
-#include "../Logger.h"
 
 class ExColor {
 public:

@@ -3,9 +3,7 @@
 
 #include "../IPathfinding.h"
 #include "../PathfindingMediator.h"
-#include <climits>
 #include <queue>
-#include <unordered_set>
 
 class Map;
 class MapTile;

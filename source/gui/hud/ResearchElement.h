@@ -3,7 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../../shared.h"
 #include "../../utilities/graphics/ResourceManager.h"
 #include "../../userInterface/UserInterface.h"
 

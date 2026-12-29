@@ -1,9 +1,11 @@
 #ifndef FALLESWEN_RESEARCHTREE_H
 #define FALLESWEN_RESEARCHTREE_H
 
-#include <sol.hpp>
+#include <sol/sol.hpp>
 #include "ResearchElement.h"
 #include "../../players/PlayerData.h"
+#include "../../shared.h"
+#include <map>
 
 class ResearchTree{
 public:

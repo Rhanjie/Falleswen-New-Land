@@ -1,6 +1,5 @@
 #pragma once
 #include <SFML/Graphics/Rect.hpp>
-#include <cmath>
 
 namespace Interface
 {

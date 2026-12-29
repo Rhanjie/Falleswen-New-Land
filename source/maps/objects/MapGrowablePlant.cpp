@@ -1,5 +1,10 @@
 #include "MapGrowablePlant.h"
 #include "../../utilities/Extensions.h"
+#include "../../utilities/DeltaTime.h"
+#include "../../utilities/Logger.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include "../../systems/SeasonType.h"
+#include <cmath>
 
 MapGrowablePlant::MapGrowablePlant(const std::string &type, const std::string &uniqueId, const ExTexture &texture,
                   sf::Vector2f position, Map *mapHandle, std::vector<MapTile *> &tilesUnder, bool randomizeLevel)

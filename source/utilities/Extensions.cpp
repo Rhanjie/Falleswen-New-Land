@@ -1,4 +1,8 @@
 #include "Extensions.h"
+#include <cmath>
+#include <sstream>
+#include <iomanip>
+#include <ctime>
 
 /**
  * Get the current date as a string

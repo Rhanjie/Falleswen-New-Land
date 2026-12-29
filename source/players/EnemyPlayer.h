@@ -3,7 +3,6 @@
 
 #include "PlayerData.h"
 #include "../maps/Map.h"
-#include "../gui/hud/Hud.h"
 #include "behaviours/BasicPlayerInteraction.h"
 
 class EnemyPlayer final: public PlayerData {

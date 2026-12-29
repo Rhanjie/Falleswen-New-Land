@@ -1,8 +1,9 @@
-#include <cmath>
 #include "Map.h"
 #include "../utilities/external/Noise.h"
-#include "../players/Player.h"
-
+#include "../utilities/Camera.h"
+#include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/graphics/ExColor.h"
+#include "../utilities/Extensions.h"
 
 
 //TODO: Refactor this method
