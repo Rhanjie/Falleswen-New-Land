@@ -3,7 +3,7 @@
   "version-string": "0.6.0",
   "builtin-baseline": "d4482280f57e6bd76281d62d2ae5ead9f0597e7b",
   "dependencies": [
-    "lua", "sfml", "sol2"
+    "doctest", "lua", "sfml", "sol2"
   ],
   "overrides": [
     { "name": "sfml", "version": "2.6.2" },

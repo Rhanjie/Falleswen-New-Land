@@ -8,15 +8,25 @@ find_package(Threads REQUIRED)
 find_package(OpenGL REQUIRED)
 
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS source/*.cpp source/*.h)
+list(REMOVE_ITEM GAME_SOURCES ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
-add_executable(Falleswen ${GAME_SOURCES})
-target_compile_features(Falleswen PRIVATE cxx_std_17)
-target_include_directories(Falleswen PRIVATE ${LUA_INCLUDE_DIR})
-target_link_libraries(Falleswen PRIVATE
+add_library(FalleswenCore STATIC ${GAME_SOURCES})
+target_compile_features(FalleswenCore PUBLIC cxx_std_17)
+target_include_directories(FalleswenCore PUBLIC source ${LUA_INCLUDE_DIR})
+target_link_libraries(FalleswenCore PUBLIC
         sfml-system sfml-window sfml-graphics sfml-audio
         ${LUA_LIBRARIES} sol2::sol2 Threads::Threads OpenGL::GL)
 
 if(MSVC)
-    target_compile_options(Falleswen PRIVATE /utf-8 /bigobj /permissive- /MP)
-    target_compile_definitions(Falleswen PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+    target_compile_options(FalleswenCore PUBLIC /utf-8 /bigobj /permissive- /MP)
+    target_compile_definitions(FalleswenCore PUBLIC _CRT_SECURE_NO_WARNINGS NOMINMAX)
 endif()
+
+add_executable(Falleswen source/main.cpp)
+target_link_libraries(Falleswen PRIVATE FalleswenCore)
+
+enable_testing()
+find_package(doctest CONFIG REQUIRED)
+add_executable(FalleswenTests tests/main.cpp tests/CameraTests.cpp)
+target_link_libraries(FalleswenTests PRIVATE FalleswenCore doctest::doctest)
+add_test(NAME FalleswenTests COMMAND FalleswenTests)
