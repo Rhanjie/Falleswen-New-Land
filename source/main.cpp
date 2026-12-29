@@ -1,9 +1,20 @@
 #include "GameManager.h"
 
 int main() {
+    const auto exeDirectory = std::filesystem::absolute(argv[0]).parent_path();
+    const auto gameDirectory = std::filesystem::absolute(exeDirectory);
+
+    if (!gameDirectory)
+    {
+        std::cerr << "Could not find the game directory!" << std::endl;
+        return 1;
+    }
+
+    std::filesystem::current_path(*gameDirectory);
+
     std::srand(10000);
 
-    GameManager *manager = new GameManager(1280, 720, "Falleswen - New Land (Alpha 0.6)");
+    auto *manager = new GameManager(1280, 720, "Falleswen - New Land");
     manager->runGame();
 
     return 0;
