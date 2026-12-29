@@ -351,3 +351,8 @@ healthchecksdb
 
 # PROJECT FILES
 imgui.ini
+
+# Local notes and tools
+/.claude/
+/docs/
+/external-temp/
