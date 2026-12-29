@@ -2,7 +2,6 @@
 #define FALLESWEN_MAPGROWABLEPLANT_H
 
 #include "MapObject.h"
-#include "../../utilities/DeltaTime.h"
 
 class MapGrowablePlant : public MapObject {
 public:

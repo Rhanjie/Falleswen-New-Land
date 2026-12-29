@@ -4,7 +4,6 @@
 #include "Task.h"
 #include "../../../../utilities/pathfinding/PathfindingMediator.h"
 #include "../../MapObject.h"
-#include <thread>
 
 class Human;
 class TaskGoTo: public Task {

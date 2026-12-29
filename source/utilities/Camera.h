@@ -2,7 +2,6 @@
 #define FALLESWEN_CAMERA_H
 
 #include <SFML/Graphics.hpp>
-#include "DeltaTime.h"
 #include "../maps/Map.h"
 
 class Camera {

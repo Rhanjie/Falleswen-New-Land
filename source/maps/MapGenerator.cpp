@@ -1,8 +1,5 @@
-#include <cmath>
 #include "Map.h"
 #include "../utilities/external/Noise.h"
-#include "../players/Player.h"
-
 
 
 //TODO: Refactor this method

@@ -3,15 +3,10 @@
 
 #include <SFML/Graphics/Texture.hpp>
 #include "../utilities/Logger.h"
-#include "../utilities/Camera.h"
 #include "../utilities/graphics/ResourceManager.h"
-#include "../utilities/graphics/ExColor.h"
 
 #include "tiles/MapTile.h"
 #include "objects/MapObject.h"
-#include "objects/MapGrowablePlant.h"
-#include "objects/buildings/MapBuilding.h"
-#include "Shadow.h"
 
 #include "../players/PlayerData.h"
 #include "../systems/SeasonsManager.h"

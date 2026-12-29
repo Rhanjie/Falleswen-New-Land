@@ -1,5 +1,4 @@
 #include "Node.h"
-#include "../../maps/tiles/MapTile.h"
 
 Node::Node(MapTile* tileHandler) {
     this->tileHandler = tileHandler;

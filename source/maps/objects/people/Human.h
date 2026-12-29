@@ -6,7 +6,6 @@
 #include "../../MapRenderedObject.h"
 #include "tasks/TaskGoTo.h"
 #include "tasks/TaskGather.h"
-#include "tasks/TaskWait.h"
 //#include "../../utilities/Camera.h"
 
 class MapBuilding;

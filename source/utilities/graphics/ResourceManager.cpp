@@ -4,7 +4,7 @@
 #include "Animation.h"
 #include <string>
 
-namespace fs = std::experimental::filesystem;
+namespace fs = std::filesystem;
 
 void ResourceManager::loadAll() {
     this->registerAllParametersForLua();

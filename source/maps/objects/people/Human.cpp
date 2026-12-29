@@ -1,7 +1,6 @@
 #include "Human.h"
 #include "../../../players/PlayerData.h"
 #include "../buildings/MapBuilding.h"
-#include "../../../utilities/Camera.h"
 #include "../../Map.h"
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,

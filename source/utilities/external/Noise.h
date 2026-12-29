@@ -5,10 +5,6 @@
 
 #include <utility>
 
-#include <algorithm>
-#include <cmath>
-#include <random>
-
 class Noise {
 private:
     float frequency;

@@ -2,7 +2,6 @@
 #define FALLESWEN_STAGE_H
 
 #include <SFML/Graphics/RenderWindow.hpp>
-#include "../utilities/Logger.h"
 #include "../utilities/graphics/ResourceManager.h"
 
 //TODO: How can I remove this declaration?

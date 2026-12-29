@@ -2,14 +2,11 @@
 #define FALLESWEN_HUD_H
 
 #include <SFML/Graphics.hpp>
-#include "ResearchElement.h"
 #include "ResearchTree.h"
 #include "Minimap.h"
-#include "Icon.h"
 
 #include "../../maps/objects/buildings/MapBuilding.h"
 #include "../../userInterface/UserInterface.h"
-#include "../../utilities/utilities.h"
 
 struct MessageLogLine
 {

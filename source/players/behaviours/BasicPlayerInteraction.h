@@ -2,7 +2,6 @@
 #define FALLESWEN_BASICPLAYERINTERACTION_H
 
 #include <SFML/Graphics.hpp>
-#include <cmath>
 
 enum BrushType
 {

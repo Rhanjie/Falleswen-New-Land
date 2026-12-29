@@ -3,7 +3,7 @@
 #include "Window.h"
 #include "Rect.h"
 
-#include "sol.hpp"
+#include <sol/sol.hpp>
 
 namespace Interface {
     typedef int32_t Hash;

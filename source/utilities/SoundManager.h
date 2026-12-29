@@ -3,7 +3,6 @@
 
 #include "ExSound.h"
 #include "SFML/System.hpp"
-#include "graphics/ResourceManager.h"
 
 class SoundManager {
 public:

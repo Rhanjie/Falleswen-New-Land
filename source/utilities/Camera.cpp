@@ -1,5 +1,4 @@
 #include "Camera.h"
-#include <cmath>
 
 #include "Extensions.h"
 

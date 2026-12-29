@@ -2,8 +2,6 @@
 
 #include "TaskGather.h"
 #include "../Human.h"
-#include "../../../../players/PlayerData.h"
-#include "../../../Map.h"
 
 TaskWait::TaskWait(const std::string& id, Human* executor, float seconds, const std::string& animationId)
         : Task(id, executor, animationId) {

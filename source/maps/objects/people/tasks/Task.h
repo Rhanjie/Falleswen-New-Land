@@ -3,8 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 #include "../../../../utilities/graphics/Animation.h"
-#include "../../../../utilities/DeltaTime.h"
-#include <cmath>
 
 ///Todo: Add Lua support for workers' tasks
 

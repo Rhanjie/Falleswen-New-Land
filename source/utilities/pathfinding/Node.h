@@ -1,8 +1,6 @@
 #ifndef ASTARALGORITHM_NODE_H
 #define ASTARALGORITHM_NODE_H
 
-#include <SFML/Graphics.hpp>
-
 class MapTile;
 class Node {
 public:

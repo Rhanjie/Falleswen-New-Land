@@ -1,10 +1,5 @@
 #pragma once
 #include <inttypes.h>
-#include <string.h>
-#include <stdarg.h>
-#include <math.h>
-
-#include <vector>
 
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Graphics/Rect.hpp>

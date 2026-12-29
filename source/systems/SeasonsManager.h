@@ -1,8 +1,6 @@
 #ifndef FALLESWEN_SEASONSMANAGER_H
 #define FALLESWEN_SEASONSMANAGER_H
 
-#include <SFML/Graphics/RenderWindow.hpp>
-#include "../utilities/Logger.h"
 #include "SeasonType.h"
 
 class Map;

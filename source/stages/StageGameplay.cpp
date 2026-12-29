@@ -1,7 +1,6 @@
 #include "StageGameplay.h"
 #include "../GameManager.h"
 
-#include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
 
 StageGameplay::StageGameplay(sf::RenderWindow *window)
