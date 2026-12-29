@@ -108,8 +108,8 @@ jobs:
             username: "Falleswen",
             allowed_mentions: { parse: [] },
             embeds: [{
-              title: "New development build (14 days to expire)",
-              description: ($message | split("\n") | map(select(. != "")) | last),
+              title: "New development build!",
+              description: (($message | split("\n") | map(select(. != "")) | last) + "\n\n[Download for Windows](" + $url + ")\nAvailable for 14 days, GitHub account required"),
               url: $url,
               color: 5763719
             }]
