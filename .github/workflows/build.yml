@@ -70,5 +70,5 @@ jobs:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
         run: |
           cmake --preset linux-release
-          cmake --build --preset linux-release]
+          cmake --build --preset linux-release
           ctest --test-dir build/linux-release --output-on-failure
