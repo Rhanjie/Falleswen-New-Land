@@ -10,6 +10,7 @@ find_package(OpenGL REQUIRED)
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS source/*.cpp source/*.h)
 list(REMOVE_ITEM GAME_SOURCES ${CMAKE_SOURCE_DIR}/source/main.cpp)
 
+# Separate game core (to use for main build target and unit tests)
 add_library(FalleswenCore STATIC ${GAME_SOURCES})
 target_compile_features(FalleswenCore PUBLIC cxx_std_17)
 target_include_directories(FalleswenCore PUBLIC source ${LUA_INCLUDE_DIR})
@@ -22,11 +23,14 @@ if(MSVC)
     target_compile_definitions(FalleswenCore PUBLIC _CRT_SECURE_NO_WARNINGS NOMINMAX)
 endif()
 
+# Main build target
 add_executable(Falleswen source/main.cpp)
 target_link_libraries(Falleswen PRIVATE FalleswenCore)
 
+# Unit Tests
 enable_testing()
 find_package(doctest CONFIG REQUIRED)
-add_executable(FalleswenTests tests/main.cpp tests/CameraTests.cpp)
+file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+add_executable(FalleswenTests ${TEST_SOURCES})
 target_link_libraries(FalleswenTests PRIVATE FalleswenCore doctest::doctest)
 add_test(NAME FalleswenTests COMMAND FalleswenTests)
