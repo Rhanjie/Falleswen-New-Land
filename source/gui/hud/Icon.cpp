@@ -8,7 +8,10 @@ Icon::Icon(const std::string& buildingId, sf::Texture& texture, sf::Vector2f pos
     this->setPosition(position);
     this->setAlpha(150);
 
-    this->setScale(size.x / this->getTexture()->getSize().x, size.y / this->getTexture()->getSize().y);
+    this->setScale(
+        size.x / (float) getTexture()->getSize().x,
+        size.y / (float) getTexture()->getSize().y
+    );
 }
 
 std::string Icon::getBuildingId() {

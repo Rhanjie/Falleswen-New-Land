@@ -2,8 +2,8 @@
 #define FALLESWEN_TASKGOTO_H
 
 #include "Task.h"
-//#include "../../utilities/Camera.h"
-#include "../../../../utilities/pathfinding/Pathfinder.h"
+#include "../../../../utilities/pathfinding/PathfindingMediator.h"
+#include "../../MapObject.h"
 #include <thread>
 
 class Human;
@@ -23,9 +23,12 @@ public:
     void setPosition(sf::Vector2f position, bool ignoreOperatingRange);
     void setTargetIds(const std::vector<std::string>& targetIds, bool ignoreOperatingRange);
     void setRange(unsigned int range);
+    void setExistingPathRequest(const std::string& existingRequestGUID, bool ignoreOperatingRange);
 
     void reset() override;
     void forceFinish() override;
+
+    static PathRequest generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string &algorithmName);
 
 private:
     std::vector<std::string> targetIds;
@@ -38,7 +41,7 @@ private:
     float executorSpeed = 0.0f;
 
     std::vector<MapTile*> path;
-    Pathfinder *pathfinder = nullptr;
+    std::string requestGUID;
     MapTile *currentTile = nullptr;
 
     MapObject *previousObject = nullptr;
@@ -51,7 +54,7 @@ private:
 
     sf::Vector2f targetPosition;
     bool ignoreOperatingRange = false;
-    float operatingRange = 10.0f;
+    float operatingRange = 15.0f;
 
     void moveToPosition(sf::Vector2f position);
     void eliminateSpeedInccuracy(sf::Vector2f position);

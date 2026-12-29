@@ -3,42 +3,37 @@
 
 #include <SFML/Graphics.hpp>
 
+class MapTile;
 class Node {
 public:
     enum State {Unknown, Start, Target, OpenList, ClosedList, GoodPath};
 
-    explicit Node(sf::Vector2f position);
+    explicit Node(MapTile* tileHandler);
 
-    void handleEvent(sf::Event& event);
-    void update(sf::RenderWindow& window);
-
+    MapTile* getTile() const;
     void setParent(Node* newParent);
-    Node* getParent();
+    Node* getParent() const;
 
     void setState(State newState);
     State& getState();
 
     void setMovementCost(int newCost);
-    int getMovementCost();
+    int getMovementCost() const;
 
     void setHeuristicCost(int newCost);
-    int getHeuristicCost();
-
-    sf::Vector2f getPosition();
+    int getHeuristicCost() const;
 
     void resetCosts();
     void resetState();
     void resetParent();
 
-
 private:
-    sf::Vector2f position = sf::Vector2f(0, 0);
+    MapTile* tileHandler = nullptr;
     Node* parent = nullptr;
     State state = State::Unknown;
 
     int movementCost = 0;
     int heuristicCost = 0;
-
 };
 
 #endif //ASTARALGORITHM_NODE_H

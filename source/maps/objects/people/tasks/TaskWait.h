@@ -2,8 +2,6 @@
 #define FALLESWEN_TASKWAIT_H
 
 #include "Task.h"
-//#include "../../utilities/Camera.h"
-#include "../../../../utilities/pathfinding/Pathfinder.h"
 
 class Human;
 class TaskWait: public Task {

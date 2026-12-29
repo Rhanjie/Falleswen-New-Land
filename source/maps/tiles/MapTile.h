@@ -58,14 +58,10 @@ public:
 
     void setDefaultColor();
 
-    void addNewPathfind(const std::string &id);
-    void setNodeState(const std::string &id, Node::State newState);
     void setState(State newState);
     State getState();
     Node* getNode(const std::string &id);
-
-    void setParent(const std::string &id, MapTile* newParent);
-    MapTile* getParent(const std::string &id);
+    bool isNodeExist(const std::string &id);
 
     std::vector<Human*>& getHumans();
 
@@ -78,7 +74,6 @@ public:
     int32_t CanBuild();
 protected:
     std::map<std::string, Node>nodes;
-    std::map<std::string, MapTile*>parents;
 
     //MapObject* object = nullptr;
     std::string ObjectStr;
@@ -100,6 +95,7 @@ protected:
 
     SeasonState* loadSeasonState(sol::table& data, const std::string& type) override;
     void loadLuaValues(const ExTexture &texture) override;
+    Node* createNode(const std::string &id);
 };
 
 #endif //FALLESWEN_MAPTILE_H

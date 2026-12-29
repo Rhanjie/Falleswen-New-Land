@@ -21,9 +21,8 @@ unsigned int Map::getTileIndex(sf::Vector2f position) {
 
     index = toRange(index, 0, (int)(tiles.size() - 1));
 
-    if (&tiles[index] == nullptr) {
+    if (index < 0 || index >= this->getMapSize().x * this->getMapSize().y)
         return -1;
-    }
 
     float height = tiles[index].getHeight();
     position.x += height / 2;
@@ -70,7 +69,7 @@ MapTile* Map::getTile(sf::Vector2f position, CheckType checkType) { //TODO: Depr
  * @return MapTile*|nullptr
  */
 MapTile* Map::getTile(unsigned int index) {
-    if (index < tiles.size() - 1)
+    if (index < tiles.size())
         return &tiles[index];
 
     return nullptr;
@@ -111,6 +110,30 @@ bool Map::ifTileIsOnThePos(sf::Vector2f position, MapTile *tile, CheckType check
     }
 
     return false;
+}
+
+std::vector<MapTile*> Map::getNeighbors(MapTile* tile) {
+    std::vector<MapTile*> neighbors;
+
+    sf::Vector2i position = getMapCoordsFromIndex(tile->getIndex());
+    std::vector<sf::Vector2i> neighboringPositions {
+        sf::Vector2i(position.x + 1, position.y),
+        sf::Vector2i(position.x - 1, position.y),
+        sf::Vector2i(position.x, position.y + 1),
+        sf::Vector2i(position.x, position.y - 1),
+    };
+
+    for (auto& neighboringPosition : neighboringPositions) {
+        if (neighboringPosition.x >= 0 && neighboringPosition.x < sizeX &&
+            neighboringPosition.y >= 0 && neighboringPosition.y < sizeY) {
+
+            unsigned int neighborIndex = getIndexFromMapCoords(neighboringPosition);
+            MapTile *neighbor = getTile(neighborIndex);
+            neighbors.push_back(neighbor);
+        }
+    }
+
+    return neighbors;
 }
 
 /**
@@ -362,6 +385,19 @@ MapObject *Map::getObject(const std::string &id) {
     auto foundObject = objects.find(id);
 
     return (foundObject != objects.end()) ? foundObject->second : nullptr;
+}
+
+bool Map::isTheSameObjectAbove(MapTile* first, MapTile* second) {
+    return first->getObjectOnTile() != nullptr
+        && second->getObjectOnTile() != nullptr
+        && first->getObjectOnTile() == second->getObjectOnTile();
+}
+
+bool Map::isPassageBetweenTiles(MapTile* source, MapTile* destination) const {
+    float difference = source->getHeight() - destination->getHeight();
+    bool isWalkable = abs(difference) <= maxHeightToWalk && destination->getState() == MapTile::NotCollision;
+
+    return isWalkable;
 }
 
 /**
@@ -850,111 +886,34 @@ inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, 
 
 #include <algorithm>
 
-#ifdef _MSC_VER 
-#include <intrin.h>
-struct Vector128
-{
-    __m128 X;
-    __m128 Y;
-
-    inline void mm_load_ps1(float x, float y);
-};
-
-inline void Vector128::mm_load_ps1(float x, float y)
-{
-    X = _mm_load_ps1(&x);
-    Y = _mm_load_ps1(&y);
-}
-#endif
-
 void Map::RevealFog(const sf::Vector2f& position, float range)
 {
-#ifdef _MSC_VER
-    sf::Vector2i center = GetMapIndex2i(position);
+    auto it = TileIterator(GetMapIndex2i(position), range, getBounds());
 
-    sf::Vector2i min(center - V2i_s((int32_t)range));
-    sf::Vector2i max(center + V2i_s((int32_t)range));
-
-    // clamp to map's edges
-    min.x = std::max(min.x, 0);
-    min.y = std::max(min.y, 0);
-    max.x = std::min(max.x, sizeX);
-    max.y = std::min(max.y, sizeY);
-
-    MapTile* tile_data = tiles.data();
-    __m128 radius = _mm_load_ps1(&range);
-
-    Vector128 A, B, C; 
-    A.mm_load_ps1((float)center.x, (float)center.y);
-    
-    for (int32_t y = min.y; y <= max.y; y++)
+    for (it; it.Valid; it.Advance())
     {
-        float y_float = (float)y;
-        B.Y = _mm_load_ps1(&y_float);
+        if (!it.InsideRadius())
+            continue;
 
-        for (int32_t x = min.x; x <= max.x; x += 4)
+        MapTile* tile = GetTile(it.At);
+        if (tile == nullptr || tile->LastTimeVisited == FOG_TIMESTAMP_PERMANENT)
+            continue;
+
+        tile->LastTimeVisited = Timestamp;
+
+        // Save data into LastKnowObjectState
+        MapObjectFoWState state = {};
+
+        MapObject* object = tile->getObjectOnTile();
+        if (object)
         {
-            float values[4] = {
-                float(x + 0),
-                float(x + 1),
-                float(x + 2),
-                float(x + 3)};
-
-            B.X = _mm_load_ps(values);
-            
-            // B - A
-
-            C.X = _mm_sub_ps(B.X, A.X);
-            C.Y = _mm_sub_ps(B.Y, A.Y);
-
-            // sqrtf(dot())
-            __m128 dot = _mm_sqrt_ps(_mm_add_ps(
-                _mm_mul_ps(C.X, C.X), _mm_mul_ps(C.Y, C.Y)));
-            
-            // cmp
-            dot = _mm_cmple_ps(dot, radius);
-
-            int32_t mask[4];
-            _mm_store_ps((float *)mask, dot);
-
-            UpdateTimestampForTile(mask, 0, x, y, 0);
-            UpdateTimestampForTile(mask, 0, x, y, 2);
-            UpdateTimestampForTile(mask, 0, x, y, 1);
-            UpdateTimestampForTile(mask, 0, x, y, 3);
+            state.Sprite = object->getSprite();
+            state.Valid = true;
+            // state.Health = object->getHealth();
         }
+
+        tile->LastKnownMapObjectState = state;
     }
-#else
-    for (TileIterator it =
-        TileIterator(GetMapIndex2i(position), range, getBounds());
-        it.Valid;
-        it.Advance())
-    {
-        if (it.InsideRadius())
-        {
-            MapTile* tile = GetTile(it.At);
-            if (tile)
-            {
-                if (tile->LastTimeVisited != FOG_TIMESTAMP_PERMANENT)
-                {
-                    tile->LastTimeVisited = Timestamp;
-
-                    // Save data into LastKnowObjectState
-                    MapObjectFoWState state = {};
-
-                    MapObject* object = tile->getObjectOnTile();
-                    if (object)
-                    {
-                        state.Sprite = object->getSprite();
-                        state.Valid = true;
-                        // state.Health = object->getHealth();
-                    }
-
-                    tile->LastKnownMapObjectState = state;
-                }
-            }
-        }
-    }
-#endif
 }
 
 void Map::Read(ByteStream* stream, Player &player)
@@ -1131,7 +1090,7 @@ void Map::UpdateVisibilityGrid()
 
 void Map::ChangeSnowDistributionSeed(int32_t seed)
 {
-    srand(seed);
+    //srand(seed);
     SnowDistributionMap.resize(sizeX * sizeY);
     for (int32_t index = 0;
         index < SnowDistributionMap.size();

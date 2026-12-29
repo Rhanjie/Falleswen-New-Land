@@ -16,6 +16,7 @@ StageGameplay::StageGameplay(sf::RenderWindow *window)
 void StageGameplay::start() {
 	this->resetGameState();
 
+    window->setFramerateLimit(0);
     sf::Listener::setGlobalVolume(50);
 
     std::vector<std::string> titles = {"shades_of_orange", "dawn"};
@@ -27,6 +28,8 @@ void StageGameplay::start() {
 	normalView.setSize(newWidth, newHeight);
     normalView.setCenter(newWidth / 2, newHeight / 2);
 
+    callPathtracingTest();
+
 	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
 	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
 
@@ -34,14 +37,36 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    hud.init(&player, window->getSize(), player);
-    player.setObjectToBuild("cityHall");
-
-    map.update(fixedMousePosition, camera.getView());
-
-    enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
+    //enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
 
     Logger::debug("Stage changed to gameplay!");
+}
+
+void StageGameplay::callPathtracingTest() {
+    GameplayOptions options = GameplayOptions();
+    options.mapSize = Map::Size::MEDIUM;
+    options.terrainType = Map::Type::CONTINENTS;
+    options.resourcesNum = Map::ResourcesNum::RICH;
+    setMapSettings(options);
+
+    map.update(fixedMousePosition, camera.getView());
+    hud.init(&player, window->getSize(), player);
+
+    //player.createBuilding("cityHall", position);
+
+    auto interaction = player.getInteraction();
+    interaction.setChosenObject("cityHall");
+    interaction.selectTileAndObject(sf::Vector2i(100, 20));
+    interaction.interact();
+    interaction.setChosenObject("");
+
+    for (int i = 0; i < 100; i++) {
+        player.RecruitUnit("warrior", player.getCityHall());
+    }
+
+    auto index = map.getIndexFromMapCoords(sf::Vector2i(190, 180));
+    auto target = map.getTile(index);
+    //player.giveGoToOrder(target);
 }
 
 void StageGameplay::exit() {
@@ -150,7 +175,7 @@ void StageGameplay::updateSection(GameManager &gameManager) {
 
     if (player.getInteraction().getChosenID() == "cityHall")
     {
-        map.RevealFog(fixedMousePosition, 10);
+        map.RevealFog(fixedMousePosition, 3);
     }
 
     //
@@ -234,12 +259,10 @@ void StageGameplay::updateCamera() {
     if (debug.enableDebugCamera) {
         window->setView(debug.camera.getView());
 
-        if (true) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
-                camera.handleInput(fixedMousePosition);
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift))
+            camera.handleInput(fixedMousePosition);
 
-            else debug.camera.handleInput(fixedMousePosition);
-        }
+        else debug.camera.handleInput(fixedMousePosition);
 
         fixedMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), debug.camera.getView());
         centerTilePosition = Camera::getMapPosition(sf::Vector2f(debug.camera.getCenter()));

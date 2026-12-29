@@ -24,6 +24,8 @@ public:
 
     PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type);
 
+    bool GiveOrders(sf::Vector2f cursor_position);
+
     virtual void interact();
 
     virtual void update();
@@ -88,6 +90,8 @@ public:
     void Write(ByteStream* stream) const;
     void Read(ByteStream* stream);
     void Clear();
+
+    std::map<std::string, Human*>& getChosenWarriors();
 
     void RecruitUnit(const std::string& type, MapBuilding *building);
 protected:

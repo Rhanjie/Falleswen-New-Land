@@ -1,7 +1,11 @@
-#pragma once
-#include <inttypes.h>
+#ifndef FALLESWEN_UTILITIES_H
+#define FALLESWEN_UTILITIES_H
+
 #include <SFML/Graphics.hpp>
-#include <math.h>
+#include <cinttypes>
+#include <cmath>
+#include <sstream>
+#include <random>
 
 static int32_t RoundToI32(float value);
 static float Dot(sf::Vector2f A, sf::Vector2f B);
@@ -74,3 +78,19 @@ static void RenderSprite(sf::RenderTarget& target, const sf::Texture& texture, s
     sprite.setTexture(texture);
     target.draw(sprite);
 }
+
+static std::string generateGuid() {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dis(0, 15);
+    std::stringstream ss;
+    ss << std::hex;
+
+    for (int i = 0; i < 32; ++i) {
+        ss << dis(gen);
+    }
+
+    return ss.str();
+}
+
+#endif //FALLESWEN_UTILITIES_H

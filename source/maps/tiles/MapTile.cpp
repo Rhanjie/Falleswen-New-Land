@@ -256,28 +256,25 @@ Animation *MapTile::getAnimation() {
     return animation;
 }
 
-void MapTile::addNewPathfind(const std::string &id) {
+Node* MapTile::createNode(const std::string &id) {
     if (nodes.find(id) == nodes.end()) {
-        nodes.insert(std::make_pair(id, Node(this->getPosition())));
-
-        this->setState(state);
+        nodes.insert(std::make_pair(id, Node(this)));
     }
+
+    return &nodes.find(id)->second;
 }
 
 Node* MapTile::getNode(const std::string &id) {
     auto foundNode = nodes.find(id);
-
     if (foundNode != nodes.end())
         return &foundNode->second;
 
-    else return nullptr;
+    else return createNode(id);
 }
 
-void MapTile::setNodeState(const std::string &id, Node::State newState) {
+bool MapTile::isNodeExist(const std::string &id) {
     auto foundNode = nodes.find(id);
-
-    if (foundNode != nodes.end())
-        foundNode->second.setState(newState);
+    return foundNode != nodes.end();
 }
 
 void MapTile::setState(MapTile::State newState) {
@@ -286,17 +283,6 @@ void MapTile::setState(MapTile::State newState) {
 
 MapTile::State MapTile::getState() {
     return (this->getObjectOnTile() != nullptr && this->getObjectOnTile()->getMovingBlock()) ? State::Collision : state;
-}
-
-void MapTile::setParent(const std::string &id, MapTile *newParent) {
-    parents[id] = newParent;
-}
-
-MapTile* MapTile::getParent(const std::string &id) {
-    if (nodes.find(id) != nodes.end())
-        return parents[id];
-
-    else return nullptr;
 }
 
 void MapTile::setDefaultColor() {

@@ -7,7 +7,6 @@
 enum BrushType
 {
     BrushType_Singular,
-    BrushType_Line,
     BrushType_Linear,
     BrushType_Rectangular,
     BrushType_Circural,

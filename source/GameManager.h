@@ -9,9 +9,7 @@
 #include "stages/StageMenu.h"
 #include "stages/StageGameplay.h"
 
-//TODO: How can I remove this declaration?
 class Stage;
-
 class GameManager {
     friend Stage;
 

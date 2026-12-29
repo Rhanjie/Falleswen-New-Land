@@ -155,7 +155,14 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
         if (cityHall == nullptr)
             return;
 
-        MapTile* spawnTile = cityHall->getTilesUnder().front();
+        MapTile* cityHallTile = cityHall->getTilesUnder().front();
+
+        auto coords = mapHandle->getMapCoordsFromIndex(cityHallTile->getIndex());
+        coords.x += (rand() & 30) - 15;
+        coords.y += (rand() & 30) - 5;
+
+        auto spawnTile = mapHandle->getTile(mapHandle->getIndexFromMapCoords(coords));
+
         tilesUnderSpawn.emplace_back(spawnTile);
 
         auto executor = new Human(type, uniqueId, mapHandle, building, tilesUnderSpawn, this, 40);
@@ -166,16 +173,16 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
 
             marchOrder->setBehaviourIfSuccess([executor]() {
                 executor->finishCurrentTask();
-                });
+            });
 
             marchOrder->setBehaviourIfFail([executor]() {
                 executor->finishCurrentTask();
 
                 executor->changeTask("marchOrder");
-                });
+            });
 
             executor->defineTaskGoTo("marchOrder", *marchOrder);
-            executor->changeTask("marchOrder");
+            //executor->changeTask("marchOrder");
 
             //TODO: Add attack task
             std::vector<std::string> targets;
@@ -184,13 +191,13 @@ void PlayerData::addWarriorID(const std::string& type, MapBuilding* building, co
 
             marchOrder->setBehaviourIfSuccess([executor]() {
                 executor->finishCurrentTask();
-                });
+            });
 
             marchOrder->setBehaviourIfFail([executor]() {
                 executor->finishCurrentTask();
 
                 executor->changeTask("marchOrder");
-                });
+            });
 
             executor->defineTaskGather("attackOrder", *attackOrder);
         }
@@ -351,22 +358,34 @@ void PlayerData::reset() {
     chosenObject = nullptr;
 }
 
-bool PlayerData::giveGoToOrder(MapTile *tile) {
-    if (tile == nullptr) {
+bool PlayerData::giveGoToOrder(MapTile *targetTile) {
+    if (targetTile == nullptr) {
         return false;
     }
 
-    MapObject* object = tile->getObjectOnTile();
+    MapObject* object = targetTile->getObjectOnTile();
     if (object != nullptr && object->getMovingBlock()) {
         return false;
     }
 
-    if (chosenWarriors.empty()) {
+    if (warriors.empty()) {
         return false;
     }
 
+    chosenWarriors = warriors;
+
     const int maxSounds = 5;
     int currentSounds = 0;
+
+    auto firstWarrior = chosenWarriors.begin();
+    std::advance(firstWarrior, 0);
+
+    auto startTile = firstWarrior->second->getLowestTile();
+
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto pathRequest = TaskGoTo::generatePathRequest(startTile, targetTile,
+                                                     chosenWarriors.size(), true, "Dijkstra");
+    auto requestGUID = mediator->handlePathRequest(pathRequest, *mapHandle, true);
 
     for (auto const& [id, warrior] : chosenWarriors) {
         auto task = warrior->getTask("marchOrder");
@@ -376,7 +395,7 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         sf::Vector2f randomizePosition;
 
         do {
-            randomizePosition = tile->getCenterPosition();
+            randomizePosition = targetTile->getCenterPosition();
             float power = 500.0f + chosenWarriors.size() * 100.0f;
             float offset = (float)randInt(-power, power) / 100.0f;
 
@@ -392,15 +411,13 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
             }
         } while(newTile == nullptr || (object != nullptr && object->getMovingBlock()));
 
-        int index = newTile->getIndex();
-
         if (marchTask == nullptr) {
             std::cout << "Match task is null!\n";
 
             return false;
         }
 
-        marchTask->setIndex(index, true);
+        marchTask->setExistingPathRequest(requestGUID, true);
         marchTask->setPosition(randomizePosition, true);
 
         auto executor = warrior;
@@ -409,6 +426,7 @@ bool PlayerData::giveGoToOrder(MapTile *tile) {
         });
 
         warrior->changeTask("marchOrder");
+        warrior->update(false);
 
         if (currentSounds < maxSounds) {
             float delay = (float) (randInt(0, 2)) / 10.0f;
@@ -787,4 +805,53 @@ void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
     {
         addPeople(1);
     }
+}
+
+// Sends out a move order to the currently selected units to a specified world location.
+// Returns true if the order was processed.
+// 
+// It's important to note that as of now the target map object is
+// pulled out from the global state rather than being found based on the passed cursor position,
+// so the function won't behave as expected when called without prior preparation.
+
+bool PlayerData::GiveOrders(sf::Vector2f target_position)
+{
+    bool result = false;
+    //if (!getChosenWarriors().empty())
+    //{
+        {
+            // @NOTE send out an attack order if the player
+            // clicked on an enemy building
+
+            auto attack_target = dynamic_cast<MapBuilding*>(getChosenObject()); // @TODO find the target object based on the passed cursor position
+            if (attack_target)
+            {
+                if (attack_target->getOwner() != this) { // @NOTE compare ownership so that we won't let the player to attack its own building
+                    giveAttackOrder(attack_target);
+                }
+            }
+        }
+
+        auto start = std::chrono::high_resolution_clock::now();
+        giveGoToOrder(mapHandle->getTile(target_position, Map::CheckType::WHOLE));
+        auto end = std::chrono::high_resolution_clock::now();
+
+        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+        float durationMicroseconds = duration.count();
+        float durationMilliseconds = durationMicroseconds / 1000.0f;
+        float durationSeconds = durationMilliseconds / 1000.0f;
+
+        std::cout << "1): " << durationMilliseconds << " milliseconds" << std::endl;
+        std::cout << "2): " << durationSeconds << " seconds" << std::endl;
+
+        //PathfindingMediator* mediator = PathfindingMediator::getInstance();
+
+        result = true;
+    //}
+    return result;
+}
+
+std::map<std::string, Human*>& PlayerData::getChosenWarriors()
+{
+    return chosenWarriors;
 }

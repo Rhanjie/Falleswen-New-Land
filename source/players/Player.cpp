@@ -74,10 +74,6 @@ void Player::addNewBuilding(const std::string& type) {
     }
 }
 
-std::map<std::string, Human*> &Player::getChosenWarriors() {
-    return chosenWarriors;
-}
-
 void Player::chooseWarriorsUnderSelection(sf::FloatRect rect) {
     this->clearChosenWarriors();
 

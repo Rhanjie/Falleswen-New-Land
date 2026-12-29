@@ -11,9 +11,9 @@ StageMenu::StageMenu(sf::RenderWindow *window) :
 
 void StageMenu::start() {
     window->setView(sf::View(sf::FloatRect(0.0f, 0.0f, window->getSize().x, window->getSize().y)));
+    window->setFramerateLimit(60);
 
     //TODO: Only for tests, change and move code later
-
     int backgroundLayersNumber = 10;
     for (int i = 0; i < backgroundLayersNumber; i++) {
         sf::Vector2f scrollingSpeed = sf::Vector2f(0.06f * (i + 1), 0.06f * (i + 1));

@@ -21,6 +21,10 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/utilities/external/*"
     "${DIR_SOURCE}/utilities/graphics/*"
     "${DIR_SOURCE}/utilities/pathfinding/*"
+    "${DIR_SOURCE}/utilities/pathfinding/dijkstra/*"
+    "${DIR_SOURCE}/utilities/pathfinding/astar/*"
+    "${DIR_SOURCE}/utilities/pathfinding/hpastar/*"
+    "${DIR_SOURCE}/utilities/pathfinding/flowfield/*"
     "${DIR_SOURCE}/stages/*"
     "${DIR_SOURCE}/systems/*"
     "${DIR_SOURCE}/userInterface/*"
@@ -36,7 +40,9 @@ file(GLOB ALL_SOURCE_FILES
     "${DIR_SOURCE}/players/behaviours/*"
 )
 
-add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES})
+add_executable(${EXECUTABLE_NAME} ${ALL_SOURCE_FILES}
+        source/utilities/pathfinding/hpastar/HPAStar.cpp
+        source/utilities/pathfinding/hpastar/HPAStar.h)
 set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_LIST_DIR}/${DIR_BIN})
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake-modules" ${CMAKE_MODULE_PATH})
 include(${CMAKE_CURRENT_LIST_DIR}/cmake-modules/Config.cmake)

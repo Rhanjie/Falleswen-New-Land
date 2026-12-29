@@ -13,6 +13,7 @@
 #include "objects/buildings/MapBuilding.h"
 #include "Shadow.h"
 
+#include "../players/PlayerData.h"
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
 
@@ -46,6 +47,8 @@ public:
     MapTile* getTile(unsigned int index);
     bool ifTileIsOnThePos(sf::Vector2f position, MapTile* tile, CheckType checkType);
 
+    std::vector<MapTile*> getNeighbors(MapTile* tile);
+
     //void setChosenTile(std::string newId);
     //void setTile(const std::string newId, unsigned int index);
 
@@ -54,6 +57,8 @@ public:
     MapObject* getObject(sf::Vector2f position);
     MapObject* getObjectFromAll(sf::Vector2f position);
     MapObject* getObject(const std::string& id);
+    static bool isTheSameObjectAbove(MapTile* first, MapTile* second);
+    bool isPassageBetweenTiles(MapTile *source, MapTile *destination) const;
 
     sf::Vector2i GetMapIndex2i(sf::Vector2f position);
     MapTile* GetTile(sf::Vector2i position);
@@ -88,17 +93,17 @@ public:
 
     // FOW
     void RevealFog(const sf::Vector2f& position, float range);
+    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+
     void ClearFog(int32_t color = 0);
     void ClearPermanentFog(int32_t color = 0);
-    void RevealFogPermanent(const sf::Vector2f& position, int32_t range);
+
     void UpdateVisibilityGrid();
 
     float DimTileAlpha = 0.5f;
 
-    //
-
     void FlattenTerrain(sf::Vector2i at, int32_t range);
-    int32_t DEBUG_DisableFogOfWar = false;
+    int32_t DEBUG_DisableFogOfWar = true;
 
     void ChangeSnowDistributionSeed(int32_t seed);
 private:
@@ -130,6 +135,7 @@ private:
 
     int objectIndex = 0;
     sf::Vector2f viewableArea, viewableAreaSize;
+    const int maxHeightToWalk = 15;
 
     std::vector<float>SnowDistributionMap;
 

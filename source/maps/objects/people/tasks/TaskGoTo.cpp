@@ -1,6 +1,7 @@
 #include "TaskGoTo.h"
 #include "../Human.h"
 #include "../../../../utilities/Camera.h"
+#include "../../../../utilities/pathfinding/PathfindingMediator.h"
 
 TaskGoTo::TaskGoTo(const std::string& id, Human* executor, int index, bool ignoreOperatingRange, const std::string& animationId)
         : Task(id, executor, animationId) {
@@ -49,11 +50,8 @@ void TaskGoTo::start() {
         return;
     }
 
-    if (pathfinder == nullptr) {
-        this->findNewPath(executor->getTilesUnder().back()->getIndex(), index);
-
-        std::thread findPathThread(&Pathfinder::execute, pathfinder);
-        findPathThread.detach();
+    if (requestGUID.empty()) {
+        this->findNewPath(executor->getLowestTile()->getIndex(), index);
 
         executor->setAnimation("idle");
     }
@@ -117,26 +115,47 @@ void TaskGoTo::setRange(unsigned int range) {
     this->range = range;
 }
 
+void TaskGoTo::setExistingPathRequest(const std::string& existingRequestGUID, bool ignoreRange) {
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto requestInstance = mediator->getRequest(existingRequestGUID);
+    if (requestInstance == nullptr)
+        throw std::invalid_argument("Request with given GUID do not exist!");
+
+    requestGUID = existingRequestGUID;
+    ignoreOperatingRange = ignoreRange;
+
+    this->setIndex(requestInstance->getTarget()->getIndex(), ignoreOperatingRange);
+}
+
 void TaskGoTo::executeTask() {
     Task::executeTask();
 
-    if (pathfinder == nullptr || status != UNFINISHED) {
+    if (requestGUID.empty() || status != UNFINISHED) {
         return;
     }
 
-    if (pathfinder->getStatus() == Pathfinder::FoundPath || found) {
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    auto requestStatus = mediator->getRequestStatus(requestGUID);
+
+    if (requestStatus == IPathfinding::FoundPath || found) {
         if (!found) {
             found = true;
 
             executor->setAnimation(animationId);
-            path = pathfinder->getFoundPath();
+            auto foundPath = mediator->getRequestResultFromAnotherSource(requestGUID, executor->getLowestTile());
+
+            if (foundPath == nullptr) {
+                status = BROKEN;
+                return;
+            }
+
+            path = *foundPath;
 
             if (!path.empty()) {
                 currentTile = path.back();
 
                 if (currentTile == nullptr) {
                     status = BROKEN;
-
                     return;
                 }
             }
@@ -151,16 +170,8 @@ void TaskGoTo::executeTask() {
         this->moveToPosition(tilePoint);
 
         if (!ignoreOperatingRange) {
-            Map* map = executor->getMapHandle();
-
             sf::Vector2 difference = executor->getPosition() - targetPosition;
             float distance = sqrt(pow(difference.x, 2.0f) + pow(difference.y, 2.0f));
-
-            //TODO: For debug purposes
-            if (executor->getType() == "warrior") {
-                std::cout << "Difference: " << difference.x << " , " << difference.y << std::endl;
-                std::cout << "Distance: " << distance << std::endl;
-            }
 
             if (distance <= operatingRange) {
                 status = FINISHED;
@@ -191,14 +202,12 @@ void TaskGoTo::executeTask() {
 
             if (path.empty()) {
                 status = FINISHED;
-
                 return;
             }
 
             currentTile = path.back();
             if (currentTile == nullptr) {
                 status = FINISHED;
-
                 return;
             }
 
@@ -211,18 +220,14 @@ void TaskGoTo::executeTask() {
                 if (objectOnTile != nullptr && objectOnTile != previousObject
                     && objectOnTile != targetObject && objectOnTile->getMovingBlock()) {
                     this->findNewPath(executor->getTileIndex(), index);
-
-                    std::thread findPathThread(&Pathfinder::execute, pathfinder);
-                    findPathThread.detach();
+                    //TODO: Update request or remove the old one
                 }
             }
         }
     }
 
-    else if (pathfinder->getStatus() == Pathfinder::NoPath)
+    else if (requestStatus == IPathfinding::NoPath)
         status = BROKEN;
-
-    //else pathfinder->update();
 }
 
 void TaskGoTo::moveToPosition(sf::Vector2f newPosition) {
@@ -301,22 +306,32 @@ MapObject* TaskGoTo::GetTargetObjectPointer()
     return result;
 }
 
+PathRequest TaskGoTo::generatePathRequest(MapTile* start, MapTile* target, int unitCount, bool forceAlgorithm, const std::string& algorithmName) {
+    PathRequest pathRequest;
+    pathRequest.startNode = start;
+    pathRequest.endNode = target;
+    pathRequest.unitCount = unitCount;
+    pathRequest.forceAlgorithm = forceAlgorithm;
+    pathRequest.algorithm = algorithmName;
+
+    return pathRequest;
+}
+
 void TaskGoTo::findNewPath(int start, int target) {
     MapTile* tile = nullptr;
 
     Map *map = executor->getMapHandle();
-    std::string uniqueId = executor->getName() + std::to_string(start) +
-                           std::to_string(randInt(1000)) + std::to_string(target);
 
-    pathfinder = new Pathfinder(uniqueId, *map);
+    PathfindingMediator* mediator = PathfindingMediator::getInstance();
+    MapTile* startTile = map->getTile(start);
+    MapTile* targetTile = map->getTile(target);
+
+    PathRequest pathRequest = generatePathRequest(startTile, targetTile, 1, false, "");
+
+    requestGUID = mediator->handlePathRequest(pathRequest, *map, false);
 
     tile = map->getTile(start);
-    pathfinder->setStart(*tile);
     previousObject = tile->getObjectOnTile();
-
-    tile = map->getTile(target);
-    pathfinder->setTarget(*tile);
-    pathfinder->setRange(10000);
 
     MapObject* targetObject = GetTargetObjectPointer();
     if (targetObject == nullptr)
@@ -391,7 +406,6 @@ MapTile *TaskGoTo::checkObject(sf::Vector2i tiledPosition, const std::vector<std
 void TaskGoTo::reset() {
     path.clear();
 
-    pathfinder = nullptr;
     currentTile = nullptr;
 
     executorSpeed = 0.0f;
@@ -404,7 +418,6 @@ void TaskGoTo::reset() {
 void TaskGoTo::forceFinish() {
     path.clear();
 
-    pathfinder = nullptr;
     currentTile = nullptr;
 
     executorSpeed = 0.0f;

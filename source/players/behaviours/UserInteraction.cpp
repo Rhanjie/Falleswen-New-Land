@@ -7,6 +7,19 @@
 #include "../../utilities/utilities.h"
 #include "../../utilities/TileIterator.h"
 
+static BrushOperation GetBrushOPTypeFromStringID(std::string& ID)
+{
+    BrushOperation result = BrushOp_None;
+    if (!ID.empty())
+    {
+        result =
+            ID == "delete"  ? BrushOp_Remove  :
+            ID == "flatten" ? BrushOp_Flatten :
+            BrushOp_Place;
+    }
+    return result;
+}
+
 static int32_t iSignf(float value)
 {
     int32_t result = value >= 0.0f ? 1 : -1;
@@ -33,8 +46,8 @@ static sf::Color Blink(sf::Color A, sf::Color B, float t)
 
 void UserInteraction::Linear(BrushOperation op)
 {
-    sf::Vector2i A = Position.TileIndex;
-    sf::Vector2i B = CursorPosition.TileIndex;
+    sf::Vector2i A = FixedPosition.TileIndex;
+    sf::Vector2i B = CurrentCursorPosition.TileIndex;
 
     sf::Vector2i dir = B - A;
     sf::Vector2i sign(iSignf(dir.x), iSignf(dir.y));
@@ -68,7 +81,7 @@ sf::Vector2i UserInteraction::Linear(BrushOperation op, int32_t count, int32_t x
 
 void UserInteraction::Rectangular(BrushOperation op)
 {
-    for (TileIterator it(Position.TileIndex, CursorPosition.TileIndex);
+    for (TileIterator it(FixedPosition.TileIndex, CurrentCursorPosition.TileIndex);
         it.Valid;
         it.Advance())
     {
@@ -78,7 +91,7 @@ void UserInteraction::Rectangular(BrushOperation op)
 
 void UserInteraction::Singular(BrushOperation op)
 {
-    DoBrushOp(op, Position.TileIndex.x, Position.TileIndex.y);
+    DoBrushOp(op, FixedPosition.TileIndex.x, FixedPosition.TileIndex.y);
 }
 
 static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
@@ -89,18 +102,18 @@ static float DistanceI32(sf::Vector2i A, sf::Vector2i B)
 
 void UserInteraction::Circural(BrushOperation op)
 {
-    int32_t range = abs((int32_t)DistanceI32(Position.TileIndex, CursorPosition.TileIndex));
+    int32_t range = abs((int32_t)DistanceI32(FixedPosition.TileIndex, CurrentCursorPosition.TileIndex));
     range = std::min(range, 6);
 
     switch(op)
     {
     case BrushOp_Flatten:
     {
-        map->FlattenTerrain(Position.TileIndex, range);
+        map->FlattenTerrain(FixedPosition.TileIndex, range);
     } break;
 
     default:
-        for (TileIterator it(Position.TileIndex, range, map->getBounds());
+        for (TileIterator it(FixedPosition.TileIndex, range, map->getBounds());
             it.Valid;
             it.Advance())
         {
@@ -131,17 +144,16 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             }
 
             //RenderSprite(*RenderTarget, *BrushTexture, tile->getPosition(), color);
-            RenderSpriteOnTile(tile, *BrushTexture, color);
+            //RenderSpriteOnTile(tile, *BrushTexture, color);
+
+            //printf("!IMPORTANT! BrushOp_Render in UserInteraction::DoBrushOp needs to be implemeneted!!!");
         } break;
         case BrushOp_Place:
         {
             if ((object == nullptr || (object->getType() != chosenId)) &&
                 tile->CanBuild())
             {
-                if (1)
-                {
-                    map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
-                }
+                map->setObjectOnTiledPosition(chosenId, *player, sf::Vector2i(x, y));
             }
         } break;
         case BrushOp_Remove:
@@ -154,8 +166,8 @@ void UserInteraction::DoBrushOp(BrushOperation op, int32_t x, int32_t y)
             }*/
 
             MapBuilding* building = dynamic_cast<MapBuilding*>(object);
-            bool canRemoveBuilding = (Position.TileIndex == CursorPosition.TileIndex) &&
-                (building && building->getType() != "cityHall" && building->getOwner() == player);
+            bool canRemoveBuilding = (FixedPosition.TileIndex == CurrentCursorPosition.TileIndex)
+                /*building && building->getType() != "cityHall" *//*&& building->getOwner() == player*/;
 
             if (object && (building == nullptr || canRemoveBuilding))
             {
@@ -215,7 +227,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
             }
 
             MapObject* object = tile->getObjectOnTile();
-            if (tile->getBuildBlock() || (object != nullptr && object->getBuildBlock())) {
+            if (tile->getBuildBlock()) {
                 chosenSprite.setColor(sf::Color(255, 255, 255, 0));
                 tile->getSprite().setColor(sf::Color::Red);
 
@@ -251,8 +263,80 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
     }
 }
 
-bool UserInteraction::interact() {
-#if 1
+void UserInteraction::ExecuteBrushOPs(BrushOperation OP)
+{
+    switch (Brush)
+    {
+    case BrushType_Singular:
+    {
+        Singular(OP);
+    } break;
+    case BrushType_Linear:
+    {
+        Linear(OP);
+    } break;
+
+    case BrushType_Rectangular:
+    {
+        Rectangular(OP);
+    } break;
+
+    case BrushType_Circural:
+    {
+        Circural(OP);
+    } break;
+    }
+}
+
+#if 0
+if (Brush == BrushType_Singular)
+{
+    hud->setTargetInfo("", "");
+
+    if (chosenId.empty()) {
+        this->setObjectInfo();
+
+        return true;
+    }
+
+    else if (chosenId == "delete") {
+        std::cout << "test interaction delete\n";
+
+        bool isDone = this->removeSelectedObject();
+        //if  (isDone)
+            //SoundManager::playRelativeSound("build_up", 0.0f);
+
+        return isDone;
+    }
+
+    else {
+        bool isDone = this->buildObject();
+        if (isDone)
+            SoundManager::playRelativeSound("build_up", 0.0f);
+
+        return isDone;
+    }
+}
+#endif
+
+bool UserInteraction::interact() {    
+#if 0
+    int32_t result = true;
+    if (Mode == BrushRepeatMode_Single)
+    {
+        const int32_t IsSingular = (FixedPosition.TileIndex == CurrentCursorPosition.TileIndex);
+        BrushOperation OP = GetBrushOPTypeFromStringID(chosenId);
+        if ((OP == BrushOp_None) && IsSingular)
+        {
+            setObjectInfo();
+        }
+        else
+        {
+            ExecuteBrushOPs(OP);
+        }
+    }
+    return result;
+#else
     if (Brush == BrushType_Singular)
     {
         hud->setTargetInfo("", "");
@@ -281,8 +365,7 @@ bool UserInteraction::interact() {
             return isDone;
         }
     }
-#endif
-    
+
     int32_t result = true;
 
     if (Mode == BrushRepeatMode_Single)
@@ -313,6 +396,7 @@ bool UserInteraction::interact() {
         }
     }
     return result;
+#endif
 }
 
 void UserInteraction::setObjectInfo() {
@@ -418,95 +502,77 @@ void UserInteraction::setSecondMousePosition(sf::Vector2f position) {
 
 void UserInteraction::HandleMouseEvent(const sf::Event& event, const sf::Vector2f& mousePosition)
 {
-    CursorPosition = GetBrushPosition(mousePosition);
+    //
+    {
+        CurrentCursorPosition = GetBrushPosition(mousePosition);
 
-    if (event.mouseButton.button == sf::Mouse::Left) {
-        if (event.type == sf::Event::MouseButtonPressed) {
-            Position = GetBrushPosition(mousePosition);
-            Dragging = true;
-        }
-
-        if (event.type == sf::Event::MouseButtonReleased) {
-            Dragging = false;
-        }
-    }
-
-    if (event.type == sf::Event::MouseMoved && IsDragging) {
-        sf::Vector2f distance = mousePosition - DragStartCursorPos;
-        float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
-
-        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && delta >= 50.0f) {
-            // Open selection rectangle.
-            if (getChosenID().empty() && !isSelectionMode()) {
-                setStartMousePosition(DragStartCursorPos);
-                setSecondMousePosition(DragStartCursorPos);
-
-                setSelectionMode(true);
+        if (event.mouseButton.button == sf::Mouse::Left) {
+            if (event.type == sf::Event::MouseButtonPressed) {
+                FixedPosition = GetBrushPosition(mousePosition);
+                Dragging = true;
             }
 
-        }
-    }
-
-    if (event.type == sf::Event::MouseButtonPressed)
-    {
-        // Clear the selection on right click.
-        if (event.mouseButton.button == sf::Mouse::Right)
-        {
-            setSelectionMode(false);
-            setChosenObject("");
-            player->clearChosenWarriors();
-
-            player->getMapHandle()->clearObjectInfo();
-        }
-    }
-
-    if (event.type == sf::Event::MouseButtonReleased)
-    {
-        if (event.mouseButton.button == sf::Mouse::Left)
-        {
-            // Disable the selection rectangle.
-            if (isSelectionMode() && isMouseMoved())
-            {
-                sf::FloatRect rect = getRect();
-
-                player->chooseWarriorsUnderSelection(rect);
-
-                setSelectionMode(false);
+            if (event.type == sf::Event::MouseButtonReleased) {
+                Dragging = false;
             }
+        }
+    }
+    //
 
-            // Give orders to warriors and what-have-you.
-            else if (!player->getChosenWarriors().empty())
-            {
-                if (player->getChosenObject() != nullptr)
-                {
-                    auto building = dynamic_cast<MapBuilding*>(player->getChosenObject());
-                    if (building != nullptr) {
-                        if (building->getOwner() != player) {
-                            //player.giveGoToOrder(building->getLowestTile());
-                            player->giveAttackOrder(building);
-                        }
-                    }
+    // OPEN/CLOSE THE SELECTION
+    {
+        if (event.type == sf::Event::MouseMoved && IsDragging) {
+            sf::Vector2f distance = mousePosition - DragStartCursorPos;
+            float delta = fabsf(sqrtf(distance.x * distance.x + distance.y * distance.y));
+
+            if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && delta >= 50.0f) {
+                // Open selection rectangle.
+                if (getChosenID().empty() && !isSelectionMode()) {
+                    setStartMousePosition(DragStartCursorPos);
+                    setSecondMousePosition(DragStartCursorPos);
+
+                    setSelectionMode(true);
                 }
 
-                //player.giveGoToOrder(player.getLowestTile());
-                MapTile* clickedTile = map->getTile(mousePosition, Map::CheckType::WHOLE);
-
-                player->giveGoToOrder(clickedTile);
             }
-
-            else player->interact();
-
-            setSelectionMode(false);
         }
 
-        // Copy the right-clicked object into the selection. This should work only in debug mode.
-        if (event.mouseButton.button == sf::Mouse::Right)
+        if (event.type == sf::Event::MouseButtonPressed)
         {
-            MapObject* object = player->getChosenObject();
-            if (object != nullptr && object->getType() != "cityHall") {
-                setChosenObject(object->getType());
+            // Clear the selection on right click.
+            if (event.mouseButton.button == sf::Mouse::Right)
+            {
+                setSelectionMode(false);
+                setChosenObject("");
+                player->clearChosenWarriors();
+
+                player->getMapHandle()->clearObjectInfo();
             }
         }
+    }
+    //
+ 
+    // HANDLE THE CURSOR ACTION
+    if (event.type == sf::Event::MouseButtonReleased &&
+        event.mouseButton.button == sf::Mouse::Left)
+    {
+        if ((isSelectionMode() && isMouseMoved()))
+        {
+            player->chooseWarriorsUnderSelection(getRect());
+        }
+        else 
+        {
+            if (player->GiveOrders(mousePosition))
+            {
+
+            }
+            else // "DEFAULT" INTERACTION PATH
+            {
+                player->interact();
+            }
+        }
+
+        setSelectionMode(false);
     }
 }
 
@@ -574,28 +640,7 @@ void UserInteraction::RenderBrush(sf::RenderTarget& target)
 
     if (Dragging)
     {    
-        switch (Brush)
-        {
-        case BrushType_Line:
-        {
-            Singular(BrushOp_Render);
-        } break;
-
-        case BrushType_Linear:
-        {
-            Linear(BrushOp_Render);
-        } break;
-
-        case BrushType_Rectangular:
-        {
-            Rectangular(BrushOp_Render);
-        } break;
-
-        case BrushType_Circural:
-        {
-            Circural(BrushOp_Render);
-        } break;
-        }
+        ExecuteBrushOPs(BrushOp_Render);
     }
 }
 
