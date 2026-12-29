@@ -1,0 +1,74 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [development, master]
+
+permissions:
+  contents: read
+
+env:
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: vcpkg-cache
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-windows-
+
+      - name: Prepare vcpkg
+        shell: cmd
+        run: |
+          if not exist vcpkg-cache mkdir vcpkg-cache
+          git clone -q https://github.com/microsoft/vcpkg.git vcpkg || exit /b 1
+          call vcpkg\bootstrap-vcpkg.bat -disableMetrics || exit /b 1
+
+      - name: Build and test
+        shell: cmd
+        run: |
+          set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
+          for /f "delims=" %%i in ('vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath') do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          set "VCPKG_ROOT=%GITHUB_WORKSPACE%\vcpkg"
+          cmake --preset windows-release || exit /b 1
+          cmake --build --preset windows-release || exit /b 1
+          ctest --test-dir build/windows-release --output-on-failure
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        with:
+          path: vcpkg-cache
+          key: vcpkg-linux-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-linux-
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build autoconf autoconf-archive automake libtool pkg-config \
+            libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev
+
+      - name: Prepare vcpkg
+        run: |
+          mkdir -p vcpkg-cache
+          git clone -q https://github.com/microsoft/vcpkg.git vcpkg
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+
+      - name: Build and test
+        env:
+          VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+        run: |
+          cmake --preset linux-release
+          cmake --build --preset linux-release]
+          ctest --test-dir build/linux-release --output-on-failure
