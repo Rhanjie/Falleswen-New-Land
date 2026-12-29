@@ -211,7 +211,7 @@ void ResourceManager::findAndLoadLuaFiles() {
                 textures[id] = auxiliaryTexture;
 
                 if (type == "animation") {
-                    bool temp = luaHandle[file]["synchronizedAnim"];
+                    bool temp = table.get_or("synchronizedAnim", false);
                     if (temp && luaHandle[file]["animations"] != sol::nil) {
                         syncAnimations[id] = new Animation(*textures[id]);
                         Logger::debug("SyncAnimation [" + id + "] loaded!");

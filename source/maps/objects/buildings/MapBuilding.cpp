@@ -143,10 +143,10 @@ void MapBuilding::loadLuaValues(const ExTexture &texture) {
 
     sol::table data = lua[type];
 
-    name        = data["name"];
-    desc        = data["description"];
-    hp          = data.get_or("hp", 10);
-    workerType  = data["workerType"];
+    name = data.get_or<std::string>("name", "");
+    desc = data.get_or<std::string>("description", "");
+    hp = data.get_or("hp", 10);
+    workerType = data.get_or<std::string>("workerType", "");
 
     //TODO: Load entrance tile's index
 
