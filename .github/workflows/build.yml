@@ -92,3 +92,25 @@ jobs:
           cmake --preset linux-release
           cmake --build --preset linux-release
           ctest --test-dir build/linux-release --output-on-failure
+
+  discord:
+    needs: [ windows, linux ]
+    if: github.event_name == 'push' && github.ref_name == 'development'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Send message
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_BUILDS_WEBHOOK }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          BUILD_URL: ${{ needs.windows.outputs.build-url }}
+        run: |
+          jq -n --arg message "$MESSAGE" --arg url "$BUILD_URL" '{
+            username: "Falleswen",
+            allowed_mentions: { parse: [] },
+            embeds: [{
+              title: "New development build (14 days to expire)",
+              description: ($message | split("\n") | map(select(. != "")) | last),
+              url: $url,
+              color: 5763719
+            }]
+          }' | curl --fail -sS -H "Content-Type: application/json" -d @- "$WEBHOOK"
