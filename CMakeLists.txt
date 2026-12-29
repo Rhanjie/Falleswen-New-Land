@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
+project(Falleswen LANGUAGES C CXX)
 
 find_package(SFML 2.6 COMPONENTS system window graphics audio CONFIG REQUIRED)
 find_package(Lua REQUIRED)
