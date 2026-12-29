@@ -1,6 +1,7 @@
 #include "Logger.h"
 
 #include <string>
+#include <filesystem>
 
 const std::string Logger::INFO_PREFIX       = "[INFO]  : ";
 const std::string Logger::DEBUG_PREFIX      = "[DEBUG] : ";
@@ -13,7 +14,7 @@ const std::string Logger::ERROR_PREFIX      = "[ERROR] : ";
  * @param bool newLine
  */
 void Logger::info(const std::string& message, bool newLine) {
-    Logger::getInstance().displayMessage(Logger::INFO_PREFIX, message, newLine);
+    getInstance().displayMessage(Logger::INFO_PREFIX, message, newLine);
 }
 
 /**
@@ -22,8 +23,8 @@ void Logger::info(const std::string& message, bool newLine) {
  * @param bool newLine
  */
 void Logger::debug(const std::string& message, bool newLine) {
-    if (Logger::getInstance().debugMode)
-        Logger::getInstance().displayMessage(Logger::DEBUG_PREFIX, message, newLine);
+    if (getInstance().debugMode)
+        getInstance().displayMessage(DEBUG_PREFIX, message, newLine);
 }
 
 /**
@@ -32,7 +33,7 @@ void Logger::debug(const std::string& message, bool newLine) {
  * @param bool newLine
  */
 void Logger::warning(const std::string& message, bool newLine) {
-    Logger::getInstance().displayMessage(Logger::WARNING_PREFIX, message, newLine);
+    getInstance().displayMessage(WARNING_PREFIX, message, newLine);
 }
 
 /**
@@ -41,9 +42,7 @@ void Logger::warning(const std::string& message, bool newLine) {
  * @param bool newLine
  */
 void Logger::error(const std::string& message, bool newLine) {
-    return; // TODO way to disable errors from the debug menu
-
-    Logger::getInstance().displayMessage(Logger::ERROR_PREFIX, message, newLine);
+    getInstance().displayMessage(ERROR_PREFIX, message, newLine);
 }
 
 /**
@@ -74,7 +73,8 @@ void Logger::displayMessage(const std::string& prefix, std::string message, bool
  * @return bool
  */
 bool Logger::openFile() {
-    std::string path = "assets/logs/" + getCurrentDate("%F") + ".log";
+    std::filesystem::create_directories("logs");
+    std::string path = "logs/" + getCurrentDate("%F") + ".log";
 
     file.open(path, std::ios::app);
 
