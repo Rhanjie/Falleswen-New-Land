@@ -2,6 +2,7 @@
 #include "PathfindingMediator.h"
 #include "../../maps/tiles/MapTile.h"
 #include "../../maps/objects/people/tasks/TaskGoTo.h"
+#include "Node.h"
 
 MapTile* IPathfinding::getStart() {
     return start;

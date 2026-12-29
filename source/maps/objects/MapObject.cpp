@@ -2,6 +2,11 @@
 #include "../Map.h"
 
 #include "../../gui/hud/Hud.h"
+#include "../../utilities/Logger.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include "../../utilities/graphics/Animation.h"
+#include "../../utilities/graphics/ExColor.h"
+#include "../../utilities/Extensions.h"
 
 MapObject::MapObject(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                      Map* mapHandle, std::vector<MapTile*> &tilesUnder, bool registerOnTile, bool synchronized)

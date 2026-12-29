@@ -7,6 +7,7 @@
 #include <sol/sol.hpp>
 #include "ExTexture.h"
 #include "ManySprites.h"
+#include <map>
 
 class Animation;
 class ResourceManager {

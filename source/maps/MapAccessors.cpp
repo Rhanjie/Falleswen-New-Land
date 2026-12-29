@@ -5,6 +5,16 @@
 #include "../utilities/utilities.h"
 #include "../utilities/TileIterator.h"
 #include "../systems/SeasonsManager.h"
+#include "../utilities/Camera.h"
+#include "../utilities/Logger.h"
+#include "../utilities/graphics/ResourceManager.h"
+#include "objects/MapGrowablePlant.h"
+#include "objects/buildings/MapBuilding.h"
+#include "../utilities/graphics/Animation.h"
+#include "tiles/MapTile.h"
+#include "objects/MapObject.h"
+#include "../utilities/Extensions.h"
+#include <algorithm>
 
 /* ---------------- [MAP TILES] ---------------- */
 
@@ -883,8 +893,6 @@ inline void Map::UpdateTimestampForTile(int32_t* mask, MapTile *row, int32_t x, 
         }
     }
 }
-
-#include <algorithm>
 
 void Map::RevealFog(const sf::Vector2f& position, float range)
 {

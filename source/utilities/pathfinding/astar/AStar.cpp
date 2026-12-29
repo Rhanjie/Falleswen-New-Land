@@ -1,5 +1,6 @@
 #include "AStar.h"
 #include "../../../maps/Map.h"
+#include "../Node.h"
 
 AStar::~AStar() {
 	path.clear();

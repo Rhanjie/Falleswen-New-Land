@@ -1,4 +1,8 @@
 #include "Noise.h"
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <random>
 
 void Noise::setFrequency(float freq) {
     frequency = freq;

@@ -1,6 +1,7 @@
 #include "DijkstraPathfinding.h"
 #include "../../../maps/Map.h"
 #include "../../../maps/tiles/MapTile.h"
+#include "../Node.h"
 
 DijkstraPathfinding::~DijkstraPathfinding() {
 

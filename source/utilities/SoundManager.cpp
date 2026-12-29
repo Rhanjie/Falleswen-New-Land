@@ -1,4 +1,6 @@
 #include "SoundManager.h"
+#include "Logger.h"
+#include "graphics/ResourceManager.h"
 
 ExSound* SoundManager::playSound(const std::string &id, sf::Vector2f position, float attenuation, float secondsDelay) {
     SoundManager &instance = SoundManager::getInstance();

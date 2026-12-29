@@ -2,6 +2,11 @@
 #include "../objects/MapObject.h"
 #include "../Map.h"
 #include "../objects/people/Human.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include "../../utilities/graphics/ExColor.h"
+#include "../../utilities/Extensions.h"
+#include <algorithm>
+#include <iterator>
 
 MapTile::MapTile(uint32_t index, RenderObjectProperties* properties,
     sf::Vector2f position, float height, float height_multiplier, Map* map)

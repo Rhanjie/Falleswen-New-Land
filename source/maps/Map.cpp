@@ -2,6 +2,12 @@
 #include "../gui/hud/Hud.h"
 #include "../players/Player.h"
 #include "../utilities/utilities.h"
+#include "../utilities/DeltaTime.h"
+#include "objects/MapGrowablePlant.h"
+#include "objects/buildings/MapBuilding.h"
+#include "../systems/SeasonType.h"
+#include "../shared.h"
+#include <cmath>
 
 Map::Map(Player* player, Hud* hud)
     : hud(hud),

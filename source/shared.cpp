@@ -1,4 +1,5 @@
 #include "shared.h"
+#include <cmath>
 
 bool testOverlap(const sf::FloatRect &a, const sf::FloatRect &b) {
     sf::Vector2f a_half = rectSize(a) / 2.0f;

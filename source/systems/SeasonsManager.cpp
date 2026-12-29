@@ -1,5 +1,7 @@
 #include "SeasonsManager.h"
 #include "../maps/Map.h"
+#include "../utilities/DeltaTime.h"
+#include "../utilities/graphics/ResourceManager.h"
 
 SeasonsManager::SeasonsManager(Map* mapHandle, SeasonType startSeason, sf::Time timeToChange) {
 	this->mapHandle = mapHandle;

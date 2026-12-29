@@ -5,6 +5,7 @@
 #include "../MapObject.h"
 #include "../../../players/PlayerData.h"
 #include "../../../userInterface/UserInterface.h"
+#include <cstdint>
 
 class MapBuilding: public MapObject {
 public:

@@ -1,6 +1,11 @@
 #include "MapBuilding.h"
 
 #include "../../../gui/hud/Hud.h"
+#include "../../../utilities/DeltaTime.h"
+#include "../../../utilities/Logger.h"
+#include "../../../utilities/graphics/ResourceManager.h"
+#include "../people/Human.h"
+#include <algorithm>
 
 MapBuilding::MapBuilding(const std::string &type, const std::string &uniqueId, const ExTexture &texture, sf::Vector2f position,
                          Map* mapHandle, std::vector<MapTile*> &tilesUnder, PlayerData* owner)

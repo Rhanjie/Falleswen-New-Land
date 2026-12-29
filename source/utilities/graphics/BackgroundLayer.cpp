@@ -1,4 +1,6 @@
 #include "BackgroundLayer.h"
+#include "ResourceManager.h"
+#include <algorithm>
 
 BackgroundLayer::BackgroundLayer(const std::string& textureId, sf::Vector2f offset, sf::Vector2f scrollingSpeed) {
     this->offset = offset;

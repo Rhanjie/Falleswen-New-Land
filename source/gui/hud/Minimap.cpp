@@ -1,4 +1,6 @@
 #include "Minimap.h"
+#include "../../maps/objects/buildings/MapBuilding.h"
+#include <cmath>
 
 void Minimap::generateImage(Map &map, sf::Vector2u windowSize) {
     mapSize = sf::Vector2u(map.getMapSize());

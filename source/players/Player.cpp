@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "../gui/hud/Hud.h"
+#include "../utilities/graphics/ResourceManager.h"
 
 Player::Player(sf::Color color, int money, Map* mapHandle, Hud* hudHandle, Type type)
     : PlayerData(color, money, mapHandle, hudHandle, type)

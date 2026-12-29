@@ -7,6 +7,8 @@
 #include "tasks/TaskGoTo.h"
 #include "tasks/TaskGather.h"
 //#include "../../utilities/Camera.h"
+#include <map>
+#include <memory>
 
 class MapBuilding;
 class PlayerData;

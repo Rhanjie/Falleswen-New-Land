@@ -4,6 +4,11 @@
 #include "../../players/behaviours/UserInteraction.h"
 #include "../../players/Player.h"
 #include "../../shared.h"
+#include "../../utilities/DeltaTime.h"
+#include "../../utilities/graphics/ResourceManager.h"
+#include "ResearchElement.h"
+#include "../../utilities/utilities.h"
+#include <cmath>
 
 Hud::Hud(sf::RenderTarget &target, sf::RenderWindow &window) :
     GUI(target, font), RenderWindow(window) {

@@ -11,6 +11,8 @@
 #include "../players/PlayerData.h"
 #include "../systems/SeasonsManager.h"
 #include "../utilities/ByteStream.h"
+#include <cstdint>
+#include <map>
 
 class Hud;
 class Player;

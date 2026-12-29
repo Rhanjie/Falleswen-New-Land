@@ -5,6 +5,7 @@
 #include "ResourceManager.h"
 #include "../Logger.h"
 #include "ExTexture.h"
+#include <map>
 
 struct AnimationData {
     int row = 1;

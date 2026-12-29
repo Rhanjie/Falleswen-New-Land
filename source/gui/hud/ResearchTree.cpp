@@ -1,4 +1,5 @@
 #include "ResearchTree.h"
+#include "../../utilities/graphics/ResourceManager.h"
 
 ResearchTree::ResearchTree() {
 

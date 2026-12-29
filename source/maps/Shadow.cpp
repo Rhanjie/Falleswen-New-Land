@@ -1,4 +1,5 @@
 #include "Shadow.h"
+#include "../utilities/graphics/ResourceManager.h"
 
 Shadow::Shadow(sf::Vector2f position, sf::Vector2f offset, Map* mapHandle, float scale)
     : MapRenderedObject("shadow", ResourceManager::getTexture("shadow"), position, mapHandle) {

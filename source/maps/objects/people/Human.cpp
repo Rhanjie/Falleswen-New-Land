@@ -2,6 +2,12 @@
 #include "../../../players/PlayerData.h"
 #include "../buildings/MapBuilding.h"
 #include "../../Map.h"
+#include "../../../utilities/DeltaTime.h"
+#include "../../../utilities/Logger.h"
+#include "../../../utilities/graphics/ResourceManager.h"
+#include "../MapObject.h"
+#include "tasks/Task.h"
+#include "../../../utilities/Extensions.h"
 
 Human::Human(const std::string &type, const std::string &uniqueId, Map* mapHandle,
              MapBuilding* building, std::vector<MapTile*> &tilesUnder, PlayerData* owner, float range)

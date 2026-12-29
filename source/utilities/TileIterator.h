@@ -1,6 +1,10 @@
 #ifndef FALLESWEN_TILEITERATOR_H
 #define FALLESWEN_TILEITERATOR_H
 
+#include <cstdint>
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Graphics/Rect.hpp>
+
 struct TileIterator
 {
     int32_t Valid;

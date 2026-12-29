@@ -1,5 +1,6 @@
 #include "TileIterator.h"
 #include "utilities.h"
+#include <algorithm>
 
 void TileIterator::ClampToBounds(sf::IntRect bounds)
 {

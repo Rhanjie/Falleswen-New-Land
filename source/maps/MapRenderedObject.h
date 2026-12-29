@@ -6,7 +6,10 @@
 #include "../utilities/graphics/ManySprites.h"
 #include "../utilities/graphics/ExColor.h"
 #include "../systems/SeasonType.h"
+#include <cstdint>
+#include <map>
 
+class Animation;
 struct RenderObjectProperties
 {
     const ExTexture* Texture = 0;

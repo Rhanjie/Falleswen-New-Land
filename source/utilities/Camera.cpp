@@ -1,6 +1,7 @@
 #include "Camera.h"
 
 #include "Extensions.h"
+#include "DeltaTime.h"
 
 void Camera::init(sf::Vector2f size, sf::Vector2f center) {
     view.setSize(size.x, size.y);

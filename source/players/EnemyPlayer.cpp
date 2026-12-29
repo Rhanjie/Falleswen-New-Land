@@ -1,4 +1,6 @@
 #include "EnemyPlayer.h"
+#include "../maps/objects/buildings/MapBuilding.h"
+#include "../utilities/Extensions.h"
 
 EnemyPlayer::EnemyPlayer(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type)
         : PlayerData(color, money, mapHandle, hudHandle, type)

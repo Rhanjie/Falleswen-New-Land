@@ -1,6 +1,6 @@
 #include "ExSound.h"
 #include "graphics/ResourceManager.h"
-#include "sol.hpp"
+#include <sol/sol.hpp>
 #include "DeltaTime.h"
 
 void ExSound::init(float delay) {

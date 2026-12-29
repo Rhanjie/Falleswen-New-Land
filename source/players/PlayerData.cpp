@@ -1,6 +1,16 @@
 #include "PlayerData.h"
 #include "../maps/objects/buildings/MapBuilding.h"
 #include "../gui/hud/Hud.h"
+#include "../utilities/Logger.h"
+#include "../utilities/graphics/ResourceManager.h"
+#include "../utilities/SoundManager.h"
+#include "../maps/Map.h"
+#include "../maps/objects/people/tasks/TaskGoTo.h"
+#include "../maps/objects/people/tasks/TaskGather.h"
+#include "../utilities/pathfinding/PathfindingMediator.h"
+#include "../utilities/Extensions.h"
+#include <iostream>
+#include <iterator>
 
 PlayerData::PlayerData(sf::Color color, int money, Map* mapHandle, Hud *hudHandle, Type type) {
     this->color = color;

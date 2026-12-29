@@ -2,6 +2,8 @@
 #define FALLESWEN_SEASONSMANAGER_H
 
 #include "SeasonType.h"
+#include <string>
+#include <SFML/System/Time.hpp>
 
 class Map;
 class SeasonsManager {

@@ -7,6 +7,7 @@
 
 #include "../../maps/objects/buildings/MapBuilding.h"
 #include "../../userInterface/UserInterface.h"
+#include <cstdint>
 
 struct MessageLogLine
 {

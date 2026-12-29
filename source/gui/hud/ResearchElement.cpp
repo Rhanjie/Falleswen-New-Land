@@ -1,5 +1,6 @@
 #include "ResearchElement.h"
 #include "ResearchTree.h"
+#include "../../utilities/Logger.h"
 
 ResearchElement::ResearchElement()
 {
