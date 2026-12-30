@@ -171,7 +171,7 @@ std::vector<MapTile*> Map::getNeighbors(MapTile* tile) {
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
-        if (data["positionDiffY"] != sol::nil)
+        if (data["positionDiffX"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
 
@@ -236,7 +236,7 @@ std::vector<MapTile*> Map::getNeighbors(MapTile* tile) {
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
-        if (data["positionDiffY"] != sol::nil)
+        if (data["positionDiffX"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
 
@@ -437,7 +437,7 @@ MapObject* Map::setObject(const std::string &newId, PlayerData& owner) {
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
-        if (data["positionDiffY"] != sol::nil)
+        if (data["positionDiffX"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
 
@@ -497,7 +497,7 @@ MapObject *Map::setObjectOnPosition(const std::string &newId, PlayerData &owner,
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
-        if (data["positionDiffY"] != sol::nil)
+        if (data["positionDiffX"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
 
@@ -540,7 +540,7 @@ MapObject *Map::setObjectOnTiledPosition(const std::string &newId, PlayerData &o
         if (data["positionDiffY"] != sol::nil)
             position.y -= (int)data["positionDiffY"];
 
-        if (data["positionDiffY"] != sol::nil)
+        if (data["positionDiffX"] != sol::nil)
             position.x -= (int)data["positionDiffX"];
     }
 

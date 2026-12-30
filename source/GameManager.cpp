@@ -51,7 +51,7 @@ void GameManager::switchToMenu() {
 }
 
 void GameManager::switchToGameplay(GameplayOptions &options) {
-    //gameplay.setMapSettings(options);
+    gameplay.setMapSettings(options);
 
 	this->setStage(&gameplay);
 }

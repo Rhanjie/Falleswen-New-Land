@@ -262,7 +262,7 @@ void UserInteraction::selectTileAndObjectUnderMouse(sf::Vector2f position) {
             if (data["positionDiffY"] != sol::nil)
                 position.y += (int)data["positionDiffY"];
 
-            if (data["positionDiffY"] != sol::nil)
+            if (data["positionDiffX"] != sol::nil)
                 position.x += (int)data["positionDiffX"];
         }
 
