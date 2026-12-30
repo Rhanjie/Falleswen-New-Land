@@ -63,12 +63,6 @@ std::vector<MapTile*>& FlowFieldPathfinding::getFoundPath(MapTile* startTile) {
     if (current == target) {
         path.emplace(path.begin(), target);
         cachedPaths[startTile] = path;
-
-        int i = 0;
-        for (auto tile : path) {
-            tile->setColor(sf::Color(255, 0, 255));
-            i++;
-        }
     }
 
     return path;
@@ -111,7 +105,6 @@ bool FlowFieldPathfinding::computeIntegrationField() {
             if (newCost < neighborCost) {
                 neighborNode->setParent(currentNode);
                 neighborNode->setMovementCost(newCost);
-                neighbor->setColor(sf::Color(255 - (newCost / 2), 0, 0));
                 tileQueue.push(neighbor);
             }
         }
