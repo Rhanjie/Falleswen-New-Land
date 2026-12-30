@@ -1,4 +1,8 @@
 # Fallenswen - New Lands
+
+[![Build and tests](https://img.shields.io/github/actions/workflow/status/Rhanjie/Falleswen-New-Land/build.yml?branch=development&label=build%20%26%20tests&logo=githubactions&logoColor=white)](https://github.com/Rhanjie/Falleswen-New-Land/actions/workflows/build.yml?query=branch%3Adevelopment)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-informational)
+
 The isometric strategy inspired by Stronghold and Empire Earth series
 
 ![](falleswen.png)
@@ -9,22 +13,37 @@ The isometric strategy inspired by Stronghold and Empire Earth series
 - SFML 2.6.2 (https://www.sfml-dev.org/)
 - Sol2 3.5.0 (https://github.com/ThePhD/sol2/)
 
-### How to start (Linux) (Deprecated for now)
-1. Install Git:<br>
-`sudo apt install git`
-2. Clone the project using command:<br>
-`git clone https://github.com/Rhanjie/Falleswen-New-Land.git`
-3. Download the latest SFML Library:<br>
-`sudo apt install libsfml-dev`
-4. Download the Lua using:<br>
-`sudo apt install lua5.3`<br>
-`sudo apt install liblua5.3-dev`<br>
-5. Remove `.example` from `./cmake-modules/Config.cmake.example` file.
-6. Optionally modify library paths if you need.
-7. After this click `File -> Reload CMake Project`, if you using CLion
-8. Try compile and after that click stop
-9. Copy `assets` directory to `bin` directory.
-10. Now compile should work
+### How to start (Linux)
+Built and tested on Ubuntu 24.04. CMake 3.25 or newer is required.
+
+1. Install the compiler, build tools and system libraries:
+```
+sudo apt update
+sudo apt install git build-essential cmake ninja-build curl zip unzip tar \
+    autoconf autoconf-archive automake libtool pkg-config \
+    libx11-dev libxrandr-dev libxcursor-dev libxi-dev libudev-dev libgl1-mesa-dev
+```
+2. Install vcpkg and set the `VCPKG_ROOT` environment variable:
+```
+git clone https://github.com/microsoft/vcpkg.git ~/vcpkg
+~/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+export VCPKG_ROOT="$HOME/vcpkg"
+```
+3. Clone and build the project:
+```
+git clone https://github.com/Rhanjie/Falleswen-New-Land.git
+cd Falleswen-New-Land
+cmake --preset linux-release
+cmake --build --preset linux-release
+```
+4. Run the tests and the game:
+```
+ctest --test-dir build/linux-release --output-on-failure
+./build/linux-release/Falleswen
+```
+
+To use CLion or other IDE, open the project and enable the `linux-debug` preset.
 
 ### How to start (Windows)
 1. Install Visual Studio Build Tools with the C++ workload and the vcpkg component
