@@ -39,6 +39,10 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
+    hud.init(&player, window->getSize(), player);
+    player.setObjectToBuild("cityHall");
+    map.update(fixedMousePosition, camera.getView());
+
     Logger::debug("Stage changed to gameplay!");
 }
 

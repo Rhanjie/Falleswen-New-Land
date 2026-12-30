@@ -842,17 +842,7 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
             }
         }
 
-        auto start = std::chrono::high_resolution_clock::now();
         giveGoToOrder(mapHandle->getTile(target_position, Map::CheckType::WHOLE));
-        auto end = std::chrono::high_resolution_clock::now();
-
-        auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-        float durationMicroseconds = duration.count();
-        float durationMilliseconds = durationMicroseconds / 1000.0f;
-        float durationSeconds = durationMilliseconds / 1000.0f;
-
-        std::cout << "1): " << durationMilliseconds << " milliseconds" << std::endl;
-        std::cout << "2): " << durationSeconds << " seconds" << std::endl;
 
         //PathfindingMediator* mediator = PathfindingMediator::getInstance();
 
