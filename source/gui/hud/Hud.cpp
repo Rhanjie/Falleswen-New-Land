@@ -41,10 +41,8 @@ void Hud::init(Player* player, sf::Vector2u windowSize, PlayerData &playerData) 
     Interface::UserInterface::SetupLuaCallbacks(ResourceManager::getInstance().getLuaHandle());
 
     ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
-        "PushMessage", &Hud::PushMessage);
-    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
-        "BuildingMenuButton", &Hud::BuildingMenuButton);
-    ResourceManager::getInstance().getLuaHandle()->new_usertype<Hud>("Hud", sol::constructors<>(),
+        "PushMessage", &Hud::PushMessage,
+        "BuildingMenuButton", &Hud::BuildingMenuButton,
         "RecruitButton", &Hud::RecruitButton);
 }
 
