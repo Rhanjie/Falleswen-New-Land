@@ -100,7 +100,7 @@ public:
     float DimTileAlpha = 0.5f;
 
     void FlattenTerrain(sf::Vector2i at, int32_t range);
-    int32_t DEBUG_DisableFogOfWar = true;
+    int32_t DEBUG_DisableFogOfWar = false;
 
     void ChangeSnowDistributionSeed(int32_t seed);
 private:

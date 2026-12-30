@@ -827,8 +827,8 @@ void PlayerData::RecruitUnit(const std::string& type, MapBuilding *building)
 bool PlayerData::GiveOrders(sf::Vector2f target_position)
 {
     bool result = false;
-    //if (!getChosenWarriors().empty())
-    //{
+    if (!getChosenWarriors().empty())
+    {
         {
             // @NOTE send out an attack order if the player
             // clicked on an enemy building
@@ -857,7 +857,7 @@ bool PlayerData::GiveOrders(sf::Vector2f target_position)
         //PathfindingMediator* mediator = PathfindingMediator::getInstance();
 
         result = true;
-    //}
+    }
     return result;
 }
 

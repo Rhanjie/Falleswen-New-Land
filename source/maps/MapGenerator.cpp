@@ -112,14 +112,6 @@ void Map::generate() {
                     newHeight = ((height - minHeight) * heightMultipler) /*+ randInt(-2, 2)*/;
                 }
 
-                if (x % 10 == 0)
-                    position.x += 10;
-
-                if (y % 10 == 0)
-                    position.y += 10;
-
-                newHeight = 0;
-
 #if 1
                 //newHeight = 0.0f;
                 tiles.emplace_back((int)tiles.size(), id,

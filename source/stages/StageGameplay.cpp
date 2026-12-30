@@ -32,8 +32,6 @@ void StageGameplay::start() {
 	normalView.setSize(newWidth, newHeight);
     normalView.setCenter(newWidth / 2, newHeight / 2);
 
-    callPathtracingTest();
-
 	int index = map.getIndexFromMapCoords(map.getMapSize() / 2);
 	sf::Vector2f mapCenter = map.getTile(index)->getCenterPosition();
 
@@ -41,36 +39,7 @@ void StageGameplay::start() {
 
 	debug.camera = camera;
 
-    //enemies.emplace_back(sf::Color::Red, 1000, &map, &hud, PlayerData::ENEMY);
-
     Logger::debug("Stage changed to gameplay!");
-}
-
-void StageGameplay::callPathtracingTest() {
-    GameplayOptions options = GameplayOptions();
-    options.mapSize = Map::Size::MEDIUM;
-    options.terrainType = Map::Type::CONTINENTS;
-    options.resourcesNum = Map::ResourcesNum::RICH;
-    setMapSettings(options);
-
-    map.update(fixedMousePosition, camera.getView());
-    hud.init(&player, window->getSize(), player);
-
-    //player.createBuilding("cityHall", position);
-
-    auto interaction = player.getInteraction();
-    interaction.setChosenObject("cityHall");
-    interaction.selectTileAndObject(sf::Vector2i(100, 20));
-    interaction.interact();
-    interaction.setChosenObject("");
-
-    for (int i = 0; i < 100; i++) {
-        player.RecruitUnit("warrior", player.getCityHall());
-    }
-
-    auto index = map.getIndexFromMapCoords(sf::Vector2i(190, 180));
-    auto target = map.getTile(index);
-    //player.giveGoToOrder(target);
 }
 
 void StageGameplay::exit() {
@@ -140,7 +109,7 @@ void StageGameplay::pollEvent(GameManager &gameManager) {
         if (isActive) {
             player.getInteraction().HandleDrag(event, fixedMousePosition);
 
-            //windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
+            windowMousePosition = window->mapPixelToCoords(sf::Mouse::getPosition(*window), normalView);
             if (!hud.ShouldDiscardInput()) {
                 HandleMouseButtonEvent(event);
 
@@ -181,8 +150,6 @@ void StageGameplay::updateSection(GameManager &gameManager) {
     {
         map.RevealFog(fixedMousePosition, 3);
     }
-
-    //
 
     float zoom = camera.getZoom();
     sf::Listener::setPosition(cameraCenter.x, (zoom - 0.4) * 600, cameraCenter.y);

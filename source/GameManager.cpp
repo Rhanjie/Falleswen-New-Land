@@ -15,9 +15,12 @@ GameManager::GameManager(unsigned int w, unsigned int h, const std::string& titl
     window.create(sf::VideoMode(w, h), title, sf::Style::Default, settings);
     //window.setFramerateLimit(120);
 
-	//this->switchToMenu();
-    auto temporary = GameplayOptions();
-    this->switchToGameplay(temporary);
+#ifndef NDEBUG
+	auto temporary = GameplayOptions();
+	this->switchToGameplay(temporary);
+#else
+	this->switchToMenu();
+#endif
 
     Logger::info("Window was created!");
 }
